@@ -19,10 +19,6 @@
         hrefAr: 'https://taasiyeda2026.github.io/spin-off/challenge/ar/challenges.html?lang=ar'
       },
       {
-        label: { he: 'פוסטר חקר', ar: 'ملصق البحث' },
-        href: 'https://taasiyeda2026.github.io/spin-off/poster.html'
-      },
-      {
         label: { he: 'דף ספינאוף', ar: 'صفحة الابتكار المنبثق' },
         href: 'https://taasiyeda2026.github.io/spin-off/spinoff.html'
       },

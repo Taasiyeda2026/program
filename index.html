@@ -132,6 +132,11 @@ html[lang=ar] .course .tile-title{font-size:calc(clamp(11px,1.4vw,16px) - 2.5px)
 .poster-hub-copy small{font-size:11px;color:#52677b}
 .poster-hub-arrow{margin-inline-start:auto;font-size:23px;color:#007d87}
 @media(max-width:620px){.poster-hub-card{max-width:360px;margin-top:15px;padding:9px 11px;gap:9px}.poster-hub-copy small{font-size:10px}.poster-hub-icon{width:60px;height:60px}}
+
+/* Center the poster artwork itself, independently of the adjacent label. */
+.poster-hub-card{position:relative;width:max-content;max-width:100%;display:grid;place-items:center;gap:0;padding:0}
+.poster-hub-copy{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;text-align:right}
+@media(max-width:620px){.poster-hub-copy{right:calc(100% + 8px)}.poster-hub-copy strong{font-size:14px}}
 </style></head>
 <body><div class="shell"><header class="topbar"><div class="wordmark"><span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i="brand">מרחב הפעילויות</span></div><nav class="languages" aria-label="בחירת שפה"><button type="button" lang="he" data-lang="he" aria-pressed="true">עברית</button><button type="button" lang="ar" data-lang="ar" aria-pressed="false">العربية</button></nav></header>
 <main><section class="intro" aria-labelledby="title"><img class="logo" src="pictures/logo.png" alt="תעשיידע" width="78" height="90"><div class="eyebrow" data-i="eyebrow">מגלים. חוקרים. יוצרים.</div><h1 id="title" data-i="title">הקורסים שלנו</h1></section>

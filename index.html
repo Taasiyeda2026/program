@@ -114,6 +114,13 @@ html[lang=ar] .course .tile-title{font-size:calc(clamp(11px,1.4vw,16px) - 2.5px)
 
 /* Unified fine dark outline on every course image */
 .course .cover{border:3px solid #203b53;box-sizing:border-box}
+
+/* Floating course menu: never changes the grid track height. */
+.course .course-menu{position:relative}
+.course .course-menu[open]{z-index:20}
+.course .course-menu[open] .links{position:absolute;inset-inline:0;top:calc(100% + 7px);margin:0;padding:6px;box-sizing:border-box;background:#fff;border:1px solid #cfe0e9;border-radius:12px;box-shadow:0 10px 25px #15274335;z-index:21;gap:6px;max-height:min(50vh,320px);overflow:auto;overscroll-behavior:contain}
+.course .course-menu:not([open]) .links{display:none}
+.course .course-menu.opens-up[open] .links{top:auto;bottom:calc(100% + 7px)}
 </style></head>
 <body><div class="shell"><header class="topbar"><div class="wordmark"><span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i="brand">מרחב הפעילויות</span></div><nav class="languages" aria-label="בחירת שפה"><button type="button" lang="he" data-lang="he" aria-pressed="true">עברית</button><button type="button" lang="ar" data-lang="ar" aria-pressed="false">العربية</button></nav></header>
 <main><section class="intro" aria-labelledby="title"><img class="logo" src="pictures/logo.png" alt="תעשיידע" width="78" height="90"><div class="eyebrow" data-i="eyebrow">מגלים. חוקרים. יוצרים.</div><h1 id="title" data-i="title">הקורסים שלנו</h1></section>
@@ -145,5 +152,18 @@ let lang=new URLSearchParams(location.search).get('lang');
 if(lang!=='he'&&lang!=='ar'){try{lang=localStorage.getItem('taasiyeda-language')}catch(e){}}
 setLanguage(lang||'he');
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>setLanguage(el.dataset.lang)));
+
+const menus=[...document.querySelectorAll('.course-menu')];
+function closeMenus(except){menus.forEach(menu=>{if(menu!==except)menu.open=false;});}
+function positionMenu(menu){const links=menu.querySelector('.links');if(!links)return;menu.classList.remove('opens-up');const rect=menu.getBoundingClientRect();const below=window.innerHeight-rect.bottom-12;const above=rect.top-12;const desired=Math.min(links.scrollHeight+2,320,window.innerHeight*.5);const up=below<desired&&above>below;menu.classList.toggle('opens-up',up);links.style.maxHeight=Math.max(48,Math.min(320,window.innerHeight*.5,up?above:below))+'px';}
+menus.forEach(menu=>{
+ const summary=menu.querySelector('summary');
+ summary.addEventListener('click',event=>{event.preventDefault();const opening=!menu.open;closeMenus();menu.open=opening;if(opening)positionMenu(menu);});
+ menu.addEventListener('toggle',()=>{if(menu.open){closeMenus(menu);positionMenu(menu);}});
+});
+document.addEventListener('click',event=>{if(!event.target.closest('.course-menu'))closeMenus();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){const menu=menus.find(item=>item.open);if(menu){menu.open=false;menu.querySelector('summary').focus();}}});
+window.addEventListener('resize',()=>menus.filter(menu=>menu.open).forEach(positionMenu));
+window.addEventListener('scroll',()=>menus.filter(menu=>menu.open).forEach(positionMenu),{passive:true});
 })();
 </script><script src="course-links.js"></script></body></html>

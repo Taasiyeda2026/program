@@ -95,7 +95,11 @@ html[lang=ar] .course .card-body h2{font-size:14px}
 html[lang=ar] .course .tile-title{font-size:calc(clamp(11px,1.4vw,16px) - 1.25px);line-height:1.3;letter-spacing:0}
 .course .course-menu summary.cover{display:block;min-height:0;margin:0;list-style:none}
 .course .course-menu summary.cover::marker{content:""}
-.course .tile-chevron{position:absolute;bottom:6%;inset-inline-end:6%;background:#fff;color:#123b59;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:18px;line-height:1;box-shadow:0 1px 4px #0002}
+.course .tile-chevron{position:absolute;bottom:7%;inset-inline-start:7%;inset-inline-end:auto;background:none;color:#fff;border:0;border-radius:0;width:20px;height:20px;display:grid;place-items:center;font-size:0;line-height:1;box-shadow:none;filter:drop-shadow(0 1px 2px #00152e) drop-shadow(0 0 3px #00152e99);pointer-events:none;z-index:2}
+.course .tile-chevron::before{content:"";width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.course .course-menu summary.cover{cursor:pointer}
+.course .course-menu summary.cover img,.course .course-menu summary.cover .tile-title{pointer-events:none}
+.course .course-menu summary.cover:focus-visible{outline:3px solid #008d99;outline-offset:4px}
 .course .course-menu[open] .links{margin-top:8px}
 .courses{row-gap:18px}
 @media(max-width:620px){.course .tile-title{font-size:calc(clamp(11px,3.5vw,16px) - 1.25px)}html[lang=ar] .course .tile-title{font-size:calc(clamp(10px,3vw,14px) - 1.25px)}}

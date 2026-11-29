@@ -118,7 +118,7 @@ html[lang=ar] .course .tile-title{font-size:calc(clamp(11px,1.4vw,16px) - 2.5px)
 /* Floating course menu: never changes the grid track height. */
 .course .course-menu{position:relative}
 .course .course-menu[open]{z-index:20}
-.course .course-menu[open] .links{position:absolute;inset-inline:0;top:calc(100% + 7px);margin:0;padding:6px;box-sizing:border-box;background:#fff;border:1px solid #cfe0e9;border-radius:12px;box-shadow:0 10px 25px #15274335;z-index:21;gap:6px;max-height:min(50vh,320px);overflow:auto;overscroll-behavior:contain}
+.course .course-menu[open] .links{position:absolute;inset-inline:0;top:calc(100% + 7px);margin:0;padding:6px;box-sizing:border-box;background:#fff;border:1px solid #cfe0e9;border-radius:12px;box-shadow:0 10px 25px #15274335;z-index:21;gap:6px;max-height:none;overflow:visible}
 .course .course-menu:not([open]) .links{display:none}
 .course .course-menu.opens-up[open] .links{top:auto;bottom:calc(100% + 7px)}
 </style></head>
@@ -154,16 +154,25 @@ setLanguage(lang||'he');
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>setLanguage(el.dataset.lang)));
 
 const menus=[...document.querySelectorAll('.course-menu')];
-function closeMenus(except){menus.forEach(menu=>{if(menu!==except)menu.open=false;});}
-function positionMenu(menu){const links=menu.querySelector('.links');if(!links)return;menu.classList.remove('opens-up');const rect=menu.getBoundingClientRect();const below=window.innerHeight-rect.bottom-12;const above=rect.top-12;const desired=Math.min(links.scrollHeight+2,320,window.innerHeight*.5);const up=below<desired&&above>below;menu.classList.toggle('opens-up',up);links.style.maxHeight=Math.max(48,Math.min(320,window.innerHeight*.5,up?above:below))+'px';}
+function closeMenus(except){menus.forEach(menu=>{if(menu!==except)menu.open=false;});resetMenuSpace();}
+function positionMenu(menu){
+ const links=menu.querySelector('.links');if(!links)return;
+ menu.classList.remove('opens-up');
+ links.style.maxHeight='none';
+ const main=document.querySelector('main');
+ main.style.paddingBottom='';
+ const extra=Math.max(0,Math.ceil(links.getBoundingClientRect().bottom-main.getBoundingClientRect().bottom+16));
+ if(extra)main.style.paddingBottom=(parseFloat(getComputedStyle(main).paddingBottom)+extra)+'px';
+}
+function resetMenuSpace(){if(!menus.some(menu=>menu.open))document.querySelector('main').style.paddingBottom='';}
 menus.forEach(menu=>{
  const summary=menu.querySelector('summary');
- summary.addEventListener('click',event=>{event.preventDefault();const opening=!menu.open;closeMenus();menu.open=opening;if(opening)positionMenu(menu);});
- menu.addEventListener('toggle',()=>{if(menu.open){closeMenus(menu);positionMenu(menu);}});
+ summary.addEventListener('click',event=>{event.preventDefault();const opening=!menu.open;closeMenus();menu.open=opening;if(opening)positionMenu(menu);else resetMenuSpace();});
+ menu.addEventListener('toggle',()=>{if(menu.open){closeMenus(menu);positionMenu(menu);}else resetMenuSpace();});
 });
 document.addEventListener('click',event=>{if(!event.target.closest('.course-menu'))closeMenus();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){const menu=menus.find(item=>item.open);if(menu){menu.open=false;menu.querySelector('summary').focus();}}});
 window.addEventListener('resize',()=>menus.filter(menu=>menu.open).forEach(positionMenu));
-window.addEventListener('scroll',()=>menus.filter(menu=>menu.open).forEach(positionMenu),{passive:true});
+
 })();
 </script><script src="course-links.js"></script></body></html>

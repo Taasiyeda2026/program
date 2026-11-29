@@ -162,6 +162,9 @@ function setLanguage(lang){
  if(!Object.hasOwn(copy,lang))lang='he';
  document.documentElement.lang=lang;
  document.documentElement.dir='rtl';
+ const posterLink=document.getElementById('poster-hub-link');
+ if(posterLink){const url=new URL(posterLink.href);url.searchParams.set('lang',lang);posterLink.href=url.href;}
+ try{const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(history.state,'',url)}catch(e){}
  document.querySelectorAll('[data-i]').forEach(el=>{const key=el.dataset.i;if(Object.hasOwn(copy[lang],key)){const value=copy[lang][key];if(el.classList.contains('tile-title')&&key.startsWith('biomimicri')){const parts=value.match(/^(.*?)\s*(\([^)]*\))$/);if(parts){const name=document.createElement('span'),grade=document.createElement('span');name.className='tile-name';grade.className='tile-grade';name.textContent=parts[1];grade.textContent=parts[2];el.replaceChildren(name,grade);}else el.textContent=value;}else el.textContent=value;}});
  document.title=copy[lang].title+' | '+copy[lang].brand;
  document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));

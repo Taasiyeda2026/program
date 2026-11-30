@@ -180,6 +180,7 @@ function shareBaseUrl(){
   const params=marketingParams();
   params.delete('s');
   params.delete('preview');
+  params.delete('print');
   const qs=params.toString();
   return location.origin+location.pathname+(qs?'?'+qs:'');
 }
@@ -901,6 +902,8 @@ window.SCIENCE_UI={printA4,navigate,parseRoute,el,button};
 async function boot(){
   shell();
   const params=marketingParams();
+  const wantPrint=params.get('print')==='1';
+  const wantPreview=params.get('preview')==='1';
   state.marketingToken=params.get('marketing')||document.body.dataset.marketing||null;
   if(state.marketingToken&&!params.get('marketing')){
     params.set('marketing',state.marketingToken);
@@ -911,6 +914,17 @@ async function boot(){
   await resolveShortShareIfNeeded();
   if(!state.error)await loadData();
   else render();
+  if(wantPreview&&!state.error){
+    const wrap=document.getElementById('sciMainWrap');
+    if(wrap){
+      wrap.prepend(el('div',{class:'sci-preview-banner',role:'status'},
+        'תצוגה מקדימה ציבורית · מוצגים פריטים מפורסמים בלבד. טיוטות זמינות רק במסך הניהול (scienceAdmin).'
+      ));
+    }
+  }
+  if(wantPrint&&!state.error){
+    try{await printA4()}catch(e){console.warn('auto-print failed',e)}
+  }
 }
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);

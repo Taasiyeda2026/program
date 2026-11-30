@@ -624,6 +624,38 @@ $$;
 revoke all on function public.science_tech_set_status(text, text) from public, anon;
 grant execute on function public.science_tech_set_status(text, text) to authenticated;
 
+create or replace function public.science_tech_delete_link(
+  p_item_id text,
+  p_linked_kind text,
+  p_linked_id text,
+  p_link_role text
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path to pg_catalog
+as $$
+begin
+  if not stem_catalog.is_admin() then
+    raise exception 'Forbidden' using errcode = '42501';
+  end if;
+  if p_item_id is null or p_linked_kind is null or p_linked_id is null or p_link_role is null then
+    raise exception 'Invalid link key';
+  end if;
+  delete from science_tech.item_links
+  where item_id = p_item_id
+    and linked_kind = p_linked_kind
+    and linked_id = p_linked_id
+    and link_role = p_link_role;
+  if not found then
+    raise exception 'Link not found';
+  end if;
+  return jsonb_build_object('deleted', true);
+end;
+$$;
+revoke all on function public.science_tech_delete_link(text, text, text, text) from public, anon;
+grant execute on function public.science_tech_delete_link(text, text, text, text) to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- 10. Extend short share + inquiries for catalog 'science'
 -- ---------------------------------------------------------------------------

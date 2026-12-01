@@ -24,7 +24,7 @@ Companion to `science-tech-schema.sql`. Source of truth for exclusions and sylla
 | course-53828 | ביומימיקרי חטיבה | **14 / 28** | Summer topics/desc + 4 green-AI meetings embedded in research/development sequence |
 | course-53819 | יישומי AI בשיתוף Google | **14 / 28** | Manual expanded syllabus (not summer 53819/9545) |
 | course-46091 / 3604 / premium | רוקחים / פורצות / יזמות פרימיום | **14 / 28** | Summer catalog-data.json (46091 14-variant; premium=`52279`) |
-| clubs | makers / young-hitech / science-fest | **30 × 60 דק׳** | young-hitech unit structure; science-fest syllabus detail still awaiting approval |
+| clubs | makers / young-hitech / science-fest | **30 × 60 דק׳** | young-hitech unit ranges `1–5`…`24–30` (counts 30); makers/fest continuous `1–30` from existing club framing — no invented per-meeting titles |
 
 ## Public syllabus rules
 

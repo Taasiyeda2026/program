@@ -511,9 +511,8 @@ function renderHome(){
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
   const hero=el('section',{class:'sci-hero','aria-labelledby':'sci-title'},
-    el('h1',{id:'sci-title'},'קטלוג מדע וטכנולוגיה'),
-    el('p',{class:'subtitle'},'עולמות של למידה, חקר, יצירה וחדשנות'),
-    el('p',{class:'audience'},'בתי ספר ורשויות מקומיות')
+    el('h1',{id:'sci-title'},'תעשיידע – מדע וטכנולוגיה'),
+    el('p',{class:'subtitle'},'מובילים דור אחד קדימה בסקרנות, בחדשנות וביזמות טכנולוגית')
   );
   const grid=el('div',{class:'sci-track-grid','aria-label':'מסלולים'});
   for(const track of state.tracks){

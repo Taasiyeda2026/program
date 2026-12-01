@@ -10,31 +10,31 @@ const AGE_BOTH='א׳–ו׳';
 
 const TRACK_META={
   courses:{
-    letter:'א',
+    number:1,
     short:'קורסים ותוכניות העשרה',
     blurb:'חוויית למידה מתמשכת בתחומי המדע והטכנולוגיה ליסודי ולחטיבה.',
     image:'/stem/assets/images/track-courses.webp'
   },
   workshops:{
-    letter:'ב',
+    number:2,
     short:'סדנאות מייקרים STEM',
     blurb:'חוויית גילוי, התנסות ויצירת תוצר אישי בתחומי המדע והטכנולוגיה לכיתות א׳–ו׳.',
     image:'/stem/assets/images/track-makers.webp'
   },
   peak_days:{
-    letter:'ג',
+    number:3,
     short:'ימי שיא במדע וטכנולוגיה',
     blurb:'מגוון חוויות למידה המשלבות חקר, גילוי והתנסות בהתאמה לקהל היעד.',
     image:'/stem/assets/images/track-peak-days.webp'
   },
   industry:{
-    letter:'ד',
+    number:4,
     short:'חשיפה לעולם התעשייה',
     blurb:'היכרות עם תעשייה מתקדמת, טכנולוגיות חדשניות ועולמות התעסוקה של העתיד.',
     image:'/stem/assets/images/track-industry.webp'
   },
   camps:{
-    letter:'ה',
+    number:5,
     short:'קייטנות מדע וטכנולוגיה',
     blurb:'חוויות של חקר, גילוי ויצירה במהלך חופשות שנת הלימודים והקיץ בקייטנות טכנו-כיף ועל חלל.',
     image:'/stem/assets/images/track-camps.webp'
@@ -254,12 +254,20 @@ function trackImage(track){
   return TRACK_META.courses.image;
 }
 
+function cleanTrackShort(title){
+  const raw=String(title||'').trim();
+  if(!raw)return '';
+  return raw.replace(/^\s*מסלול\s*(?:[0-9]+|[א-ת])[׳']?\s*[–\-—:·]?\s*/u,'').trim()||raw;
+}
+
 function trackDisplay(track){
   const meta=TRACK_META[track.id]||{};
+  const number=meta.number||track.sort_order||'';
   return {
     ...track,
-    letter:meta.letter||'',
-    short:meta.short||track.title,
+    number,
+    label:'מסלול '+number,
+    short:cleanTrackShort(meta.short||track.title),
     blurb:meta.blurb||track.description||'',
     image:trackImage(track)
   };
@@ -445,7 +453,8 @@ function crumbs(parts){
   if(parts.track){
     nodes.push(el('span',{class:'sep'},'›'));
     const t=state.tracks.find(x=>x.id===parts.track);
-    const label=TRACK_META[parts.track]?.short||t?.title||parts.track;
+    const d=t?trackDisplay(t):null;
+    const label=d?d.label+' · '+d.short:(TRACK_META[parts.track]?.short||parts.track);
     nodes.push(el('a',{href:buildHash({track:parts.track}),onclick:e=>{e.preventDefault();navigate({track:parts.track})}},label));
   }
   if(parts.age){
@@ -483,7 +492,7 @@ function trackCardIcon(id){
     workshops:'M14 6 L18 2 L22 6 L18 10 L15 9 L6 21 L3 18 L12 9 L11 6 Z',
     peak_days:'M4 5 H20 V21 H4 Z M8 2 V8 M16 2 V8 M4 10 H20 M12 12 L13.3 14.5 L16 15 L14 17 L14.5 19 L12 17.8 L9.5 19 L10 17 L8 15 L10.7 14.5 Z',
     industry:'M3 21 V10 L10 14 V9 L17 13 V3 H21 V21 Z M7 17 H9 M12 17 H14 M17 17 H19',
-    camps:'M4 20 H20 M6 20 V11 L12 7 L18 11 V20 M9 20 V15 H15 V20 M12 7 V4'
+    camps:'M3 20 H21 M5 20 V12 L12 4 L19 12 V20 M9 20 V14 H15 V20 M12 4 V2 M8 10 H16'
   };
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');
@@ -520,8 +529,8 @@ function renderHome(){
       media,
       el('div',{class:'sci-track-body'},
         el('div',{class:'sci-track-heading'},
-          el('div',{class:'sci-track-title'},trackCardIcon(track.id),el('h2',{},d.short)),
-          el('span',{class:'sci-track-num'},'מסלול '+d.letter+'׳')
+          el('span',{class:'sci-track-num'},d.label),
+          el('div',{class:'sci-track-title'},trackCardIcon(track.id),el('h2',{},d.short))
         ),
         el('p',{},d.blurb),
         el('span',{class:'sci-track-cta','aria-hidden':'true'},'למידע נוסף',el('span',{class:'sci-track-chevron'},'‹'))
@@ -540,7 +549,11 @@ function renderTrack(trackId){
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
   const head=el('div',{class:'sci-section-title'},
-    el('div',{},el('h2',{},d.short),el('p',{},d.blurb))
+    el('div',{},
+      el('p',{class:'sci-section-kicker'},d.label),
+      el('h2',{},d.short),
+      el('p',{},d.blurb)
+    )
   );
 
   if(trackId==='courses'){
@@ -1151,12 +1164,12 @@ async function printA4(opts={}){
   const trackCards=el('div',{class:'print-tracks'},
     ...printTracks.map(t=>{
       const d=trackDisplay(t);
-      return el('div',{class:'print-track'},el('strong',{},'מסלול '+d.letter+' · '+d.short),el('span',{},d.blurb));
+      return el('div',{class:'print-track'},el('strong',{},d.label+' · '+d.short),el('span',{},d.blurb));
     })
   );
 
   const coursesBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול א׳ – '+TRACK_META.courses.short),
+    el('h3',{},'מסלול '+TRACK_META.courses.number+' – '+TRACK_META.courses.short),
     el('p',{class:'muted'},'9 קורסים:'),
     el('ul',{},...courses.map(n=>el('li',{},n))),
     el('p',{class:'muted',style:'margin-top:2mm'},'3 חוגי העשרה:'),
@@ -1175,25 +1188,25 @@ async function printA4(opts={}){
   }
 
   const workshopsBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול ב׳ – '+TRACK_META.workshops.short),
+    el('h3',{},'מסלול '+TRACK_META.workshops.number+' – '+TRACK_META.workshops.short),
     el('p',{},(wsList.length||40)+' סדנאות · משך 45 דקות · כיתות א׳–ו׳'),
     cats.length?el('p',{},'קטגוריות: '+cats.join(', ')):el('p',{class:'muted'},'קטגוריות לפי קטלוג הסדנאות')
   );
 
   const peakBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול ג׳ – '+TRACK_META.peak_days.short),
+    el('h3',{},'מסלול '+TRACK_META.peak_days.number+' – '+TRACK_META.peak_days.short),
     ...peakBits
   );
 
   const industryBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול ד׳ – '+TRACK_META.industry.short),
+    el('h3',{},'מסלול '+TRACK_META.industry.number+' – '+TRACK_META.industry.short),
     industry.length
       ?el('p',{},industry.map(i=>i.display_title+(i.display_subtitle?' – '+i.display_subtitle:'')).join(' · '))
       :el('p',{class:'muted'},'הרצאת תעשיין לשכבות הבוגרות – יוצג לאחר פרסום, ללא נושאים מומצאים.')
   );
 
   const campsBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול ה׳ – '+TRACK_META.camps.short),
+    el('h3',{},'מסלול '+TRACK_META.camps.number+' – '+TRACK_META.camps.short),
     camps.length
       ?el('p',{},camps.map(i=>i.display_title+(i.display_subtitle?' – '+i.display_subtitle:'')).join(' · '))
       :el('p',{},'טכנו-כיף · על חלל')

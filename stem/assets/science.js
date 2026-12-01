@@ -710,7 +710,8 @@ function syllabusHeading(entry,order){
   const title=String(entry.title||'').trim();
   const range=/[–—-]/.test(label)&&/\d/.test(label);
   let prefix='מפגש '+order;
-  if(range)prefix='מפגשים '+label;
+  if(label==='מודולרי')prefix='מפגש מודולרי';
+  else if(range)prefix='מפגשים '+label;
   else if(/^\d+$/.test(label))prefix='מפגש '+label;
   return title?prefix+': '+title:prefix;
 }
@@ -735,13 +736,10 @@ function buildPublicSyllabus(item){
 
 function renderSyllabusNode(syllabus){
   if(!syllabus.length)return null;
-  return el('details',{},
-    el('summary',{},'סילבוס המפגשים ('+syllabus.length+') – לחצו לפתיחה'),
-    el('div',{class:'sci-syllabus'},...syllabus.map(s=>el('article',{},
-      el('h4',{},syllabusHeading(s,s.meeting_order)),
-      s.description?el('p',{},s.description):null
-    )))
-  );
+  return el('div',{class:'sci-syllabus'},...syllabus.map(s=>el('article',{},
+    el('h4',{},syllabusHeading(s,s.meeting_order)),
+    s.description?el('p',{},s.description):null
+  )));
 }
 
 function renderCourseDetail(item,ctx){
@@ -783,7 +781,7 @@ function renderCourseDetail(item,ctx){
       block('כלים ומיומנויות',textOrList(tools||skills)),
       block('תוצרי סיום',textOrList(outcomes)),
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
-      syllabusNode?el('section',{class:'sci-block'},syllabusNode):null
+      block('סילבוס התוכנית',syllabusNode)
     )
   );
 }
@@ -821,7 +819,7 @@ function renderGenericDetail(item){
     el('div',{class:'sci-blocks'},
       block('תיאור',textOrList(meta.marketing_short||item.description)),
       block('תיאור התוכנית',textOrList(meta.description_full&&meta.description_full!==item.description?meta.description_full:null)),
-      syllabus.length?el('section',{class:'sci-block'},renderSyllabusNode(syllabus)):null,
+      block('סילבוס התוכנית',syllabus.length?renderSyllabusNode(syllabus):null),
       structureNode?block('מבנה התוכנית',structureNode):null,
       meta.escape_room_note?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
       notes.length?block('מידע חשוב',el('ul',{},...notes.map(n=>el('li',{},n)))):null,

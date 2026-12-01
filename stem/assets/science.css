@@ -222,7 +222,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   cursor:pointer;font-weight:800;font-size:14px;color:var(--blue);list-style:none;
 }
 .sci-block summary::-webkit-details-marker{display:none}
-.sci-syllabus{display:grid;gap:8px;margin-top:10px}
+.sci-syllabus{display:grid;gap:8px;margin-top:4px}
 .sci-syllabus article{
   padding:10px 11px;border-radius:10px;background:#fff;border:1px solid #e4eef3;
 }

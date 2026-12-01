@@ -13,27 +13,33 @@ const TRACK_META={
     letter:'א',
     short:'קורסים ותהליכי למידה מתמשכים',
     blurb:'קורסים וחוגי העשרה ליסודי ולחטיבה – תהליכי למידה מתמשכים ומאושרים.',
-    image:'/stem/assets/images/courses/bio1.webp'
+    image:'/stem/assets/images/track-courses.webp'
   },
   workshops:{
     letter:'ב',
     short:'סדנאות מייקרים',
     blurb:'ארבעים סדנאות STEM חווייתיות לכיתות א׳–ו׳, עם תוצרים אישיים.',
-    image:'/workshops/assets/catalog-stem-cover.webp'
+    image:'/stem/assets/images/track-makers.webp'
   },
   peak_days:{
     letter:'ג',
     short:'ימי שיא',
     blurb:'ימי שיא לפי שכבות גיל וחדר בריחה חינוכי בעולם הביומימיקרי.',
-    image:'/workshops/assets/space-hero-wide.webp'
+    image:'/stem/assets/images/track-peak-days.webp'
   },
   industry:{
     letter:'ד',
     short:'חיבור לעולם התעשייה',
     blurb:'מפגש עם עולם התעשייה לשכבות הגיל הבוגרות.',
-    image:'/stem/assets/images/courses/premium.webp'
+    image:'/stem/assets/images/track-industry.webp'
   }
 };
+
+const ORG_FOOTER_NAME='תעשיידע – תעשייה למען חינוך מתקדם ע"ר';
+
+function isDedicatedTrackImage(path){
+  return typeof path==='string'&&/\/stem\/assets\/images\/track-[a-z0-9_-]+\.(webp|jpg|jpeg|png)(?:\?|$)/i.test(path);
+}
 
 const FALLBACK_TRACKS=[
   {id:'courses',sort_order:1,title:TRACK_META.courses.short,subtitle:'קורסים וחוגי העשרה',description:TRACK_META.courses.blurb,image_path:TRACK_META.courses.image,status:'published'},
@@ -223,7 +229,17 @@ function workshopById(id){
 function courseImage(item){
   const metaImg=item?.meta?.image||item?.meta?.image_path;
   if(typeof metaImg==='string'&&metaImg)return metaImg;
-  return COURSE_IMAGES[item?.id]||TRACK_META.courses.image;
+  // Course/club cards keep their own assets — never fall back to home track covers.
+  return COURSE_IMAGES[item?.id]||'/stem/assets/images/courses/bio1.webp';
+}
+
+function trackImage(track){
+  const meta=TRACK_META[track?.id]||{};
+  const fromPath=typeof track?.image_path==='string'?track.image_path.trim():'';
+  // Priority: image_path (CMS / uploaded dedicated cover) → TRACK_META → fallback.
+  if(fromPath)return fromPath;
+  if(meta.image)return meta.image;
+  return TRACK_META.courses.image;
 }
 
 function trackDisplay(track){
@@ -233,7 +249,7 @@ function trackDisplay(track){
     letter:meta.letter||'',
     short:meta.short||track.title,
     blurb:meta.blurb||track.description||'',
-    image:track.image_path||meta.image||TRACK_META.courses.image
+    image:trackImage(track)
   };
 }
 
@@ -275,7 +291,14 @@ async function loadData(){
     state.tracks=FALLBACK_TRACKS.slice();
     state.items=[...FALLBACK_AGES,...FALLBACK_COURSES];
   }else{
-    state.tracks=tracks.sort(sortByOrder);
+    state.tracks=tracks.sort(sortByOrder).map(t=>{
+      const meta=TRACK_META[t.id];
+      if(!meta?.image)return t;
+      const path=typeof t.image_path==='string'?t.image_path.trim():'';
+      // Keep CMS image_path when it already points at a dedicated track asset; otherwise use TRACK_META.
+      if(isDedicatedTrackImage(path))return t;
+      return {...t,image_path:meta.image};
+    });
     state.items=items.length?items:[...FALLBACK_AGES,...FALLBACK_COURSES.filter(c=>!isExcluded(c))];
   }
   state.links=links;
@@ -361,7 +384,7 @@ function shell(){
   main=el('main',{class:'sci-main'},el('div',{class:'sci-wrap',id:'sciMainWrap'}));
   const footer=el('footer',{class:'sci-footer'},
     el('div',{class:'sci-wrap sci-footer-inner',id:'sciFooterInner'},
-      el('span',{},el('strong',{},'תעשיידע'),' – מובילים דור אחד קדימה'),
+      el('span',{class:'sci-footer-org'},ORG_FOOTER_NAME),
       el('span',{dir:'ltr'},'taasiyeda.work')
     )
   );
@@ -374,7 +397,7 @@ function shell(){
 function updateFooterMarketing(){
   const box=document.getElementById('sciFooterInner');
   if(!box)return;
-  const brand=el('span',{},el('strong',{},'תעשיידע'),' – מובילים דור אחד קדימה');
+  const brand=el('span',{class:'sci-footer-org'},ORG_FOOTER_NAME);
   const site=el('span',{dir:'ltr'},'taasiyeda.work');
   const p=state.marketing;
   if(p?.name){
@@ -385,6 +408,7 @@ function updateFooterMarketing(){
     );
     box.replaceChildren(brand,contact,site);
   }else{
+    // No empty contact region when a marketer was not selected for this catalog.
     box.replaceChildren(brand,site);
   }
 }
@@ -429,16 +453,6 @@ function navRow(parts){
   return el('div',{class:'sci-nav-row'},crumbs(parts),el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},back,home));
 }
 
-function marketingLine(){
-  const p=state.marketing;
-  if(!p?.name)return null;
-  const row=el('div',{class:'sci-marketing'});
-  row.append(el('span',{},'לפרטים נוספים: '+p.name));
-  if(p.phone)row.append(el('a',{href:'tel:'+String(p.phone).replace(/[^+0-9]/g,''),dir:'ltr'},p.phone));
-  if(p.email)row.append(el('a',{href:'mailto:'+p.email,dir:'ltr'},p.email));
-  return row;
-}
-
 function setHomeMode(on){
   if(root)root.classList.toggle('sci-is-home',!!on);
   document.body.classList.toggle('sci-is-home',!!on);
@@ -451,8 +465,7 @@ function renderHome(){
   const hero=el('section',{class:'sci-hero','aria-labelledby':'sci-title'},
     el('h1',{id:'sci-title'},'קטלוג מדע וטכנולוגיה'),
     el('p',{class:'subtitle'},'עולמות של למידה, חקר, יצירה וחדשנות'),
-    el('p',{class:'audience'},'בתי ספר ורשויות מקומיות'),
-    marketingLine()
+    el('p',{class:'audience'},'בתי ספר ורשויות מקומיות')
   );
   const grid=el('div',{class:'sci-track-grid','aria-label':'מסלולים'});
   for(const track of state.tracks){
@@ -1115,13 +1128,13 @@ async function printA4(opts={}){
       :el('p',{class:'muted'},'הרצאת תעשיין לשכבות הבוגרות – יוצג לאחר פרסום, ללא נושאים מומצאים.')
   );
 
-  let contact=el('div',{class:'print-contact'},'תעשיידע – מובילים דור אחד קדימה');
+  const footKids=[el('div',{},ORG_FOOTER_NAME)];
   if(state.marketing?.name){
     const p=state.marketing;
     const bits=['לפרטים: '+p.name];
     if(p.phone)bits.push(p.phone);
     if(p.email)bits.push(p.email);
-    contact=el('div',{class:'print-contact'},bits.join(' · '));
+    footKids.unshift(el('div',{class:'print-contact'},bits.join(' · ')));
   }
 
   const sheet=el('div',{class:'print-sheet'},
@@ -1139,10 +1152,7 @@ async function printA4(opts={}){
       el('div',{},coursesBlock,workshopsBlock),
       el('div',{},peakBlock,industryBlock)
     ),
-    el('footer',{class:'print-foot'},
-      contact,
-      el('div',{},'תעשיידע – מובילים דור אחד קדימה')
-    )
+    el('footer',{class:'print-foot'},...footKids)
   );
 
   printRoot.replaceChildren(sheet);

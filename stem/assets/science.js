@@ -11,26 +11,26 @@ const AGE_BOTH='א׳–ו׳';
 const TRACK_META={
   courses:{
     letter:'א',
-    short:'קורסים ותהליכי למידה מתמשכים',
-    blurb:'קורסים וחוגי העשרה ליסודי ולחטיבה – תהליכי למידה מתמשכים ומאושרים.',
+    short:'קורסים ותוכניות העשרה',
+    blurb:'חוויית למידה מתמשכת בתחומי המדע והטכנולוגיה ליסודי ולחטיבה.',
     image:'/stem/assets/images/track-courses.webp'
   },
   workshops:{
     letter:'ב',
-    short:'סדנאות מייקרים',
-    blurb:'ארבעים סדנאות STEM חווייתיות לכיתות א׳–ו׳, עם תוצרים אישיים.',
+    short:'סדנאות מייקרים STEM',
+    blurb:'חוויית גילוי, התנסות ויצירת תוצר אישי בתחומי המדע והטכנולוגיה לכיתות א׳–ו׳.',
     image:'/stem/assets/images/track-makers.webp'
   },
   peak_days:{
     letter:'ג',
-    short:'ימי שיא',
-    blurb:'ימי שיא לפי שכבות גיל וחדר בריחה חינוכי בעולם הביומימיקרי.',
+    short:'ימי שיא במדע וטכנולוגיה',
+    blurb:'מגוון חוויות למידה המשלבות חקר, גילוי והתנסות בהתאמה לקהל היעד.',
     image:'/stem/assets/images/track-peak-days.webp'
   },
   industry:{
     letter:'ד',
-    short:'חיבור לעולם התעשייה',
-    blurb:'מפגש עם עולם התעשייה לשכבות הגיל הבוגרות.',
+    short:'חשיפה לעולם התעשייה',
+    blurb:'היכרות עם תעשייה מתקדמת, טכנולוגיות חדשניות ועולמות התעסוקה של העתיד.',
     image:'/stem/assets/images/track-industry.webp'
   }
 };
@@ -1114,7 +1114,7 @@ async function printA4(opts={}){
   );
 
   const coursesBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול א׳ – קורסים וחוגים'),
+    el('h3',{},'מסלול א׳ – '+TRACK_META.courses.short),
     el('p',{class:'muted'},'9 קורסים:'),
     el('ul',{},...courses.map(n=>el('li',{},n))),
     el('p',{class:'muted',style:'margin-top:2mm'},'3 חוגי העשרה:'),
@@ -1133,18 +1133,18 @@ async function printA4(opts={}){
   }
 
   const workshopsBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול ב׳ – סדנאות מייקרים'),
+    el('h3',{},'מסלול ב׳ – '+TRACK_META.workshops.short),
     el('p',{},(wsList.length||40)+' סדנאות · משך 45 דקות · כיתות א׳–ו׳'),
     cats.length?el('p',{},'קטגוריות: '+cats.join(', ')):el('p',{class:'muted'},'קטגוריות לפי קטלוג הסדנאות')
   );
 
   const peakBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול ג׳ – ימי שיא'),
+    el('h3',{},'מסלול ג׳ – '+TRACK_META.peak_days.short),
     ...peakBits
   );
 
   const industryBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול ד׳ – חיבור לתעשייה'),
+    el('h3',{},'מסלול ד׳ – '+TRACK_META.industry.short),
     industry.length
       ?el('p',{},industry.map(i=>i.display_title+(i.display_subtitle?' – '+i.display_subtitle:'')).join(' · '))
       :el('p',{class:'muted'},'הרצאת תעשיין לשכבות הבוגרות – יוצג לאחר פרסום, ללא נושאים מומצאים.')

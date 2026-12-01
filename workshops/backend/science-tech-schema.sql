@@ -919,4 +919,12 @@ revoke all on function public.stem_catalog_create_routed_inquiry(uuid, text, tex
 grant execute on function public.stem_catalog_create_routed_inquiry(uuid, text, text, text, text, text, text, jsonb, text, uuid)
   to service_role;
 
+
+-- Publish approved catalog titles for peak days / escape / industry (names only; no invented compositions).
+update science_tech.items
+set status='published'
+where item_type in ('peak_day','escape_room','industry_lecture')
+  and status='draft';
+
+
 commit;

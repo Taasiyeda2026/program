@@ -2,8 +2,8 @@
 'use strict';
 
 const SITE='https://taasiyeda.work/stem/';
-const EXCLUDED_SOURCE_IDS=new Set(['57646','9545']);
-const EXCLUDED_TITLE_RE=/אסטרואיד|asteroid/i;
+const EXCLUDED_SOURCE_IDS=new Set(['57646','9545','53819']);
+const EXCLUDED_TITLE_RE=/אסטרואיד|asteroid|אופק יזמות פרימיום|סודות ויסודות הבינה|השמיים אינם הגבול/i;
 const AGE_A_C='א׳–ג׳';
 const AGE_D_F='ד׳–ו׳';
 const AGE_BOTH='א׳–ו׳';
@@ -47,8 +47,8 @@ const FALLBACK_COURSES=[
   {id:'course-57651',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'57651',display_title:'טכנולוגיות החלל',display_subtitle:'חדשנות טכנולוגית בהשראת החלל',description:'חשיבה טכנולוגית-יזמית דרך חקר החלל והעברה טכנולוגית.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:2,status:'published'},
   {id:'course-27342',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'27342',display_title:'משחקי קופסה',display_subtitle:'פיתוח ופיצוח משחקי לוח',description:'עיצוב, בנייה והצגה של משחק קופסה מקורי.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:3,status:'published'},
   {id:'course-67867',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'67867',display_title:'מנהיגות ירוקה',display_subtitle:'אחריות סביבתית ויזמות ירוקה',description:'מנהיגות סביבתית וחשיבה יזמית דרך מיזמים ירוקים.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:4,status:'published'},
-  {id:'course-53828',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'53828',display_title:'ביומימיקרי – חדשנות סביבתית וטכנולוגית',display_subtitle:'חדשנות סביבתית-טכנולוגית בהשראה מן הטבע',description:'חשיבה ביומימטית סביבתית-טכנולוגית לחטיבה.',age_label:'ז׳–י׳',meetings:12,hours:24,sort_order:1,status:'published'},
-  {id:'course-53819',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'53819',display_title:'יסודות ויישומי הבינה המלאכותית',display_subtitle:'יישומי AI בתעשייה',description:'הבנה מעמיקה של יישומי בינה מלאכותית וחשיבה ביקורתית.',age_label:'ז׳–י׳',meetings:12,hours:24,sort_order:2,status:'published'},
+  {id:'course-53828',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'53828',display_title:'ביומימיקרי – חדשנות סביבתית וטכנולוגית',display_subtitle:'חדשנות סביבתית-טכנולוגית בהשראה מן הטבע',description:'חקר הטבע, קיימות ובינה מלאכותית ירוקה.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:1,status:'published'},
+  {id:'course-53819',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'manual',source_id:null,display_title:'יישומי AI בשיתוף Google',display_subtitle:'פיתוח מוצרים דיגיטליים עם כלי Google',description:'אוריינות AI, Vibe Coding ופיתוח מוצר דיגיטלי פעיל.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:2,status:'published'},
   {id:'course-46091',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'46091',display_title:'רוקחים עולם',display_subtitle:'יזמות לעולם הפרמצבטיקה',description:'חשיפה לפרמצבטיקה וכימיה דרך פיתוח פתרון יזמי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:3,status:'published'},
   {id:'course-3604',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'3604',display_title:'פורצות דרך',display_subtitle:'תוכנית יזמות טכנולוגית מעצימה',description:'יזמות טכנולוגית והובלה נשית עם פיתוח מיזם מקורי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:4,status:'published'},
   {id:'course-premium',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'52279',display_title:'יזמות פרימיום',display_subtitle:'מיומנויות העתיד',description:'חוויה יזמית מלאה מרעיון ועד מיזם.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:5,status:'published'}
@@ -74,7 +74,7 @@ const COURSE_IMAGES={
   'course-27342':'/pictures/courses/poster.webp',
   'course-67867':'/pictures/courses/ai.webp',
   'course-53828':'/pictures/courses/biomimicri53828.webp',
-  'course-53819':'/pictures/courses/bina.webp',
+  'course-53819':'/pictures/courses/ai.webp',
   'course-46091':'/pictures/courses/pharma.webp',
   'course-3604':'/pictures/courses/portzot.webp',
   'course-premium':'/pictures/courses/premium.webp'
@@ -122,6 +122,11 @@ async function resolveImg(path,alt=''){
   }catch{}
   if(path.startsWith('/')||path.startsWith('http'))return path;
   return null;
+}
+
+function gradeChip(label){
+  const l=String(label||'');
+  return /^(כיתות|כיתה|חט|יסודי|בתי|חטיבות)/.test(l)?l:'כיתות '+l;
 }
 
 function isExcluded(item){
@@ -257,7 +262,14 @@ async function loadData(){
   catch(e){console.warn('science_tech_public unavailable',e.message)}
 
   const tracks=(data?.tracks||[]).filter(t=>t.status==='published');
-  const items=(data?.items||[]).filter(i=>i.status==='published'&&!isExcluded(i));
+  const items=(data?.items||[]).filter(i=>i.status==='published'&&!isExcluded(i)).map(i=>{
+    // Strip internal editorial notes that mention the excluded source title (אופק ...).
+    if(typeof i.description==='string'&&/אופק/.test(i.description)&&/(אופק יזמות|«אופק»|ללא הצגת כותרת)/.test(i.description)){
+      const cleaned=i.description.split(/(?<=\.)\s+/).filter(sent=>!/אופק/.test(sent)).join(' ').replace(/\s*,?\s*ללא הצגת כותרת[^.]*\.?/,'').trim();
+      return {...i,description:cleaned};
+    }
+    return i;
+  });
   const links=data?.links||[];
   let workshops=data?.workshops_snapshot||[];
 
@@ -337,7 +349,7 @@ function shell(){
   const header=el('header',{class:'sci-header'},el('div',{class:'sci-wrap sci-header-inner'},brand,actions));
   main=el('main',{class:'sci-main'},el('div',{class:'sci-wrap',id:'sciMainWrap'}));
   const footer=el('footer',{class:'sci-footer'},
-    el('div',{class:'sci-wrap sci-footer-inner'},
+    el('div',{class:'sci-wrap sci-footer-inner',id:'sciFooterInner'},
       el('span',{},el('strong',{},'תעשיידע'),' – מובילים דור אחד קדימה'),
       el('span',{dir:'ltr'},'taasiyeda.work')
     )
@@ -348,11 +360,30 @@ function shell(){
   root.append(header,main,footer,printRoot,dialog);
 }
 
+function updateFooterMarketing(){
+  const box=document.getElementById('sciFooterInner');
+  if(!box)return;
+  const brand=el('span',{},el('strong',{},'תעשיידע'),' – מובילים דור אחד קדימה');
+  const site=el('span',{dir:'ltr'},'taasiyeda.work');
+  const p=state.marketing;
+  if(p?.name){
+    const contact=el('span',{class:'sci-footer-marketing'},
+      el('strong',{},p.name),
+      p.phone?el('a',{href:'tel:'+String(p.phone).replace(/[^+0-9]/g,''),dir:'ltr'},p.phone):null,
+      p.email?el('a',{href:'mailto:'+p.email,dir:'ltr'},p.email):null
+    );
+    box.replaceChildren(brand,contact,site);
+  }else{
+    box.replaceChildren(brand,site);
+  }
+}
+
 function headerActions(extra=[]){
   const box=document.getElementById('sciHeaderActions');
   if(!box)return;
   const printBtn=button('הדפסת קטלוג A4',()=>SCIENCE_UI.printA4(),'sci-btn sci-btn-primary');
   box.replaceChildren(...extra,printBtn);
+  updateFooterMarketing();
 }
 
 function crumbs(parts){
@@ -415,6 +446,7 @@ function renderHome(){
     const card=el('a',{
       class:'sci-track-card',
       href:buildHash({track:track.id}),
+      dataset:{track:track.id},
       onclick:e=>{e.preventDefault();navigate({track:track.id})}
     },
       media,
@@ -453,7 +485,7 @@ function renderTrack(trackId){
         el('p',{},age.description||'')
       ));
     }
-    wrap.replaceChildren(navRow({track:trackId}),head,grid.length?grid:el('p',{class:'sci-empty'},'אין שכבות גיל להצגה.'));
+    wrap.replaceChildren(navRow({track:trackId}),head,ages.length?grid:el('p',{class:'sci-empty'},'אין שכבות גיל להצגה.'));
     return;
   }
 
@@ -519,7 +551,7 @@ function itemCard(item,ctx){
   const img=item.item_type==='course'?courseImage(item):(TRACK_META[item.track_id]?.image||TRACK_META.courses.image);
   setImg(media,img,item.display_title||'');
   const meta=[];
-  if(item.age_label)meta.push(el('span',{class:'sci-chip'},'כיתות '+item.age_label));
+  if(item.age_label)meta.push(el('span',{class:'sci-chip'},gradeChip(item.age_label)));
   if(item.meetings)meta.push(el('span',{class:'sci-chip green'},item.meetings+' מפגשים'));
   if(item.hours)meta.push(el('span',{},item.hours+' שעות'));
   return el('a',{
@@ -538,10 +570,11 @@ function itemCard(item,ctx){
 }
 
 function workshopCard(w,ageKey){
-  const media=el('div',{class:'sci-item-media'});
-  (async()=>{
+  const media=w.cover?el('div',{class:'sci-item-media'}):null;
+  if(media)(async()=>{
     const src=await resolveImg(w.cover);
     if(src)setImg(media,src,w.title||'');
+    else media.remove();
   })();
   return el('a',{
     class:'sci-item-card',
@@ -584,6 +617,9 @@ function renderAge(trackId,ageId){
   const age=itemById(ageId);
   if(!age){navigate({track:trackId},{replace:true});return}
   const kids=state.items.filter(i=>i.parent_id===ageId&&!isExcluded(i)&&i.item_type!=='club').sort(sortByOrder);
+  const clubs=trackId==='courses'&&ageId==='age-courses-primary'
+    ?state.items.filter(i=>i.item_type==='club'&&i.track_id==='courses'&&!isExcluded(i)).sort(sortByOrder)
+    :[];
   const head=el('div',{class:'sci-section-title'},
     el('div',{},el('h2',{},age.display_title),el('p',{},age.description||age.display_subtitle||''))
   );
@@ -604,11 +640,21 @@ function renderAge(trackId,ageId){
       grid.append(itemCard(item,{track:trackId,age:ageId}));
     }
   }
-  wrap.replaceChildren(
-    navRow({track:trackId,age:ageId}),
-    head,
-    kids.length?grid:el('p',{class:'sci-empty'},trackId==='peak_days'?'אין ימי שיא מפורסמים לשכבה זו כרגע.':'אין פעילויות מפורסמות לשכבה זו כרגע.')
-  );
+  const nodes=[navRow({track:trackId,age:ageId}),head];
+  if(kids.length)nodes.push(grid);
+  else nodes.push(el('p',{class:'sci-empty'},trackId==='peak_days'?'אין ימי שיא מפורסמים לשכבה זו כרגע.':'אין פעילויות מפורסמות לשכבה זו כרגע.'));
+  if(clubs.length){
+    nodes.push(el('div',{class:'sci-section-title',style:'margin-top:28px'},
+      el('div',{},
+        el('h2',{},'חוגי העשרה שנתיים'),
+        el('p',{},'שכבות ד׳–ו׳ · 30 מפגשים בני 60 דקות · קטגוריה נפרדת מהקורסים')
+      )
+    ));
+    const clubGrid=el('div',{class:'sci-item-grid'});
+    for(const club of clubs)clubGrid.append(itemCard(club,{track:trackId,age:ageId}));
+    nodes.push(clubGrid);
+  }
+  wrap.replaceChildren(...nodes);
 }
 
 function textOrList(value){
@@ -624,16 +670,21 @@ function block(title,content){
 
 function renderCourseDetail(item,ctx){
   const program=item.program||{};
+  const meta=item.meta||{};
   const media=el('div',{class:'sci-detail-media'});
   setImg(media,courseImage(item),item.display_title);
+  const grades=meta.grades||program.target_grades||item.age_label||'';
   const facts=el('div',{class:'sci-meta'},
-    el('span',{class:'sci-chip'},'כיתות '+(program.target_grades||item.age_label||'')),
+    grades?el('span',{class:'sci-chip'},'כיתות '+grades):null,
     item.meetings?el('span',{class:'sci-chip green'},item.meetings+' מפגשים'):null,
-    item.hours?el('span',{},item.hours+' שעות'):null
+    item.hours?el('span',{class:'sci-chip'},item.hours+' שעות'):null,
+    item.meeting_minutes?el('span',{},item.meeting_minutes+' דק׳ למפגש'):null
   );
-  const syllabus=Array.isArray(program.syllabus)?program.syllabus:[];
+  const syllabus=Array.isArray(meta.expanded_syllabus)&&meta.expanded_syllabus.length
+    ?meta.expanded_syllabus
+    :(Array.isArray(program.syllabus)?program.syllabus:[]);
   const syllabusNode=syllabus.length?el('details',{},
-    el('summary',{},'סילבוס המפגשים ('+syllabus.length+')'),
+    el('summary',{},'סילבוס המפגשים ('+syllabus.length+') – לחצו לפתיחה'),
     el('div',{class:'sci-syllabus'},...syllabus.map(s=>el('article',{},
       el('h4',{},(s.meeting_label||('מפגש '+(s.meeting_order||'')))+(s.title?': '+s.title:'')),
       s.description?el('p',{},s.description):null
@@ -642,7 +693,7 @@ function renderCourseDetail(item,ctx){
 
   const supplements=linksFor(item.id);
   const suppNode=supplements.length?el('div',{},
-    el('h3',{style:'font-size:14px;font-weight:800;margin:0 0 6px;color:#0f5f78'},'סדנאות השלמה מאושרות'),
+    el('h3',{style:'font-size:14px;font-weight:800;margin:0 0 6px;color:#0f5f78'},'סדנאות ופעילויות השלמה'),
     el('div',{class:'sci-supplements'},...supplements.map(link=>{
       const w=workshopById(link.linked_id);
       return el('div',{class:'sci-supplement'},
@@ -652,20 +703,30 @@ function renderCourseDetail(item,ctx){
     }))
   ):null;
 
+  const short=meta.marketing_short||program.short_description||item.description;
+  const fullText=meta.description_full
+    ||([program.opening_line,program.program_flow].filter(Boolean).join('\n\n')||null);
+  const goals=meta.goal||program.goals||program.core_idea;
+  const flow=program.program_flow&&!meta.description_full?program.program_flow:null;
+  const skills=program.student_develops;
+  const outcomes=meta.outcomes||program.final_outcome||program.participants_receive;
+  const tools=meta.tools;
+
   return el('article',{class:'sci-detail'},
     el('div',{class:'sci-detail-top'},
-      el('h2',{},program.display_title||item.display_title),
+      el('h2',{},item.display_title),
       item.display_subtitle?el('p',{class:'lead'},item.display_subtitle):null,
       facts
     ),
     media,
     el('div',{class:'sci-blocks'},
-      block('תיאור קצר',textOrList(program.short_description||item.description)),
-      block('הרעיון המרכזי',textOrList(program.core_idea)),
-      block('מטרות',textOrList(program.goals)),
-      block('מהלך התוכנית',textOrList(program.program_flow)),
-      block('מה מפתחים התלמידים',textOrList(program.student_develops)),
-      block('תוצר מסכם',textOrList(program.final_outcome)),
+      block('תקציר',textOrList(short)),
+      block('תיאור התוכנית',textOrList(fullText&&fullText!==short?fullText:null)),
+      block('מטרת־על',textOrList(goals)),
+      block('תהליך הלמידה',textOrList(flow)),
+      block('כלים ומיומנויות',textOrList(tools||skills)),
+      block('תוצרי סיום',textOrList(outcomes)),
+      meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
       syllabusNode?el('section',{class:'sci-block'},syllabusNode):null,
       suppNode?el('section',{class:'sci-block'},suppNode):null
     )
@@ -676,18 +737,33 @@ function renderGenericDetail(item){
   const meta=item.meta||{};
   const notes=[];
   if(meta.requires_prep)notes.push('נדרשת פעילות הכנה ורכישת ידע מקדים לפני הפעילות.');
-  if(meta.note&&item.status==='published')notes.push(meta.note);
+  if(meta.note&&item.status==='published'&&!notes.includes(meta.note))notes.push(meta.note);
+  const structure=Array.isArray(meta.structure)?meta.structure:[];
+  const facts=el('div',{class:'sci-meta'},
+    item.age_label?el('span',{class:'sci-chip'},gradeChip(item.age_label)):null,
+    item.meetings?el('span',{class:'sci-chip green'},item.meetings+' מפגשים'):null,
+    item.meeting_minutes?el('span',{class:'sci-chip'},item.meeting_minutes+' דק׳'):null,
+    item.hours?el('span',{},item.hours+' שעות'):null
+  );
   return el('article',{class:'sci-detail'},
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),
       item.display_subtitle?el('p',{class:'lead'},item.display_subtitle):null,
-      item.age_label?el('div',{class:'sci-meta'},el('span',{class:'sci-chip'},'כיתות '+item.age_label)):null
+      facts.childNodes.length?facts:null
     ),
     el('div',{class:'sci-blocks'},
-      block('תיאור',textOrList(item.description)),
+      block('תיאור',textOrList(meta.marketing_short||item.description)),
+      block('תיאור מורחב',textOrList(meta.description_full&&meta.description_full!==item.description?meta.description_full:null)),
+      structure.length?block('מבנה הפעילות',el('ul',{},...structure.map(s=>{
+        if(typeof s==='string')return el('li',{},s);
+        const label=[s.unit||s.title,s.meetings?`(${s.meetings} מפגשים)`:null].filter(Boolean).join(' ');
+        return el('li',{},label+(s.note?` – ${s.note}`:''));
+      }))):null,
+      meta.escape_room_note?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
       notes.length?block('מידע חשוב',el('ul',{},...notes.map(n=>el('li',{},n)))):null,
       item.item_type==='peak_day'&&!item.description?block('הרכב היום',el('p',{},'פרטי ההרכב יוצגו לאחר אישור. אין תוכן מומצא.')):null,
-      item.item_type==='industry_lecture'?block('הערה',el('p',{},'נושאים ומרצים ייקבעו בתיאום. אין רשימת נושאים מומצאת בקטלוג זה.')):null
+      item.item_type==='industry_lecture'?block('הערה',el('p',{},'נושאים ומרצים ייקבעו בתיאום. אין רשימת נושאים מומצאת בקטלוג זה.')):null,
+      (meta.completion_needed||meta.awaiting_syllabus)?block('סטטוס תוכן',el('p',{},'חלק מהפרטים ממתינים להשלמה בממשק הניהול ואינם מוצגים כמידע מאושר.')):null
     )
   );
 }
@@ -802,7 +878,8 @@ function courseNamesForPrint(){
 }
 
 function clubNamesForPrint(){
-  // Public catalog hides draft clubs in UI; PDF still lists product names.
+  const fromApi=itemsOf('courses','club').map(c=>c.display_title);
+  if(fromApi.length)return fromApi;
   return FALLBACK_CLUB_NAMES.slice();
 }
 

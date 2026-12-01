@@ -692,7 +692,11 @@ function renderAge(trackId,ageId){
 
 function textOrList(value){
   if(Array.isArray(value))return el('ul',{},...value.map(v=>el('li',{},v)));
-  if(typeof value==='string'&&value.trim())return el('p',{},value);
+  if(typeof value==='string'&&value.trim()){
+    const parts=value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length>1)return el('div',{class:'sci-prose'},...parts.map(p=>el('p',{},p)));
+    return el('p',{},parts[0]||value.trim());
+  }
   return null;
 }
 

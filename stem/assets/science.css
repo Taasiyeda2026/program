@@ -218,6 +218,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 }
 .sci-block h3{font-size:14px;font-weight:800;margin-bottom:6px;color:#0f5f78}
 .sci-block p,.sci-block li{font-size:14px;color:var(--ink);line-height:1.65}
+.sci-block .sci-prose{display:grid;gap:10px}
+.sci-block .sci-prose p{margin:0}
 .sci-block ul{margin:0;padding-inline-start:1.2em}
 .sci-block details{margin-top:4px}
 .sci-block summary{

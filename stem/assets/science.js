@@ -213,9 +213,6 @@ function itemsOf(trackId,type){
 
 function itemById(id){return state.items.find(i=>i.id===id)}
 
-function linksFor(itemId){
-  return (state.links||[]).filter(l=>l.item_id===itemId).sort((a,b)=>(a.sort_order??0)-(b.sort_order??0));
-}
 
 function workshopById(id){
   return state.workshops.find(w=>w.id===id)||state.stemWorkshops.find(w=>w.id===id);
@@ -704,6 +701,49 @@ function block(title,content){
   return el('section',{class:'sci-block'},el('h3',{},title),content);
 }
 
+function syllabusEntryMeaningful(s){
+  return !!(String(s?.title||'').trim()||String(s?.description||'').trim());
+}
+
+function syllabusHeading(entry,order){
+  const label=String(entry.meeting_label||'').trim();
+  const title=String(entry.title||'').trim();
+  const range=/[–—-]/.test(label)&&/\d/.test(label);
+  let prefix='מפגש '+order;
+  if(range)prefix='מפגשים '+label;
+  else if(/^\d+$/.test(label))prefix='מפגש '+label;
+  return title?prefix+': '+title:prefix;
+}
+
+/** One continuous public syllabus: prefer facade expanded list, else source rows. No core/supplement labels. */
+function buildPublicSyllabus(item){
+  const meta=item.meta||{};
+  const program=item.program||{};
+  const source=Array.isArray(meta.expanded_syllabus)&&meta.expanded_syllabus.length
+    ?meta.expanded_syllabus
+    :(Array.isArray(program.syllabus)?program.syllabus:[]);
+  return source
+    .filter(syllabusEntryMeaningful)
+    .sort((a,b)=>(Number(a.meeting_order)||0)-(Number(b.meeting_order)||0))
+    .map((s,idx)=>({
+      meeting_order:idx+1,
+      meeting_label:String(s.meeting_label||'').trim(),
+      title:String(s.title||'').trim(),
+      description:String(s.description||'').trim()
+    }));
+}
+
+function renderSyllabusNode(syllabus){
+  if(!syllabus.length)return null;
+  return el('details',{},
+    el('summary',{},'סילבוס המפגשים ('+syllabus.length+') – לחצו לפתיחה'),
+    el('div',{class:'sci-syllabus'},...syllabus.map(s=>el('article',{},
+      el('h4',{},syllabusHeading(s,s.meeting_order)),
+      s.description?el('p',{},s.description):null
+    )))
+  );
+}
+
 function renderCourseDetail(item,ctx){
   const program=item.program||{};
   const meta=item.meta||{};
@@ -716,28 +756,8 @@ function renderCourseDetail(item,ctx){
     item.hours?el('span',{class:'sci-chip'},item.hours+' שעות'):null,
     item.meeting_minutes?el('span',{},item.meeting_minutes+' דק׳ למפגש'):null
   );
-  const syllabus=Array.isArray(meta.expanded_syllabus)&&meta.expanded_syllabus.length
-    ?meta.expanded_syllabus
-    :(Array.isArray(program.syllabus)?program.syllabus:[]);
-  const syllabusNode=syllabus.length?el('details',{},
-    el('summary',{},'סילבוס המפגשים ('+syllabus.length+') – לחצו לפתיחה'),
-    el('div',{class:'sci-syllabus'},...syllabus.map(s=>el('article',{},
-      el('h4',{},(s.meeting_label||('מפגש '+(s.meeting_order||'')))+(s.title?': '+s.title:'')),
-      s.description?el('p',{},s.description):null
-    )))
-  ):null;
-
-  const supplements=linksFor(item.id);
-  const suppNode=supplements.length?el('div',{},
-    el('h3',{style:'font-size:14px;font-weight:800;margin:0 0 6px;color:#0f5f78'},'סדנאות ופעילויות השלמה'),
-    el('div',{class:'sci-supplements'},...supplements.map(link=>{
-      const w=workshopById(link.linked_id);
-      return el('div',{class:'sci-supplement'},
-        el('strong',{},w?.title||link.linked_id),
-        link.sequence_note?el('span',{},link.sequence_note):null
-      );
-    }))
-  ):null;
+  const syllabus=buildPublicSyllabus(item);
+  const syllabusNode=renderSyllabusNode(syllabus);
 
   const short=meta.marketing_short||program.short_description||item.description;
   const fullText=meta.description_full
@@ -763,8 +783,7 @@ function renderCourseDetail(item,ctx){
       block('כלים ומיומנויות',textOrList(tools||skills)),
       block('תוצרי סיום',textOrList(outcomes)),
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
-      syllabusNode?el('section',{class:'sci-block'},syllabusNode):null,
-      suppNode?el('section',{class:'sci-block'},suppNode):null
+      syllabusNode?el('section',{class:'sci-block'},syllabusNode):null
     )
   );
 }
@@ -773,14 +792,26 @@ function renderGenericDetail(item){
   const meta=item.meta||{};
   const notes=[];
   if(meta.requires_prep)notes.push('נדרשת פעילות הכנה ורכישת ידע מקדים לפני הפעילות.');
-  if(meta.note&&item.status==='published'&&!notes.includes(meta.note))notes.push(meta.note);
+  if(meta.note&&item.status==='published'&&!notes.includes(meta.note)&&!/טיוטה|ממתין/.test(meta.note))notes.push(meta.note);
   const structure=Array.isArray(meta.structure)?meta.structure:[];
+  const syllabus=buildPublicSyllabus(item);
   const facts=el('div',{class:'sci-meta'},
     item.age_label?el('span',{class:'sci-chip'},gradeChip(item.age_label)):null,
     item.meetings?el('span',{class:'sci-chip green'},item.meetings+' מפגשים'):null,
     item.meeting_minutes?el('span',{class:'sci-chip'},item.meeting_minutes+' דק׳'):null,
     item.hours?el('span',{},item.hours+' שעות'):null
   );
+  const structureNode=structure.length?el('div',{class:'sci-syllabus'},...structure.map((s,idx)=>{
+    if(typeof s==='string'){
+      return el('article',{},el('h4',{},'שלב '+(idx+1)+': '+s));
+    }
+    const title=s.unit||s.title||('שלב '+(idx+1));
+    const meetings=s.meetings?s.meetings+' מפגשים':null;
+    return el('article',{},
+      el('h4',{},'שלב '+(idx+1)+': '+title+(meetings?' · '+meetings:'')),
+      s.note?el('p',{},s.note):null
+    );
+  })):null;
   return el('article',{class:'sci-detail'},
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),
@@ -789,17 +820,14 @@ function renderGenericDetail(item){
     ),
     el('div',{class:'sci-blocks'},
       block('תיאור',textOrList(meta.marketing_short||item.description)),
-      block('תיאור מורחב',textOrList(meta.description_full&&meta.description_full!==item.description?meta.description_full:null)),
-      structure.length?block('מבנה הפעילות',el('ul',{},...structure.map(s=>{
-        if(typeof s==='string')return el('li',{},s);
-        const label=[s.unit||s.title,s.meetings?`(${s.meetings} מפגשים)`:null].filter(Boolean).join(' ');
-        return el('li',{},label+(s.note?` – ${s.note}`:''));
-      }))):null,
+      block('תיאור התוכנית',textOrList(meta.description_full&&meta.description_full!==item.description?meta.description_full:null)),
+      syllabus.length?el('section',{class:'sci-block'},renderSyllabusNode(syllabus)):null,
+      structureNode?block('מבנה התוכנית',structureNode):null,
       meta.escape_room_note?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
       notes.length?block('מידע חשוב',el('ul',{},...notes.map(n=>el('li',{},n)))):null,
       item.item_type==='peak_day'&&!item.description?block('הרכב היום',el('p',{},'פרטי ההרכב יוצגו לאחר אישור. אין תוכן מומצא.')):null,
       item.item_type==='industry_lecture'?block('הערה',el('p',{},'נושאים ומרצים ייקבעו בתיאום. אין רשימת נושאים מומצאת בקטלוג זה.')):null,
-      (meta.completion_needed||meta.awaiting_syllabus)?block('סטטוס תוכן',el('p',{},'חלק מהפרטים ממתינים להשלמה בממשק הניהול ואינם מוצגים כמידע מאושר.')):null
+      (meta.completion_needed||meta.awaiting_syllabus)?block('סטטוס תוכן',el('p',{},'פרטי הסילבוס ממתינים לאישור בממשק הניהול ואינם מוצגים כמידע מאושר.')):null
     )
   );
 }

@@ -17,14 +17,20 @@ Companion to `science-tech-schema.sql`. Source of truth for exclusions and sylla
 
 | Item | Display title | Meetings / hours | Notes |
 | --- | ---: | ---: | --- |
-| course-6089 | ביומימיקרי – המצאות בהשראת הטבע | **12 / 24** | Core syllabus may list fewer rows; supplements fill the expanded frame |
-| course-57651 | טכנולוגיות החלל | **12 / 24** | + supplement workshop meetings |
-| course-27342 | משחקי קופסה | **12 / 24** | Source syllabus shorter – complete via admin |
-| course-67867 | מנהיגות ירוקה | **12 / 24** | Source syllabus shorter – complete via admin |
-| course-53828 | ביומימיקרי חטיבה | **14 / 28** | `meta.expanded_syllabus` with green-AI meetings |
-| course-53819 | יישומי AI בשיתוף Google | **14 / 28** | Manual expanded syllabus |
-| course-46091 / 3604 / premium | רוקחים / פורצות / יזמות פרימיום | **14 / 28** | premium → `52279` |
-| clubs | makers / young-hitech / science-fest | **30 × 60 דק׳** | science-fest syllabus detail still awaiting approval |
+| course-6089 | ביומימיקרי – המצאות בהשראת הטבע | **12 / 24** | Public `meta.expanded_syllabus` merges practical mechanism activities in-sequence; `item_links` remain admin-only |
+| course-57651 | טכנולוגיות החלל | **12 / 24** | Public expanded syllabus places exploration + communication activities in-sequence; links admin-only |
+| course-27342 | משחקי קופסה | **12 / 24** | Source syllabus rows (some multi-meeting labels); no invented fill |
+| course-67867 | מנהיגות ירוקה | **12 / 24** | Source syllabus shorter – complete via admin; no invented meetings |
+| course-53828 | ביומימיקרי חטיבה | **14 / 28** | Single public `expanded_syllabus` (green-AI already embedded); no public core/supplement labels |
+| course-53819 | יישומי AI בשיתוף Google | **14 / 28** | Single manual expanded syllabus |
+| course-46091 / 3604 / premium | רוקחים / פורצות / יזמות פרימיום | **14 / 28** | premium → `52279`; empty source rows filtered publicly |
+| clubs | makers / young-hitech / science-fest | **30 × 60 דק׳** | young-hitech unit structure; science-fest syllabus detail still awaiting approval |
+
+## Public syllabus rules
+
+- Catalog UI shows **one continuous syllabus** per program (no «ליבה / השלמה / מקורי / מורחב»).
+- `science_tech_public()` omits `links`, `core_meetings`, and `supplement_meetings`; admin keeps them via `science_tech_admin_data`.
+- Closing / presentation meetings stay last; do not invent missing pedagogic titles.
 
 ## Images
 

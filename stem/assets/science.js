@@ -13,7 +13,7 @@ const TRACK_META={
     letter:'א',
     short:'קורסים ותהליכי למידה מתמשכים',
     blurb:'קורסים וחוגי העשרה ליסודי ולחטיבה – תהליכי למידה מתמשכים ומאושרים.',
-    image:'/pictures/courses/bio1.webp'
+    image:'/stem/assets/images/courses/bio1.webp'
   },
   workshops:{
     letter:'ב',
@@ -31,7 +31,7 @@ const TRACK_META={
     letter:'ד',
     short:'חיבור לעולם התעשייה',
     blurb:'מפגש עם עולם התעשייה לשכבות הגיל הבוגרות.',
-    image:'/pictures/courses/premium.webp'
+    image:'/stem/assets/images/courses/premium.webp'
   }
 };
 
@@ -68,19 +68,20 @@ const FALLBACK_AGES=[
   {id:'age-peak-middle',track_id:'peak_days',item_type:'age_section',display_title:'חטיבות הביניים ולכיתה י׳',display_subtitle:'חט״ב',description:'ימי שיא לשכבות החטיבה.',age_label:'חט״ב',sort_order:3,status:'published'}
 ];
 
+/* Marketing catalog images only — never reuse /pictures/courses (hub + dashboard). */
 const COURSE_IMAGES={
-  'course-6089':'/pictures/courses/bio1.webp',
-  'course-57651':'/pictures/courses/space.webp',
-  'course-27342':'/pictures/courses/game.webp',
-  'course-67867':'/pictures/courses/green.webp',
-  'course-53828':'/pictures/courses/bio2.webp',
-  'course-53819':'/pictures/courses/ai.webp',
-  'course-46091':'/pictures/courses/chem.webp',
-  'course-3604':'/pictures/courses/portzot.webp',
-  'course-premium':'/pictures/courses/premium.webp',
-  'club-makers':'/pictures/courses/makers.webp',
-  'club-young-hitech':'/pictures/courses/hitech.webp',
-  'club-science-fest':'/pictures/courses/science.webp'
+  'course-6089':'/stem/assets/images/courses/bio1.webp',
+  'course-57651':'/stem/assets/images/courses/space.webp',
+  'course-27342':'/stem/assets/images/courses/game.webp',
+  'course-67867':'/stem/assets/images/courses/green.webp',
+  'course-53828':'/stem/assets/images/courses/bio2.webp',
+  'course-53819':'/stem/assets/images/courses/ai.webp',
+  'course-46091':'/stem/assets/images/courses/chem.webp',
+  'course-3604':'/stem/assets/images/courses/portzot.webp',
+  'course-premium':'/stem/assets/images/courses/premium.webp',
+  'club-makers':'/stem/assets/images/courses/makers.webp',
+  'club-young-hitech':'/stem/assets/images/courses/hitech.webp',
+  'club-science-fest':'/stem/assets/images/courses/science.webp'
 };
 
 const WORKSHOP_AGE_KEYS={

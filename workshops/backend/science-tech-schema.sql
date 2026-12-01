@@ -54,7 +54,7 @@ create table if not exists science_tech.items (
 alter table science_tech.items drop constraint if exists items_item_type_check;
 alter table science_tech.items
   add constraint items_item_type_check
-  check (item_type in ('course', 'club', 'peak_day', 'escape_room', 'industry_lecture', 'age_section'));
+  check (item_type in ('course', 'club', 'peak_day', 'escape_room', 'industry_lecture', 'age_section', 'camp'));
 
 alter table science_tech.items drop constraint if exists items_source_kind_check;
 alter table science_tech.items
@@ -140,6 +140,13 @@ values
     'הרצאת תעשיין',
     'חיבור לשכבות הגיל הבוגרות לעולם התעשייה באמצעות הרצאת תעשיין.',
     null, 'published'
+  ),
+  (
+    'camps', 5,
+    'מסלול ה׳ – קייטנות מדע וטכנולוגיה',
+    'טכנו-כיף ועל חלל',
+    'חוויות של חקר, גילוי ויצירה במהלך חופשות שנת הלימודים והקיץ בקייטנות טכנו-כיף ועל חלל.',
+    '/stem/assets/images/track-camps.webp', 'published'
   )
 on conflict (id) do nothing;
 
@@ -363,6 +370,27 @@ insert into science_tech.items (
      'no_invented_topics', true,
      'note', 'אין רשימת נושאים, שמות תעשיינים או התחייבויות שטרם הוגדרו.'
    ))
+on conflict (id) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- 7b. Seed camps track items (מסלול ה׳)
+-- ---------------------------------------------------------------------------
+insert into science_tech.items (
+  id, track_id, item_type, parent_id, source_kind, source_id,
+  display_title, display_subtitle, description, age_label, sort_order, status
+) values
+  (
+    'camp-techno-kef', 'camps', 'camp', null, 'manual', null,
+    'טכנו-כיף', 'קייטנת מדע וטכנולוגיה',
+    'חוויית חקר, גילוי ויצירה בקייטנת טכנו-כיף במהלך חופשות שנת הלימודים והקיץ.',
+    null, 1, 'published'
+  ),
+  (
+    'camp-space', 'camps', 'camp', null, 'manual', null,
+    'על חלל', 'קייטנת חלל',
+    'חוויית חקר וגילוי בעולמות החלל בקייטנת על חלל במהלך חופשות שנת הלימודים והקיץ.',
+    null, 2, 'published'
+  )
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------

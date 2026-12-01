@@ -32,6 +32,12 @@ const TRACK_META={
     short:'חשיפה לעולם התעשייה',
     blurb:'היכרות עם תעשייה מתקדמת, טכנולוגיות חדשניות ועולמות התעסוקה של העתיד.',
     image:'/stem/assets/images/track-industry.webp'
+  },
+  camps:{
+    letter:'ה',
+    short:'קייטנות מדע וטכנולוגיה',
+    blurb:'חוויות של חקר, גילוי ויצירה במהלך חופשות שנת הלימודים והקיץ בקייטנות טכנו-כיף ועל חלל.',
+    image:'/stem/assets/images/track-camps.webp'
   }
 };
 
@@ -45,7 +51,13 @@ const FALLBACK_TRACKS=[
   {id:'courses',sort_order:1,title:TRACK_META.courses.short,subtitle:'קורסים וחוגי העשרה',description:TRACK_META.courses.blurb,image_path:TRACK_META.courses.image,status:'published'},
   {id:'workshops',sort_order:2,title:TRACK_META.workshops.short,subtitle:'סדנאות STEM ליסודי',description:TRACK_META.workshops.blurb,image_path:TRACK_META.workshops.image,status:'published'},
   {id:'peak_days',sort_order:3,title:TRACK_META.peak_days.short,subtitle:'ימי שיא וחדר בריחה',description:TRACK_META.peak_days.blurb,image_path:TRACK_META.peak_days.image,status:'published'},
-  {id:'industry',sort_order:4,title:TRACK_META.industry.short,subtitle:'הרצאת תעשיין',description:TRACK_META.industry.blurb,image_path:TRACK_META.industry.image,status:'published'}
+  {id:'industry',sort_order:4,title:TRACK_META.industry.short,subtitle:'הרצאת תעשיין',description:TRACK_META.industry.blurb,image_path:TRACK_META.industry.image,status:'published'},
+  {id:'camps',sort_order:5,title:TRACK_META.camps.short,subtitle:'טכנו-כיף ועל חלל',description:TRACK_META.camps.blurb,image_path:TRACK_META.camps.image,status:'published'}
+];
+
+const FALLBACK_CAMPS=[
+  {id:'camp-techno-kef',track_id:'camps',item_type:'camp',parent_id:null,source_kind:'manual',source_id:null,display_title:'טכנו-כיף',display_subtitle:'קייטנת מדע וטכנולוגיה',description:'חוויית חקר, גילוי ויצירה בקייטנת טכנו-כיף במהלך חופשות שנת הלימודים והקיץ.',age_label:null,sort_order:1,status:'published'},
+  {id:'camp-space',track_id:'camps',item_type:'camp',parent_id:null,source_kind:'manual',source_id:null,display_title:'על חלל',display_subtitle:'קייטנת חלל',description:'חוויית חקר וגילוי בעולמות החלל בקייטנת על חלל במהלך חופשות שנת הלימודים והקיץ.',age_label:null,sort_order:2,status:'published'}
 ];
 
 const FALLBACK_COURSES=[
@@ -289,9 +301,14 @@ async function loadData(){
 
   if(!tracks.length){
     state.tracks=FALLBACK_TRACKS.slice();
-    state.items=[...FALLBACK_AGES,...FALLBACK_COURSES];
+    state.items=[...FALLBACK_AGES,...FALLBACK_COURSES,...FALLBACK_CAMPS];
   }else{
-    state.tracks=tracks.sort(sortByOrder).map(t=>{
+    const merged=tracks.slice();
+    const seen=new Set(merged.map(t=>t.id));
+    for(const fb of FALLBACK_TRACKS){
+      if(!seen.has(fb.id)){merged.push(fb);seen.add(fb.id)}
+    }
+    state.tracks=merged.sort(sortByOrder).map(t=>{
       const meta=TRACK_META[t.id];
       if(!meta?.image)return t;
       const path=typeof t.image_path==='string'?t.image_path.trim():'';
@@ -299,7 +316,9 @@ async function loadData(){
       if(isDedicatedTrackImage(path))return t;
       return {...t,image_path:meta.image};
     });
-    state.items=items.length?items:[...FALLBACK_AGES,...FALLBACK_COURSES.filter(c=>!isExcluded(c))];
+    let nextItems=items.length?items:[...FALLBACK_AGES,...FALLBACK_COURSES.filter(c=>!isExcluded(c))];
+    if(!nextItems.some(i=>i.track_id==='camps'))nextItems=[...nextItems,...FALLBACK_CAMPS];
+    state.items=nextItems;
   }
   state.links=links;
 
@@ -463,7 +482,8 @@ function trackCardIcon(id){
     courses:'M3 5 Q8 3 12 6 Q16 3 21 5 V19 Q16 17 12 20 Q8 17 3 19 Z M12 6 V20',
     workshops:'M14 6 L18 2 L22 6 L18 10 L15 9 L6 21 L3 18 L12 9 L11 6 Z',
     peak_days:'M4 5 H20 V21 H4 Z M8 2 V8 M16 2 V8 M4 10 H20 M12 12 L13.3 14.5 L16 15 L14 17 L14.5 19 L12 17.8 L9.5 19 L10 17 L8 15 L10.7 14.5 Z',
-    industry:'M3 21 V10 L10 14 V9 L17 13 V3 H21 V21 Z M7 17 H9 M12 17 H14 M17 17 H19'
+    industry:'M3 21 V10 L10 14 V9 L17 13 V3 H21 V21 Z M7 17 H9 M12 17 H14 M17 17 H19',
+    camps:'M4 20 H20 M6 20 V11 L12 7 L18 11 V20 M9 20 V15 H15 V20 M12 7 V4'
   };
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');
@@ -594,6 +614,28 @@ function renderTrack(trackId){
       navRow({track:trackId}),
       head,
       lectures.length?grid:el('p',{class:'sci-empty'},'תוכן מסלול זה יוצג לאחר פרסום. אין נושאים מומצאים.')
+    );
+    return;
+  }
+
+  if(trackId==='camps'){
+    const camps=itemsOf('camps','camp');
+    const grid=el('div',{class:'sci-age-grid'});
+    for(const camp of camps){
+      grid.append(el('a',{
+        class:'sci-age-card',
+        href:buildHash({track:'camps',item:camp.id}),
+        onclick:e=>{e.preventDefault();navigate({track:'camps',item:camp.id})}
+      },
+        el('h3',{},camp.display_title),
+        camp.display_subtitle?el('span',{class:'sci-chip'},camp.display_subtitle):null,
+        el('p',{},camp.description||'')
+      ));
+    }
+    wrap.replaceChildren(
+      navRow({track:trackId}),
+      head,
+      camps.length?grid:el('p',{class:'sci-empty'},'קייטנות המסלול יוצגו כאן לאחר פרסום.')
     );
   }
 }
@@ -1103,9 +1145,11 @@ async function printA4(opts={}){
   const peakAges=itemsOf('peak_days','age_section');
   const escapeRooms=itemsOf('peak_days','escape_room');
   const industry=itemsOf('industry','industry_lecture');
+  const camps=itemsOf('camps','camp');
+  const printTracks=(state.tracks.length?state.tracks:FALLBACK_TRACKS).slice().sort(sortByOrder);
 
   const trackCards=el('div',{class:'print-tracks'},
-    ...FALLBACK_TRACKS.map(t=>{
+    ...printTracks.map(t=>{
       const d=trackDisplay(t);
       return el('div',{class:'print-track'},el('strong',{},'מסלול '+d.letter+' · '+d.short),el('span',{},d.blurb));
     })
@@ -1148,6 +1192,13 @@ async function printA4(opts={}){
       :el('p',{class:'muted'},'הרצאת תעשיין לשכבות הבוגרות – יוצג לאחר פרסום, ללא נושאים מומצאים.')
   );
 
+  const campsBlock=el('div',{class:'print-block'},
+    el('h3',{},'מסלול ה׳ – '+TRACK_META.camps.short),
+    camps.length
+      ?el('p',{},camps.map(i=>i.display_title+(i.display_subtitle?' – '+i.display_subtitle:'')).join(' · '))
+      :el('p',{},'טכנו-כיף · על חלל')
+  );
+
   const footKids=[el('div',{},ORG_FOOTER_NAME)];
   if(state.marketing?.name){
     const p=state.marketing;
@@ -1170,7 +1221,7 @@ async function printA4(opts={}){
     trackCards,
     el('div',{class:'print-cols'},
       el('div',{},coursesBlock,workshopsBlock),
-      el('div',{},peakBlock,industryBlock)
+      el('div',{},peakBlock,industryBlock,campsBlock)
     ),
     el('footer',{class:'print-foot'},...footKids)
   );

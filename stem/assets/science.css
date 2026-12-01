@@ -237,6 +237,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 }
 .sci-syllabus h4{font-size:13px;font-weight:800;margin:0 0 4px}
 .sci-syllabus p{font-size:13px;color:var(--muted);margin:0;line-height:1.55}
+.sci-ltr{unicode-bidi:isolate;direction:ltr}
 
 .sci-process{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 6px;

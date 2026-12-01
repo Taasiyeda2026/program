@@ -13,7 +13,7 @@ const TRACK_META={
     letter:'א',
     short:'קורסים ותהליכי למידה מתמשכים',
     blurb:'קורסים וחוגי העשרה ליסודי ולחטיבה – תהליכי למידה מתמשכים ומאושרים.',
-    image:'/pictures/courses/biomimicri6089.webp'
+    image:'/pictures/courses/bio1.webp'
   },
   workshops:{
     letter:'ב',
@@ -69,18 +69,18 @@ const FALLBACK_AGES=[
 ];
 
 const COURSE_IMAGES={
-  'course-6089':'/pictures/courses/biomimicri6089.webp',
+  'course-6089':'/pictures/courses/bio1.webp',
   'course-57651':'/pictures/courses/space.webp',
-  'course-27342':'/pictures/courses/board-games.webp',
-  'course-67867':'/pictures/courses/green-leadership.webp',
-  'course-53828':'/pictures/courses/biomimicri53828.webp',
+  'course-27342':'/pictures/courses/game.webp',
+  'course-67867':'/pictures/courses/green.webp',
+  'course-53828':'/pictures/courses/bio2.webp',
   'course-53819':'/pictures/courses/ai.webp',
-  'course-46091':'/pictures/courses/pharma.webp',
+  'course-46091':'/pictures/courses/chem.webp',
   'course-3604':'/pictures/courses/portzot.webp',
   'course-premium':'/pictures/courses/premium.webp',
-  'club-makers':'/pictures/courses/makers-club.webp',
-  'club-young-hitech':'/pictures/courses/premium.webp',
-  'club-science-fest':'/pictures/courses/poster.webp'
+  'club-makers':'/pictures/courses/makers.webp',
+  'club-young-hitech':'/pictures/courses/hitech.webp',
+  'club-science-fest':'/pictures/courses/science.webp'
 };
 
 const WORKSHOP_AGE_KEYS={

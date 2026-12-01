@@ -6,34 +6,31 @@ Companion to `science-tech-schema.sql`. Source of truth for exclusions and sylla
 
 | Item | Reason |
 | --- | --- |
-| Program `57646` – השמיים אינם הגבול | Explicitly excluded from the Science & Technology catalog. Remains in `catalog_program_details`. |
-| Program `9545` – סודות ויסודות הבינה המלאכותית | Excluded as a standalone course. Remains in source tables. |
-| Program `53819` – יישומי הבינה המלאכותית (ישן) | Replaced in the new catalog by facade item `course-53819` «יישומי AI בשיתוף Google» (`source_kind=manual`, expanded 14-meeting syllabus in `meta`). Source row not deleted. |
-| Original title «אופק יזמות פרימיום לתעשייה» (`52279`) | Source program is linked as `course-premium`; **display_title** is «יזמות פרימיום» only. |
-| «משימת הצלה – האסטרואיד הקפוא» | Named in the brief as excluded; **not present** in `catalog_program_details` / syllabus DB. |
-| רוקחים עולם – גרסת 12 מפגשים | Catalog uses the 14-meeting mapping only (`meetings=14`, `hours=28`). |
+| Program `57646` – השמיים אינם הגבול | Explicitly excluded. Remains in `catalog_program_details`. |
+| Program `9545` – סודות ויסודות הבינה המלאכותית | Excluded as a standalone course. |
+| Program `53819` (old AI applications) | Replaced by facade `course-53819` «יישומי AI בשיתוף Google» (`source_kind=manual`). Source row not deleted. |
+| Display title «אופק יזמות פרימיום לתעשייה» | Source `52279` is mapped as **יזמות פרימיום** only. Pedagogical wording that includes the word «אופק» inside descriptions is allowed; only the alternate program title is excluded. |
+| «משימת הצלה – האסטרואיד הקפוא» | Not present in source tables. |
+| רוקחים עולם – 12-meeting variant | Catalog uses 14/28 only. |
 
-## Meeting targets (Facade overrides)
+## Meeting targets (Facade)
 
 | Item | Display title | Meetings / hours | Notes |
 | --- | ---: | ---: | --- |
-| course-6089 | ביומימיקרי – המצאות בהשראת הטבע | 12 / 24 | 11 core syllabus + 1 supplement workshop meeting |
-| course-57651 | טכנולוגיות החלל | 12 / 24 | 10 core + 2 supplement meetings |
-| course-27342 | משחקי קופסה | 12 / 24 | Source syllabus shorter; do not invent sessions – complete via admin |
-| course-67867 | מנהיגות ירוקה | 12 / 24 | Source syllabus shorter; complete via admin |
-| course-53828 | ביומימיקרי – חדשנות סביבתית וטכנולוגית | 14 / 28 | `meta.expanded_syllabus` (14) including 4 green-AI meetings |
-| course-53819 | יישומי AI בשיתוף Google | 14 / 28 | Manual facade content; replaces old AI course presentations |
-| course-46091 | רוקחים עולם | 14 / 28 | Prefer 14-meeting version; source syllabus incomplete |
-| course-3604 | פורצות דרך | 14 / 28 | 13 + modular industry meeting in source |
-| course-premium | יזמות פרימיום | 14 / 28 | Maps to `ofek-yazamut-industry` / `52279` |
+| course-6089 | ביומימיקרי – המצאות בהשראת הטבע | **12 / 24** | Core syllabus may list fewer rows; supplements fill the expanded frame |
+| course-57651 | טכנולוגיות החלל | **12 / 24** | + supplement workshop meetings |
+| course-27342 | משחקי קופסה | **12 / 24** | Source syllabus shorter – complete via admin |
+| course-67867 | מנהיגות ירוקה | **12 / 24** | Source syllabus shorter – complete via admin |
+| course-53828 | ביומימיקרי חטיבה | **14 / 28** | `meta.expanded_syllabus` with green-AI meetings |
+| course-53819 | יישומי AI בשיתוף Google | **14 / 28** | Manual expanded syllabus |
+| course-46091 / 3604 / premium | רוקחים / פורצות / יזמות פרימיום | **14 / 28** | premium → `52279` |
+| clubs | makers / young-hitech / science-fest | **30 × 60 דק׳** | science-fest syllabus detail still awaiting approval |
 
-## Clubs / peak / industry
+## Images
 
-- Clubs published with brief meta: makers, young-hitech (structure 5+5+4+6+3+7), science-fest (`awaiting_syllabus=true` – detail pending pedagogic approval).
-- Peak day **titles** published for navigation; compositions/links not invented.
-- Escape room «עולם הביומימיקרי הקסום» – published + prep note.
-- Industry lecture – brief published entry; no invented topics/speakers.
+- Workshop cards use the same product/cover paths as `/workshops/` (`science_tech_public.workshops_snapshot.cover` with finished/primary fallback + client enrich from `stem_catalog_public`).
+- Course/club images live under `/pictures/courses/` (static site assets). Green leadership no longer uses `ai.webp`.
 
 ## Related edge constraint
 
-`workshops/backend/functions/catalog-inquiry/index.ts` must accept `catalog === "science"` (and a catalog string length ≥ 7). SQL alone cannot update the Edge Function bundle.
+`workshops/backend/functions/catalog-inquiry/index.ts` must accept `catalog === "science"`.

@@ -71,13 +71,16 @@ const FALLBACK_AGES=[
 const COURSE_IMAGES={
   'course-6089':'/pictures/courses/biomimicri6089.webp',
   'course-57651':'/pictures/courses/space.webp',
-  'course-27342':'/pictures/courses/poster.webp',
-  'course-67867':'/pictures/courses/ai.webp',
+  'course-27342':'/pictures/courses/board-games.webp',
+  'course-67867':'/pictures/courses/green-leadership.webp',
   'course-53828':'/pictures/courses/biomimicri53828.webp',
   'course-53819':'/pictures/courses/ai.webp',
   'course-46091':'/pictures/courses/pharma.webp',
   'course-3604':'/pictures/courses/portzot.webp',
-  'course-premium':'/pictures/courses/premium.webp'
+  'course-premium':'/pictures/courses/premium.webp',
+  'club-makers':'/pictures/courses/makers-club.webp',
+  'club-young-hitech':'/pictures/courses/premium.webp',
+  'club-science-fest':'/pictures/courses/poster.webp'
 };
 
 const WORKSHOP_AGE_KEYS={
@@ -219,6 +222,8 @@ function workshopById(id){
 }
 
 function courseImage(item){
+  const metaImg=item?.meta?.image||item?.meta?.image_path;
+  if(typeof metaImg==='string'&&metaImg)return metaImg;
   return COURSE_IMAGES[item?.id]||TRACK_META.courses.image;
 }
 
@@ -262,14 +267,8 @@ async function loadData(){
   catch(e){console.warn('science_tech_public unavailable',e.message)}
 
   const tracks=(data?.tracks||[]).filter(t=>t.status==='published');
-  const items=(data?.items||[]).filter(i=>i.status==='published'&&!isExcluded(i)).map(i=>{
-    // Strip internal editorial notes that mention the excluded source title (אופק ...).
-    if(typeof i.description==='string'&&/אופק/.test(i.description)&&/(אופק יזמות|«אופק»|ללא הצגת כותרת)/.test(i.description)){
-      const cleaned=i.description.split(/(?<=\.)\s+/).filter(sent=>!/אופק/.test(sent)).join(' ').replace(/\s*,?\s*ללא הצגת כותרת[^.]*\.?/,'').trim();
-      return {...i,description:cleaned};
-    }
-    return i;
-  });
+  // Keep pedagogical descriptions intact. Exclusion is by title/source only (no blanket text scrubbing).
+  const items=(data?.items||[]).filter(i=>i.status==='published'&&!isExcluded(i));
   const links=data?.links||[];
   let workshops=data?.workshops_snapshot||[];
 
@@ -282,22 +281,35 @@ async function loadData(){
   }
   state.links=links;
 
-  if(!workshops.length){
-    try{
-      const stem=await SCIENCE_API.stemPublicData();
-      const stemWs=(stem?.workshops||[]).filter(w=>(w.catalogs||[]).includes('stem'));
-      state.stemWorkshops=stemWs;
+  // Always enrich with stem_catalog_public so cards/details reuse the same images/variants as /workshops/.
+  try{
+    const stem=await SCIENCE_API.stemPublicData();
+    const stemWs=(stem?.workshops||[]).filter(w=>(w.catalogs||[]).includes('stem'));
+    state.stemWorkshops=stemWs;
+    const byId=new Map(stemWs.map(w=>[w.id,w]));
+    if(!workshops.length){
       workshops=stemWs.map(w=>({
         id:w.id,
         title:w.title,
         summary:w.summary,
         category:(stem.categories||[]).find(c=>c.id===w.category_id)?.name||'',
         ages:(w.variants||[]).map(v=>v.age_group),
-        cover:w.cover||null,
+        cover:workshopThumbPath(w),
         _full:w
       }));
-    }catch(e){console.warn('stem fallback failed',e.message)}
-  }
+    }else{
+      workshops=workshops.map(w=>{
+        const full=byId.get(w.id);
+        if(!full)return w;
+        return {
+          ...w,
+          cover:w.cover||workshopThumbPath(full),
+          ages:w.ages?.length?w.ages:(full.variants||[]).map(v=>v.age_group),
+          _full:full
+        };
+      });
+    }
+  }catch(e){console.warn('stem enrich failed',e.message)}
   state.workshops=workshops;
 
   const token=state.marketingToken;
@@ -546,9 +558,26 @@ function renderTrack(trackId){
   }
 }
 
+function workshopThumbPath(full){
+  if(!full)return null;
+  if(full.cover?.storage_path)return full.cover.storage_path;
+  if(typeof full.cover==='string')return full.cover;
+  const variants=full.variants||[];
+  for(const v of variants){
+    for(const m of (v.models||[])){
+      const images=(m.images||[]).filter(i=>i.storage_path);
+      const hit=images.find(i=>i.is_primary)||images.find(i=>i.stage==='finished')||images[0];
+      if(hit?.storage_path)return hit.storage_path;
+    }
+  }
+  return null;
+}
+
 function itemCard(item,ctx){
   const media=el('div',{class:'sci-item-media'});
-  const img=item.item_type==='course'?courseImage(item):(TRACK_META[item.track_id]?.image||TRACK_META.courses.image);
+  const img=(item.item_type==='course'||item.item_type==='club')
+    ?courseImage(item)
+    :(TRACK_META[item.track_id]?.image||TRACK_META.courses.image);
   setImg(media,img,item.display_title||'');
   const meta=[];
   if(item.age_label)meta.push(el('span',{class:'sci-chip'},gradeChip(item.age_label)));
@@ -570,11 +599,11 @@ function itemCard(item,ctx){
 }
 
 function workshopCard(w,ageKey){
-  const media=w.cover?el('div',{class:'sci-item-media'}):null;
-  if(media)(async()=>{
-    const src=await resolveImg(w.cover);
+  const media=el('div',{class:'sci-item-media'});
+  const coverPath=w.cover||workshopThumbPath(w._full);
+  if(coverPath)(async()=>{
+    const src=await resolveImg(coverPath);
     if(src)setImg(media,src,w.title||'');
-    else media.remove();
   })();
   return el('a',{
     class:'sci-item-card',

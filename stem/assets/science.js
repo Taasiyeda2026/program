@@ -440,11 +440,16 @@ function marketingLine(){
   return row;
 }
 
+function setHomeMode(on){
+  if(root)root.classList.toggle('sci-is-home',!!on);
+  document.body.classList.toggle('sci-is-home',!!on);
+}
+
 function renderHome(){
+  setHomeMode(true);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
   const hero=el('section',{class:'sci-hero','aria-labelledby':'sci-title'},
-    el('img',{class:'logo',src:'/pictures/logo.png',alt:'תעשיידע',width:'72',height:'80'}),
     el('h1',{id:'sci-title'},'קטלוג מדע וטכנולוגיה'),
     el('p',{class:'subtitle'},'עולמות של למידה, חקר, יצירה וחדשנות'),
     el('p',{class:'audience'},'בתי ספר ורשויות מקומיות'),
@@ -474,6 +479,7 @@ function renderHome(){
 }
 
 function renderTrack(trackId){
+  setHomeMode(false);
   const track=state.tracks.find(t=>t.id===trackId);
   if(!track){navigate({},{replace:true});return}
   const d=trackDisplay(track);
@@ -623,6 +629,7 @@ function workshopCard(w,ageKey){
 }
 
 function renderAge(trackId,ageId){
+  setHomeMode(false);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
 
@@ -848,6 +855,7 @@ function renderWorkshopDetailSync(w,ageKey){
 }
 
 async function renderItem(trackId,ageId,itemId){
+  setHomeMode(false);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
   wrap.replaceChildren(navRow({track:trackId,age:ageId,item:itemId}),el('p',{class:'sci-loading'},'טוען…'));
@@ -870,11 +878,13 @@ function render(){
   if(!wrap)return;
   state.route=parseRoute();
   if(state.error){
+    setHomeMode(false);
     headerActions();
     wrap.replaceChildren(el('p',{class:'sci-error'},state.error));
     return;
   }
   if(state.loading){
+    setHomeMode(false);
     headerActions();
     wrap.replaceChildren(el('p',{class:'sci-loading'},'טוען את הקטלוג…'));
     return;

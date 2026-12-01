@@ -12,7 +12,7 @@
   --soft-cyan:#e6f7f8;
   --soft-green:#e9f6ef;
   --accent:#0f8f9c;
-  --max:1100px;
+  --max:1200px;
   --radius:14px;
   --shadow:0 1px 0 #ffffffaa inset,0 8px 24px #12324a0d;
 }
@@ -96,13 +96,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 .sci-hero .audience{
   margin-top:6px;font-size:13px;color:#5d7d8c;font-weight:600;
 }
-.sci-marketing{
-  margin:14px auto 0;max-width:520px;
-  display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;
-  font-size:13px;color:var(--muted);font-weight:600;
-}
-.sci-marketing a{color:var(--blue);font-weight:700}
-
 .sci-nav-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   margin-bottom:16px;flex-wrap:wrap;
@@ -120,7 +113,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   gap:16px;
 }
 .sci-track-card{
-  display:grid;gap:0;
+  display:grid;
+  grid-template-rows:minmax(0,1.35fr) auto;
+  gap:0;
   background:var(--card);
   border:1px solid var(--line);
   border-radius:var(--radius);
@@ -128,41 +123,39 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   position:relative;
   transition:transform .18s ease,border-color .18s,box-shadow .18s;
   animation:sci-rise .5s ease both;
+  min-height:0;
 }
-.sci-track-card::before{
-  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;
-  background:var(--track-accent,var(--accent));
-}
-.sci-track-card[data-track="courses"]{--track-accent:var(--blue)}
-.sci-track-card[data-track="workshops"]{--track-accent:var(--teal)}
-.sci-track-card[data-track="peak_days"]{--track-accent:#1f8fbf}
-.sci-track-card[data-track="industry"]{--track-accent:var(--green)}
 .sci-track-card:nth-child(2){animation-delay:.05s}
 .sci-track-card:nth-child(3){animation-delay:.1s}
 .sci-track-card:nth-child(4){animation-delay:.15s}
 .sci-track-card:hover{
   transform:translateY(-3px);
-  border-color:color-mix(in srgb,var(--track-accent,#b7d7e4) 35%,#d7e7ee);
+  border-color:#c5dbe5;
   box-shadow:0 12px 28px #12324a12;
 }
 .sci-track-media{
   aspect-ratio:16/9;background:linear-gradient(145deg,var(--soft-blue),var(--soft-green));
-  overflow:hidden;position:relative;
+  overflow:hidden;position:relative;min-height:0;
 }
-.sci-track-media::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,transparent 55%,#12324a22);
-  pointer-events:none;
+.sci-track-media img{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  transition:transform .35s ease;
 }
-.sci-track-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 .sci-track-card:hover .sci-track-media img{transform:scale(1.03)}
-.sci-track-body{padding:14px 14px 16px 16px;display:grid;gap:6px}
+.sci-track-body{
+  padding:10px 14px 12px;
+  display:grid;gap:2px;
+  text-align:center;
+  justify-items:center;
+  align-content:start;
+}
 .sci-track-num{
   font-size:12px;font-weight:800;letter-spacing:.04em;
-  color:var(--track-accent,var(--accent));text-transform:none;
+  color:var(--accent);text-transform:none;line-height:1.2;
 }
-.sci-track-body h2{font-size:18px;font-weight:800;line-height:1.3}
-.sci-track-body p{font-size:13px;color:var(--muted);line-height:1.55}
+.sci-track-body h2{font-size:18px;font-weight:800;line-height:1.25;max-width:28ch}
+.sci-track-body p{font-size:13px;color:var(--muted);line-height:1.4;max-width:36ch}
 
 .sci-section-title{
   display:flex;align-items:end;justify-content:space-between;gap:12px;
@@ -281,11 +274,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   padding:16px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;
   font-size:13px;color:#5d7d8c;font-weight:700;
 }
+.sci-footer-org{color:var(--ink);font-weight:800}
 .sci-footer strong{color:var(--ink)}
 .sci-footer-marketing{
   display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;
   font-weight:700;color:var(--ink);
 }
+.sci-footer-marketing:empty{display:none}
 .sci-footer-marketing a{color:var(--blue);font-weight:800}
 
 .sci-dialog{
@@ -338,12 +333,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
     font-size:13px;
   }
   .sci-is-home .sci-wrap{
-    width:min(1000px,calc(100% - 36px));
+    width:min(1200px,calc(100% - 36px));
   }
   .sci-is-home .sci-main{
     flex:1 1 auto;
     min-height:0;
-    padding:10px 0 0;
+    padding:8px 0 0;
     display:flex;
     flex-direction:column;
   }
@@ -352,7 +347,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
     min-height:0;
     display:grid;
     grid-template-rows:auto minmax(0,1fr);
-    gap:10px;
+    gap:8px;
     align-content:stretch;
   }
   .sci-is-home .sci-hero{
@@ -361,33 +356,29 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   }
   .sci-is-home .sci-hero .logo{display:none}
   .sci-is-home .sci-hero h1{
-    font-size:32px;
-    line-height:1.2;
+    font-size:30px;
+    line-height:1.15;
   }
   .sci-is-home .sci-hero .subtitle{
-    margin-top:4px;
-    font-size:15px;
+    margin-top:3px;
+    font-size:14px;
   }
   .sci-is-home .sci-hero .audience{
     margin-top:2px;
     font-size:12px;
   }
-  .sci-is-home .sci-marketing{
-    margin-top:6px;
-    gap:6px 10px;
-    font-size:12px;
-  }
   .sci-is-home .sci-track-grid{
-    gap:14px;
+    gap:12px;
     min-height:0;
     height:100%;
     grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-rows:repeat(2,minmax(0,1fr));
+    align-items:stretch;
   }
   .sci-is-home .sci-track-card{
     min-height:0;
     height:100%;
-    grid-template-rows:minmax(0,0.72fr) minmax(0,auto);
+    grid-template-rows:minmax(0,1fr) auto;
     animation:none;
   }
   .sci-is-home .sci-track-media{
@@ -396,22 +387,26 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
     height:100%;
   }
   .sci-is-home .sci-track-media img{
+    object-fit:cover;
     object-position:center;
   }
   .sci-is-home .sci-track-body{
-    padding:10px 12px 12px 14px;
-    gap:4px;
+    padding:8px 12px 10px;
+    gap:1px;
+    text-align:center;
+    justify-items:center;
   }
-  .sci-is-home .sci-track-body h2{font-size:16px;line-height:1.25}
+  .sci-is-home .sci-track-num{font-size:11px}
+  .sci-is-home .sci-track-body h2{font-size:15px;line-height:1.2}
   .sci-is-home .sci-track-body p{
-    font-size:12.5px;
-    line-height:1.4;
+    font-size:12px;
+    line-height:1.35;
   }
   .sci-is-home .sci-footer{
     flex:0 0 auto;
   }
   .sci-is-home .sci-footer-inner{
-    padding:8px 0 10px;
+    padding:6px 0 8px;
     font-size:12px;
     gap:8px;
   }

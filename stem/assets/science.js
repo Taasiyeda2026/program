@@ -921,8 +921,7 @@ function renderProgramDetail(item){
       block('תוצרי סיום',renderOutcomes(outcomes)),
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
       meta.escape_room_note?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
-      block('סילבוס התוכנית',renderSyllabusNode(syllabus)),
-      (meta.completion_needed||meta.awaiting_syllabus)?block('סטטוס תוכן',el('p',{},'פרטי הסילבוס ממתינים לאישור בממשק הניהול ואינם מוצגים כמידע מאושר.')):null
+      block('סילבוס התוכנית',renderSyllabusNode(syllabus))
     )
   );
 }
@@ -968,9 +967,8 @@ function renderGenericDetail(item){
       structureNode?block('מבנה התוכנית',structureNode):null,
       meta.escape_room_note?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
       notes.length?block('מידע חשוב',el('ul',{},...notes.map(n=>el('li',{},n)))):null,
-      item.item_type==='peak_day'&&!item.description?block('הרכב היום',el('p',{},'פרטי ההרכב יוצגו לאחר אישור. אין תוכן מומצא.')):null,
-      item.item_type==='industry_lecture'?block('הערה',el('p',{},'נושאים ומרצים ייקבעו בתיאום. אין רשימת נושאים מומצאת בקטלוג זה.')):null,
-      (meta.completion_needed||meta.awaiting_syllabus)?block('סטטוס תוכן',el('p',{},'פרטי הסילבוס ממתינים לאישור בממשק הניהול ואינם מוצגים כמידע מאושר.')):null
+      item.item_type==='peak_day'&&!item.description?block('הרכב היום',el('p',{},'פרטי ההרכב יוצגו בתיאום עם בית הספר.')):null,
+      item.item_type==='industry_lecture'?block('הערה',el('p',{},'נושאים ומרצים ייקבעו בתיאום עם בית הספר.')):null
     )
   );
 }

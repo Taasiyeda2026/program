@@ -458,6 +458,11 @@ select jsonb_build_object(
         - 'core_meetings_source'
         - 'syllabus_merge_note'
         - 'no_elementary_workshops'
+        - 'awaiting_syllabus'
+        - 'completion_needed'
+        - 'syllabus_source'
+        - 'replaces_programs'
+        - 'summer_ref'
       ),
       'program', case
         when i.source_kind = 'program' and i.source_id is not null then (

@@ -17,20 +17,21 @@ Companion to `science-tech-schema.sql`. Source of truth for exclusions and sylla
 
 | Item | Display title | Meetings / hours | Notes |
 | --- | ---: | ---: | --- |
-| course-6089 | ביומימיקרי – המצאות בהשראת הטבע | **12 / 24** | Public `meta.expanded_syllabus` merges practical mechanism activities in-sequence; `item_links` remain admin-only |
-| course-57651 | טכנולוגיות החלל | **12 / 24** | Public expanded syllabus places exploration + communication activities in-sequence; links admin-only |
-| course-27342 | משחקי קופסה | **12 / 24** | Source syllabus rows (some multi-meeting labels); no invented fill |
-| course-67867 | מנהיגות ירוקה | **12 / 24** | Source syllabus shorter – complete via admin; no invented meetings |
-| course-53828 | ביומימיקרי חטיבה | **14 / 28** | Single public `expanded_syllabus` (green-AI already embedded); no public core/supplement labels |
-| course-53819 | יישומי AI בשיתוף Google | **14 / 28** | Single manual expanded syllabus |
-| course-46091 / 3604 / premium | רוקחים / פורצות / יזמות פרימיום | **14 / 28** | premium → `52279`; empty source rows filtered publicly |
+| course-6089 | ביומימיקרי – המצאות בהשראת הטבע | **12 / 24** | Summer topics/desc + embedded פרפרטוס/נשכן after מערכות טכנולוגיות |
+| course-57651 | טכנולוגיות החלל | **12 / 24** | Summer topics/desc + embedded חקר החלל / תקשורת בחלל in-sequence |
+| course-27342 | משחקי קופסה | **12 / 24** | Summer syllabus as-is (range labels 8–9, 10–11) |
+| course-67867 | מנהיגות ירוקה | **12 / 24** | Summer has 10 titled meetings; no invented fill – complete via admin |
+| course-53828 | ביומימיקרי חטיבה | **14 / 28** | Summer topics/desc + 4 green-AI meetings embedded in research/development sequence |
+| course-53819 | יישומי AI בשיתוף Google | **14 / 28** | Manual expanded syllabus (not summer 53819/9545) |
+| course-46091 / 3604 / premium | רוקחים / פורצות / יזמות פרימיום | **14 / 28** | Summer catalog-data.json (46091 14-variant; premium=`52279`) |
 | clubs | makers / young-hitech / science-fest | **30 × 60 דק׳** | young-hitech unit structure; science-fest syllabus detail still awaiting approval |
 
 ## Public syllabus rules
 
-- Catalog UI shows **one continuous syllabus** per program (no «ליבה / השלמה / מקורי / מורחב»).
-- `science_tech_public()` omits `links`, `core_meetings`, and `supplement_meetings`; admin keeps them via `science_tech_admin_data`.
-- Closing / presentation meetings stay last; do not invent missing pedagogic titles.
+- Authoritative meeting titles/descriptions: `Taasiyeda2026/summer` `catalog-data.json` (Facade `meta.expanded_syllabus`).
+- UI heading: **סילבוס התוכנית** — one continuous list, no «ליבה / השלמה».
+- `science_tech_public()` omits `links`, `core_meetings`, `supplement_meetings`; admin keeps them.
+- Do not rewrite summer rows; only embed explicitly defined new meetings. Source `catalog_program_*` unchanged.
 
 ## Images
 

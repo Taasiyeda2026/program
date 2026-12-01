@@ -449,12 +449,16 @@ select jsonb_build_object(
       'meetings', i.meetings,
       'hours', i.hours,
       'meeting_minutes', i.meeting_minutes,
-      'core_meetings', i.core_meetings,
-      'supplement_meetings', i.supplement_meetings,
       'sort_order', i.sort_order,
       'status', i.status,
       'marketing', i.marketing,
-      'meta', i.meta,
+      'meta', (
+        coalesce(i.meta, '{}'::jsonb)
+        - 'green_ai_meetings'
+        - 'core_meetings_source'
+        - 'syllabus_merge_note'
+        - 'no_elementary_workshops'
+      ),
       'program', case
         when i.source_kind = 'program' and i.source_id is not null then (
           select jsonb_build_object(
@@ -479,7 +483,12 @@ select jsonb_build_object(
                 'description', s.description
               ) order by s.meeting_order nulls last, s.meeting_label)
               from public.catalog_program_syllabus s
-              where s.program_number = p.activity_no and s.is_active
+              where s.program_number = p.activity_no
+                and s.is_active
+                and (
+                  nullif(btrim(coalesce(s.title, '')), '') is not null
+                  or nullif(btrim(coalesce(s.description, '')), '') is not null
+                )
             ), '[]'::jsonb)
           )
           from public.catalog_program_details p
@@ -493,19 +502,8 @@ select jsonb_build_object(
     from science_tech.items i
     where i.status = 'published'
   ), '[]'::jsonb),
-  'links', coalesce((
-    select jsonb_agg(jsonb_build_object(
-      'item_id', l.item_id,
-      'linked_kind', l.linked_kind,
-      'linked_id', l.linked_id,
-      'link_role', l.link_role,
-      'sort_order', l.sort_order,
-      'sequence_note', l.sequence_note
-    ) order by l.item_id, l.link_role, l.sort_order nulls last, l.linked_id)
-    from science_tech.item_links l
-    join science_tech.items i on i.id = l.item_id
-    where i.status = 'published'
-  ), '[]'::jsonb),
+  -- Supplement workshop links remain available via science_tech_admin_data / item_links.
+  'links', '[]'::jsonb,
   'workshops_snapshot', coalesce((
     select jsonb_agg(jsonb_build_object(
       'id', w.id,

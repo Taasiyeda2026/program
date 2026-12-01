@@ -517,15 +517,28 @@ select jsonb_build_object(
         from stem_catalog.workshop_variants v
         where v.workshop_id = w.id and v.status = 'published'
       ), '[]'::jsonb),
-      'cover', (
-        select i.storage_path
-        from stem_catalog.product_images i
-        where i.workshop_id = w.id
-          and i.product_id is null
-          and i.approved
-          and i.storage_path is not null
-        order by i.sort_order
-        limit 1
+      'cover', coalesce(
+        (
+          select i.storage_path
+          from stem_catalog.product_images i
+          where i.workshop_id = w.id
+            and i.product_id is null
+            and i.approved
+            and i.storage_path is not null
+          order by i.is_primary desc, i.sort_order
+          limit 1
+        ),
+        (
+          select i.storage_path
+          from stem_catalog.product_images i
+          where i.workshop_id = w.id
+            and i.approved
+            and i.storage_path is not null
+          order by i.is_primary desc,
+                   case when i.stage = 'finished' then 0 else 1 end,
+                   i.sort_order
+          limit 1
+        )
       )
     ) order by w.sort_order nulls last, w.id)
     from stem_catalog.workshops w

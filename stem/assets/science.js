@@ -458,6 +458,25 @@ function setHomeMode(on){
   document.body.classList.toggle('sci-is-home',!!on);
 }
 
+function trackCardIcon(id){
+  const paths={
+    courses:'M3 5 Q8 3 12 6 Q16 3 21 5 V19 Q16 17 12 20 Q8 17 3 19 Z M12 6 V20',
+    workshops:'M14 6 L18 2 L22 6 L18 10 L15 9 L6 21 L3 18 L12 9 L11 6 Z',
+    peak_days:'M4 5 H20 V21 H4 Z M8 2 V8 M16 2 V8 M4 10 H20 M12 12 L13.3 14.5 L16 15 L14 17 L14.5 19 L12 17.8 L9.5 19 L10 17 L8 15 L10.7 14.5 Z',
+    industry:'M3 21 V10 L10 14 V9 L17 13 V3 H21 V21 Z M7 17 H9 M12 17 H14 M17 17 H19'
+  };
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  svg.classList.add('sci-track-icon');
+  const p=document.createElementNS(ns,'path');
+  p.setAttribute('d',paths[id]||paths.courses);
+  p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');
+  p.setAttribute('stroke-width','1.7');p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-linecap','round');
+  svg.appendChild(p);return svg;
+}
+
 function renderHome(){
   setHomeMode(true);
   headerActions();
@@ -480,9 +499,12 @@ function renderHome(){
     },
       media,
       el('div',{class:'sci-track-body'},
-        el('div',{class:'sci-track-num'},'מסלול '+d.letter),
-        el('h2',{},d.short),
-        el('p',{},d.blurb)
+        el('div',{class:'sci-track-heading'},
+          el('div',{class:'sci-track-title'},trackCardIcon(track.id),el('h2',{},d.short)),
+          el('span',{class:'sci-track-num'},'מסלול '+d.letter+'׳')
+        ),
+        el('p',{},d.blurb),
+        el('span',{class:'sci-track-cta','aria-hidden':'true'},'למידע נוסף',el('span',{class:'sci-track-chevron'},'‹'))
       )
     );
     grid.append(card);

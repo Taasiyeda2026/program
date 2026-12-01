@@ -186,8 +186,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   margin:auto;
   transition:transform .35s ease;
 }
-.sci-track-card:hover .sci-track-media img,
 .sci-item-card:hover .sci-item-media img{transform:scale(1.02)}
+.sci-is-home .sci-track-card:hover .sci-track-media img{transform:none}
 
 .sci-track-body,
 .sci-item-body,

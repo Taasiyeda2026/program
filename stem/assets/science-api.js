@@ -1,0 +1,94 @@
+(()=>{
+'use strict';
+const BASE='https://szinlhjuwyiyszdpsdop.supabase.co';
+const KEY='sb_publishable_k0IbDJlgPA9KTVuDWrCyFw_Zsa5kZIM';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6aW5saGp1d3lpeXN6ZHBzZG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5NzIyOTgsImV4cCI6MjA5MzU0ODI5OH0.yOK5rkApbYd4jbLAA_FR3F9JvBXJU_6wWCiReu0k70Q';
+const SESSION='stem-catalog-admin-v1';
+const BUCKET='stem-catalog-images';
+const signed=new Map();
+let refreshPromise=null;
+
+function session(){try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch{return null}}
+function store(s){sessionStorage.setItem(SESSION,JSON.stringify(s));signed.clear();return s}
+
+async function request(path,opts={}){
+  const {method='POST',body,token=ANON,raw=false,headers={}}=opts;
+  const response=await fetch(BASE+path,{
+    method,
+    headers:{apikey:KEY,Authorization:'Bearer '+token,...(!raw?{'Content-Type':'application/json'}:{}),...headers},
+    body:body===undefined?undefined:raw?body:JSON.stringify(body),
+    cache:'no-store',
+    credentials:'omit'
+  });
+  let data;try{data=await response.json()}catch{data=null}
+  if(!response.ok){
+    const err=new Error(data?.message||data?.msg||data?.error_description||data?.error||'שגיאה בשרת ('+response.status+')');
+    err.status=response.status;
+    throw err;
+  }
+  return data;
+}
+
+async function adminToken(){
+  const s=session();
+  if(!s?.access_token)throw Error('יש להתחבר כמנהל מורשה');
+  if(s.expires_at>Date.now()/1000+60)return s.access_token;
+  if(!refreshPromise){
+    refreshPromise=request('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:s.refresh_token}})
+      .then(data=>store({...data,expires_at:data.expires_at||Math.floor(Date.now()/1000)+data.expires_in}))
+      .finally(()=>refreshPromise=null);
+  }
+  try{return (await refreshPromise).access_token}
+  catch(e){sessionStorage.removeItem(SESSION);throw e}
+}
+
+const rpc=(name,args={},token=ANON)=>request('/rest/v1/rpc/'+name,{body:args,token});
+
+const publicData=()=>rpc('science_tech_public');
+const resolveShortShare=code=>rpc('stem_catalog_resolve_short_share',{p_code:code});
+const marketingContact=token=>rpc('stem_catalog_marketing_contact',{p_token:token});
+const createShortShare=async o=>rpc('stem_catalog_create_short_share',{
+  p_catalog:o.catalog||'science',
+  p_ids:o.ids||null,
+  p_age:o.age||'',
+  p_category:o.category||'',
+  p_marketing:o.marketing||null
+},await adminToken());
+
+/** Reuse workshops cover / private signed URL pattern. */
+async function imageUrl(path,admin=false){
+  if(typeof path!=='string'||!path)return null;
+  if(/^\/space-workshops\/images\/[0-9]+(?:-[0-9]+)?(?:\.[0-9]+)?\.webp$/.test(path))
+    return new URL(path,'https://taasiyeda.work').href;
+  if(/^\/(?:pictures|workshops\/assets)\//.test(path)||/^https?:\/\//.test(path))
+    return path.startsWith('http')?path:new URL(path,'https://taasiyeda.work').href;
+  if(!path.startsWith('private:'))return null;
+  const name=path.slice(8);
+  if(!/^[0-9]+(?:-[0-9]+)?(?:\.[0-9]+)?\.webp$/.test(name))return null;
+  const key=(admin?'admin:':'public:')+name;
+  const cached=signed.get(key);
+  if(cached&&cached.exp>Date.now())return cached.url;
+  const data=await request('/storage/v1/object/sign/'+BUCKET+'/'+encodeURIComponent(name),{
+    body:{expiresIn:600},
+    token:admin?await adminToken():ANON
+  });
+  const relative=data?.signedURL||data?.signedUrl;
+  if(typeof relative!=='string'||!relative.startsWith('/object/sign/'))return null;
+  const url=BASE+'/storage/v1'+relative;
+  signed.set(key,{url,exp:Date.now()+540000});
+  return url;
+}
+
+/** Optional STEM workshops fallback when science workshops_snapshot is empty. */
+const stemPublicData=()=>rpc('stem_catalog_public');
+
+window.SCIENCE_API={
+  publicData,
+  resolveShortShare,
+  marketingContact,
+  createShortShare,
+  imageUrl,
+  stemPublicData,
+  clearImageCache:()=>signed.clear()
+};
+})();

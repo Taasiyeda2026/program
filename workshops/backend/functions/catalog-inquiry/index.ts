@@ -19,7 +19,7 @@ async function token(){
 async function send(data: any, selections: any[], marketingName?: string, marketingEmail?: string){
  if(!env("FEEDBACK_STAFF_MS_TENANT_ID")||!env("FEEDBACK_STAFF_MS_CLIENT_ID")||!env("FEEDBACK_STAFF_MS_CLIENT_SECRET"))throw Error("Mail configuration unavailable");
  const access=await token();
- const catalog=data.catalog==="space"?"חלל":"STEM";
+  const catalog=data.catalog==="space"?"חלל":data.catalog==="science"?"מדע וטכנולוגיה":"STEM";
  const target=typeof marketingEmail==="string"&&/^[a-z0-9._%+-]+@think\.org\.il$/i.test(marketingEmail)?marketingEmail:recipient;
  const cc=target.toLowerCase()!==recipient.toLowerCase()?[{emailAddress:{address:recipient}}]:[];
  const fields=[["שם איש הקשר",data.name],["בית ספר / ארגון",data.organization],["טלפון",data.phone],["מייל לחזרה",data.email],["קטלוג",catalog],["משווקת",marketingName||"כללי"],["מספר פנייה",data.id]];
@@ -40,8 +40,8 @@ Deno.serve(async(req)=>{
   const raw=await req.text();if(raw.length>20000)return json({error:"Request too large"},413);
   let b:any;try{b=JSON.parse(raw)}catch{return json({error:"טופס לא תקין"},400)}
   if(!b||typeof b!=="object"||Array.isArray(b)||b.website)return json({error:"טופס לא תקין"},400);
-  const d={id:limit(b.id,36),catalog:limit(b.catalog,5),name:limit(b.name,100),organization:limit(b.organization,160),email:limit(b.email,254).toLowerCase(),phone:limit(b.phone,40),notes:limit(b.notes,2000)};
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.id)||!["stem","space"].includes(d.catalog)||d.name.length<2||d.name.length>100||d.organization.length<2||d.organization.length>160||d.email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)||/[\r\n]/.test(d.email)||d.phone.length<7||d.phone.length>40||!/^[+\d\s().-]+$/.test(d.phone)||d.notes.length>2000||!Array.isArray(b.items)||b.items.length<1||b.items.length>41)return json({error:"יש למלא פרטי קשר תקינים ולבחור סדנאות"},400);
+  const d={id:limit(b.id,36),catalog:limit(b.catalog,16),name:limit(b.name,100),organization:limit(b.organization,160),email:limit(b.email,254).toLowerCase(),phone:limit(b.phone,40),notes:limit(b.notes,2000)};
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.id)||!["stem","space","science"].includes(d.catalog)||d.name.length<2||d.name.length>100||d.organization.length<2||d.organization.length>160||d.email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)||/[\r\n]/.test(d.email)||d.phone.length<7||d.phone.length>40||!/^[+\d\s().-]+$/.test(d.phone)||d.notes.length>2000||!Array.isArray(b.items)||b.items.length<1||b.items.length>41)return json({error:"יש למלא פרטי קשר תקינים ולבחור סדנאות"},400);
   const items=b.items.map((x:any)=>({id:limit(x?.id,40),age:limit(x?.age,10),model:limit(x?.model,40)}));
   if(items.some((i:any)=>!/^STM-\d{3}$/.test(i.id)||!["א׳–ג׳","ד׳–ו׳"].includes(i.age)||!/^\d+(?:-\d+)?$/.test(i.model)))return json({error:"בחירת הסדנאות אינה תקינה"},400);
   const ip=(req.headers.get("cf-connecting-ip")||req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim().slice(0,128);

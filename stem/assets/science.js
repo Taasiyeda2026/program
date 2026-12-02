@@ -220,6 +220,7 @@ const state={
   tracks:[],
   items:[],
   links:[],
+  snapshot:new Map(),
   marketing:null,
   marketingToken:null,
   route:parseRoute()
@@ -301,7 +302,7 @@ async function loadData(){
     state.items=nextItems;
   }
   state.links=links;
-
+  state.snapshot=new Map((data?.workshops_snapshot||[]).map(w=>[w.id,w]));
 
   const token=state.marketingToken;
   if(token&&/^[0-9a-f-]{36}$/i.test(token)){
@@ -469,13 +470,10 @@ function renderTrack(trackId){
   const d=trackDisplay(track);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
-  const head=el('div',{class:'sci-section-title'},
-    el('div',{},
-      el('p',{class:'sci-section-kicker'},d.label),
-      el('h2',{},d.short),
-      el('p',{},d.blurb)
-    )
-  );
+  const head=pageHead(d.short,d.blurb);
+
+  if(trackId==='peak_days'){renderPeakDays(null);return}
+  if(trackId==='camps'){renderCamps();return}
 
   if(trackId==='workshops'){
     const grid=el('div',{class:'sci-age-grid'});
@@ -500,35 +498,9 @@ function renderTrack(trackId){
     return;
   }
 
-  if(trackId==='peak_days'){
-    const ages=itemsOf('peak_days','age_section');
-    const escapes=itemsOf('peak_days','escape_room');
-    const grid=el('div',{class:'sci-age-grid'});
-    for(const age of ages){
-      const kids=state.items.filter(i=>i.parent_id===age.id&&i.item_type==='peak_day'&&!isExcluded(i));
-      grid.append(el('a',{
-        class:'sci-age-card',
-        href:buildHash({track:'peak_days',age:age.id}),
-        onclick:e=>{e.preventDefault();navigate({track:'peak_days',age:age.id})}
-      },
-        el('h3',{},age.display_title),
-        el('p',{},kids.length?`${kids.length} ימי שיא`:(age.description||'ימי שיא לשכבת הגיל'))
-      ));
-    }
-    const extras=el('div',{class:'sci-item-grid',style:'margin-top:14px'});
-    for(const esc of escapes){
-      extras.append(itemCard(esc,{track:'peak_days'}));
-    }
-    wrap.replaceChildren(navRow({track:trackId}),head,grid,escapes.length?extras:null);
-    if(!ages.length&&!escapes.length){
-      wrap.append(el('p',{class:'sci-empty'},'ימי השיא יוצגו כאן לאחר פרסום.'));
-    }
-    return;
-  }
-
   if(trackId==='industry'){
     const lectures=itemsOf('industry','industry_lecture');
-    const grid=el('div',{class:'sci-item-grid'});
+    const grid=el('div',{class:'sci-item-grid sci-grid-compact sci-grid-1'});
     for(const item of lectures)grid.append(itemCard(item,{track:'industry'}));
     wrap.replaceChildren(
       navRow({track:trackId}),
@@ -537,27 +509,6 @@ function renderTrack(trackId){
     );
     return;
   }
-
-  if(trackId==='camps'){
-    const camps=itemsOf('camps','camp');
-    const grid=el('div',{class:'sci-age-grid'});
-    for(const camp of camps){
-      grid.append(el('a',{
-        class:'sci-age-card',
-        href:buildHash({track:'camps',item:camp.id}),
-        onclick:e=>{e.preventDefault();navigate({track:'camps',item:camp.id})}
-      },
-        el('h3',{},camp.display_title),
-        camp.display_subtitle?el('span',{class:'sci-chip'},camp.display_subtitle):null,
-        el('p',{},camp.description||'')
-      ));
-    }
-    wrap.replaceChildren(
-      navRow({track:trackId}),
-      head,
-      camps.length?grid:el('p',{class:'sci-empty'},'קייטנות המסלול יוצגו כאן לאחר פרסום.')
-    );
-  }
 }
 
 function itemCard(item,ctx){
@@ -565,43 +516,283 @@ function itemCard(item,ctx){
   const media=el('div',{class:'sci-item-media'});
   const img=isProgram
     ?courseImage(item)
-    :(TRACK_META[item.track_id]?.image||TRACK_META.courses.image);
+    :item.item_type==='camp'
+      ?campImage(item)
+      :(TRACK_META[item.track_id]?.image||TRACK_META.courses.image);
   setImg(media,img,item.display_title||'');
-  const href=buildHash({track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id});
-  const go=e=>{e.preventDefault();navigate({track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id})};
-  if(isProgram){
-    const facts=[
-      item.age_label?gradeChip(item.age_label):null,
-      item.meetings?item.meetings+' מפגשים':null,
-      item.hours?item.hours+' שעות':null
-    ].filter(Boolean);
-    return el('a',{class:'sci-item-card sci-course-card',href,onclick:go},
-      media,
-      el('div',{class:'sci-item-body'},
-        el('h3',{},item.display_title),
-        el('p',{class:'sci-course-sub'},item.display_subtitle||''),
-        el('div',{class:'sci-course-facts'},...facts.map(f=>el('span',{},f)))
-      )
-    );
-  }
-  const meta=[];
-  if(item.age_label)meta.push(el('span',{class:'sci-chip'},gradeChip(item.age_label)));
-  if(item.meetings)meta.push(el('span',{class:'sci-chip green'},item.meetings+' מפגשים'));
-  if(item.hours)meta.push(el('span',{},item.hours+' שעות'));
-  return el('a',{class:'sci-item-card',href,onclick:go},
+  const route={track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id};
+  const href=buildHash(route);
+  const go=e=>{e.preventDefault();navigate(route)};
+  const facts=[
+    item.age_label?gradeChip(item.age_label):null,
+    item.meetings?item.meetings+' מפגשים':null,
+    item.hours?item.hours+' שעות':null
+  ].filter(Boolean);
+  if(!facts.length&&ctx.cta)facts.push(ctx.cta);
+  return el('a',{class:'sci-item-card sci-course-card',href,onclick:go},
     media,
     el('div',{class:'sci-item-body'},
       el('h3',{},item.display_title),
-      item.display_subtitle?el('p',{},item.display_subtitle):null,
-      el('div',{class:'sci-meta'},...meta),
-      item.description?el('p',{},item.description):null
+      el('p',{class:'sci-course-sub'},item.display_subtitle||''),
+      el('div',{class:'sci-course-facts'},...facts.map(f=>el('span',{},f)))
     )
+  );
+}
+
+/* ---------- Shared page head and age selector (all tracks) ---------- */
+function pageHead(title,sub){
+  return el('div',{class:'sci-section-title sci-courses-head'},
+    el('div',{},el('h2',{},title),sub?el('p',{},sub):null)
+  );
+}
+
+function ageTabs(trackId,list,activeId){
+  return el('div',{class:'sci-tabs',role:'tablist','aria-label':'שכבות גיל'},
+    ...list.map(a=>{
+      const on=a.id===activeId;
+      return el('a',{
+        class:'sci-tab'+(on?' is-active':''),
+        role:'tab',
+        'aria-selected':on?'true':'false',
+        href:buildHash({track:trackId,age:a.id}),
+        onclick:e=>{e.preventDefault();if(!on)navigate({track:trackId,age:a.id},{replace:true})}
+      },a.display_title);
+    })
+  );
+}
+
+/* ---------- Peak days: direct view, 3 age groups, 4 stations per day ---------- */
+const PEAK_TITLE='ימי שיא במדע וטכנולוגיה';
+const PEAK_SUB='חוויות של חקר, גילוי, התנסות ויצירה בעולמות המדע והטכנולוגיה.';
+const PEAK_FALLBACK_ICON='/stem/assets/images/track-peak-days.webp';
+
+function peakGroups(){
+  return itemsOf('peak_days','age_section').filter(a=>a.meta?.peak_group);
+}
+
+function peakDaysOf(groupId){
+  return state.items.filter(i=>i.item_type==='peak_day'&&i.parent_id===groupId&&!isExcluded(i)).sort(sortByOrder);
+}
+
+function isPeakDay(item){
+  return !!item&&item.item_type==='peak_day'&&peakGroups().some(g=>g.id===item.parent_id);
+}
+
+/** Stations come from item_links (role "station"); a station that is no longer published is simply not listed. */
+function peakStations(day){
+  return state.links
+    .filter(l=>l.item_id===day.id&&l.link_role==='station')
+    .sort((a,b)=>(a.sort_order??999)-(b.sort_order??999))
+    .map(l=>{
+      if(l.linked_kind==='workshop'){
+        const w=state.snapshot.get(l.linked_id);
+        return w?{kind:'workshop',id:w.id,workshop:w}:null;
+      }
+      if(l.linked_kind==='item'){
+        const it=itemById(l.linked_id);
+        return it&&it.item_type==='escape_room'&&!isExcluded(it)?{kind:'escape',id:it.id,item:it}:null;
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function peakFacts(day){
+  const n=peakStations(day).length;
+  const hours=Number(day.hours)||0;
+  return [n?n+' סדנאות':null,hours?hours+' שעות פעילות':null].filter(Boolean);
+}
+
+function peakIcon(day){
+  const src=day.meta?.image||day.meta?.image_path;
+  return typeof src==='string'&&src?src:PEAK_FALLBACK_ICON;
+}
+
+function peakDayCard(day,groupId){
+  const media=el('div',{class:'sci-item-media'});
+  setImg(media,peakIcon(day),day.display_title);
+  const route={track:'peak_days',age:groupId,item:day.id};
+  return el('a',{
+    class:'sci-item-card sci-course-card sci-peak-card',
+    href:buildHash(route),
+    onclick:e=>{e.preventDefault();navigate(route)}
+  },
+    media,
+    el('div',{class:'sci-item-body'},
+      el('h3',{},day.display_title),
+      el('p',{class:'sci-course-sub'},day.display_subtitle||''),
+      el('div',{class:'sci-course-facts'},...peakFacts(day).map(f=>el('span',{},f)))
+    )
+  );
+}
+
+function renderPeakDays(requestedAge){
+  setHomeMode(false);
+  headerActions();
+  const wrap=document.getElementById('sciMainWrap');
+  const head=pageHead(PEAK_TITLE,PEAK_SUB);
+  const nav=navRow({track:'peak_days'});
+  const groups=peakGroups();
+  if(!groups.length){
+    wrap.replaceChildren(nav,head,el('p',{class:'sci-empty'},'ימי השיא יוצגו כאן לאחר פרסום.'));
+    return;
+  }
+  if(requestedAge&&!groups.some(g=>g.id===requestedAge)){navigate({track:'peak_days'},{replace:true});return}
+  const active=groups.find(g=>g.id===requestedAge)||groups[0];
+  const days=peakDaysOf(active.id);
+  const grid=el('div',{class:'sci-item-grid sci-grid-compact sci-grid-3'});
+  for(const day of days)grid.append(peakDayCard(day,active.id));
+  wrap.replaceChildren(
+    nav,head,ageTabs('peak_days',groups,active.id),
+    el('div',{class:'sci-tab-panel',role:'tabpanel'},
+      days.length?grid:el('p',{class:'sci-empty'},'אין ימי שיא מפורסמים לשכבה זו כרגע.')
+    )
+  );
+}
+
+function destroyPeakView(){
+  const view=state.peakView;
+  state.peakView=null;
+  if(!view)return;
+  try{view.ui?.destroy()}catch{}
+  view.host?.remove();
+  document.body.classList.remove('no-scroll');
+}
+
+function stationImage(station){
+  if(station.kind==='escape')return station.item.meta?.image||'/stem/assets/images/peak/nature.webp';
+  return station.workshop.cover||null;
+}
+
+function stationCard(station,view){
+  const media=el('div',{class:'sci-item-media sci-station-media'});
+  const isEscape=station.kind==='escape';
+  const title=isEscape?'חדר בריחה – '+station.item.display_title:station.workshop.title;
+  const sub=isEscape?(station.item.description||''):(station.workshop.summary||'');
+  const src=stationImage(station);
+  if(src){
+    resolveImg(src).then(url=>{if(url&&media.isConnected)setImg(media,url,title)});
+  }
+  return el('a',{
+    class:'sci-item-card sci-course-card sci-station-card',
+    href:'#',
+    role:'button',
+    dataset:{station:station.id},
+    onclick:e=>{e.preventDefault();openStation(station,view)}
+  },
+    media,
+    el('div',{class:'sci-item-body'},
+      el('h3',{},title),
+      el('p',{class:'sci-course-sub sci-clamp'},sub),
+      el('div',{class:'sci-course-facts'},el('span',{},isEscape?'לפרטי הפעילות':'לפרטי הסדנה'))
+    )
+  );
+}
+
+function openInfoDialog(node){
+  const close=button('×',()=>dialog.close(),'sci-btn sci-btn-ghost sci-dialog-close',{'aria-label':'סגירה'});
+  dialog.replaceChildren(el('div',{class:'sci-dialog-body'},el('div',{class:'sci-dialog-head'},close),node));
+  if(!dialog.open)dialog.showModal();
+}
+
+/** Workshop details reuse the original catalog's detail dialog (same content as /workshops/), mounted without its card grid. */
+function ensureStationUi(view){
+  if(view.ready)return view.ready;
+  view.ready=(async()=>{
+    const lib=await loadOriginalCatalog();
+    if(state.peakView!==view)return null;
+    const shadow=view.host.attachShadow({mode:'open'});
+    shadow.append(el('style',{},lib.css));
+    const root=el('div',{class:'ws-embed ws-dialog-only'});
+    shadow.append(root);
+    view.ui=window.STEM_UI.mount(root,lib.data,{mode:'public',catalog:'stem',age:view.variantAge||'',ids:view.workshopIds});
+    return view.ui;
+  })();
+  view.ready.catch(()=>{view.ready=null});
+  return view.ready;
+}
+
+async function openStation(station,view){
+  if(station.kind==='escape'){
+    openInfoDialog(renderGenericDetail(station.item));
+    return;
+  }
+  try{
+    const ui=await ensureStationUi(view);
+    if(ui&&state.peakView===view)ui.open(station.id);
+  }catch(e){
+    console.warn('workshop details unavailable',e.message);
+    openInfoDialog(el('p',{class:'sci-error'},'לא ניתן לטעון את פרטי הסדנה כרגע. נסו לרענן את העמוד.'));
+  }
+}
+
+function renderPeakItem(itemId){
+  if(isPeakDay(itemById(itemId)))renderPeakDay(itemId);
+  else navigate({track:'peak_days'},{replace:true});
+}
+
+function renderPeakDay(itemId){
+  destroyPeakView();
+  setHomeMode(false);
+  headerActions();
+  const wrap=document.getElementById('sciMainWrap');
+  const day=itemById(itemId);
+  if(!isPeakDay(day)){navigate({track:'peak_days'},{replace:true});return}
+  const group=itemById(day.parent_id);
+  const stations=peakStations(day);
+  const host=el('div',{class:'sci-ws-host sci-ws-dialog-only'});
+  const view={host,ready:null,ui:null,variantAge:group.meta?.variant_age||'',workshopIds:stations.filter(s=>s.kind==='workshop').map(s=>s.id)};
+  state.peakView=view;
+
+  const icon=el('div',{class:'sci-peak-hero-icon'});
+  setImg(icon,peakIcon(day),day.display_title);
+  const head=el('div',{class:'sci-section-title sci-courses-head sci-peak-head'},
+    el('div',{},
+      icon,
+      el('h2',{},day.display_title),
+      day.display_subtitle?el('p',{},day.display_subtitle):null,
+      el('div',{class:'sci-meta'},
+        el('span',{class:'sci-chip'},gradeChip(group.age_label||group.display_title)),
+        ...peakFacts(day).map(f=>el('span',{class:'sci-chip green'},f))
+      )
+    )
+  );
+  const grid=el('div',{class:'sci-item-grid sci-grid-compact'});
+  for(const st of stations)grid.append(stationCard(st,view));
+  wrap.replaceChildren(
+    navRow({track:'peak_days',age:group.id,item:day.id}),
+    head,
+    stations.length?grid:el('p',{class:'sci-empty'},'סדנאות היום יוצגו כאן לאחר פרסום.'),
+    host
+  );
+}
+
+/* ---------- Camps: two cards, no intermediate step ---------- */
+const CAMPS_TITLE='קייטנות מדע וטכנולוגיה';
+const CAMPS_SUB='חוויות של חקר, גילוי ויצירה במהלך חופשות שנת הלימודים והקיץ.';
+
+function campImage(item){
+  const src=item?.meta?.image||item?.meta?.image_path;
+  return typeof src==='string'&&src?src:TRACK_META.camps.image;
+}
+
+function renderCamps(){
+  setHomeMode(false);
+  headerActions();
+  const wrap=document.getElementById('sciMainWrap');
+  const camps=itemsOf('camps','camp');
+  const grid=el('div',{class:'sci-item-grid sci-grid-compact sci-grid-2'});
+  for(const camp of camps)grid.append(itemCard(camp,{track:'camps',cta:'לפרטי הקייטנה'}));
+  wrap.replaceChildren(
+    navRow({track:'camps'}),
+    pageHead(CAMPS_TITLE,CAMPS_SUB),
+    camps.length?grid:el('p',{class:'sci-empty'},'קייטנות המסלול יוצגו כאן לאחר פרסום.')
   );
 }
 
 /* ---------- Original workshops catalog (/workshops/) mounted as-is ---------- */
 const WS_BASE='/workshops/';
-const WS_STEM_CSS='/stem/assets/science-workshops.css?v=3';
+const WS_STEM_CSS='/stem/assets/science-workshops.css?v=4';
 let wsLibPromise=null;
 
 function loadScriptOnce(src){
@@ -781,21 +972,8 @@ function renderCourses(requestedAge){
   const active=tabAges.find(a=>a.id===requestedAge)||tabAges.find(a=>a.id===COURSES_PRIMARY_AGE)||tabAges[0];
   if(!active){wrap.replaceChildren(navRow({track:'courses'}),el('p',{class:'sci-empty'},'אין תוכניות להצגה.'));return}
 
-  const head=el('div',{class:'sci-section-title sci-courses-head'},
-    el('div',{},el('h2',{},COURSES_PAGE_TITLE),el('p',{},COURSES_PAGE_SUB))
-  );
-  const tabs=el('div',{class:'sci-tabs',role:'tablist','aria-label':'שכבות גיל'},
-    ...tabAges.map(a=>{
-      const on=a.id===active.id;
-      return el('a',{
-        class:'sci-tab'+(on?' is-active':''),
-        role:'tab',
-        'aria-selected':on?'true':'false',
-        href:buildHash({track:'courses',age:a.id}),
-        onclick:e=>{e.preventDefault();if(!on)navigate({track:'courses',age:a.id},{replace:true})}
-      },a.display_title);
-    })
-  );
+  const head=pageHead(COURSES_PAGE_TITLE,COURSES_PAGE_SUB);
+  const tabs=ageTabs('courses',tabAges,active.id);
 
   const ctx={track:'courses',age:active.id};
   const courses=state.items.filter(i=>i.parent_id===active.id&&!isExcluded(i)&&i.item_type!=='club').sort(sortByOrder);
@@ -832,24 +1010,11 @@ function renderAge(trackId,ageId){
   );
   const grid=el('div',{class:'sci-item-grid'});
   for(const item of kids){
-    if(trackId==='peak_days'&&item.item_type==='peak_day'){
-      grid.append(el('a',{
-        class:'sci-item-card',
-        href:buildHash({track:trackId,age:ageId,item:item.id}),
-        onclick:e=>{e.preventDefault();navigate({track:trackId,age:ageId,item:item.id})}
-      },
-        el('div',{class:'sci-item-body'},
-          el('h3',{},item.display_title),
-          item.description?el('p',{},item.description):el('p',{},'פרטי ההרכב יוצגו לאחר אישור.')
-        )
-      ));
-    }else{
-      grid.append(itemCard(item,{track:trackId,age:ageId}));
-    }
+    grid.append(itemCard(item,{track:trackId,age:ageId}));
   }
   const nodes=[navRow({track:trackId,age:ageId}),head];
   if(kids.length)nodes.push(grid);
-  else nodes.push(el('p',{class:'sci-empty'},trackId==='peak_days'?'אין ימי שיא מפורסמים לשכבה זו כרגע.':'אין פעילויות מפורסמות לשכבה זו כרגע.'));
+  else nodes.push(el('p',{class:'sci-empty'},'אין פעילויות מפורסמות לשכבה זו כרגע.'));
   wrap.replaceChildren(...nodes);
 }
 
@@ -1080,7 +1245,13 @@ function renderGenericDetail(item){
       s.note?el('p',{},s.note):null
     );
   })):null;
+  let media=null;
+  if(item.item_type==='camp'){
+    media=el('div',{class:'sci-detail-media sci-detail-media-contain'});
+    setImg(media,campImage(item),item.display_title);
+  }
   return el('article',{class:'sci-detail'},
+    media,
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),
       item.display_subtitle?el('p',{class:'lead'},item.display_subtitle):null,
@@ -1093,7 +1264,6 @@ function renderGenericDetail(item){
       structureNode?block('מבנה התוכנית',structureNode):null,
       meta.escape_room_note?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
       notes.length?block('מידע חשוב',el('ul',{},...notes.map(n=>el('li',{},n)))):null,
-      item.item_type==='peak_day'&&!item.description?block('הרכב היום',el('p',{},'פרטי ההרכב יוצגו בתיאום עם בית הספר.')):null,
       item.item_type==='industry_lecture'?block('הערה',el('p',{},'נושאים ומרצים ייקבעו בתיאום עם בית הספר.')):null
     )
   );
@@ -1117,6 +1287,7 @@ function render(){
   const wrap=document.getElementById('sciMainWrap');
   if(!wrap)return;
   state.route=parseRoute();
+  if(state.peakView&&!(state.route.view==='item'&&state.route.track==='peak_days'))destroyPeakView();
   if(state.wsView&&!(state.route.track==='workshops'&&state.route.view!=='track'&&state.route.age===state.wsView.age&&state.wsView.host.isConnected)){
     destroyWorkshopsView();
   }
@@ -1138,6 +1309,8 @@ function render(){
   else if(r.view==='track')renderTrack(r.track);
   else if(r.view==='age'&&r.track==='courses')renderCourses(r.age);
   else if((r.view==='age'||r.view==='item')&&r.track==='workshops')renderWorkshops(r.age,r.item);
+  else if(r.view==='age'&&r.track==='peak_days')renderPeakDays(r.age);
+  else if(r.view==='item'&&r.track==='peak_days')renderPeakItem(r.item);
   else if(r.view==='age')renderAge(r.track,r.age);
   else if(r.view==='item')renderItem(r.track,r.age,r.item);
   else renderHome();
@@ -1186,8 +1359,6 @@ async function printA4(opts={}){
     const names=new Map((lib.data.categories||[]).map(c=>[c.id,c.name]));
     cats=[...new Set(wsList.map(w=>names.get(w.category_id)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
   }catch(e){console.warn('original catalog unavailable for print',e.message)}
-  const peakAges=itemsOf('peak_days','age_section');
-  const escapeRooms=itemsOf('peak_days','escape_room');
   const industry=itemsOf('industry','industry_lecture');
   const camps=itemsOf('camps','camp');
   const printTracks=(state.tracks.length?state.tracks:FALLBACK_TRACKS).slice().sort(sortByOrder);
@@ -1208,15 +1379,12 @@ async function printA4(opts={}){
   );
 
   const peakBits=[];
-  for(const age of peakAges){
-    const kids=state.items.filter(i=>i.parent_id===age.id&&i.item_type==='peak_day');
-    peakBits.push(el('p',{},el('strong',{},age.display_title+': '),kids.length?kids.map(k=>k.display_title).join(', '):'יוצג לאחר פרסום'));
+  for(const group of peakGroups()){
+    const days=peakDaysOf(group.id);
+    if(days.length)peakBits.push(el('p',{},el('strong',{},group.display_title+': '),days.map(d=>d.display_title).join(', ')));
   }
-  if(escapeRooms.length){
-    peakBits.push(el('p',{},el('strong',{},'חדר בריחה: '),escapeRooms.map(e=>e.display_title).join(', ')));
-  }else{
-    peakBits.push(el('p',{class:'muted'},'חדר בריחה: יוצג לאחר פרסום (כולל פעילות הכנה).'));
-  }
+  if(peakBits.length)peakBits.push(el('p',{class:'muted'},'כל יום שיא: 4 סדנאות · 4 שעות פעילות'));
+  else peakBits.push(el('p',{class:'muted'},'ימי השיא יוצגו לאחר פרסום.'));
 
   const workshopsBlock=el('div',{class:'print-block'},
     el('h3',{},'מסלול '+TRACK_META.workshops.number+' – '+TRACK_META.workshops.short),

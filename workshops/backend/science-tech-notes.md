@@ -41,3 +41,11 @@ Companion to `science-tech-schema.sql`. Source of truth for exclusions and sylla
 ## Related edge constraint
 
 `workshops/backend/functions/catalog-inquiry/index.ts` must accept `catalog === "science"`.
+
+## Peak days and camps v2
+
+- Peak days (track `peak_days`) show the day cards directly, one compact age tab per group (`peak-grp-*`, `meta.peak_group`). Each day (`pk-*`, `meta.peak_day`) has exactly 4 `item_links` with `link_role='station'`: `linked_kind='workshop'` (an existing `STM-*` id) or `linked_kind='item'` (the biomimicry escape room, which is never a standalone card). Station content (title, cover, summary, variants) always comes from the central workshops repository (`workshops_snapshot` + the original catalog UI), nothing is duplicated.
+- `science_tech_public()` now returns the `station` links of published peak days only. `item_links_linked_kind_check` allows `'item'`.
+- Rows are staged as `draft` by `peak-days-camps-v2.sql`. `peak-days-camps-v2-activate.sql` publishes them (and is the only step that changes what visitors see); legacy `age-peak-*`, AI Day and Innovation Day rows are left untouched and simply not rendered.
+- Camps (track `camps`) render their two published items directly as cards; no invented prices, durations or syllabi.
+- Tests: `node --test stem/tests/*.test.mjs` (`peak-days-camps.test.mjs` overlays `fixtures/peak-days-v2.json` on the live RPC so it passes before and after activation).

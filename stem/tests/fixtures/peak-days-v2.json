@@ -1,0 +1,521 @@
+{
+ "items": [
+  {
+   "id": "peak-grp-a-b",
+   "meta": {
+    "peak_group": true,
+    "variant_age": "א׳–ג׳"
+   },
+   "hours": null,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "א׳–ב׳",
+   "item_type": "age_section",
+   "marketing": {},
+   "parent_id": null,
+   "source_id": null,
+   "sort_order": 1,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "כיתות א׳–ב׳",
+   "meeting_minutes": null,
+   "display_subtitle": null
+  },
+  {
+   "id": "pk-ab-stars",
+   "meta": {
+    "image": "/stem/assets/images/peak/stars.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "א׳–ב׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-a-b",
+   "source_id": null,
+   "sort_order": 1,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "מסע בין כוכבים",
+   "meeting_minutes": null,
+   "display_subtitle": "חקר החלל, כוכבי הלכת והשיגורים"
+  },
+  {
+   "id": "pk-cd-light",
+   "meta": {
+    "image": "/stem/assets/images/peak/light.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ג׳–ד׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-c-d",
+   "source_id": null,
+   "sort_order": 1,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "מעבדת האור והאשליות",
+   "meeting_minutes": null,
+   "display_subtitle": "עדשות, מראות ואשליות אופטיות"
+  },
+  {
+   "id": "pk-ef-spacetech",
+   "meta": {
+    "image": "/stem/assets/images/peak/space.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ה׳–ו׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-e-f",
+   "source_id": null,
+   "sort_order": 1,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "SpaceTech – טכנולוגיות החלל",
+   "meeting_minutes": null,
+   "display_subtitle": "הנדסה וטכנולוגיה בחלל ובירח"
+  },
+  {
+   "id": "peak-grp-c-d",
+   "meta": {
+    "peak_group": true
+   },
+   "hours": null,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ג׳–ד׳",
+   "item_type": "age_section",
+   "marketing": {},
+   "parent_id": null,
+   "source_id": null,
+   "sort_order": 2,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "כיתות ג׳–ד׳",
+   "meeting_minutes": null,
+   "display_subtitle": null
+  },
+  {
+   "id": "pk-ab-motion",
+   "meta": {
+    "image": "/stem/assets/images/peak/motion.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "א׳–ב׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-a-b",
+   "source_id": null,
+   "sort_order": 2,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "מדע בתנועה",
+   "meeting_minutes": null,
+   "display_subtitle": "כוחות, תנועה ואיזון"
+  },
+  {
+   "id": "pk-cd-young-engineers",
+   "meta": {
+    "image": "/stem/assets/images/peak/air.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ג׳–ד׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-c-d",
+   "source_id": null,
+   "sort_order": 2,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "מהנדסים צעירים",
+   "meeting_minutes": null,
+   "display_subtitle": "תכנון, בנייה ותנועה"
+  },
+  {
+   "id": "pk-ef-engineers",
+   "meta": {
+    "image": "/stem/assets/images/peak/engineers.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ה׳–ו׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-e-f",
+   "source_id": null,
+   "sort_order": 2,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "מהנדסי המחר",
+   "meeting_minutes": null,
+   "display_subtitle": "מבנים, כוחות והנעה"
+  },
+  {
+   "id": "peak-grp-e-f",
+   "meta": {
+    "peak_group": true,
+    "variant_age": "ד׳–ו׳"
+   },
+   "hours": null,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ה׳–ו׳",
+   "item_type": "age_section",
+   "marketing": {},
+   "parent_id": null,
+   "source_id": null,
+   "sort_order": 3,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "כיתות ה׳–ו׳",
+   "meeting_minutes": null,
+   "display_subtitle": null
+  },
+  {
+   "id": "pk-ab-magic",
+   "meta": {
+    "image": "/stem/assets/images/peak/magic.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "א׳–ב׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-a-b",
+   "source_id": null,
+   "sort_order": 3,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "הקסם שבמדע",
+   "meeting_minutes": null,
+   "display_subtitle": "אור, צלילים ואשליות מדעיות"
+  },
+  {
+   "id": "pk-cd-explorers",
+   "meta": {
+    "image": "/stem/assets/images/peak/nature.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ג׳–ד׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-c-d",
+   "source_id": null,
+   "sort_order": 3,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "חוקרים ומגלים",
+   "meeting_minutes": null,
+   "display_subtitle": "חקר הטבע, איזון ותנועה"
+  },
+  {
+   "id": "pk-ef-science-lab",
+   "meta": {
+    "image": "/stem/assets/images/peak/life.webp",
+    "peak_day": true
+   },
+   "hours": 4,
+   "status": "published",
+   "meetings": null,
+   "track_id": "peak_days",
+   "age_label": "ה׳–ו׳",
+   "item_type": "peak_day",
+   "marketing": {},
+   "parent_id": "peak-grp-e-f",
+   "source_id": null,
+   "sort_order": 3,
+   "description": null,
+   "source_kind": "manual",
+   "display_title": "מעבדת המדע",
+   "meeting_minutes": null,
+   "display_subtitle": "גוף האדם, מולקולות ואוויר"
+  }
+ ],
+ "links": [
+  {
+   "item_id": "pk-ab-magic",
+   "link_role": "station",
+   "linked_id": "STM-001",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-magic",
+   "link_role": "station",
+   "linked_id": "STM-002",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-magic",
+   "link_role": "station",
+   "linked_id": "STM-012",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-magic",
+   "link_role": "station",
+   "linked_id": "STM-005",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-motion",
+   "link_role": "station",
+   "linked_id": "STM-014",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-motion",
+   "link_role": "station",
+   "linked_id": "STM-016",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-motion",
+   "link_role": "station",
+   "linked_id": "STM-013",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-motion",
+   "link_role": "station",
+   "linked_id": "STM-015",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-stars",
+   "link_role": "station",
+   "linked_id": "STM-010",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-stars",
+   "link_role": "station",
+   "linked_id": "STM-006",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-stars",
+   "link_role": "station",
+   "linked_id": "STM-008",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ab-stars",
+   "link_role": "station",
+   "linked_id": "STM-007",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-explorers",
+   "link_role": "station",
+   "linked_id": "escape-biomimicry",
+   "sort_order": 1,
+   "linked_kind": "item"
+  },
+  {
+   "item_id": "pk-cd-explorers",
+   "link_role": "station",
+   "linked_id": "STM-015",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-explorers",
+   "link_role": "station",
+   "linked_id": "STM-016",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-explorers",
+   "link_role": "station",
+   "linked_id": "STM-012",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-light",
+   "link_role": "station",
+   "linked_id": "STM-019",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-light",
+   "link_role": "station",
+   "linked_id": "STM-020",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-light",
+   "link_role": "station",
+   "linked_id": "STM-021",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-light",
+   "link_role": "station",
+   "linked_id": "STM-002",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-young-engineers",
+   "link_role": "station",
+   "linked_id": "STM-034",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-young-engineers",
+   "link_role": "station",
+   "linked_id": "STM-005",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-young-engineers",
+   "link_role": "station",
+   "linked_id": "STM-013",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-cd-young-engineers",
+   "link_role": "station",
+   "linked_id": "STM-018",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-engineers",
+   "link_role": "station",
+   "linked_id": "STM-029",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-engineers",
+   "link_role": "station",
+   "linked_id": "STM-030",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-engineers",
+   "link_role": "station",
+   "linked_id": "STM-025",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-engineers",
+   "link_role": "station",
+   "linked_id": "STM-026",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-science-lab",
+   "link_role": "station",
+   "linked_id": "STM-031",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-science-lab",
+   "link_role": "station",
+   "linked_id": "STM-032",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-science-lab",
+   "link_role": "station",
+   "linked_id": "STM-024",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-science-lab",
+   "link_role": "station",
+   "linked_id": "STM-028",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-spacetech",
+   "link_role": "station",
+   "linked_id": "STM-022",
+   "sort_order": 1,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-spacetech",
+   "link_role": "station",
+   "linked_id": "STM-033",
+   "sort_order": 2,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-spacetech",
+   "link_role": "station",
+   "linked_id": "STM-023",
+   "sort_order": 3,
+   "linked_kind": "workshop"
+  },
+  {
+   "item_id": "pk-ef-spacetech",
+   "link_role": "station",
+   "linked_id": "STM-010",
+   "sort_order": 4,
+   "linked_kind": "workshop"
+  }
+ ]
+}

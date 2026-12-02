@@ -62,3 +62,6 @@
   .ws-embed.catalog-app .card-subtitle,.ws-embed.catalog-app .card-summary{font-size:11px}
   .ws-embed.catalog-app .card-actions .detail-btn{font-size:11px}
 }
+
+/* Peak-day stations: only the original detail dialog is used; the card grid stays hidden. */
+.ws-embed.ws-dialog-only .catalog-main{display:none!important}

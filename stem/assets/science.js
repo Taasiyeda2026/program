@@ -61,21 +61,21 @@ const FALLBACK_CAMPS=[
 ];
 
 const FALLBACK_COURSES=[
-  {id:'course-6089',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'6089',display_title:'ביומימיקרי – המצאות בהשראת הטבע',display_subtitle:'כשהטבע הופך למקור השראה להמצאות של המחר',description:'חקר הטבע ופיתוח פתרונות טכנולוגיים בהשראה ביומימטית.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:1,status:'published'},
-  {id:'course-57651',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'57651',display_title:'טכנולוגיות החלל',display_subtitle:'מגלים כיצד טכנולוגיות החלל משנות את החיים בכדור הארץ',description:'חשיבה טכנולוגית-יזמית דרך חקר החלל והעברה טכנולוגית.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:2,status:'published'},
-  {id:'course-27342',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'27342',display_title:'משחקי קופסה',display_subtitle:'מעולם המשחקים לעולם היצירה, התכנון והחשיבה האסטרטגית',description:'עיצוב, בנייה והצגה של משחק קופסה מקורי.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:3,status:'published'},
-  {id:'course-67867',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'67867',display_title:'מנהיגות ירוקה',display_subtitle:'מפתחים יוזמות סביבתיות ומובילים שינוי בבית הספר ובקהילה',description:'מנהיגות סביבתית וחשיבה יזמית דרך מיזמים ירוקים.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:4,status:'published'},
-  {id:'course-53828',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'53828',display_title:'ביומימיקרי – חדשנות סביבתית וטכנולוגית',display_subtitle:'הטבע, הבינה המלאכותית והטכנולוגיה נפגשים ליצירת עתיד מקיים',description:'חקר הטבע, קיימות ובינה מלאכותית ירוקה.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:1,status:'published'},
+  {id:'course-6089',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'6089',display_title:'ביומימיקרי',display_subtitle:'המצאות בהשראת הטבע',description:'חקר הטבע ופיתוח פתרונות טכנולוגיים בהשראה ביומימטית.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:1,status:'published'},
+  {id:'course-57651',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'57651',display_title:'טכנולוגיות החלל',display_subtitle:'חדשנות טכנולוגית בהשראת החלל',description:'חשיבה טכנולוגית-יזמית דרך חקר החלל והעברה טכנולוגית.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:2,status:'published'},
+  {id:'course-27342',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'27342',display_title:'משחקי קופסה',display_subtitle:'פיתוח ופיצוח משחקי לוח',description:'עיצוב, בנייה והצגה של משחק קופסה מקורי.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:3,status:'published'},
+  {id:'course-67867',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'67867',display_title:'מנהיגות ירוקה',display_subtitle:'אחריות סביבתית ויזמות ירוקה',description:'מנהיגות סביבתית וחשיבה יזמית דרך מיזמים ירוקים.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:4,status:'published'},
+  {id:'course-53828',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'53828',display_title:'ביומימיקרי',display_subtitle:'חדשנות טכנולוגית בהשראת הטבע',description:'חקר הטבע, קיימות ובינה מלאכותית ירוקה.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:1,status:'published'},
   {id:'course-53819',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'manual',source_id:null,display_title:'יישומי AI בשיתוף Google',display_subtitle:'מרעיון יצירתי למוצר דיגיטלי פעיל באמצעות בינה מלאכותית',description:'אוריינות AI, Vibe Coding ופיתוח מוצר דיגיטלי פעיל.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:2,status:'published'},
-  {id:'course-46091',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'46091',display_title:'רוקחים עולם',display_subtitle:'ממדע הרפואה לפיתוח מוצר חדשני עבור צורכי המטופל',description:'חשיפה לפרמצבטיקה וכימיה דרך פיתוח פתרון יזמי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:3,status:'published'},
-  {id:'course-3604',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'3604',display_title:'פורצות דרך',display_subtitle:'מגלות יכולות, מפתחות מיזמים ומובילות שינוי טכנולוגי',description:'יזמות טכנולוגית והובלה נשית עם פיתוח מיזם מקורי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:4,status:'published'},
-  {id:'course-premium',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'52279',display_title:'יזמות פרימיום',display_subtitle:'חוויית אקסלרטור תעשייתי - מאתגר אמיתי למיזם חדשני',description:'חוויה יזמית מלאה מרעיון ועד מיזם.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:5,status:'published'}
+  {id:'course-46091',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'46091',display_title:'רוקחים עולם',display_subtitle:'חדשנות ויזמות בעולם התרופות',description:'חשיפה לפרמצבטיקה וכימיה דרך פיתוח פתרון יזמי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:3,status:'published'},
+  {id:'course-3604',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'3604',display_title:'פורצות דרך',display_subtitle:'יזמות טכנולוגית והעצמה אישית',description:'יזמות טכנולוגית והובלה נשית עם פיתוח מיזם מקורי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:4,status:'published'},
+  {id:'course-premium',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'52279',display_title:'יזמות פרימיום',display_subtitle:'יזמות, חדשנות ומיומנויות העתיד',description:'חוויה יזמית מלאה מרעיון ועד מיזם.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:5,status:'published'}
 ];
 
 const FALLBACK_CLUB_NAMES=[
-  'מייקרים – יוצרים. חוקרים. מגלים.',
+  'מייקרים',
   'צעירים להייטק',
-  'חגיגה מדעית של חדשנות וקיימות'
+  'חגיגה מדעית'
 ];
 
 const FALLBACK_AGES=[
@@ -222,6 +222,7 @@ const state={
   links:[],
   workshops:[],
   stemWorkshops:[],
+  stemCategories:[],
   marketing:null,
   marketingToken:null,
   route:parseRoute()
@@ -278,11 +279,16 @@ function workshopMatchesAge(workshop,ageLabel){
   return ages.includes(ageLabel)||ages.includes(AGE_BOTH);
 }
 
+function workshopOrder(w){
+  const full=w._full||w;
+  return full.catalog_order?.stem??full.sort_order??9999;
+}
+
 function workshopsForAge(ageKey){
   const conf=WORKSHOP_AGE_KEYS[ageKey];
   if(!conf)return [];
   const list=state.workshops.length?state.workshops:state.stemWorkshops;
-  return list.filter(w=>workshopMatchesAge(w,conf.label)).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'he'));
+  return list.filter(w=>workshopMatchesAge(w,conf.label)).sort((a,b)=>workshopOrder(a)-workshopOrder(b)||String(a.id).localeCompare(String(b.id),'he',{numeric:true}));
 }
 
 function workshopCategories(list){
@@ -335,6 +341,7 @@ async function loadData(){
     const stem=await SCIENCE_API.stemPublicData();
     const stemWs=(stem?.workshops||[]).filter(w=>(w.catalogs||[]).includes('stem'));
     state.stemWorkshops=stemWs;
+    state.stemCategories=stem?.categories||[];
     const byId=new Map(stemWs.map(w=>[w.id,w]));
     if(!workshops.length){
       workshops=stemWs.map(w=>({
@@ -648,20 +655,34 @@ function workshopThumbPath(full){
 }
 
 function itemCard(item,ctx){
+  const isProgram=item.item_type==='course'||item.item_type==='club';
   const media=el('div',{class:'sci-item-media'});
-  const img=(item.item_type==='course'||item.item_type==='club')
+  const img=isProgram
     ?courseImage(item)
     :(TRACK_META[item.track_id]?.image||TRACK_META.courses.image);
   setImg(media,img,item.display_title||'');
+  const href=buildHash({track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id});
+  const go=e=>{e.preventDefault();navigate({track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id})};
+  if(isProgram){
+    const facts=[
+      item.age_label?gradeChip(item.age_label):null,
+      item.meetings?item.meetings+' מפגשים':null,
+      item.hours?item.hours+' שעות':null
+    ].filter(Boolean);
+    return el('a',{class:'sci-item-card sci-course-card',href,onclick:go},
+      media,
+      el('div',{class:'sci-item-body'},
+        el('h3',{},item.display_title),
+        el('p',{class:'sci-course-sub'},item.display_subtitle||''),
+        el('div',{class:'sci-course-facts'},...facts.map(f=>el('span',{},f)))
+      )
+    );
+  }
   const meta=[];
   if(item.age_label)meta.push(el('span',{class:'sci-chip'},gradeChip(item.age_label)));
   if(item.meetings)meta.push(el('span',{class:'sci-chip green'},item.meetings+' מפגשים'));
   if(item.hours)meta.push(el('span',{},item.hours+' שעות'));
-  return el('a',{
-    class:'sci-item-card',
-    href:buildHash({track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id}),
-    onclick:e=>{e.preventDefault();navigate({track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id})}
-  },
+  return el('a',{class:'sci-item-card',href,onclick:go},
     media,
     el('div',{class:'sci-item-body'},
       el('h3',{},item.display_title),
@@ -672,28 +693,84 @@ function itemCard(item,ctx){
   );
 }
 
+/* Copied from /workshops/assets/catalog.js (modelFor, mainImage, setPhoto) so STEM cards pick the same product photo. */
+function modelFor(v,w){
+  return (v?.models||[]).find(m=>m.is_default)||(v?.models||[]).find(m=>m.id===w.default_product_id)||(v?.models||[])[0]||null;
+}
+
+function mainImage(m){
+  const images=(m?.images||[]).filter(i=>i.storage_path);
+  return images.find(i=>i.is_primary)||images.find(i=>i.stage==='finished')||images[0]||null;
+}
+
+function photoPlaceholder(){
+  return el('div',{class:'no-photo'},el('span',{},'תמונה טרם זמינה'));
+}
+
+function setCardPhoto(target,path,alt){
+  target.replaceChildren(photoPlaceholder());
+  if(!path)return;
+  const img=el('img',{alt:alt||'תמונת התוצר',loading:'lazy',decoding:'async'});
+  let fallback=null;
+  img.addEventListener('load',()=>{if(target.contains(img))target.querySelector('.no-photo')?.remove()});
+  img.addEventListener('error',()=>{
+    if(!target.contains(img))return;
+    if(fallback){const src=fallback;fallback=null;img.src=src;return}
+    target.replaceChildren(photoPlaceholder());
+  });
+  resolveImg(path).then(src=>{
+    if(!src||!target.isConnected)return;
+    if(/^\/space-workshops\/images\/[0-9]+(?:-[0-9]+)?\.webp$/.test(path)){
+      fallback=src;
+      img.src=src.replace('/images/','/images/cards/');
+    }else img.src=src;
+    target.replaceChildren(img);
+  }).catch(()=>{});
+}
+
+function workshopCategory(full){
+  return state.stemCategories.find(c=>c.id===full.category_id)||null;
+}
+
+function safeColor(c){return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#3978E9'}
+
 function workshopCard(w,ageKey){
-  const media=el('div',{class:'sci-item-media'});
-  const coverPath=w.cover||workshopThumbPath(w._full);
-  if(coverPath)(async()=>{
-    const src=await resolveImg(coverPath);
-    if(src)setImg(media,src,w.title||'');
-  })();
-  return el('a',{
-    class:'sci-item-card',
+  const conf=WORKSHOP_AGE_KEYS[ageKey];
+  const full=w._full||w;
+  const variants=full.variants||[];
+  const v=variants.find(x=>x.age_group===conf.label)||variants.find(x=>x.age_group===AGE_BOTH)||variants[0];
+  const m=modelFor(v,full);
+  const photo=mainImage(m);
+  const cat=workshopCategory(full);
+  const modelIds=new Set((v?.models||[]).map(x=>x.id));
+  const go=e=>{e.preventDefault();navigate({track:'workshops',age:ageKey,item:w.id})};
+  const media=el('div',{class:'card-media'});
+  setCardPhoto(media,photo?.storage_path||w.cover,w.title);
+  const card=el('a',{
+    class:'workshop-card',
     href:buildHash({track:'workshops',age:ageKey,item:w.id}),
-    onclick:e=>{e.preventDefault();navigate({track:'workshops',age:ageKey,item:w.id})}
+    onclick:go,
+    'aria-label':'פרטי '+w.title,
+    dataset:{id:w.id}
   },
     media,
-    el('div',{class:'sci-item-body'},
-      el('h3',{},w.title),
-      el('div',{class:'sci-meta'},
-        w.category?el('span',{class:'sci-chip'},w.category):null,
-        el('span',{class:'sci-chip green'},'45 דקות')
+    el('div',{class:'card-body'},
+      el('div',{class:'category-line'},
+        el('span',{class:'category-tag'},cat?.name||w.category||''),
+        modelIds.size>1?el('span',{class:'model-count'},modelIds.size+' דגמים'):null,
+        el('span',{class:'card-facts'},
+          el('span',{},'כיתות '+conf.label),
+          el('span',{},(v?.duration_minutes||full.duration_minutes||45)+' דקות')
+        )
       ),
-      w.summary?el('p',{},w.summary):null
+      el('h3',{class:'card-title'},w.title),
+      el('p',{class:'card-subtitle'},full.subtitle||''),
+      el('p',{class:'card-summary'},v?.summary||full.summary||w.summary||''),
+      el('div',{class:'card-actions'},el('span',{class:'detail-btn'},'לפרטי הסדנה ←'))
     )
   );
+  card.style.setProperty('--cat',safeColor(cat?.color));
+  return card;
 }
 
 function renderAge(trackId,ageId){
@@ -708,7 +785,7 @@ function renderAge(trackId,ageId){
     const head=el('div',{class:'sci-section-title'},
       el('div',{},el('h2',{},conf.title),el('p',{},'סדנאות מייקרים · משך כל סדנה 45 דקות'))
     );
-    const grid=el('div',{class:'sci-item-grid'});
+    const grid=el('div',{class:'sci-item-grid sci-grid-compact sci-ws-grid'});
     for(const w of list)grid.append(workshopCard(w,ageId));
     wrap.replaceChildren(
       navRow({track:trackId,age:ageId}),
@@ -727,7 +804,7 @@ function renderAge(trackId,ageId){
   const head=el('div',{class:'sci-section-title'},
     el('div',{},el('h2',{},age.display_title),el('p',{},age.description||age.display_subtitle||''))
   );
-  const grid=el('div',{class:'sci-item-grid'});
+  const grid=el('div',{class:'sci-item-grid'+(trackId==='courses'?' sci-grid-compact':'')});
   for(const item of kids){
     if(trackId==='peak_days'&&item.item_type==='peak_day'){
       grid.append(el('a',{
@@ -754,7 +831,7 @@ function renderAge(trackId,ageId){
         el('p',{},'שכבות ד׳–ו׳ · 30 מפגשים בני 60 דקות · קטגוריה נפרדת מהקורסים')
       )
     ));
-    const clubGrid=el('div',{class:'sci-item-grid'});
+    const clubGrid=el('div',{class:'sci-item-grid sci-grid-compact'});
     for(const club of clubs)clubGrid.append(itemCard(club,{track:trackId,age:ageId}));
     nodes.push(clubGrid);
   }
@@ -1041,7 +1118,7 @@ function renderWorkshopDetailSync(w,ageKey){
       el('h2',{},w.title),
       w.subtitle?el('p',{class:'lead'},w.subtitle):null,
       el('div',{class:'sci-meta'},
-        w.category||w.category_id?el('span',{class:'sci-chip'},w.category||''):null,
+        (workshopCategory(w)?.name||w.category)?el('span',{class:'sci-chip'},workshopCategory(w)?.name||w.category):null,
         el('span',{class:'sci-chip'},'כיתות '+(preferred?.age_group||conf?.label||'')),
         el('span',{class:'sci-chip green'},(preferred?.duration_minutes||w.duration_minutes||45)+' דקות')
       )
@@ -1116,9 +1193,15 @@ function qrDataUrl(text){
 }
 
 function courseNamesForPrint(){
-  const fromApi=itemsOf('courses','course').map(c=>c.display_title);
-  if(fromApi.length>=9)return fromApi;
-  return FALLBACK_COURSES.map(c=>c.display_title);
+  const src=itemsOf('courses','course');
+  const list=src.length>=9?src:FALLBACK_COURSES;
+  const counts={};
+  list.forEach(c=>{counts[c.display_title]=(counts[c.display_title]||0)+1});
+  return list.map(c=>{
+    if(counts[c.display_title]<2)return c.display_title;
+    const grade=c.age_label||c.meta?.age_label||c.meta?.grades;
+    return grade?c.display_title+' ('+(/^כית/.test(grade)?grade:'כיתות '+grade)+')':c.display_title;
+  });
 }
 
 function clubNamesForPrint(){

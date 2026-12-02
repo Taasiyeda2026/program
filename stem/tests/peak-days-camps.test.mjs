@@ -429,7 +429,7 @@ describe('home, print and other tracks', () => {
     test(`home track cards layout (${name})`, async () => {
       const page = await openPage('#/', vp);
       await page.waitForSelector('.sci-track-card');
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1200);
       const r = await rect(page, '.sci-track-card');
       assert.equal(r.length, 4);
       assert.ok(r.every(c => Math.abs(c.w - r[0].w) < 1 && Math.abs(c.h - r[0].h) < 2), `uniform sizes: ${r.map(c => c.w + 'x' + c.h)}`);

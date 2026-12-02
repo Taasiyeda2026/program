@@ -79,16 +79,12 @@ async function imageUrl(path,admin=false){
   return url;
 }
 
-/** Optional STEM workshops fallback when science workshops_snapshot is empty. */
-const stemPublicData=()=>rpc('stem_catalog_public');
-
 window.SCIENCE_API={
   publicData,
   resolveShortShare,
   marketingContact,
   createShortShare,
   imageUrl,
-  stemPublicData,
   clearImageCache:()=>signed.clear()
 };
 })();

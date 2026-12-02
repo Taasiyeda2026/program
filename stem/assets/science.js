@@ -220,9 +220,6 @@ const state={
   tracks:[],
   items:[],
   links:[],
-  workshops:[],
-  stemWorkshops:[],
-  stemCategories:[],
   marketing:null,
   marketingToken:null,
   route:parseRoute()
@@ -234,10 +231,6 @@ function itemsOf(trackId,type){
 
 function itemById(id){return state.items.find(i=>i.id===id)}
 
-
-function workshopById(id){
-  return state.workshops.find(w=>w.id===id)||state.stemWorkshops.find(w=>w.id===id);
-}
 
 function courseImage(item){
   const metaImg=item?.meta?.image||item?.meta?.image_path;
@@ -274,32 +267,6 @@ function trackDisplay(track){
   };
 }
 
-function workshopMatchesAge(workshop,ageLabel){
-  const ages=workshop.ages||workshop.variants?.map(v=>v.age_group)||[];
-  return ages.includes(ageLabel)||ages.includes(AGE_BOTH);
-}
-
-function workshopOrder(w){
-  const full=w._full||w;
-  return full.catalog_order?.stem??full.sort_order??9999;
-}
-
-function workshopsForAge(ageKey){
-  const conf=WORKSHOP_AGE_KEYS[ageKey];
-  if(!conf)return [];
-  const list=state.workshops.length?state.workshops:state.stemWorkshops;
-  return list.filter(w=>workshopMatchesAge(w,conf.label)).sort((a,b)=>workshopOrder(a)-workshopOrder(b)||String(a.id).localeCompare(String(b.id),'he',{numeric:true}));
-}
-
-function workshopCategories(list){
-  const set=new Set();
-  for(const w of list){
-    const name=w.category||w.category_name;
-    if(name)set.add(name);
-  }
-  return [...set].sort((a,b)=>a.localeCompare(b,'he'));
-}
-
 /* ---------- Data load ---------- */
 async function loadData(){
   state.loading=true;state.error=null;render();
@@ -311,7 +278,6 @@ async function loadData(){
   // Keep pedagogical descriptions intact. Exclusion is by title/source only (no blanket text scrubbing).
   const items=(data?.items||[]).filter(i=>i.status==='published'&&!isExcluded(i));
   const links=data?.links||[];
-  let workshops=data?.workshops_snapshot||[];
 
   if(!tracks.length){
     state.tracks=FALLBACK_TRACKS.slice();
@@ -336,37 +302,6 @@ async function loadData(){
   }
   state.links=links;
 
-  // Always enrich with stem_catalog_public so cards/details reuse the same images/variants as /workshops/.
-  try{
-    const stem=await SCIENCE_API.stemPublicData();
-    const stemWs=(stem?.workshops||[]).filter(w=>(w.catalogs||[]).includes('stem'));
-    state.stemWorkshops=stemWs;
-    state.stemCategories=stem?.categories||[];
-    const byId=new Map(stemWs.map(w=>[w.id,w]));
-    if(!workshops.length){
-      workshops=stemWs.map(w=>({
-        id:w.id,
-        title:w.title,
-        summary:w.summary,
-        category:(stem.categories||[]).find(c=>c.id===w.category_id)?.name||'',
-        ages:(w.variants||[]).map(v=>v.age_group),
-        cover:workshopThumbPath(w),
-        _full:w
-      }));
-    }else{
-      workshops=workshops.map(w=>{
-        const full=byId.get(w.id);
-        if(!full)return w;
-        return {
-          ...w,
-          cover:w.cover||workshopThumbPath(full),
-          ages:w.ages?.length?w.ages:(full.variants||[]).map(v=>v.age_group),
-          _full:full
-        };
-      });
-    }
-  }catch(e){console.warn('stem enrich failed',e.message)}
-  state.workshops=workshops;
 
   const token=state.marketingToken;
   if(token&&/^[0-9a-f-]{36}$/i.test(token)){
@@ -473,8 +408,8 @@ function crumbs(parts){
   }
   if(parts.item){
     nodes.push(el('span',{class:'sep'},'›'));
-    const item=itemById(parts.item)||workshopById(parts.item);
-    nodes.push(el('span',{},item?.display_title||item?.title||parts.item));
+    const item=itemById(parts.item);
+    nodes.push(el('span',{},item?.display_title||parts.item));
   }
   return el('nav',{class:'sci-crumbs','aria-label':'ניווט'},...nodes);
 }
@@ -546,7 +481,11 @@ function renderTrack(trackId){
     const grid=el('div',{class:'sci-age-grid'});
     for(const key of ['a-c','d-f']){
       const conf=WORKSHOP_AGE_KEYS[key];
-      const count=workshopsForAge(key).length;
+      const countLine=el('p',{},'סדנאות מייקרים לשכבת הגיל');
+      loadOriginalCatalog().then(lib=>{
+        const n=originalWorkshopsForAge(lib,conf.label).length;
+        if(n)countLine.textContent=n+' סדנאות';
+      }).catch(()=>{});
       grid.append(el('a',{
         class:'sci-age-card',
         href:buildHash({track:'workshops',age:key}),
@@ -554,7 +493,7 @@ function renderTrack(trackId){
       },
         el('h3',{},conf.title),
         el('span',{class:'sci-chip'},'משך 45 דקות'),
-        el('p',{},count?`${count} סדנאות`:'סדנאות מייקרים לשכבת הגיל')
+        countLine
       ));
     }
     wrap.replaceChildren(navRow({track:trackId}),head,grid);
@@ -621,21 +560,6 @@ function renderTrack(trackId){
   }
 }
 
-function workshopThumbPath(full){
-  if(!full)return null;
-  if(full.cover?.storage_path)return full.cover.storage_path;
-  if(typeof full.cover==='string')return full.cover;
-  const variants=full.variants||[];
-  for(const v of variants){
-    for(const m of (v.models||[])){
-      const images=(m.images||[]).filter(i=>i.storage_path);
-      const hit=images.find(i=>i.is_primary)||images.find(i=>i.stage==='finished')||images[0];
-      if(hit?.storage_path)return hit.storage_path;
-    }
-  }
-  return null;
-}
-
 function itemCard(item,ctx){
   const isProgram=item.item_type==='course'||item.item_type==='club';
   const media=el('div',{class:'sci-item-media'});
@@ -675,84 +599,171 @@ function itemCard(item,ctx){
   );
 }
 
-/* Copied from /workshops/assets/catalog.js (modelFor, mainImage, setPhoto) so STEM cards pick the same product photo. */
-function modelFor(v,w){
-  return (v?.models||[]).find(m=>m.is_default)||(v?.models||[]).find(m=>m.id===w.default_product_id)||(v?.models||[])[0]||null;
-}
+/* ---------- Original workshops catalog (/workshops/) mounted as-is ---------- */
+const WS_BASE='/workshops/';
+const WS_STEM_CSS='/stem/assets/science-workshops.css?v=1';
+let wsLibPromise=null;
 
-function mainImage(m){
-  const images=(m?.images||[]).filter(i=>i.storage_path);
-  return images.find(i=>i.is_primary)||images.find(i=>i.stage==='finished')||images[0]||null;
-}
-
-function photoPlaceholder(){
-  return el('div',{class:'no-photo'},el('span',{},'תמונה טרם זמינה'));
-}
-
-function setCardPhoto(target,path,alt){
-  target.replaceChildren(photoPlaceholder());
-  if(!path)return;
-  const img=el('img',{alt:alt||'תמונת התוצר',loading:'lazy',decoding:'async'});
-  let fallback=null;
-  img.addEventListener('load',()=>{if(target.contains(img))target.querySelector('.no-photo')?.remove()});
-  img.addEventListener('error',()=>{
-    if(!target.contains(img))return;
-    if(fallback){const src=fallback;fallback=null;img.src=src;return}
-    target.replaceChildren(photoPlaceholder());
+function loadScriptOnce(src){
+  return new Promise((resolve,reject)=>{
+    const tag=document.createElement('script');
+    tag.src=src;tag.async=false;
+    tag.onload=resolve;
+    tag.onerror=()=>reject(new Error('failed to load '+src));
+    document.head.append(tag);
   });
-  resolveImg(path).then(src=>{
-    if(!src||!target.isConnected)return;
-    if(/^\/space-workshops\/images\/[0-9]+(?:-[0-9]+)?\.webp$/.test(path)){
-      fallback=src;
-      img.src=src.replace('/images/','/images/cards/');
-    }else img.src=src;
-    target.replaceChildren(img);
-  }).catch(()=>{});
 }
 
-function workshopCategory(full){
-  return state.stemCategories.find(c=>c.id===full.category_id)||null;
+/** Resolves asset URLs from the original catalog page itself, so STEM always uses the same versions as /workshops/. */
+async function originalAssetUrls(){
+  const fallback={css:WS_BASE+'assets/catalog.css',api:WS_BASE+'assets/api.js',catalog:WS_BASE+'assets/catalog.js'};
+  try{
+    const res=await fetch(WS_BASE,{cache:'no-cache'});
+    if(!res.ok)return fallback;
+    const doc=new DOMParser().parseFromString(await res.text(),'text/html');
+    const pick=(sel,attr)=>{
+      const v=doc.querySelector(sel)?.getAttribute(attr);
+      return v?new URL(v,location.origin+WS_BASE).pathname+new URL(v,location.origin+WS_BASE).search:null;
+    };
+    return {
+      css:pick('link[rel="stylesheet"][href*="catalog.css"]','href')||fallback.css,
+      api:pick('script[src*="/api.js"],script[src^="./assets/api.js"]','src')||fallback.api,
+      catalog:pick('script[src*="catalog.js"]','src')||fallback.catalog
+    };
+  }catch{return fallback}
 }
 
-function safeColor(c){return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#3978E9'}
+function loadOriginalCatalog(){
+  if(wsLibPromise)return wsLibPromise;
+  wsLibPromise=(async()=>{
+    const urls=await originalAssetUrls();
+    const [catalogCss,stemCss]=await Promise.all([
+      fetch(urls.css).then(r=>{if(!r.ok)throw new Error('catalog.css');return r.text()}),
+      fetch(WS_STEM_CSS).then(r=>r.ok?r.text():'')
+    ]);
+    if(!window.STEM_API)await loadScriptOnce(urls.api);
+    if(!window.STEM_UI)await loadScriptOnce(urls.catalog);
+    const data=await window.STEM_API.publicData();
+    // @font-face rules are not applied from inside a shadow root, so the original @import font is linked on the document.
+    for(const m of catalogCss.matchAll(/@import\s+url\(['"]?([^'")]+)['"]?\)/g)){
+      if(document.querySelector('link[href="'+m[1]+'"]'))continue;
+      const link=document.createElement('link');
+      link.rel='stylesheet';link.href=m[1];
+      document.head.append(link);
+    }
+    // The original stylesheet targets :root/body; inside a shadow root those map to :host.
+    const css=catalogCss.replace(/@import[^;]+;/g,'').replace(/(^|[},\s]):root\b/g,'$1:host')+'\n'+stemCss;
+    return {css,data};
+  })();
+  wsLibPromise.catch(()=>{wsLibPromise=null});
+  return wsLibPromise;
+}
 
-function workshopCard(w,ageKey){
+function originalWorkshops(lib){
+  return (lib.data.workshops||[])
+    .filter(w=>(w.catalogs||[]).includes('stem')&&(w.variants||[]).length);
+}
+
+function originalWorkshopsForAge(lib,ageLabel){
+  return originalWorkshops(lib).filter(w=>w.variants.some(v=>v.age_group===ageLabel));
+}
+
+function destroyWorkshopsView(){
+  const view=state.wsView;
+  state.wsView=null;
+  if(!view)return;
+  view.observer?.disconnect();
+  try{view.ui?.destroy()}catch{}
+  document.body.classList.remove('no-scroll');
+}
+
+function workshopDetailDialog(view){
+  return view.root.querySelector('dialog.workshop-detail');
+}
+
+function syncWorkshopModal(view,itemId){
+  const dialog=workshopDetailDialog(view);
+  if(!dialog)return;
+  if(!itemId){
+    if(dialog.open)dialog.close();
+    return;
+  }
+  if(view.openId!==itemId||!dialog.open){
+    view.openId=itemId;
+    view.ui.open(itemId);
+    if(!dialog.open){
+      view.openId=null;
+      navigate({track:'workshops',age:view.age},{replace:true});
+    }
+  }
+}
+
+async function renderWorkshops(ageKey,itemId){
+  setHomeMode(false);
+  headerActions();
   const conf=WORKSHOP_AGE_KEYS[ageKey];
-  const full=w._full||w;
-  const variants=full.variants||[];
-  const v=variants.find(x=>x.age_group===conf.label)||variants.find(x=>x.age_group===AGE_BOTH)||variants[0];
-  const m=modelFor(v,full);
-  const photo=mainImage(m);
-  const cat=workshopCategory(full);
-  const modelIds=new Set((v?.models||[]).map(x=>x.id));
-  const go=e=>{e.preventDefault();navigate({track:'workshops',age:ageKey,item:w.id})};
-  const media=el('div',{class:'card-media'});
-  setCardPhoto(media,photo?.storage_path||w.cover,w.title);
-  const card=el('a',{
-    class:'workshop-card',
-    href:buildHash({track:'workshops',age:ageKey,item:w.id}),
-    onclick:go,
-    'aria-label':'פרטי '+w.title,
-    dataset:{id:w.id}
-  },
-    media,
-    el('div',{class:'card-body'},
-      el('div',{class:'category-line'},
-        el('span',{class:'category-tag'},cat?.name||w.category||''),
-        modelIds.size>1?el('span',{class:'model-count'},modelIds.size+' דגמים'):null,
-        el('span',{class:'card-facts'},
-          el('span',{},'כיתות '+conf.label),
-          el('span',{},(v?.duration_minutes||full.duration_minutes||45)+' דקות')
-        )
-      ),
-      el('h3',{class:'card-title'},w.title),
-      el('p',{class:'card-subtitle'},full.subtitle||''),
-      el('p',{class:'card-summary'},v?.summary||full.summary||w.summary||''),
-      el('div',{class:'card-actions'},el('span',{class:'detail-btn'},'לפרטי הסדנה ←'))
-    )
+  if(!conf){navigate({track:'workshops'},{replace:true});return}
+
+  const existing=state.wsView;
+  if(existing&&existing.age===ageKey&&existing.host.isConnected){
+    syncWorkshopModal(existing,itemId||null);
+    return;
+  }
+
+  const wrap=document.getElementById('sciMainWrap');
+  const head=el('div',{class:'sci-section-title'},
+    el('div',{},el('h2',{},conf.title),el('p',{},'סדנאות מייקרים · משך כל סדנה 45 דקות'))
   );
-  card.style.setProperty('--cat',safeColor(cat?.color));
-  return card;
+  const host=el('div',{class:'sci-ws-host'});
+  const status=el('p',{class:'sci-loading'},'טוען את הסדנאות…');
+  wrap.replaceChildren(navRow({track:'workshops',age:ageKey}),head,status,host);
+
+  let lib;
+  try{lib=await loadOriginalCatalog()}
+  catch(e){
+    console.warn('original catalog unavailable',e.message);
+    status.className='sci-error';
+    status.textContent='לא ניתן לטעון את קטלוג הסדנאות כרגע. נסו לרענן את העמוד.';
+    return;
+  }
+  if(!host.isConnected)return;
+  status.remove();
+
+  const shadow=host.attachShadow({mode:'open'});
+  shadow.append(el('style',{},lib.css));
+  const root=el('div',{class:'ws-embed'});
+  shadow.append(root);
+
+  const ui=window.STEM_UI.mount(root,lib.data,{mode:'public',catalog:'stem',age:conf.label});
+  const view={age:ageKey,host,root,ui,openId:null,pushed:false,pendingId:null};
+  state.wsView=view;
+
+  root.addEventListener('click',e=>{
+    const card=e.target.closest?.('.workshop-card');
+    if(card)view.pendingId=card.dataset.id||null;
+  },true);
+
+  const dialog=workshopDetailDialog(view);
+  const hashFor=id=>buildHash({track:'workshops',age:ageKey,item:id});
+  view.observer=new MutationObserver(()=>{
+    if(!dialog.open||!view.pendingId||view.openId===view.pendingId)return;
+    view.openId=view.pendingId;
+    view.pendingId=null;
+    if(parseRoute().item!==view.openId){
+      history.pushState(null,'',location.pathname+location.search+hashFor(view.openId));
+      view.pushed=true;
+      state.route=parseRoute();
+    }
+  });
+  view.observer.observe(dialog,{attributes:true,attributeFilter:['open']});
+  dialog.addEventListener('close',()=>{
+    view.openId=null;
+    if(!parseRoute().item)return;
+    if(view.pushed){view.pushed=false;history.back()}
+    else history.replaceState(null,'',location.pathname+location.search+buildHash({track:'workshops',age:ageKey}));
+  });
+
+  if(itemId)syncWorkshopModal(view,itemId);
 }
 
 const COURSES_PAGE_TITLE='קורסים ותוכניות העשרה';
@@ -812,23 +823,6 @@ function renderAge(trackId,ageId){
   setHomeMode(false);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
-
-  if(trackId==='workshops'){
-    const conf=WORKSHOP_AGE_KEYS[ageId];
-    if(!conf){navigate({track:'workshops'},{replace:true});return}
-    const list=workshopsForAge(ageId);
-    const head=el('div',{class:'sci-section-title'},
-      el('div',{},el('h2',{},conf.title),el('p',{},'סדנאות מייקרים · משך כל סדנה 45 דקות'))
-    );
-    const grid=el('div',{class:'sci-item-grid sci-grid-compact sci-ws-grid'});
-    for(const w of list)grid.append(workshopCard(w,ageId));
-    wrap.replaceChildren(
-      navRow({track:trackId,age:ageId}),
-      head,
-      list.length?grid:el('p',{class:'sci-empty'},'לא נמצאו סדנאות לשכבת גיל זו.')
-    );
-    return;
-  }
 
   const age=itemById(ageId);
   if(!age){navigate({track:trackId},{replace:true});return}
@@ -1105,68 +1099,11 @@ function renderGenericDetail(item){
   );
 }
 
-async function ensureWorkshopFull(id){
-  let w=workshopById(id);
-  if(!w)return null;
-  if(w._full)return w._full;
-  if(w.variants)return w;
-  if(!state.stemWorkshops.length){
-    try{
-      const stem=await SCIENCE_API.stemPublicData();
-      state.stemWorkshops=(stem?.workshops||[]).filter(x=>(x.catalogs||[]).includes('stem'));
-    }catch{}
-  }
-  const full=state.stemWorkshops.find(x=>x.id===id);
-  if(full){w._full=full;return full}
-  return w;
-}
-
-function renderWorkshopDetailSync(w,ageKey){
-  const conf=WORKSHOP_AGE_KEYS[ageKey];
-  const variants=w.variants||[];
-  const preferred=variants.find(v=>v.age_group===conf?.label)||variants.find(v=>v.age_group===AGE_BOTH)||variants[0];
-  const model=(preferred?.models||[]).find(m=>m.is_default)||(preferred?.models||[])[0];
-  const images=model?.images||[];
-  const primary=images.find(i=>i.is_primary)||images.find(i=>i.stage==='finished')||images[0];
-  const media=el('div',{class:'sci-detail-media'});
-  (async()=>{
-    const path=primary?.storage_path||w.cover;
-    const src=await resolveImg(path);
-    if(src)setImg(media,src,w.title||'');
-  })();
-  return el('article',{class:'sci-detail'},
-    el('div',{class:'sci-detail-top'},
-      el('h2',{},w.title),
-      w.subtitle?el('p',{class:'lead'},w.subtitle):null,
-      el('div',{class:'sci-meta'},
-        (workshopCategory(w)?.name||w.category)?el('span',{class:'sci-chip'},workshopCategory(w)?.name||w.category):null,
-        el('span',{class:'sci-chip'},'כיתות '+(preferred?.age_group||conf?.label||'')),
-        el('span',{class:'sci-chip green'},(preferred?.duration_minutes||w.duration_minutes||45)+' דקות')
-      )
-    ),
-    media,
-    el('div',{class:'sci-blocks'},
-      block('תקציר',textOrList(preferred?.summary||w.summary)),
-      block('מה לומדים',textOrList(preferred?.concepts||preferred?.lesson)),
-      block('מה עושים',textOrList(preferred?.activity)),
-      block('התוצר',textOrList(preferred?.product_description||model?.description)),
-      preferred?.skills?block('מיומנויות',textOrList(preferred.skills)):null
-    )
-  );
-}
-
 async function renderItem(trackId,ageId,itemId){
   setHomeMode(false);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
   wrap.replaceChildren(navRow({track:trackId,age:ageId,item:itemId}),el('p',{class:'sci-loading'},'טוען…'));
-
-  if(trackId==='workshops'){
-    const full=await ensureWorkshopFull(itemId);
-    if(!full){navigate({track:trackId,age:ageId},{replace:true});return}
-    wrap.replaceChildren(navRow({track:trackId,age:ageId,item:itemId}),renderWorkshopDetailSync(full,ageId));
-    return;
-  }
 
   const item=itemById(itemId);
   if(!item||isExcluded(item)){navigate({track:trackId,age:ageId},{replace:true});return}
@@ -1180,6 +1117,9 @@ function render(){
   const wrap=document.getElementById('sciMainWrap');
   if(!wrap)return;
   state.route=parseRoute();
+  if(state.wsView&&!(state.route.track==='workshops'&&state.route.view!=='track'&&state.route.age===state.wsView.age&&state.wsView.host.isConnected)){
+    destroyWorkshopsView();
+  }
   if(state.error){
     setHomeMode(false);
     headerActions();
@@ -1197,6 +1137,7 @@ function render(){
   else if(r.view==='track'&&r.track==='courses')renderCourses(null);
   else if(r.view==='track')renderTrack(r.track);
   else if(r.view==='age'&&r.track==='courses')renderCourses(r.age);
+  else if((r.view==='age'||r.view==='item')&&r.track==='workshops')renderWorkshops(r.age,r.item);
   else if(r.view==='age')renderAge(r.track,r.age);
   else if(r.view==='item')renderItem(r.track,r.age,r.item);
   else renderHome();
@@ -1238,8 +1179,13 @@ async function printA4(opts={}){
   const qr=qrDataUrl(url);
   const courses=courseNamesForPrint();
   const clubs=clubNamesForPrint();
-  const wsList=state.workshops.length?state.workshops:state.stemWorkshops;
-  const cats=workshopCategories(wsList);
+  let wsList=[],cats=[];
+  try{
+    const lib=await loadOriginalCatalog();
+    wsList=originalWorkshops(lib);
+    const names=new Map((lib.data.categories||[]).map(c=>[c.id,c.name]));
+    cats=[...new Set(wsList.map(w=>names.get(w.category_id)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
+  }catch(e){console.warn('original catalog unavailable for print',e.message)}
   const peakAges=itemsOf('peak_days','age_section');
   const escapeRooms=itemsOf('peak_days','escape_room');
   const industry=itemsOf('industry','industry_lecture');

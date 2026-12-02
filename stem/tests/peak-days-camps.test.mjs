@@ -158,6 +158,22 @@ describe('peak days', () => {
     await page.close();
   });
 
+  test('each peak day uses its assigned existing icon, small, uniform and uncropped', async () => {
+    const ICONS = { 'pk-ab-stars': 'stars', 'pk-ab-motion': 'motion', 'pk-ab-magic': 'magic', 'pk-cd-light': 'light', 'pk-cd-young-engineers': 'innovation', 'pk-cd-explorers': 'nature', 'pk-ef-spacetech': 'space', 'pk-ef-engineers': 'engineers', 'pk-ef-science-lab': 'life' };
+    for (const [gid, g] of Object.entries(GROUPS)) {
+      const page = await openPage(`#/track/peak_days/age/${gid}`);
+      await page.waitForSelector('.sci-peak-card');
+      const cards = await page.$$eval('.sci-peak-card', e => e.map(c => ({ id: c.getAttribute('href').split('/').pop(), src: new URL(c.querySelector('img').src).pathname, fit: getComputedStyle(c.querySelector('img')).objectFit, h: c.querySelector('img').getBoundingClientRect().height })));
+      assert.equal(cards.length, 3);
+      for (const c of cards) {
+        assert.equal(c.src, `/stem/assets/images/${ICONS[c.id]}.webp`, c.id);
+        assert.equal(c.fit, 'contain');
+        assert.ok(c.h <= 110 && Math.abs(c.h - cards[0].h) < 1, `icon height ${c.h}`);
+      }
+      await page.close();
+    }
+  });
+
   for (const [gid, g] of Object.entries(GROUPS)) {
     test(`days of ${g.tab}: 4 stations each, escape room only inside a day`, async () => {
       const page = await openPage(`#/track/peak_days/age/${gid}`);

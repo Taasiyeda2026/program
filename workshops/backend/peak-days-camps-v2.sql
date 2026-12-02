@@ -180,15 +180,15 @@ insert into science_tech.items
   (id, track_id, item_type, parent_id, source_kind, source_id, display_title, display_subtitle,
    age_label, hours, sort_order, status, meta)
 values
-  ('pk-ab-stars', 'peak_days', 'peak_day', 'peak-grp-a-b', 'manual', null, 'מסע בין כוכבים', 'חקר החלל, כוכבי הלכת והשיגורים', 'א׳–ב׳', 4, 1, 'draft', '{"image": "/stem/assets/images/peak/stars.webp", "peak_day": true}'::jsonb),
-  ('pk-ab-motion', 'peak_days', 'peak_day', 'peak-grp-a-b', 'manual', null, 'מדע בתנועה', 'כוחות, תנועה ואיזון', 'א׳–ב׳', 4, 2, 'draft', '{"image": "/stem/assets/images/peak/motion.webp", "peak_day": true}'::jsonb),
-  ('pk-ab-magic', 'peak_days', 'peak_day', 'peak-grp-a-b', 'manual', null, 'הקסם שבמדע', 'אור, צלילים ואשליות מדעיות', 'א׳–ב׳', 4, 3, 'draft', '{"image": "/stem/assets/images/peak/magic.webp", "peak_day": true}'::jsonb),
-  ('pk-cd-light', 'peak_days', 'peak_day', 'peak-grp-c-d', 'manual', null, 'מעבדת האור והאשליות', 'עדשות, מראות ואשליות אופטיות', 'ג׳–ד׳', 4, 1, 'draft', '{"image": "/stem/assets/images/peak/light.webp", "peak_day": true}'::jsonb),
-  ('pk-cd-young-engineers', 'peak_days', 'peak_day', 'peak-grp-c-d', 'manual', null, 'מהנדסים צעירים', 'תכנון, בנייה ותנועה', 'ג׳–ד׳', 4, 2, 'draft', '{"image": "/stem/assets/images/peak/air.webp", "peak_day": true}'::jsonb),
-  ('pk-cd-explorers', 'peak_days', 'peak_day', 'peak-grp-c-d', 'manual', null, 'חוקרים ומגלים', 'חקר הטבע, איזון ותנועה', 'ג׳–ד׳', 4, 3, 'draft', '{"image": "/stem/assets/images/peak/nature.webp", "peak_day": true}'::jsonb),
-  ('pk-ef-spacetech', 'peak_days', 'peak_day', 'peak-grp-e-f', 'manual', null, 'SpaceTech – טכנולוגיות החלל', 'הנדסה וטכנולוגיה בחלל ובירח', 'ה׳–ו׳', 4, 1, 'draft', '{"image": "/stem/assets/images/peak/space.webp", "peak_day": true}'::jsonb),
-  ('pk-ef-engineers', 'peak_days', 'peak_day', 'peak-grp-e-f', 'manual', null, 'מהנדסי המחר', 'מבנים, כוחות והנעה', 'ה׳–ו׳', 4, 2, 'draft', '{"image": "/stem/assets/images/peak/engineers.webp", "peak_day": true}'::jsonb),
-  ('pk-ef-science-lab', 'peak_days', 'peak_day', 'peak-grp-e-f', 'manual', null, 'מעבדת המדע', 'גוף האדם, מולקולות ואוויר', 'ה׳–ו׳', 4, 3, 'draft', '{"image": "/stem/assets/images/peak/life.webp", "peak_day": true}'::jsonb)
+  ('pk-ab-stars', 'peak_days', 'peak_day', 'peak-grp-a-b', 'manual', null, 'מסע בין כוכבים', 'חקר החלל, כוכבי הלכת והשיגורים', 'א׳–ב׳', 4, 1, 'draft', '{"image": "/stem/assets/images/stars.webp", "peak_day": true}'::jsonb),
+  ('pk-ab-motion', 'peak_days', 'peak_day', 'peak-grp-a-b', 'manual', null, 'מדע בתנועה', 'כוחות, תנועה ואיזון', 'א׳–ב׳', 4, 2, 'draft', '{"image": "/stem/assets/images/motion.webp", "peak_day": true}'::jsonb),
+  ('pk-ab-magic', 'peak_days', 'peak_day', 'peak-grp-a-b', 'manual', null, 'הקסם שבמדע', 'אור, צלילים ואשליות מדעיות', 'א׳–ב׳', 4, 3, 'draft', '{"image": "/stem/assets/images/magic.webp", "peak_day": true}'::jsonb),
+  ('pk-cd-light', 'peak_days', 'peak_day', 'peak-grp-c-d', 'manual', null, 'מעבדת האור והאשליות', 'עדשות, מראות ואשליות אופטיות', 'ג׳–ד׳', 4, 1, 'draft', '{"image": "/stem/assets/images/light.webp", "peak_day": true}'::jsonb),
+  ('pk-cd-young-engineers', 'peak_days', 'peak_day', 'peak-grp-c-d', 'manual', null, 'מהנדסים צעירים', 'תכנון, בנייה ותנועה', 'ג׳–ד׳', 4, 2, 'draft', '{"image": "/stem/assets/images/innovation.webp", "peak_day": true}'::jsonb),
+  ('pk-cd-explorers', 'peak_days', 'peak_day', 'peak-grp-c-d', 'manual', null, 'חוקרים ומגלים', 'חקר הטבע, איזון ותנועה', 'ג׳–ד׳', 4, 3, 'draft', '{"image": "/stem/assets/images/nature.webp", "peak_day": true}'::jsonb),
+  ('pk-ef-spacetech', 'peak_days', 'peak_day', 'peak-grp-e-f', 'manual', null, 'SpaceTech – טכנולוגיות החלל', 'הנדסה וטכנולוגיה בחלל ובירח', 'ה׳–ו׳', 4, 1, 'draft', '{"image": "/stem/assets/images/space.webp", "peak_day": true}'::jsonb),
+  ('pk-ef-engineers', 'peak_days', 'peak_day', 'peak-grp-e-f', 'manual', null, 'מהנדסי המחר', 'מבנים, כוחות והנעה', 'ה׳–ו׳', 4, 2, 'draft', '{"image": "/stem/assets/images/engineers.webp", "peak_day": true}'::jsonb),
+  ('pk-ef-science-lab', 'peak_days', 'peak_day', 'peak-grp-e-f', 'manual', null, 'מעבדת המדע', 'גוף האדם, מולקולות ואוויר', 'ה׳–ו׳', 4, 3, 'draft', '{"image": "/stem/assets/images/life.webp", "peak_day": true}'::jsonb)
 on conflict (id) do nothing;
 
 insert into science_tech.item_links (item_id, linked_kind, linked_id, link_role, sort_order)

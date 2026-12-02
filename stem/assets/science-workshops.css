@@ -9,56 +9,56 @@
   color:var(--ink);
   font-family:Heebo,Arial,sans-serif;
 }
-.ws-embed{background:none;min-height:0;padding:0}
-.ws-embed .site-header,
-.ws-embed .hero,
-.ws-embed .filters,
-.ws-embed .results-head,
-.ws-embed .footer,
-.ws-embed .selection-bar,
-.ws-embed .back-top,
-.ws-embed .header-selection,
-.ws-embed .choose-btn,
-.ws-embed .dialog-actions{display:none!important}
-.ws-embed .catalog-main{display:block;padding:0;margin:0}
-.ws-embed .catalog-main>.wrap{width:100%;max-width:none;margin:0;padding:0}
+.ws-embed.catalog-app{background:none;min-height:0;padding:0}
+.ws-embed.catalog-app .site-header,
+.ws-embed.catalog-app .hero,
+.ws-embed.catalog-app .filters,
+.ws-embed.catalog-app .results-head,
+.ws-embed.catalog-app .footer,
+.ws-embed.catalog-app .selection-bar,
+.ws-embed.catalog-app .back-top,
+.ws-embed.catalog-app .header-selection,
+.ws-embed.catalog-app .choose-btn,
+.ws-embed.catalog-app .dialog-actions{display:none!important}
+.ws-embed.catalog-app .catalog-main{display:block;padding:0;margin:0}
+.ws-embed.catalog-app .catalog-main>.wrap{width:100%;max-width:none;margin:0;padding:0}
 
 /* Compact card size for the STEM shell: 4 per row on wide desktop, last row centred. */
-.ws-embed .cards-grid{
+.ws-embed.catalog-app .cards-grid{
   --cw:224px;--cg:14px;
   display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
   gap:var(--cg);
   width:100%;max-width:calc(var(--cw)*4 + var(--cg)*3);margin:0 auto;
 }
-.ws-embed .workshop-card{
+.ws-embed.catalog-app .workshop-card{
   flex:0 0 var(--cw);width:var(--cw);max-width:var(--cw);
   border-radius:13px;
   box-shadow:0 4px 13px #1c355314,0 1px 3px #2639510d,inset 0 1px 0 #fff;
 }
-.ws-embed .workshop-card .card-media{
+.ws-embed.catalog-app .workshop-card .card-media{
   aspect-ratio:auto;height:132px;margin:0;padding:6px 8px 4px;width:100%;
   border-radius:12px 12px 0 0;
 }
-.ws-embed .workshop-card .card-media img{width:100%;height:100%}
-.ws-embed .card-body{gap:3px;padding:8px 10px 10px}
-.ws-embed .category-line{font-size:10.5px}
-.ws-embed .card-title{font-size:15px;letter-spacing:-.3px;min-height:0}
-.ws-embed .card-subtitle{font-size:11.5px;line-height:1.35;min-height:0}
-.ws-embed .card-summary{font-size:11.5px;line-height:1.45;min-height:0;margin-bottom:2px;-webkit-line-clamp:3}
-.ws-embed .card-actions{margin-top:auto;padding-top:4px}
-.ws-embed .card-actions .detail-btn{padding:6px 5px;font-size:11.5px}
+.ws-embed.catalog-app .workshop-card .card-media img{width:100%;height:100%}
+.ws-embed.catalog-app .card-body{gap:3px;padding:8px 10px 10px}
+.ws-embed.catalog-app .category-line{font-size:10.5px}
+.ws-embed.catalog-app .card-title{font-size:15px;letter-spacing:-.3px;min-height:0}
+.ws-embed.catalog-app .card-subtitle{font-size:11.5px;line-height:1.35;min-height:0}
+.ws-embed.catalog-app .card-summary{font-size:11.5px;line-height:1.45;min-height:0;margin-bottom:2px}
+.ws-embed.catalog-app .card-actions{margin-top:auto;padding-top:4px}
+.ws-embed.catalog-app .card-actions .detail-btn{padding:6px 5px;font-size:11.5px}
 @media (max-width:620px){
-  .ws-embed .cards-grid{--cg:10px}
-  .ws-embed .workshop-card{flex-basis:calc((100% - var(--cg))/2);width:calc((100% - var(--cg))/2);max-width:none}
-  .ws-embed .workshop-card .card-media{height:112px}
+  .ws-embed.catalog-app .cards-grid{--cg:10px}
+  .ws-embed.catalog-app .workshop-card{flex-basis:calc((100% - var(--cg))/2);width:calc((100% - var(--cg))/2);max-width:none}
+  .ws-embed.catalog-app .workshop-card .card-media{height:112px}
 }
 @media (max-width:339px){
-  .ws-embed .workshop-card{flex-basis:100%;width:100%}
+  .ws-embed.catalog-app .workshop-card{flex-basis:100%;width:100%}
 }
 @media (max-width:620px){
-  .ws-embed .card-body{padding:7px 8px 9px}
-  .ws-embed .category-line{flex-wrap:wrap;row-gap:1px;font-size:10px}
-  .ws-embed .card-title{font-size:13.5px;line-height:1.25}
-  .ws-embed .card-subtitle,.ws-embed .card-summary{font-size:11px}
-  .ws-embed .card-actions .detail-btn{font-size:11px}
+  .ws-embed.catalog-app .card-body{padding:7px 8px 9px}
+  .ws-embed.catalog-app .category-line{flex-wrap:wrap;row-gap:1px;font-size:10px}
+  .ws-embed.catalog-app .card-title{font-size:13.5px;line-height:1.25}
+  .ws-embed.catalog-app .card-subtitle,.ws-embed.catalog-app .card-summary{font-size:11px}
+  .ws-embed.catalog-app .card-actions .detail-btn{font-size:11px}
 }

@@ -1,0 +1,27 @@
+name: STEM workshops integration regression
+on:
+  pull_request:
+    paths: ['stem/**', 'workshops/assets/**', 'workshops/index.html']
+  push:
+    branches: [main]
+    paths: ['stem/**', 'workshops/assets/**', 'workshops/index.html']
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check stem/assets/science.js && node --check stem/assets/science-api.js
+      - run: npm install --no-save --no-package-lock playwright-core
+      - name: Run STEM <-> workshops integration tests
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node --test stem/tests/workshops-integration.test.mjs

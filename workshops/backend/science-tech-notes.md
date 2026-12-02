@@ -49,3 +49,7 @@ Companion to `science-tech-schema.sql`. Source of truth for exclusions and sylla
 - Rows are staged as `draft` by `peak-days-camps-v2.sql`. `peak-days-camps-v2-activate.sql` publishes them (and is the only step that changes what visitors see); legacy `age-peak-*`, AI Day and Innovation Day rows are left untouched and simply not rendered.
 - Camps (track `camps`) render their two published items directly as cards; no invented prices, durations or syllabi.
 - Tests: `node --test stem/tests/*.test.mjs` (`peak-days-camps.test.mjs` overlays `fixtures/peak-days-v2.json` on the live RPC so it passes before and after activation).
+
+## Four public tracks
+
+Public order: 1 courses, 2 workshops, 3 peak_days, 4 camps (`PUBLIC_TRACK_IDS` in `science.js`). The `industry` track and its items stay in the database (track archived by `four-tracks.sql`) but are neither fetched into the UI nor printed; `#/track/industry…` links fall back to the home page. Track ids and hashes (including `camps`) are unchanged, so existing share links keep working.

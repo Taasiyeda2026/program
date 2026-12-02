@@ -30,7 +30,7 @@
     premium: [
       {
         label: { he: 'אתר הקורס', ar: 'موقع الدورة' },
-        href: 'https://taasiyeda2026.github.io/Premium/',
+        href: 'https://taasiyeda2026.github.io/Premium/premium%20web/',
         primary: true
       },
       {

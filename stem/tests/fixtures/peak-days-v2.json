@@ -517,5 +517,282 @@
       "sort_order": 4,
       "linked_kind": "workshop"
     }
-  ]
+  ],
+  "camps": {
+    "items": [
+      {
+        "id": "camp-techno-kef",
+        "meta": {
+          "image": "/stem/assets/images/camp-techno-kef.png",
+          "format": "5 ימי פעילות · 5 שעות ביום",
+          "topics": [
+            "אופטיקה",
+            "פיזיקה",
+            "כימיה",
+            "ביולוגיה",
+            "אסטרונומיה",
+            "תעופה",
+            "הנדסה"
+          ],
+          "program": [
+            {
+              "day": 1,
+              "text": "צמידי שמש, קליידוסקופ, אופטיקה ואשליות",
+              "title": "אור וצבע"
+            },
+            {
+              "day": 2,
+              "text": "קטפולטה, מכונית תנע, כדורי ברנולי",
+              "title": "תנועה והשראה"
+            },
+            {
+              "day": 3,
+              "text": "נשכן מפרקים, ג׳וני השלד, כדור מולקולה, חקר טביעות אצבע",
+              "title": "גוף האדם וכימיה"
+            },
+            {
+              "day": 4,
+              "text": "פרוגי המקפצת, ספינר, מצפן, מכונית מגנטית",
+              "title": "מגנטים וכיוונים"
+            },
+            {
+              "day": 5,
+              "text": "משקפת, טלסקופ, המצאות ישראליות ומשחק סיכום",
+              "title": "מבט לעתיד"
+            }
+          ],
+          "audience": "כיתות א׳–ו׳, בהתאמה לשכבות הגיל"
+        },
+        "hours": null,
+        "status": "published",
+        "program": null,
+        "meetings": null,
+        "track_id": "camps",
+        "age_label": null,
+        "item_type": "camp",
+        "marketing": {},
+        "parent_id": null,
+        "source_id": null,
+        "sort_order": 1,
+        "description": "קייטנת מדע וטכנולוגיה המזמינה את המשתתפים ללמוד דרך עשייה, חקר והתנסות. במהלך הקייטנה המשתתפים בונים, מרכיבים, יוצרים ומתנסים בתחומי מדע וטכנולוגיה מגוונים תוך גילוי עצמי ופתרון אתגרים.\n\nהקייטנה מבוססת על גישת המייקרים ומשלבת למידה חווייתית, חשיבה יצירתית, עבודת צוות ופיתוח תחושת מסוגלות. בכל יום נחשפים המשתתפים לעולם תוכן אחר ובונים תוצרים אישיים הממחישים עקרונות מדעיים וטכנולוגיים.",
+        "source_kind": "manual",
+        "display_title": "טכנו-כיף",
+        "meeting_minutes": null,
+        "display_subtitle": "קייטנת מייקרים STEM"
+      },
+      {
+        "id": "camp-space",
+        "meta": {
+          "image": "/stem/assets/images/camp-space.png",
+          "format": "5 ימי פעילות · 5 שעות ביום",
+          "topics": [
+            "מערכת השמש",
+            "אסטרונומיה",
+            "טכנולוגיות החלל",
+            "אסטרונאוטים",
+            "חקר הירח",
+            "שיגור והנעה"
+          ],
+          "program": [
+            {
+              "day": 1,
+              "text": "היכרות עם כוכבי הלכת, בניית מערכת השמש ובינגו חלל",
+              "title": "יוצאים למסע במערכת השמש"
+            },
+            {
+              "day": 2,
+              "text": "החלל בישראל, חליפת האסטרונאוט, טריוויה ומשימת צוות",
+              "title": "התנאים בחלל"
+            },
+            {
+              "day": 3,
+              "text": "המסע לירח, בניית חללית בראשית ושיגור טילים",
+              "title": "SpaceIL וחללית בראשית"
+            },
+            {
+              "day": 4,
+              "text": "אסטרונאוט מרחף, החיים בתחנת החלל ומופעי הירח",
+              "title": "אסטרונאוטים בחלל"
+            },
+            {
+              "day": 5,
+              "text": "מעבורת חלל, פעילות Spin-Off, טיל בלון קבוצתי וסיכום המסע",
+              "title": "סיום המסע ונחיתה בכדור הארץ"
+            }
+          ],
+          "audience": "כיתות א׳–ו׳, בהתאמה לשכבות הגיל"
+        },
+        "hours": null,
+        "status": "published",
+        "program": null,
+        "meetings": null,
+        "track_id": "camps",
+        "age_label": null,
+        "item_type": "camp",
+        "marketing": {},
+        "parent_id": null,
+        "source_id": null,
+        "sort_order": 2,
+        "description": "קייטנה חווייתית המזמינה את המשתתפים לצאת למסע מרתק בעולמות החלל, האסטרונומיה והטכנולוגיה.\n\nבמהלך הקייטנה המשתתפים חוקרים את מערכת השמש, מכירים את תנאי החיים בחלל, מתוודעים למשימות חלל ולטכנולוגיות ישראליות ומתנסים בבניית דגמים אישיים.\n\nהפעילות משלבת סדנאות מייקרים, משחקי ידע, משימות קבוצתיות, העשרה מדעית ואתגרים טכנולוגיים המפתחים סקרנות, יצירתיות וחשיבה מדעית.",
+        "source_kind": "manual",
+        "display_title": "על חלל",
+        "meeting_minutes": null,
+        "display_subtitle": "קייטנת חלל ואסטרונומיה"
+      }
+    ],
+    "links": [
+      {
+        "item_id": "camp-space",
+        "link_role": "station",
+        "linked_id": "STM-010",
+        "sort_order": 1,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 1"
+      },
+      {
+        "item_id": "camp-space",
+        "link_role": "station",
+        "linked_id": "STM-022",
+        "sort_order": 2,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 3"
+      },
+      {
+        "item_id": "camp-space",
+        "link_role": "station",
+        "linked_id": "STM-008",
+        "sort_order": 3,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 3"
+      },
+      {
+        "item_id": "camp-space",
+        "link_role": "station",
+        "linked_id": "STM-006",
+        "sort_order": 4,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 4"
+      },
+      {
+        "item_id": "camp-space",
+        "link_role": "station",
+        "linked_id": "STM-023",
+        "sort_order": 5,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 4"
+      },
+      {
+        "item_id": "camp-space",
+        "link_role": "station",
+        "linked_id": "STM-009",
+        "sort_order": 6,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 5"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-001",
+        "sort_order": 1,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 1"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-003",
+        "sort_order": 2,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 1"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-030",
+        "sort_order": 3,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 2"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-024",
+        "sort_order": 4,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 2"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-018",
+        "sort_order": 5,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 3"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-031",
+        "sort_order": 6,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 3"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-032",
+        "sort_order": 7,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 3"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-014",
+        "sort_order": 8,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 4"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-028",
+        "sort_order": 9,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 4"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-027",
+        "sort_order": 10,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 4"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-013",
+        "sort_order": 11,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 4"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-020",
+        "sort_order": 12,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 5"
+      },
+      {
+        "item_id": "camp-techno-kef",
+        "link_role": "station",
+        "linked_id": "STM-019",
+        "sort_order": 13,
+        "linked_kind": "workshop",
+        "sequence_note": "יום 5"
+      }
+    ]
+  }
 }

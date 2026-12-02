@@ -539,12 +539,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 .sci-course-card{
   grid-template-rows:auto 1fr;
   align-content:stretch;
-  box-shadow:0 2px 10px #12324a0d;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 1px 6px #12324a0d;
 }
 .sci-course-card .sci-item-media{
   aspect-ratio:16/9;
   background:#fff;
-  padding:8px 8px 0;
+  padding:6px 6px 0;
 }
 .sci-course-card .sci-item-media img{
   width:100%;height:100%;
@@ -554,28 +556,27 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 }
 .sci-course-card:hover .sci-item-media img{transform:none}
 .sci-course-card .sci-item-body{
-  padding:8px 10px 10px;
-  gap:4px;
-  grid-template-rows:auto 1fr auto;
-  align-content:stretch;
+  display:flex;flex-direction:column;
+  padding:6px 9px 8px;
+  gap:2px;
 }
 .sci-course-card .sci-item-body h3{
   font-size:15px;line-height:1.25;max-width:none;
-  min-height:1.25em;
   display:flex;align-items:center;justify-content:center;
 }
 .sci-course-card .sci-course-sub{
   max-width:none;
   font-size:12px;line-height:1.35;color:var(--muted);
-  min-height:2.7em;
+  margin:0 0 5px;
   display:flex;align-items:flex-start;justify-content:center;
+  flex:1 1 auto;
 }
 .sci-course-facts{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
   gap:0 6px;
   width:100%;
-  padding-top:6px;margin-top:2px;
-  border-top:1px solid #e6eff3;
+  padding-top:5px;margin-top:auto;
+  border-top:1px solid #eaf1f4;
   font-size:11px;font-weight:700;color:#0d6f7d;line-height:1.5;
 }
 .sci-course-facts span+span::before{content:'·';margin-inline-end:6px;color:#9fb8c2}
@@ -670,19 +671,55 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
     max-width:calc((100% - var(--cg))/2);
   }
   .sci-course-card .sci-item-body h3{font-size:14px}
-  .sci-course-card .sci-course-sub{font-size:11.5px;min-height:4.1em}
-  .sci-course-facts{min-height:3.4em;align-content:flex-start;gap:0 8px}
+  .sci-course-card .sci-course-sub{font-size:11.5px}
+  .sci-course-facts{min-height:3.3em;align-content:flex-start;gap:0 8px}
   .sci-course-facts span+span::before{display:none}
   .sci-ws-grid .card-media{height:104px}
   .sci-ws-grid .card-title{font-size:13px;min-height:2.6em}
   .sci-ws-grid .card-subtitle{min-height:2.8em}
   .sci-ws-grid .card-summary{min-height:6em}
 }
-@media (max-width:370px){
-  .sci-course-card .sci-course-sub{min-height:5.5em}
-  .sci-course-card .sci-item-body h3{min-height:2.5em}
-}
 @media (max-width:339px){
   .sci-grid-compact>.sci-item-card,
   .sci-grid-compact>.workshop-card{flex-basis:100%;width:100%;max-width:100%}
+}
+
+/* ===== Courses page: tabs, compact header and 5-card layout ===== */
+.sci-courses-head{margin:0 0 8px}
+.sci-courses-head h2{font-size:clamp(20px,3vw,26px)}
+.sci-courses-head p{max-width:none}
+.sci-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  width:min(100%,520px);margin:0 auto 12px;padding:4px;
+  background:#eaf3f6;border:1px solid var(--line);border-radius:999px;
+}
+.sci-tab{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:38px;padding:6px 10px;border-radius:999px;
+  font-size:14px;font-weight:800;line-height:1.25;color:#3d6270;
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+}
+.sci-tab:hover{background:#ffffff99}
+.sci-tab.is-active{
+  background:#fff;color:#0d6f7d;
+  box-shadow:0 1px 6px #12324a22,inset 0 -3px 0 var(--accent);
+}
+.sci-tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sci-clubs-head{margin:20px 0 8px}
+.sci-clubs-head h2{font-size:clamp(17px,2.4vw,20px)}
+.sci-clubs-head p{max-width:none}
+.sci-grid-5{max-width:calc(var(--cwmax)*5 + var(--cg)*4)}
+@media (min-width:961px) and (max-width:1139px){
+  .sci-grid-5{max-width:calc(var(--cwmax)*3 + var(--cg)*2)}
+}
+@media (min-width:700px) and (max-width:960px){
+  .sci-grid-compact.sci-grid-5:not(.sci-ws-grid){
+    --cw:min(var(--cwmax),calc((100% - var(--cg)*2)/3));
+    max-width:calc(var(--cwmax)*3 + var(--cg)*2);
+  }
+}
+@media (max-width:560px){
+  .sci-tab{font-size:13px;min-height:42px}
+  .sci-grid-5{max-width:none}
+  .sci-clubs-head{margin-top:16px}
 }

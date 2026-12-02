@@ -542,12 +542,13 @@ select jsonb_build_object(
       'linked_kind', l.linked_kind,
       'linked_id', l.linked_id,
       'link_role', l.link_role,
+      'sequence_note', l.sequence_note,
       'sort_order', l.sort_order
     ) order by l.item_id, l.sort_order nulls last, l.linked_id)
     from science_tech.item_links l
     join science_tech.items li on li.id = l.item_id
     where li.status = 'published'
-      and li.item_type = 'peak_day'
+      and li.item_type in ('peak_day', 'camp')
       and l.link_role = 'station'
   ), '[]'::jsonb),
   'workshops_snapshot', coalesce((

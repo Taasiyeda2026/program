@@ -20,7 +20,8 @@ import { chromium } from 'playwright-core';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
-const fixture = JSON.parse(fs.readFileSync(path.join(here, 'fixtures/peak-days-v2.json'), 'utf8'));
+const raw = JSON.parse(fs.readFileSync(path.join(here, 'fixtures/peak-days-v2.json'), 'utf8'));
+const fixture = { items: [...raw.items, ...raw.camps.items], links: [...raw.links, ...raw.camps.links] };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, tablet: { width: 820, height: 1100 }, phone: { width: 390, height: 844 } };
 
@@ -282,17 +283,21 @@ describe('camps', () => {
     const titles = await page.$$eval('.sci-course-card h3', e => e.map(x => x.textContent.trim()));
     const subs = await page.$$eval('.sci-course-card .sci-course-sub', e => e.map(x => x.textContent.trim()));
     assert.deepEqual(titles, ['טכנו-כיף', 'על חלל']);
-    assert.deepEqual(subs, ['קייטנת מדע וטכנולוגיה', 'קייטנת חלל']);
+    assert.deepEqual(subs, ['קייטנת מייקרים STEM', 'קייטנת חלל ואסטרונומיה']);
     const cards = await rect(page, '.sci-course-card');
     assert.equal(cards.length, 2);
     assert.ok(Math.abs(cards[0].y - cards[1].y) < 2 && Math.abs(cards[0].w - cards[1].w) < 1 && Math.abs(cards[0].h - cards[1].h) < 1 && cards[0].w <= 210);
     assert.ok(Math.abs((cards[0].x + cards[1].x + cards[1].w) / 2 - 720) < 2, 'cards centered');
-    const img = await page.$eval('.sci-course-card img', i => ({ fit: getComputedStyle(i).objectFit, ok: i.complete && i.naturalWidth > 0 }));
-    assert.deepEqual(img, { fit: 'contain', ok: true });
+    await page.waitForFunction(() => [...document.querySelectorAll('.sci-course-card img')].every(i => i.complete && i.naturalWidth > 0));
+    const imgs = await page.$$eval('.sci-course-card img', e => e.map(i => ({ src: new URL(i.src).pathname, fit: getComputedStyle(i).objectFit, ok: i.complete && i.naturalWidth > 0 })));
+    assert.deepEqual(imgs, [
+      { src: '/stem/assets/images/camp-techno-kef.png', fit: 'contain', ok: true },
+      { src: '/stem/assets/images/camp-space.png', fit: 'contain', ok: true }
+    ]);
     await page.click('.sci-course-card >> nth=1');
     await page.waitForSelector('.sci-detail');
     assert.match(await page.textContent('.sci-detail h2'), /על חלל/);
-    assert.match(await page.textContent('.sci-detail'), /חוויית חקר וגילוי בעולמות החלל/);
+    assert.match(await page.textContent('.sci-detail'), /מסע מרתק בעולמות החלל/);
     assert.ok(await noOverflow(page));
     await page.click('.sci-btn-back');
     await page.waitForSelector('.sci-course-card');
@@ -310,6 +315,91 @@ describe('camps', () => {
     const cards = await rect(page, '.sci-course-card');
     assert.ok(Math.abs(cards[0].y - cards[1].y) < 2);
     assert.ok(await noOverflow(page));
+    await page.close();
+  });
+});
+
+describe('camp detail pages', () => {
+  const CAMPS = {
+    'camp-techno-kef': {
+      title: 'טכנו-כיף', sub: 'קייטנת מייקרים STEM', img: 'camp-techno-kef.png',
+      topics: ['אופטיקה', 'פיזיקה', 'כימיה', 'ביולוגיה', 'אסטרונומיה', 'תעופה', 'הנדסה'],
+      days: [['אור וצבע', 'צמידי שמש, קליידוסקופ, אופטיקה ואשליות'], ['תנועה והשראה', 'קטפולטה, מכונית תנע, כדורי ברנולי'], ['גוף האדם וכימיה', 'נשכן מפרקים, ג׳וני השלד, כדור מולקולה, חקר טביעות אצבע'], ['מגנטים וכיוונים', 'פרוגי המקפצת, ספינר, מצפן, מכונית מגנטית'], ['מבט לעתיד', 'משקפת, טלסקופ, המצאות ישראליות ומשחק סיכום']],
+      workshops: ['צמידי שמש', 'קליידוסקופ', 'קטפולטה', 'כדורי ברנולי', 'נשכן מפרקים', 'ג׳וני השלד', 'באקי בול', 'פרוגי המקפצת', 'ספינר', 'מצפן', 'מכונית מגנטית', 'משקפת', 'טלסקופ'],
+      desc: /ללמוד דרך עשייה, חקר והתנסות/
+    },
+    'camp-space': {
+      title: 'על חלל', sub: 'קייטנת חלל ואסטרונומיה', img: 'camp-space.png',
+      topics: ['מערכת השמש', 'אסטרונומיה', 'טכנולוגיות החלל', 'אסטרונאוטים', 'חקר הירח', 'שיגור והנעה'],
+      days: [['יוצאים למסע במערכת השמש', 'היכרות עם כוכבי הלכת, בניית מערכת השמש ובינגו חלל'], ['התנאים בחלל', 'החלל בישראל, חליפת האסטרונאוט, טריוויה ומשימת צוות'], ['SpaceIL וחללית בראשית', 'המסע לירח, בניית חללית בראשית ושיגור טילים'], ['אסטרונאוטים בחלל', 'אסטרונאוט מרחף, החיים בתחנת החלל ומופעי הירח'], ['סיום המסע ונחיתה בכדור הארץ', 'מעבורת חלל, פעילות Spin-Off, טיל בלון קבוצתי וסיכום המסע']],
+      workshops: ['מערכת השמש', 'חללית בראשית', 'טיל סופרנובה', 'אסטרונאוט מרחף', 'מופעי הירח', 'מעבורת חלל'],
+      desc: /מסע מרתק בעולמות החלל/
+    }
+  };
+
+  for (const [id, c] of Object.entries(CAMPS)) {
+    test(`${c.title}: content, order, five uniform day cards, repository workshops`, async () => {
+      const page = await openPage(`#/track/camps/item/${id}`);
+      await page.waitForSelector('.sci-camp-detail .sci-station-card');
+      const detail = '.sci-camp-detail';
+      assert.equal(await page.textContent(`${detail} h2`), c.title);
+      assert.equal(await page.textContent(`${detail} .lead`), c.sub);
+      assert.match(await page.textContent(`${detail} .sci-block`), c.desc);
+      const order = await page.$$eval(`${detail} .sci-detail-media, ${detail} .sci-detail-top, ${detail} .sci-block > h3`, e => e.map(x => x.matches('.sci-detail-media') ? 'img' : x.matches('.sci-detail-top') ? 'title' : x.textContent.trim()));
+      assert.deepEqual(order, ['img', 'title', 'תיאור הקייטנה', 'קהל היעד ומתכונת הפעילות', 'תחומי התוכן', 'תוכנית פעילות לדוגמה', 'סדנאות מייקרים מתוך המאגר']);
+      assert.equal(await page.$eval(`${detail} .sci-detail-media img`, i => new URL(i.src).pathname), `/stem/assets/images/${c.img}`);
+      const facts = await page.$$eval('.sci-camp-fact', e => e.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+      assert.deepEqual(facts, ['קהל יעד כיתות א׳–ו׳, בהתאמה לשכבות הגיל', 'מתכונת מוצעת 5 ימי פעילות · 5 שעות ביום']);
+      assert.deepEqual(await page.$$eval('.sci-camp-topics .sci-chip', e => e.map(x => x.textContent.trim())), c.topics);
+      const days = await page.$$eval('.sci-day-card', e => e.map(x => [x.querySelector('.sci-day-num').textContent.trim(), x.querySelector('h4').textContent.trim(), x.querySelector('p').textContent.trim()]));
+      assert.deepEqual(days, c.days.map(([t, x], i) => ['יום ' + (i + 1), t, x]));
+      const r = await rect(page, '.sci-day-card');
+      assert.ok(r.every(d => Math.abs(d.w - r[0].w) < 1 && Math.abs(d.h - r[0].h) < 1 && Math.abs(d.y - r[0].y) < 1), 'five uniform day cards in one row');
+      assert.match(await page.textContent('.sci-camp-note'), /ניתנת להתאמה לקהל היעד, למספר ימי הפעילות ולצורכי הגוף המזמין/);
+      assert.ok(!/לוח זמנים|שעה \d|\d\d:\d\d/.test(await page.$eval(detail, e => e.innerText)), 'no detailed timetable');
+      assert.ok(!/(?<!חופשות שנת הלימודים ו)קיץ בלבד/.test(await page.$eval(detail, e => e.innerText)));
+      const titles = await page.$$eval('.sci-station-card h3', e => e.map(x => x.textContent.trim()));
+      assert.equal(titles.length, c.workshops.length);
+      c.workshops.forEach((w, i) => assert.ok(titles[i].startsWith(w), `${titles[i]} vs ${w}`));
+      assert.ok(titles.every(t => !/לוויין/.test(t)), 'no satellite or dish');
+      const facts2 = await page.$$eval('.sci-station-card .sci-course-facts', e => e.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+      assert.ok(facts2.every(f => /^יום [1-5] .*כיתות .* לפרטי הסדנה$/.test(f)), facts2.join('|'));
+      assert.ok(await noOverflow(page));
+      assert.deepEqual(page.errors, []);
+      await page.close();
+    });
+  }
+
+  test('camp workshop opens the original catalog dialog; Escape closes it', async () => {
+    const page = await openPage('#/track/camps/item/camp-space');
+    await page.waitForSelector('.sci-station-card');
+    await page.click('.sci-station-card >> nth=1');
+    await page.waitForFunction(() => document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog[open]'));
+    assert.match(await page.$eval('.sci-ws-host', h => h.shadowRoot.querySelector('dialog[open]').innerText), /חללית בראשית/);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog[open]'));
+    await page.close();
+  });
+
+  for (const [name, vp] of Object.entries(VIEWPORTS)) {
+    test(`camp detail layout (${name})`, async () => {
+      const page = await openPage('#/track/camps/item/camp-techno-kef', vp);
+      await page.waitForSelector('.sci-day-card');
+      await page.waitForTimeout(400);
+      assert.ok(await noOverflow(page));
+      const r = await rect(page, '.sci-day-card');
+      assert.ok(r.every(d => Math.abs(d.w - r[0].w) < 1 && Math.abs(d.h - r[0].h) < 1));
+      const rows = new Set(r.map(d => Math.round(d.y))).size;
+      if (name === 'desktop') assert.equal(rows, 1);
+      if (name === 'phone') assert.ok(rows >= 3);
+      await page.close();
+    });
+  }
+
+  test('legacy and unknown camp links fall back to the camps screen', async () => {
+    const page = await openPage('#/track/camps/item/does-not-exist');
+    await page.waitForSelector('.sci-course-card');
+    assert.equal(await page.evaluate(() => location.hash), '#/track/camps');
     await page.close();
   });
 });

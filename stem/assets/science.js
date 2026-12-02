@@ -51,8 +51,8 @@ const FALLBACK_TRACKS=[
 ];
 
 const FALLBACK_CAMPS=[
-  {id:'camp-techno-kef',track_id:'camps',item_type:'camp',parent_id:null,source_kind:'manual',source_id:null,display_title:'טכנו-כיף',display_subtitle:'קייטנת מדע וטכנולוגיה',description:'חוויית חקר, גילוי ויצירה בקייטנת טכנו-כיף במהלך חופשות שנת הלימודים והקיץ.',age_label:null,sort_order:1,status:'published'},
-  {id:'camp-space',track_id:'camps',item_type:'camp',parent_id:null,source_kind:'manual',source_id:null,display_title:'על חלל',display_subtitle:'קייטנת חלל',description:'חוויית חקר וגילוי בעולמות החלל בקייטנת על חלל במהלך חופשות שנת הלימודים והקיץ.',age_label:null,sort_order:2,status:'published'}
+  {id:'camp-techno-kef',track_id:'camps',item_type:'camp',parent_id:null,source_kind:'manual',source_id:null,display_title:'טכנו-כיף',display_subtitle:'קייטנת מייקרים STEM',description:'קייטנת מדע וטכנולוגיה המזמינה את המשתתפים ללמוד דרך עשייה, חקר והתנסות.',age_label:null,sort_order:1,status:'published',meta:{image:'/stem/assets/images/camp-techno-kef.png'}},
+  {id:'camp-space',track_id:'camps',item_type:'camp',parent_id:null,source_kind:'manual',source_id:null,display_title:'על חלל',display_subtitle:'קייטנת חלל ואסטרונומיה',description:'קייטנה חווייתית המזמינה את המשתתפים לצאת למסע מרתק בעולמות החלל, האסטרונומיה והטכנולוגיה.',age_label:null,sort_order:2,status:'published',meta:{image:'/stem/assets/images/camp-space.png'}}
 ];
 
 const FALLBACK_COURSES=[
@@ -569,7 +569,7 @@ function peakStations(day){
     .map(l=>{
       if(l.linked_kind==='workshop'){
         const w=state.snapshot.get(l.linked_id);
-        return w?{kind:'workshop',id:w.id,workshop:w}:null;
+        return w?{kind:'workshop',id:w.id,workshop:w,note:l.sequence_note||''}:null;
       }
       if(l.linked_kind==='item'){
         const it=itemById(l.linked_id);
@@ -647,7 +647,13 @@ function stationImage(station){
   return station.workshop.cover||null;
 }
 
-function stationCard(station,view){
+function ageSpan(ages){
+  const list=Array.isArray(ages)?ages:[];
+  if(list.includes(AGE_A_C)&&list.includes(AGE_D_F))return 'כיתות '+AGE_BOTH;
+  return list.length?gradeChip(list[0]):'';
+}
+
+function stationCard(station,view,opts={}){
   const media=el('div',{class:'sci-item-media sci-station-media'});
   const isEscape=station.kind==='escape';
   const title=isEscape?'חדר בריחה – '+station.item.display_title:station.workshop.title;
@@ -667,7 +673,10 @@ function stationCard(station,view){
     el('div',{class:'sci-item-body'},
       el('h3',{},title),
       el('p',{class:'sci-course-sub sci-clamp'},sub),
-      el('div',{class:'sci-course-facts'},el('span',{},isEscape?'לפרטי הפעילות':'לפרטי הסדנה'))
+      el('div',{class:'sci-course-facts'},
+        ...(opts.camp&&!isEscape?[station.note,ageSpan(station.workshop.ages)].filter(Boolean).map(t=>el('span',{},t)):[]),
+        el('span',{},isEscape?'לפרטי הפעילות':'לפרטי הסדנה')
+      )
     )
   );
 }
@@ -754,9 +763,12 @@ function renderPeakDay(itemId){
 const CAMPS_TITLE=TRACK_META.camps.short;
 const CAMPS_SUB=TRACK_META.camps.blurb;
 
+const CAMP_IMAGES={'camp-techno-kef':'/stem/assets/images/camp-techno-kef.png','camp-space':'/stem/assets/images/camp-space.png'};
+
 function campImage(item){
   const src=item?.meta?.image||item?.meta?.image_path;
-  return typeof src==='string'&&src?src:TRACK_META.camps.image;
+  if(typeof src==='string'&&src)return src;
+  return CAMP_IMAGES[item?.id]||TRACK_META.camps.image;
 }
 
 function renderCamps(){
@@ -770,6 +782,58 @@ function renderCamps(){
     navRow({track:'camps'}),
     pageHead(CAMPS_TITLE,CAMPS_SUB),
     camps.length?grid:el('p',{class:'sci-empty'},'קייטנות המסלול יוצגו כאן לאחר פרסום.')
+  );
+}
+
+const CAMP_NOTE='תוכנית הפעילות ניתנת להתאמה לקהל היעד, למספר ימי הפעילות ולצורכי הגוף המזמין.';
+
+function campDayCard(day,idx){
+  return el('article',{class:'sci-day-card'},
+    el('span',{class:'sci-day-num'},'יום '+(day.day||idx+1)),
+    el('h4',{},day.title||''),
+    el('p',{},day.text||'')
+  );
+}
+
+function renderCampItem(itemId){
+  destroyPeakView();
+  setHomeMode(false);
+  headerActions();
+  const wrap=document.getElementById('sciMainWrap');
+  const camp=itemById(itemId);
+  if(!camp||camp.track_id!=='camps'||camp.item_type!=='camp'){navigate({track:'camps'},{replace:true});return}
+  const meta=camp.meta||{};
+  const program=Array.isArray(meta.program)?meta.program:[];
+  const topics=Array.isArray(meta.topics)?meta.topics:[];
+  const stations=peakStations(camp).filter(s=>s.kind==='workshop');
+  const host=el('div',{class:'sci-ws-host sci-ws-dialog-only'});
+  const view={host,ready:null,ui:null,variantAge:'',workshopIds:stations.map(s=>s.id)};
+  state.peakView=view;
+
+  const media=el('div',{class:'sci-detail-media sci-detail-media-contain sci-camp-media'});
+  setImg(media,campImage(camp),camp.display_title);
+  const infoTile=(label,value)=>value?el('div',{class:'sci-camp-fact'},el('span',{},label),el('strong',{},value)):null;
+  const days=program.length?el('div',{class:'sci-item-grid sci-day-grid'},...program.map(campDayCard)):null;
+  const ws=stations.length?el('div',{class:'sci-item-grid sci-grid-compact'},...stations.map(st=>stationCard(st,view,{camp:true}))):null;
+
+  wrap.replaceChildren(
+    navRow({track:'camps',item:camp.id}),
+    el('article',{class:'sci-detail sci-camp-detail'},
+      media,
+      el('div',{class:'sci-detail-top'},
+        el('h2',{},camp.display_title),
+        camp.display_subtitle?el('p',{class:'lead'},camp.display_subtitle):null
+      ),
+      el('div',{class:'sci-blocks'},
+        block('תיאור הקייטנה',textOrList(camp.description)),
+        (meta.audience||meta.format)?block('קהל היעד ומתכונת הפעילות',el('div',{class:'sci-camp-facts'},infoTile('קהל יעד',meta.audience),infoTile('מתכונת מוצעת',meta.format))):null,
+        topics.length?block('תחומי התוכן',el('div',{class:'sci-camp-topics'},...topics.map(t=>el('span',{class:'sci-chip'},t)))):null,
+        days?block('תוכנית פעילות לדוגמה',el('div',{},days,el('p',{class:'sci-camp-note'},CAMP_NOTE))):null,
+        ws?block('סדנאות מייקרים מתוך המאגר',el('div',{},
+          el('p',{class:'sci-camp-note'},'הסדנאות מוצגות מתוך מאגר הסדנאות המרכזי, בהתאמה לשכבות הגיל. פעילויות ההעשרה והמשחקים בתוכנית הם תוכן משלים.'),ws)):null
+      )
+    ),
+    host
   );
 }
 
@@ -1270,7 +1334,7 @@ function render(){
   const wrap=document.getElementById('sciMainWrap');
   if(!wrap)return;
   state.route=parseRoute();
-  if(state.peakView&&!(state.route.view==='item'&&state.route.track==='peak_days'))destroyPeakView();
+  if(state.peakView&&!(state.route.view==='item'&&(state.route.track==='peak_days'||state.route.track==='camps')))destroyPeakView();
   if(state.wsView&&!(state.route.track==='workshops'&&state.route.view!=='track'&&state.route.age===state.wsView.age&&state.wsView.host.isConnected)){
     destroyWorkshopsView();
   }
@@ -1295,6 +1359,7 @@ function render(){
   else if((r.view==='age'||r.view==='item')&&r.track==='workshops')renderWorkshops(r.age,r.item);
   else if(r.view==='age'&&r.track==='peak_days')renderPeakDays(r.age);
   else if(r.view==='item'&&r.track==='peak_days')renderPeakItem(r.item);
+  else if(r.view==='item'&&r.track==='camps')renderCampItem(r.item);
   else if(r.view==='age')renderAge(r.track,r.age);
   else if(r.view==='item')renderItem(r.track,r.age,r.item);
   else renderHome();
@@ -1384,7 +1449,8 @@ async function printA4(opts={}){
     el('h3',{},'מסלול '+TRACK_META.camps.number+' – '+TRACK_META.camps.short),
     camps.length
       ?el('p',{},camps.map(i=>i.display_title+(i.display_subtitle?' – '+i.display_subtitle:'')).join(' · '))
-      :el('p',{},'טכנו-כיף · על חלל')
+      :el('p',{},'טכנו-כיף · על חלל'),
+    camps.some(i=>i.meta?.format)?el('p',{class:'muted'},'כיתות א׳–ו׳ · '+(camps.find(i=>i.meta?.format).meta.format)+' · בכל חופשות שנת הלימודים והקיץ'):null
   );
 
   const footKids=[el('div',{},ORG_FOOTER_NAME)];

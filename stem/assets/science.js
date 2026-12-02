@@ -601,7 +601,7 @@ function itemCard(item,ctx){
 
 /* ---------- Original workshops catalog (/workshops/) mounted as-is ---------- */
 const WS_BASE='/workshops/';
-const WS_STEM_CSS='/stem/assets/science-workshops.css?v=1';
+const WS_STEM_CSS='/stem/assets/science-workshops.css?v=3';
 let wsLibPromise=null;
 
 function loadScriptOnce(src){

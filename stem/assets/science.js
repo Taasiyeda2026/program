@@ -66,7 +66,7 @@ const FALLBACK_COURSES=[
   {id:'course-27342',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'27342',display_title:'משחקי קופסה',display_subtitle:'פיתוח ופיצוח משחקי לוח',description:'עיצוב, בנייה והצגה של משחק קופסה מקורי.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:3,status:'published'},
   {id:'course-67867',track_id:'courses',item_type:'course',parent_id:'age-courses-primary',source_kind:'program',source_id:'67867',display_title:'מנהיגות ירוקה',display_subtitle:'אחריות סביבתית ויזמות ירוקה',description:'מנהיגות סביבתית וחשיבה יזמית דרך מיזמים ירוקים.',age_label:'ד׳–ו׳',meetings:12,hours:24,sort_order:4,status:'published'},
   {id:'course-53828',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'53828',display_title:'ביומימיקרי',display_subtitle:'חדשנות טכנולוגית בהשראת הטבע',description:'חקר הטבע, קיימות ובינה מלאכותית ירוקה.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:1,status:'published'},
-  {id:'course-53819',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'manual',source_id:null,display_title:'יישומי AI בשיתוף Google',display_subtitle:'מרעיון יצירתי למוצר דיגיטלי פעיל באמצעות בינה מלאכותית',description:'אוריינות AI, Vibe Coding ופיתוח מוצר דיגיטלי פעיל.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:2,status:'published'},
+  {id:'course-53819',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'manual',source_id:null,display_title:'יישומי AI בשיתוף Google',display_subtitle:'מרעיון למוצר באמצעות בינה מלאכותית',description:'אוריינות AI, Vibe Coding ופיתוח מוצר דיגיטלי פעיל.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:2,status:'published'},
   {id:'course-46091',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'46091',display_title:'רוקחים עולם',display_subtitle:'חדשנות ויזמות בעולם התרופות',description:'חשיפה לפרמצבטיקה וכימיה דרך פיתוח פתרון יזמי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:3,status:'published'},
   {id:'course-3604',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'3604',display_title:'פורצות דרך',display_subtitle:'יזמות טכנולוגית והעצמה אישית',description:'יזמות טכנולוגית והובלה נשית עם פיתוח מיזם מקורי.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:4,status:'published'},
   {id:'course-premium',track_id:'courses',item_type:'course',parent_id:'age-courses-middle',source_kind:'program',source_id:'52279',display_title:'יזמות פרימיום',display_subtitle:'יזמות, חדשנות ומיומנויות העתיד',description:'חוויה יזמית מלאה מרעיון ועד מיזם.',age_label:'ז׳–י׳',meetings:14,hours:28,sort_order:5,status:'published'}
@@ -542,24 +542,6 @@ function renderTrack(trackId){
     )
   );
 
-  if(trackId==='courses'){
-    const ages=itemsOf('courses','age_section');
-    const grid=el('div',{class:'sci-age-grid'});
-    for(const age of ages){
-      grid.append(el('a',{
-        class:'sci-age-card',
-        href:buildHash({track:'courses',age:age.id}),
-        onclick:e=>{e.preventDefault();navigate({track:'courses',age:age.id})}
-      },
-        el('h3',{},age.display_title),
-        age.display_subtitle?el('span',{class:'sci-chip'},age.display_subtitle):null,
-        el('p',{},age.description||'')
-      ));
-    }
-    wrap.replaceChildren(navRow({track:trackId}),head,ages.length?grid:el('p',{class:'sci-empty'},'אין שכבות גיל להצגה.'));
-    return;
-  }
-
   if(trackId==='workshops'){
     const grid=el('div',{class:'sci-age-grid'});
     for(const key of ['a-c','d-f']){
@@ -773,6 +755,59 @@ function workshopCard(w,ageKey){
   return card;
 }
 
+const COURSES_PAGE_TITLE='קורסים ותוכניות העשרה';
+const COURSES_PAGE_SUB='חוויית למידה מתמשכת בתחומי המדע והטכנולוגיה';
+const COURSES_CLUBS_TITLE='חוגי העשרה שנתיים';
+const COURSES_CLUBS_SUB='כיתות ד׳–ו׳ | 30 מפגשים בני 60 דקות';
+const COURSES_PRIMARY_AGE='age-courses-primary';
+
+function renderCourses(requestedAge){
+  setHomeMode(false);
+  headerActions();
+  const wrap=document.getElementById('sciMainWrap');
+  const ages=itemsOf('courses','age_section');
+  const tabAges=ages.length?ages:FALLBACK_AGES.filter(a=>a.track_id==='courses').sort(sortByOrder);
+  const active=tabAges.find(a=>a.id===requestedAge)||tabAges.find(a=>a.id===COURSES_PRIMARY_AGE)||tabAges[0];
+  if(!active){wrap.replaceChildren(navRow({track:'courses'}),el('p',{class:'sci-empty'},'אין תוכניות להצגה.'));return}
+
+  const head=el('div',{class:'sci-section-title sci-courses-head'},
+    el('div',{},el('h2',{},COURSES_PAGE_TITLE),el('p',{},COURSES_PAGE_SUB))
+  );
+  const tabs=el('div',{class:'sci-tabs',role:'tablist','aria-label':'שכבות גיל'},
+    ...tabAges.map(a=>{
+      const on=a.id===active.id;
+      return el('a',{
+        class:'sci-tab'+(on?' is-active':''),
+        role:'tab',
+        'aria-selected':on?'true':'false',
+        href:buildHash({track:'courses',age:a.id}),
+        onclick:e=>{e.preventDefault();if(!on)navigate({track:'courses',age:a.id},{replace:true})}
+      },a.display_title);
+    })
+  );
+
+  const ctx={track:'courses',age:active.id};
+  const courses=state.items.filter(i=>i.parent_id===active.id&&!isExcluded(i)&&i.item_type!=='club').sort(sortByOrder);
+  const grid=el('div',{class:'sci-item-grid sci-grid-compact'+(courses.length>4?' sci-grid-5':'')});
+  for(const c of courses)grid.append(itemCard(c,ctx));
+  const panel=el('div',{class:'sci-tab-panel',role:'tabpanel'},
+    courses.length?grid:el('p',{class:'sci-empty'},'אין תוכניות מפורסמות לשכבה זו כרגע.')
+  );
+
+  if(active.id===COURSES_PRIMARY_AGE){
+    const clubs=state.items.filter(i=>i.item_type==='club'&&i.track_id==='courses'&&!isExcluded(i)).sort(sortByOrder);
+    if(clubs.length){
+      const clubGrid=el('div',{class:'sci-item-grid sci-grid-compact'});
+      for(const club of clubs)clubGrid.append(itemCard(club,ctx));
+      panel.append(
+        el('div',{class:'sci-section-title sci-clubs-head'},el('div',{},el('h2',{},COURSES_CLUBS_TITLE),el('p',{},COURSES_CLUBS_SUB))),
+        clubGrid
+      );
+    }
+  }
+  wrap.replaceChildren(navRow({track:'courses'}),head,tabs,panel);
+}
+
 function renderAge(trackId,ageId){
   setHomeMode(false);
   headerActions();
@@ -798,13 +833,10 @@ function renderAge(trackId,ageId){
   const age=itemById(ageId);
   if(!age){navigate({track:trackId},{replace:true});return}
   const kids=state.items.filter(i=>i.parent_id===ageId&&!isExcluded(i)&&i.item_type!=='club').sort(sortByOrder);
-  const clubs=trackId==='courses'&&ageId==='age-courses-primary'
-    ?state.items.filter(i=>i.item_type==='club'&&i.track_id==='courses'&&!isExcluded(i)).sort(sortByOrder)
-    :[];
   const head=el('div',{class:'sci-section-title'},
     el('div',{},el('h2',{},age.display_title),el('p',{},age.description||age.display_subtitle||''))
   );
-  const grid=el('div',{class:'sci-item-grid'+(trackId==='courses'?' sci-grid-compact':'')});
+  const grid=el('div',{class:'sci-item-grid'});
   for(const item of kids){
     if(trackId==='peak_days'&&item.item_type==='peak_day'){
       grid.append(el('a',{
@@ -824,17 +856,6 @@ function renderAge(trackId,ageId){
   const nodes=[navRow({track:trackId,age:ageId}),head];
   if(kids.length)nodes.push(grid);
   else nodes.push(el('p',{class:'sci-empty'},trackId==='peak_days'?'אין ימי שיא מפורסמים לשכבה זו כרגע.':'אין פעילויות מפורסמות לשכבה זו כרגע.'));
-  if(clubs.length){
-    nodes.push(el('div',{class:'sci-section-title',style:'margin-top:28px'},
-      el('div',{},
-        el('h2',{},'חוגי העשרה שנתיים'),
-        el('p',{},'שכבות ד׳–ו׳ · 30 מפגשים בני 60 דקות · קטגוריה נפרדת מהקורסים')
-      )
-    ));
-    const clubGrid=el('div',{class:'sci-item-grid sci-grid-compact'});
-    for(const club of clubs)clubGrid.append(itemCard(club,{track:trackId,age:ageId}));
-    nodes.push(clubGrid);
-  }
   wrap.replaceChildren(...nodes);
 }
 
@@ -1173,7 +1194,9 @@ function render(){
   }
   const r=state.route;
   if(r.view==='home')renderHome();
+  else if(r.view==='track'&&r.track==='courses')renderCourses(null);
   else if(r.view==='track')renderTrack(r.track);
+  else if(r.view==='age'&&r.track==='courses')renderCourses(r.age);
   else if(r.view==='age')renderAge(r.track,r.age);
   else if(r.view==='item')renderItem(r.track,r.age,r.item);
   else renderHome();

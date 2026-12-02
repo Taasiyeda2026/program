@@ -12,31 +12,25 @@ const TRACK_META={
   courses:{
     number:1,
     short:'קורסים ותוכניות העשרה',
-    blurb:'חוויית למידה מתמשכת בתחומי המדע והטכנולוגיה ליסודי ולחטיבה.',
+    blurb:'למידה מתמשכת בתחומי המדע והטכנולוגיה.',
     image:'/stem/assets/images/track-courses.webp'
   },
   workshops:{
     number:2,
     short:'סדנאות מייקרים STEM',
-    blurb:'חוויית גילוי, התנסות ויצירת תוצר אישי בתחומי המדע והטכנולוגיה לכיתות א׳–ו׳.',
+    blurb:'התנסות מעשית ויצירת תוצרים אישיים.',
     image:'/stem/assets/images/track-makers.webp'
   },
   peak_days:{
     number:3,
     short:'ימי שיא במדע וטכנולוגיה',
-    blurb:'מגוון חוויות למידה המשלבות חקר, גילוי והתנסות בהתאמה לקהל היעד.',
+    blurb:'חוויות מדעיות המשלבות חקר, גילוי והתנסות.',
     image:'/stem/assets/images/track-peak-days.webp'
   },
-  industry:{
-    number:4,
-    short:'חשיפה לעולם התעשייה',
-    blurb:'היכרות עם תעשייה מתקדמת, טכנולוגיות חדשניות ועולמות התעסוקה של העתיד.',
-    image:'/stem/assets/images/track-industry.webp'
-  },
   camps:{
-    number:5,
+    number:4,
     short:'קייטנות מדע וטכנולוגיה',
-    blurb:'חוויות של חקר, גילוי ויצירה במהלך חופשות שנת הלימודים והקיץ בקייטנות טכנו-כיף ועל חלל.',
+    blurb:'חוויות חקר ויצירה בחופשות הלימודים ובקיץ.',
     image:'/stem/assets/images/track-camps.webp'
   }
 };
@@ -47,12 +41,13 @@ function isDedicatedTrackImage(path){
   return typeof path==='string'&&/\/stem\/assets\/images\/track-[a-z0-9_-]+\.(webp|jpg|jpeg|png)(?:\?|$)/i.test(path);
 }
 
+const PUBLIC_TRACK_IDS=new Set(['courses','workshops','peak_days','camps']);
+
 const FALLBACK_TRACKS=[
   {id:'courses',sort_order:1,title:TRACK_META.courses.short,subtitle:'קורסים וחוגי העשרה',description:TRACK_META.courses.blurb,image_path:TRACK_META.courses.image,status:'published'},
   {id:'workshops',sort_order:2,title:TRACK_META.workshops.short,subtitle:'סדנאות STEM ליסודי',description:TRACK_META.workshops.blurb,image_path:TRACK_META.workshops.image,status:'published'},
   {id:'peak_days',sort_order:3,title:TRACK_META.peak_days.short,subtitle:'ימי שיא וחדר בריחה',description:TRACK_META.peak_days.blurb,image_path:TRACK_META.peak_days.image,status:'published'},
-  {id:'industry',sort_order:4,title:TRACK_META.industry.short,subtitle:'הרצאת תעשיין',description:TRACK_META.industry.blurb,image_path:TRACK_META.industry.image,status:'published'},
-  {id:'camps',sort_order:5,title:TRACK_META.camps.short,subtitle:'טכנו-כיף ועל חלל',description:TRACK_META.camps.blurb,image_path:TRACK_META.camps.image,status:'published'}
+  {id:'camps',sort_order:4,title:TRACK_META.camps.short,subtitle:'טכנו-כיף ועל חלל',description:TRACK_META.camps.blurb,image_path:TRACK_META.camps.image,status:'published'}
 ];
 
 const FALLBACK_CAMPS=[
@@ -275,9 +270,9 @@ async function loadData(){
   try{data=await SCIENCE_API.publicData()}
   catch(e){console.warn('science_tech_public unavailable',e.message)}
 
-  const tracks=(data?.tracks||[]).filter(t=>t.status==='published');
+  const tracks=(data?.tracks||[]).filter(t=>t.status==='published'&&PUBLIC_TRACK_IDS.has(t.id));
   // Keep pedagogical descriptions intact. Exclusion is by title/source only (no blanket text scrubbing).
-  const items=(data?.items||[]).filter(i=>i.status==='published'&&!isExcluded(i));
+  const items=(data?.items||[]).filter(i=>i.status==='published'&&PUBLIC_TRACK_IDS.has(i.track_id)&&!isExcluded(i));
   const links=data?.links||[];
 
   if(!tracks.length){
@@ -497,18 +492,6 @@ function renderTrack(trackId){
     wrap.replaceChildren(navRow({track:trackId}),head,grid);
     return;
   }
-
-  if(trackId==='industry'){
-    const lectures=itemsOf('industry','industry_lecture');
-    const grid=el('div',{class:'sci-item-grid sci-grid-compact sci-grid-1'});
-    for(const item of lectures)grid.append(itemCard(item,{track:'industry'}));
-    wrap.replaceChildren(
-      navRow({track:trackId}),
-      head,
-      lectures.length?grid:el('p',{class:'sci-empty'},'תוכן מסלול זה יוצג לאחר פרסום. אין נושאים מומצאים.')
-    );
-    return;
-  }
 }
 
 function itemCard(item,ctx){
@@ -562,8 +545,8 @@ function ageTabs(trackId,list,activeId){
 }
 
 /* ---------- Peak days: direct view, 3 age groups, 4 stations per day ---------- */
-const PEAK_TITLE='ימי שיא במדע וטכנולוגיה';
-const PEAK_SUB='חוויות של חקר, גילוי, התנסות ויצירה בעולמות המדע והטכנולוגיה.';
+const PEAK_TITLE=TRACK_META.peak_days.short;
+const PEAK_SUB=TRACK_META.peak_days.blurb;
 const PEAK_FALLBACK_ICON='/stem/assets/images/track-peak-days.webp';
 
 function peakGroups(){
@@ -768,8 +751,8 @@ function renderPeakDay(itemId){
 }
 
 /* ---------- Camps: two cards, no intermediate step ---------- */
-const CAMPS_TITLE='קייטנות מדע וטכנולוגיה';
-const CAMPS_SUB='חוויות של חקר, גילוי ויצירה במהלך חופשות שנת הלימודים והקיץ.';
+const CAMPS_TITLE=TRACK_META.camps.short;
+const CAMPS_SUB=TRACK_META.camps.blurb;
 
 function campImage(item){
   const src=item?.meta?.image||item?.meta?.image_path;
@@ -1304,6 +1287,7 @@ function render(){
     return;
   }
   const r=state.route;
+  if(r.track&&!state.tracks.some(t=>t.id===r.track)){navigate({},{replace:true});return}
   if(r.view==='home')renderHome();
   else if(r.view==='track'&&r.track==='courses')renderCourses(null);
   else if(r.view==='track')renderTrack(r.track);
@@ -1359,7 +1343,6 @@ async function printA4(opts={}){
     const names=new Map((lib.data.categories||[]).map(c=>[c.id,c.name]));
     cats=[...new Set(wsList.map(w=>names.get(w.category_id)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
   }catch(e){console.warn('original catalog unavailable for print',e.message)}
-  const industry=itemsOf('industry','industry_lecture');
   const camps=itemsOf('camps','camp');
   const printTracks=(state.tracks.length?state.tracks:FALLBACK_TRACKS).slice().sort(sortByOrder);
 
@@ -1397,13 +1380,6 @@ async function printA4(opts={}){
     ...peakBits
   );
 
-  const industryBlock=el('div',{class:'print-block'},
-    el('h3',{},'מסלול '+TRACK_META.industry.number+' – '+TRACK_META.industry.short),
-    industry.length
-      ?el('p',{},industry.map(i=>i.display_title+(i.display_subtitle?' – '+i.display_subtitle:'')).join(' · '))
-      :el('p',{class:'muted'},'הרצאת תעשיין לשכבות הבוגרות – יוצג לאחר פרסום, ללא נושאים מומצאים.')
-  );
-
   const campsBlock=el('div',{class:'print-block'},
     el('h3',{},'מסלול '+TRACK_META.camps.number+' – '+TRACK_META.camps.short),
     camps.length
@@ -1433,7 +1409,7 @@ async function printA4(opts={}){
     trackCards,
     el('div',{class:'print-cols'},
       el('div',{},coursesBlock,workshopsBlock),
-      el('div',{},peakBlock,industryBlock,campsBlock)
+      el('div',{},peakBlock,campsBlock)
     ),
     el('footer',{class:'print-foot'},...footKids)
   );

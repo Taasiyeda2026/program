@@ -105,18 +105,13 @@ describe('shared design and compact age selectors', () => {
     await page.close();
   });
 
-  test('industry and workshops tracks use the same centered head', async () => {
-    for (const hash of ['#/track/industry', '#/track/workshops']) {
-      const page = await openPage(hash);
-      await page.waitForSelector('.sci-courses-head h2');
-      assert.equal(await page.$$eval('.sci-section-kicker', e => e.length), 0);
-      const h2 = (await rect(page, '.sci-courses-head h2'))[0];
-      assert.ok(Math.abs(h2.cx - 720) < 2);
-      await page.close();
-    }
-    const page = await openPage('#/track/industry');
-    await page.waitForSelector('.sci-course-card');
-    assert.equal(await page.$$eval('.sci-course-card', e => e.length), 1);
+  test('workshops track uses the same centered head', async () => {
+    const page = await openPage('#/track/workshops');
+    await page.waitForSelector('.sci-courses-head h2');
+    assert.equal(await page.$$eval('.sci-section-kicker', e => e.length), 0);
+    assert.equal(await page.textContent('.sci-courses-head p'), 'התנסות מעשית ויצירת תוצרים אישיים.');
+    const h2 = (await rect(page, '.sci-courses-head h2'))[0];
+    assert.ok(Math.abs(h2.cx - 720) < 2);
     await page.close();
   });
 });
@@ -126,7 +121,7 @@ describe('peak days', () => {
     const page = await openPage('#/track/peak_days');
     await page.waitForSelector('.sci-peak-card');
     assert.equal(await page.textContent('.sci-courses-head h2'), 'ימי שיא במדע וטכנולוגיה');
-    assert.equal(await page.textContent('.sci-courses-head p'), 'חוויות של חקר, גילוי, התנסות ויצירה בעולמות המדע והטכנולוגיה.');
+    assert.equal(await page.textContent('.sci-courses-head p'), 'חוויות מדעיות המשלבות חקר, גילוי והתנסות.');
     assert.deepEqual(await page.$$eval('.sci-tab', e => e.map(x => x.textContent.trim())), Object.values(GROUPS).map(g => g.tab));
     assert.equal(await page.$eval('.sci-tab.is-active', e => e.textContent.trim()), 'כיתות א׳–ב׳');
     const bar = (await rect(page, '.sci-tabs'))[0];
@@ -259,7 +254,7 @@ describe('peak days', () => {
 
   for (const [name, vp] of Object.entries(VIEWPORTS)) {
     test(`layout (${name})`, async () => {
-      for (const hash of ['#/track/peak_days', '#/track/peak_days/age/peak-grp-c-d/item/pk-cd-light', '#/track/camps', '#/track/courses', '#/track/industry']) {
+      for (const hash of ['#/track/peak_days', '#/track/peak_days/age/peak-grp-c-d/item/pk-cd-light', '#/track/camps', '#/track/courses']) {
         const page = await openPage(hash, vp);
         await page.waitForSelector('.sci-course-card');
         await page.waitForTimeout(400);
@@ -281,7 +276,7 @@ describe('camps', () => {
     const page = await openPage('#/track/camps');
     await page.waitForSelector('.sci-course-card');
     assert.equal(await page.textContent('.sci-courses-head h2'), 'קייטנות מדע וטכנולוגיה');
-    assert.equal(await page.textContent('.sci-courses-head p'), 'חוויות של חקר, גילוי ויצירה במהלך חופשות שנת הלימודים והקיץ.');
+    assert.equal(await page.textContent('.sci-courses-head p'), 'חוויות חקר ויצירה בחופשות הלימודים ובקיץ.');
     assert.equal(await page.$('.sci-tabs'), null, 'no age selector');
     assert.equal(await page.$('.sci-age-card'), null);
     const titles = await page.$$eval('.sci-course-card h3', e => e.map(x => x.textContent.trim()));
@@ -320,10 +315,54 @@ describe('camps', () => {
 });
 
 describe('home, print and other tracks', () => {
-  test('home still lists five tracks', async () => {
+  const TRACKS = [
+    ['courses', 'מסלול 1', 'קורסים ותוכניות העשרה', 'למידה מתמשכת בתחומי המדע והטכנולוגיה.', 'track-courses.webp'],
+    ['workshops', 'מסלול 2', 'סדנאות מייקרים STEM', 'התנסות מעשית ויצירת תוצרים אישיים.', 'track-makers.webp'],
+    ['peak_days', 'מסלול 3', 'ימי שיא במדע וטכנולוגיה', 'חוויות מדעיות המשלבות חקר, גילוי והתנסות.', 'track-peak-days.webp'],
+    ['camps', 'מסלול 4', 'קייטנות מדע וטכנולוגיה', 'חוויות חקר ויצירה בחופשות הלימודים ובקיץ.', 'track-camps.webp']
+  ];
+
+  test('home lists exactly four tracks with the approved names, order, texts and images', async () => {
     const page = await openPage('#/');
     await page.waitForSelector('.sci-track-card');
-    assert.equal(await page.$$eval('.sci-track-card', e => e.length), 5);
+    const cards = await page.$$eval('.sci-track-card', e => e.map(c => ({
+      id: c.dataset.track, num: c.querySelector('.sci-track-num').textContent.trim(), h: c.querySelector('h2').textContent.trim(),
+      p: c.querySelector('.sci-track-body > p').textContent.trim(), img: new URL(c.querySelector('img').src).pathname.split('/').pop(), ok: c.querySelector('img').naturalWidth > 0
+    })));
+    assert.deepEqual(cards.map(c => [c.id, c.num, c.h, c.p, c.img]), TRACKS);
+    assert.ok(cards.every(c => c.ok));
+    assert.ok(!/תעשייה|תעשיין/.test(await page.$eval('.sci-track-grid', e => e.innerText)));
+    await page.close();
+  });
+
+  for (const [name, vp] of Object.entries(VIEWPORTS)) {
+    test(`home track cards layout (${name})`, async () => {
+      const page = await openPage('#/', vp);
+      await page.waitForSelector('.sci-track-card');
+      await page.waitForTimeout(500);
+      const r = await rect(page, '.sci-track-card');
+      assert.equal(r.length, 4);
+      assert.ok(r.every(c => Math.abs(c.w - r[0].w) < 1 && Math.abs(c.h - r[0].h) < 2), `uniform sizes: ${r.map(c => c.w + 'x' + c.h)}`);
+      const rows = new Set(r.map(c => Math.round(c.y)));
+      if (name === 'desktop') assert.equal(rows.size, 1, 'four cards in one row on desktop');
+      if (name === 'tablet') assert.equal(rows.size, 2, 'two by two on tablet');
+      if (name === 'phone') assert.equal(rows.size, 4, 'single column on phone');
+      assert.ok(await noOverflow(page));
+      await page.close();
+    });
+  }
+
+  test('legacy industry links return to the home page; camps keep their link', async () => {
+    for (const hash of ['#/track/industry', '#/track/industry/item/anything']) {
+      const page = await openPage(hash);
+      await page.waitForSelector('.sci-track-card');
+      assert.equal(await page.$$eval('.sci-track-card', e => e.length), 4);
+      assert.equal(await page.evaluate(() => location.hash), '#/');
+      await page.close();
+    }
+    const page = await openPage('#/track/camps');
+    await page.waitForSelector('.sci-course-card');
+    assert.match(await page.textContent('.sci-crumbs'), /מסלול 4 · קייטנות מדע וטכנולוגיה/);
     await page.close();
   });
 
@@ -335,6 +374,9 @@ describe('home, print and other tracks', () => {
     const text = await page.$eval('#printRoot', e => e.innerText);
     for (const g of Object.values(GROUPS)) for (const d of g.days) assert.ok(text.includes(d), `print misses ${d}`);
     assert.ok(!/חדר בריחה:/.test(text));
+    assert.ok(!/חשיפה לעולם התעשייה|מסלול 5/.test(text), 'no industry track or track 5 in print');
+    assert.equal(await page.$$eval('#printRoot .print-track', e => e.length), 4);
+    assert.match(text, /מסלול 4 – קייטנות מדע וטכנולוגיה/);
     assert.equal(await page.evaluate(() => window.__printed), true);
     await page.close();
   });

@@ -24,4 +24,4 @@ jobs:
       - name: Run STEM <-> workshops integration tests
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: node --test stem/tests/workshops-integration.test.mjs
+        run: node --test stem/tests/*.test.mjs

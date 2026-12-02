@@ -79,7 +79,7 @@ create table if not exists science_tech.item_links (
 alter table science_tech.item_links drop constraint if exists item_links_linked_kind_check;
 alter table science_tech.item_links
   add constraint item_links_linked_kind_check
-  check (linked_kind in ('workshop', 'program'));
+  check (linked_kind in ('workshop', 'program', 'item'));
 
 -- RLS: default deny; admin-only policies; no anon table grants.
 alter table science_tech.tracks enable row level security;
@@ -536,7 +536,20 @@ select jsonb_build_object(
     where i.status = 'published'
   ), '[]'::jsonb),
   -- Supplement workshop links remain available via science_tech_admin_data / item_links.
-  'links', '[]'::jsonb,
+  'links', coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'item_id', l.item_id,
+      'linked_kind', l.linked_kind,
+      'linked_id', l.linked_id,
+      'link_role', l.link_role,
+      'sort_order', l.sort_order
+    ) order by l.item_id, l.sort_order nulls last, l.linked_id)
+    from science_tech.item_links l
+    join science_tech.items li on li.id = l.item_id
+    where li.status = 'published'
+      and li.item_type = 'peak_day'
+      and l.link_role = 'station'
+  ), '[]'::jsonb),
   'workshops_snapshot', coalesce((
     select jsonb_agg(jsonb_build_object(
       'id', w.id,

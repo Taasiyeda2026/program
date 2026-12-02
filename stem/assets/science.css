@@ -604,20 +604,23 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 .sci-courses-head h2{font-size:clamp(20px,3vw,26px)}
 .sci-courses-head p{max-width:none}
 .sci-tabs{
-  display:grid;grid-template-columns:1fr 1fr;gap:4px;
-  width:min(100%,520px);margin:0 auto 12px;padding:4px;
-  background:#eaf3f6;border:1px solid var(--line);border-radius:999px;
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;
+  width:fit-content;max-width:100%;margin:0 auto 12px;padding:2px;
+  background:#eaf3f6;border:1px solid var(--line);border-radius:20px;
 }
 .sci-tab{
-  display:flex;align-items:center;justify-content:center;text-align:center;
-  min-height:38px;padding:6px 10px;border-radius:999px;
-  font-size:14px;font-weight:800;line-height:1.25;color:#3d6270;
+  position:relative;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  min-height:34px;padding:4px 16px;border-radius:999px;white-space:nowrap;
+  font-size:13.5px;font-weight:800;line-height:1.2;color:#3d6270;
   transition:background .15s ease,color .15s ease,box-shadow .15s ease;
 }
+/* Keeps the visual pill compact while the tap area stays comfortable. */
+.sci-tab::after{content:'';position:absolute;inset:-5px -2px}
 .sci-tab:hover{background:#ffffff99}
 .sci-tab.is-active{
   background:#fff;color:#0d6f7d;
-  box-shadow:0 1px 6px #12324a22,inset 0 -3px 0 var(--accent);
+  box-shadow:0 1px 4px #12324a22,inset 0 -2px 0 var(--accent);
 }
 .sci-tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .sci-clubs-head{margin:20px 0 8px}
@@ -634,10 +637,43 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   }
 }
 @media (max-width:560px){
-  .sci-tab{font-size:13px;min-height:42px}
-  .sci-grid-5{max-width:none}
+  .sci-tab{font-size:13px;padding:4px 12px}
+  .sci-grid-5,.sci-grid-3,.sci-grid-2,.sci-grid-1{max-width:none}
   .sci-clubs-head{margin-top:16px}
 }
+
+/* ===== Peak days, camps and shared compact grids ===== */
+.sci-grid-3{max-width:calc(var(--cwmax)*3 + var(--cg)*2)}
+.sci-grid-2{max-width:calc(var(--cwmax)*2 + var(--cg))}
+.sci-grid-1{max-width:var(--cwmax)}
+@media (min-width:700px) and (max-width:960px){
+  .sci-grid-compact.sci-grid-3{
+    --cw:min(var(--cwmax),calc((100% - var(--cg)*2)/3));
+    max-width:calc(var(--cwmax)*3 + var(--cg)*2);
+  }
+  .sci-grid-compact.sci-grid-2{
+    --cw:min(var(--cwmax),calc((100% - var(--cg))/2));
+    max-width:calc(var(--cwmax)*2 + var(--cg));
+  }
+}
+@media (max-width:560px){
+  .sci-grid-compact.sci-grid-1{max-width:calc((100% - var(--cg))/2)}
+}
+.sci-peak-card .sci-item-media{aspect-ratio:auto;height:104px;padding:8px 6px 0}
+.sci-peak-card .sci-item-media img{width:auto;height:100%;max-width:100%;border-radius:0}
+.sci-station-card .sci-item-media{aspect-ratio:4/3;padding:6px 6px 0}
+.sci-station-card{cursor:pointer}
+.sci-clamp{
+  display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  text-align:center;
+}
+.sci-peak-head>div{display:grid;justify-items:center;gap:4px}
+.sci-peak-hero-icon{width:76px;height:76px;margin-bottom:2px}
+.sci-peak-hero-icon img{width:100%;height:100%;object-fit:contain}
+.sci-peak-head .sci-meta{margin-top:4px}
+.sci-detail-media-contain{background:#fff;border:1px solid var(--line)}
+.sci-detail-media-contain img{object-fit:contain}
+.sci-dialog-close{padding:2px 10px;font-size:20px;line-height:1.2}
 
 /* ===== Embedded original workshops catalog ===== */
 .sci-ws-host{display:block;width:100%}

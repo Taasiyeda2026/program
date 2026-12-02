@@ -148,6 +148,7 @@ describe('peak days', () => {
       assert.deepEqual(facts, Array(3).fill('4 סדנאות4 שעות פעילות'));
       const text = await page.$eval('.sci-tab-panel', e => e.innerText);
       assert.ok(!/לוויין/.test(text) && !/חדר בריחה/.test(text), 'no satellite and no standalone escape room card');
+      await page.waitForFunction(() => [...document.querySelectorAll('.sci-peak-card img')].every(i => i.complete), null, { timeout: 15000 }).catch(() => {});
       const imgs = await page.$$eval('.sci-peak-card img', e => e.map(i => i.complete && i.naturalWidth > 0));
       assert.deepEqual(imgs, [true, true, true]);
     }

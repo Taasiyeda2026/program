@@ -660,7 +660,7 @@ function destroyPeakView(){
 }
 
 function stationImage(station){
-  if(station.kind==='escape')return station.item.meta?.image||'/stem/assets/images/peak/nature.webp';
+  if(station.kind==='escape')return station.item.meta?.image||'/stem/assets/images/nature.webp';
   return station.workshop.cover||null;
 }
 

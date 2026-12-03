@@ -416,7 +416,8 @@ function navRow(parts){
   else if(parts.age){backParts.track=parts.track}
   const back=button('חזרה',()=>navigate(backParts),'sci-btn sci-btn-back');
   const home=button('לעמוד הראשי',()=>navigate({}),'sci-btn sci-btn-ghost');
-  return el('div',{class:'sci-nav-row'},crumbs(parts),el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},back,home));
+  headerActions([back,home]);
+  return el('div',{class:'sci-nav-row'},crumbs(parts));
 }
 
 function setHomeMode(on){
@@ -539,7 +540,7 @@ function ageTabs(trackId,list,activeId){
         'aria-selected':on?'true':'false',
         href:buildHash({track:trackId,age:a.id}),
         onclick:e=>{e.preventDefault();if(!on)navigate({track:trackId,age:a.id},{replace:true})}
-      },a.display_title);
+      },trackId==='courses'?(a.id==='age-courses-primary'?'יסודי':a.id==='age-courses-middle'?'חטיבות':a.display_title):a.display_title);
     })
   );
 }

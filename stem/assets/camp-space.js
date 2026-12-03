@@ -138,84 +138,59 @@
     return grid;
   }
 
-  function renderSpace(ctx) {
-    const { camp, stations = [], view, el } = ctx;
-    const meta = camp.meta || {};
-    const program = Array.isArray(meta.program) ? meta.program : [];
-    const topics = Array.isArray(meta.topics) ? meta.topics : [];
-    const media = el('div', { class: 'sci-detail-media sci-detail-media-contain sci-camp-media sci-space-hero-art' });
-    ctx.setImg(media, ctx.campImage(camp), camp.display_title || 'על חלל');
-    const hero = el('header', { class: 'sci-space-hero' },
-      el('div', { class: 'sci-space-hero-copy' },
-        el('span', { class: 'sci-space-kicker' }, 'תוכנית מדע וטכנולוגיה · מסע של גילוי'),
-        el('h1', {}, 'על חלל'),
-        camp.display_subtitle ? el('p', { class: 'lead' }, camp.display_subtitle) : null,
-        el('h2', { class: 'sci-space-hero-prompt' }, 'מוכנים להמריא?'),
-        paragraphs(el, camp.description),
-        makeFacts(el, camp)
-      ),
-      media
-    );
-    const topicsBlock = section(el, 'space-topics', 'מפת המסע', 'עולמות שלמים לחקור', makeTopics(el, topics));
-    const programBlock = section(el, 'space-mission', 'תוכנית לדוגמה', 'חמישה ימים של מסע בחלל', makeProgram(el, program));
-    const stationsBlock = section(el, 'space-workshops', 'בונים, בודקים, מגלים', 'טעימה מסדנאות המייקרים', makeStations(el, ctx, stations, view));
-    return el('article', { class: 'sci-detail sci-camp-detail sci-camp-newsletter sci-space-detail', 'data-camp-id': camp.id, dir: 'rtl' },
-      hero,
-      el('div', { class: 'sci-space-rule', 'aria-hidden': 'true' }),
-      topicsBlock,
-      el('div', { class: 'sci-space-rule sci-space-rule-short', 'aria-hidden': 'true' }),
-      programBlock,
-      el('div', { class: 'sci-space-rule sci-space-rule-short', 'aria-hidden': 'true' }),
-      stationsBlock,
-      el('footer', { class: 'sci-space-closing' },
-        icon('launch', 'sci-space-closing-icon'),
-        el('p', {}, CLOSING)
-      )
-    );
-  }
-
-  function renderTechno(ctx) {
-    const { camp, stations = [], view, el } = ctx;
-    const meta = camp.meta || {};
-    const program = Array.isArray(meta.program) ? meta.program : [];
-    const topics = Array.isArray(meta.topics) ? meta.topics : [];
-    const media = el('div', { class: 'sci-detail-media sci-detail-media-contain sci-camp-media sci-space-hero-art sci-techno-hero-art' });
-    ctx.setImg(media, ctx.campImage(camp), camp.display_title || 'טכנו-כיף');
-    const hero = el('header', { class: 'sci-space-hero' },
-      el('div', { class: 'sci-space-hero-copy' },
-        el('span', { class: 'sci-space-kicker sci-techno-kicker' }, 'קיץ של סקרנות, יצירה ומדע בידיים'),
-        el('h1', {}, camp.display_title || 'טכנו-כיף'),
-        camp.display_subtitle ? el('p', { class: 'lead' }, camp.display_subtitle) : null,
-        el('h2', { class: 'sci-space-hero-prompt' }, 'קיץ של מדע, יצירה והנאה!'),
-        paragraphs(el, camp.description),
-        makeFacts(el, camp)
-      ),
-      media
-    );
-    const topicsBlock = section(el, 'techno-topics', 'עולמות של גילוי', 'עולמות של מדע וגילוי', makeTopics(el, topics, true));
-    const programBlock = section(el, 'techno-mission', 'חוקרים דרך עשייה', 'חמישה ימים של חוויות וגילויים', makeProgram(el, program, true));
-    const workshopContent = el('div', { class: 'sci-techno-workshop-content' },
-      el('p', { class: 'sci-techno-workshop-intro' }, 'בונים, יוצרים, מגלים ולוקחים הביתה תוצרים אישיים!'),
-      makeStations(el, ctx, stations, view, true)
-    );
-    const stationsBlock = section(el, 'techno-workshops', 'תוצרים שבונים בעצמנו', 'טעימה מסדנאות המייקרים', workshopContent);
-    return el('article', { class: 'sci-detail sci-camp-detail sci-camp-newsletter sci-techno-detail', 'data-camp-id': camp.id, dir: 'rtl' },
-      hero,
-      el('div', { class: 'sci-space-rule sci-techno-rule', 'aria-hidden': 'true' }),
-      topicsBlock,
-      el('div', { class: 'sci-space-rule sci-space-rule-short sci-techno-rule', 'aria-hidden': 'true' }),
-      programBlock,
-      el('div', { class: 'sci-space-rule sci-space-rule-short sci-techno-rule', 'aria-hidden': 'true' }),
-      stationsBlock,
-      el('footer', { class: 'sci-space-closing sci-techno-closing' },
-        icon('sun', 'sci-space-closing-icon sci-techno-closing-icon'),
-        el('p', {}, 'בכל יום מגלים עולם חדש, בונים במו ידינו ולוקחים הביתה את הכיף שבמדע!')
-      )
-    );
-  }
-
   function render(ctx) {
-    return ctx.camp && ctx.camp.id === 'camp-techno-kef' ? renderTechno(ctx) : renderSpace(ctx);
+    const { camp, stations = [], view, el } = ctx;
+    const techno = camp.id === 'camp-techno-kef';
+    const theme = techno ? 'techno' : 'space';
+    const copy = techno ? {
+      kicker: 'קיץ של סקרנות, יצירה ומדע בידיים',
+      prompt: 'קיץ של מדע, יצירה והנאה!',
+      topics: 'עולמות של מדע וגילוי',
+      program: 'חמישה ימים של חוויות וגילויים',
+      closing: 'בכל יום מגלים עולם חדש, בונים במו ידינו ולוקחים הביתה את הכיף שבמדע!'
+    } : {
+      kicker: 'תוכנית מדע וטכנולוגיה · מסע של גילוי',
+      prompt: 'מוכנים להמריא?',
+      topics: 'עולמות שלמים לחקור',
+      program: 'חמישה ימים של מסע בחלל',
+      closing: CLOSING
+    };
+    const { program, topics } = camp.meta || {};
+    const artClass = 'sci-detail-media sci-detail-media-contain sci-camp-media sci-space-hero-art';
+    const media = el('div', { class: artClass + (techno ? ' sci-techno-hero-art' : '') });
+    ctx.setImg(media, ctx.campImage(camp), camp.display_title);
+    const hero = el('header', { class: 'sci-space-hero' },
+      el('div', { class: 'sci-space-hero-copy' },
+        el('span', { class: 'sci-space-kicker' + (techno ? ' sci-techno-kicker' : '') }, copy.kicker),
+        el('h1', {}, camp.display_title),
+        camp.display_subtitle ? el('p', { class: 'lead' }, camp.display_subtitle) : null,
+        el('h2', { class: 'sci-space-hero-prompt' }, copy.prompt),
+        makeFacts(el, camp),
+        paragraphs(el, camp.description)
+      ),
+      media
+    );
+    const gallery = makeStations(el, ctx, stations, view, techno);
+    const products = techno ? el('div', { class: 'sci-techno-workshop-content' },
+      el('p', { class: 'sci-techno-workshop-intro' }, 'בונים, יוצרים, מגלים ולוקחים הביתה תוצרים אישיים!'),
+      gallery
+    ) : gallery;
+    return el('article', {
+      class: 'sci-detail sci-camp-detail sci-camp-newsletter sci-' + theme + '-detail',
+      'data-camp-id': camp.id, dir: 'rtl'
+    },
+      hero,
+      section(el, theme + '-topics', techno ? 'עולמות של גילוי' : 'מפת המסע', copy.topics,
+        makeTopics(el, Array.isArray(topics) ? topics : [], techno)),
+      section(el, theme + '-mission', techno ? 'חוקרים דרך עשייה' : 'תוכנית לדוגמה', copy.program,
+        makeProgram(el, Array.isArray(program) ? program : [], techno)),
+      section(el, theme + '-workshops', techno ? 'תוצרים שבונים בעצמנו' : 'בונים, בודקים, מגלים',
+        'טעימה מסדנאות המייקרים', products),
+      el('footer', { class: 'sci-space-closing' + (techno ? ' sci-techno-closing' : '') },
+        icon(techno ? 'sun' : 'launch', 'sci-space-closing-icon' + (techno ? ' sci-techno-closing-icon' : '')),
+        el('p', {}, copy.closing)
+      )
+    );
   }
 
   function addPrintFooter(info) {

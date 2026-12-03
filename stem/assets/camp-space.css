@@ -1,51 +1,5 @@
-.sci-space-page .sci-main {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  color: #edf8ff;
-  background:
-    radial-gradient(ellipse at 83% 8%, rgba(21, 112, 156, .32), transparent 32rem),
-    radial-gradient(ellipse at 8% 44%, rgba(20, 85, 129, .28), transparent 38rem),
-    radial-gradient(ellipse at 80% 82%, rgba(17, 83, 117, .22), transparent 32rem),
-    linear-gradient(145deg, #061a34 0%, #082748 48%, #061b37 100%);
-}
-
-.sci-space-page .sci-main::before,
-.sci-space-page .sci-main::after {
-  position: absolute;
-  z-index: -1;
-  content: "";
-  pointer-events: none;
-  inset: 0;
-}
-
-.sci-space-page .sci-crumbs,
-.sci-space-page .sci-crumbs a {
-  color: #bdd6e8;
-}
-
-.sci-space-page .sci-main::before {
-  opacity: .56;
-  background-image:
-    radial-gradient(1px 1px at 7% 8%, #d7f4ff 99%, transparent),
-    radial-gradient(1.5px 1.5px at 21% 16%, #82d7ff 99%, transparent),
-    radial-gradient(1px 1px at 72% 12%, #effbff 99%, transparent),
-    radial-gradient(1.5px 1.5px at 92% 27%, #b1eaff 99%, transparent),
-    radial-gradient(1px 1px at 43% 33%, #e9faff 99%, transparent),
-    radial-gradient(1px 1px at 12% 55%, #d6f7ff 99%, transparent),
-    radial-gradient(1.5px 1.5px at 86% 62%, #a1e5ff 99%, transparent),
-    radial-gradient(1px 1px at 28% 74%, #effbff 99%, transparent),
-    radial-gradient(1px 1px at 61% 89%, #c0edff 99%, transparent),
-    radial-gradient(1px 1px at 96% 94%, #f5fcff 99%, transparent);
-}
-
-.sci-space-page .sci-main::after {
-  opacity: .32;
-  background:
-    radial-gradient(ellipse 32rem 8rem at 88% 36%, transparent 64%, rgba(62, 176, 216, .22) 65%, transparent 66%),
-    radial-gradient(ellipse 28rem 7rem at 8% 74%, transparent 64%, rgba(98, 193, 218, .15) 65%, transparent 66%);
-}
-
+/* Legacy newsletter rules used by the printable camp clone. */
+@scope (.sci-camp-print) {
 .sci-camp-newsletter {
   --space-ink: #edf8ff;
   --space-muted: #b9d3e3;
@@ -719,6 +673,8 @@
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
   }
+}
+
 }
 
 .sci-camp-print {

@@ -107,7 +107,6 @@ const CLUB_PUBLIC_COPY={
   'club-young-hitech':{
     display_title:'צעירים להייטק',
     display_subtitle:'טעימות מעולמות המדע, הטכנולוגיה והחדשנות',
-    duration_label:'60 דקות למפגש',
     marketing_short:'איך חושבים כמו חוקרים, יוצרים כמו ממציאים ומפתחים רעיונות כמו יזמים? חוג צעירים להייטק מזמין את המשתתפים למסע חווייתי בעולמות המדע, הטכנולוגיה והחדשנות. באמצעות סדנאות מייקרים, פעילויות חקר, היכרות עם טכנולוגיות החלל, המצאות בהשראת הטבע והתנסות בכלי בינה מלאכותית מגלים המשתתפים עולמות חדשים, בונים תוצרים אישיים ומפתחים מיזם טכנולוגי משלהם.',
     description_full:'צעירים להייטק היא תוכנית העשרה שנתית המשלבת למידה חווייתית והתנסות מעשית בעולמות המדע, הטכנולוגיה, ההנדסה והמתמטיקה (STEM). התוכנית חושפת את המשתתפים למגוון תחומים מרתקים ובהם ביומימיקרי, טכנולוגיות החלל, הנדסה, מייקרים ובינה מלאכותית ומחברת בין סקרנות, דמיון, יצירתיות וחדשנות.\n\nבמהלך המפגשים חוקרים המשתתפים תופעות מדעיות, נחשפים להמצאות ולטכנולוגיות מתקדמות ומתנסים בסדנאות מייקרים שבהן הם בונים תוצרים אישיים ולוקחים אותם הביתה. לצד ההתנסות המעשית לומדים המשתתפים להשתמש בכלים דיגיטליים ובכלי בינה מלאכותית לצורך חקר, יצירה, פיתוח רעיונות והמחשתם.\n\nהתוכנית משלבת למידה מבוססת פרויקטים (PBL), המאפשרת למשתתפים להביא לידי ביטוי את הרעיונות, תחומי העניין והיצירתיות שלהם. במסגרת התהליך היזמי מפתחים המשתתפים רעיון למיזם טכנולוגי אישי, מתנסים בתכנון, בפיתוח ובשימוש בכלים דיגיטליים ומציגים את המיזם בפני קהל. לאורך הדרך מפתחים המשתתפים עצמאות, יוזמה, ביטחון עצמי ותחושת מסוגלות להפוך רעיונות למציאות.',
     goal:'פיתוח סקרנות מדעית, חשיבה טכנולוגית, יצירתית, ביקורתית ויזמית באמצעות חשיפה לעולמות המדע והחדשנות, התנסות מעשית ושימוש מושכל בכלים דיגיטליים ובבינה מלאכותית, תוך הקניית מיומנויות חקר, תכנון, פתרון בעיות ועבודת צוות וחיזוק הביטחון העצמי, היוזמה ותחושת המסוגלות.',
@@ -555,6 +554,24 @@ function renderTrack(trackId){
 
 }
 
+function programFacts(item){
+  const grades=item.meta?.grades||item.program?.target_grades||item.age_label;
+  return [
+    grades?gradeChip(grades):null,
+    item.meetings?item.meetings+' מפגשים':null,
+    item.hours?item.hours+' שעות':null
+  ].filter(Boolean);
+}
+
+function programTheme(item){
+  const title=item.display_title||'';
+  if(/חלל|כוכב|אסטרו/.test(title))return 'orbit';
+  if(/ביומימ|ירוק|מדעי|חיים|טבע/.test(title))return 'nature';
+  if(/מייק|משחק|רוקח|תנועה|אור|הנדס/.test(title))return 'making';
+  if(/פורצות|יזמות/.test(title))return 'enterprise';
+  return 'digital';
+}
+
 function itemCard(item,ctx){
   const isProgram=item.item_type==='course'||item.item_type==='club';
   const media=el('div',{class:'sci-item-media'});
@@ -567,13 +584,12 @@ function itemCard(item,ctx){
   const route={track:ctx.track,age:ctx.age||item.parent_id||undefined,item:item.id};
   const href=buildHash(route);
   const go=e=>{e.preventDefault();navigate(route)};
-  const facts=[
-    item.age_label?gradeChip(item.age_label):null,
-    item.meetings?item.meetings+' מפגשים':null,
-    CLUB_PUBLIC_COPY[item.id]?.duration_label||(item.hours?item.hours+' שעות':null)
-  ].filter(Boolean);
-  if(!facts.length&&ctx.cta)facts.push(ctx.cta);
-  return el('a',{class:'sci-item-card sci-course-card',href,onclick:go},
+  const facts=isProgram?programFacts(item):[];
+  if(ctx.cta)facts.push(ctx.cta);
+  return el('a',{
+    class:'sci-item-card sci-course-card'+(isProgram?' sci-program-card':''),
+    dataset:{theme:isProgram?programTheme(item):item.id},href,onclick:go
+  },
     media,
     el('div',{class:'sci-item-body'},
       el('h3',{},item.display_title),
@@ -799,9 +815,10 @@ function renderPeakDay(itemId){
 
   const icon=el('div',{class:'sci-peak-hero-icon'});
   setImg(icon,peakIcon(day),day.display_title);
-  const head=el('div',{class:'sci-section-title sci-courses-head sci-peak-head'},
+  const theme=programTheme(day);
+  const head=el('div',{class:'sci-section-title sci-courses-head sci-peak-head',dataset:{theme}},
+    icon,
     el('div',{},
-      icon,
       el('h2',{},day.display_title),
       day.display_subtitle?el('p',{},day.display_subtitle):null,
       el('div',{class:'sci-meta'},
@@ -810,7 +827,7 @@ function renderPeakDay(itemId){
       )
     )
   );
-  const grid=el('div',{class:'sci-item-grid sci-grid-compact'});
+  const grid=el('div',{class:'sci-item-grid sci-grid-compact sci-peak-stations',dataset:{theme}});
   for(const st of stations)grid.append(stationCard(st,view));
   wrap.replaceChildren(
     navRow({track:'peak_days',age:group.id,item:day.id}),
@@ -909,7 +926,7 @@ function renderCampItem(itemId){
 
 /* ---------- Original workshops catalog (/workshops/) mounted as-is ---------- */
 const WS_BASE='/workshops/';
-const WS_STEM_CSS='/stem/assets/science-workshops.css?v=7';
+const WS_STEM_CSS='/stem/assets/science-workshops.css?v=8';
 let wsLibPromise=null;
 
 function loadScriptOnce(src){
@@ -1253,6 +1270,7 @@ const SKILL_ICON_PATHS={
 function skillIconKey(label){
   const t=String(label||'');
   if(/מדע|סביב|קיימות|חקר|בוטנ|זואול/.test(t))return 'science';
+  if(/הצג|פרזנט|פיץ|עמידה/.test(t))return 'present';
   if(/מידע|שאל|צורך|קהל|שוק/.test(t))return 'info';
   if(/דיגיטל|AI|הדמי|פרומפט|טכנול|אב-טיפוס|אתר/.test(t))return 'digital';
   if(/ביקורת|אנלוג|מערכת/.test(t))return 'critical';
@@ -1260,7 +1278,6 @@ function skillIconKey(label){
   if(/פתרון|בעי|אסטרטג|תכנון|הנדס/.test(t))return 'problem';
   if(/צוות|שיתוף|מנהיג|מסוגל/.test(t))return 'team';
   if(/משוב|רפלק|שיפור/.test(t))return 'feedback';
-  if(/הצג|פרזנט|פיץ|קהל|עמידה/.test(t))return 'present';
   return 'default';
 }
 function skillIcon(label){
@@ -1309,11 +1326,8 @@ function renderProgramDetail(item,options={}){
   const meta=item.meta||{};
   const media=el('div',{class:'sci-detail-media'});
   setImg(media,courseImage(item),item.display_title);
-  const grades=meta.grades||program.target_grades||item.age_label||'';
   const facts=el('div',{class:'sci-meta'},
-    grades?el('span',{class:'sci-chip'},'כיתות '+grades):null,
-    item.meetings?el('span',{class:'sci-chip green'},item.meetings+' מפגשים'):null,
-    approvedCopy?.duration_label?el('span',{class:'sci-chip'},approvedCopy.duration_label):item.hours?el('span',{class:'sci-chip'},item.hours+' שעות'):null
+    ...programFacts(item).map(fact=>el('span',{class:'sci-chip'},fact))
   );
   const syllabus=buildPublicSyllabus(item);
   const short=meta.marketing_short||program.short_description||item.description;
@@ -1325,11 +1339,11 @@ function renderProgramDetail(item,options={}){
   const outcomes=meta.outcomes||program.final_outcome||program.participants_receive;
   const tools=Array.isArray(meta.tools)?meta.tools:null;
 
-  return el('article',{class:'sci-detail'},
+  return el('article',{class:'sci-detail sci-program-detail',dataset:{theme:programTheme(item)}},
     media,
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),
-      item.display_subtitle?el('p',{class:'lead'},approvedCopy?el('strong',{},item.display_subtitle):item.display_subtitle):null,
+      item.display_subtitle?el('p',{class:'lead'},item.display_subtitle):null,
       facts
     ),
     el('div',{class:'sci-blocks'},

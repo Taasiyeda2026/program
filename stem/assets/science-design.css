@@ -1,0 +1,479 @@
+/* Screen catalog. A4 uses the dedicated print components and styles. */
+@media screen {
+  :root {
+    --sci-radius: 12px;
+    --sci-gutter: clamp(10px, 2vw, 22px);
+    --sci-display: clamp(21px, 2.5vw, 29px);
+    --sci-heading: clamp(19px, 2.1vw, 25px);
+    --sci-reading: 14px;
+    --sci-orbit: #4e4a8b;
+    --sci-orbit-soft: #f1effb;
+  }
+
+  .sci-app {
+    --catalog-accent: var(--sci-cyan);
+    --catalog-tint: var(--sci-soft-cyan);
+  }
+  [data-theme="nature"], [data-theme="camp-techno-kef"] {
+    --catalog-accent: var(--sci-mint);
+    --catalog-tint: var(--sci-soft-mint);
+  }
+  [data-theme="making"], .sci-techno-page {
+    --catalog-accent: var(--sci-orange);
+    --catalog-tint: var(--sci-soft-orange);
+  }
+  [data-theme="enterprise"] {
+    --catalog-accent: var(--sci-magenta);
+    --catalog-tint: var(--sci-soft-pink);
+  }
+  [data-theme="orbit"], [data-theme="camp-space"], .sci-space-page {
+    --catalog-accent: var(--sci-orbit);
+    --catalog-tint: var(--sci-orbit-soft);
+  }
+
+  .sci-main { padding-block: 9px 20px; }
+  .sci-is-home .sci-main > .sci-wrap {
+    align-content: start;
+    padding-block-start: clamp(22px,6vh,62px);
+  }
+  .sci-header .sci-btn, .sci-syllabus-details > summary {
+    background: linear-gradient(white, var(--sci-surface-soft));
+    box-shadow: 0 1px 2px #08172a14;
+    font-weight: 650;
+  }
+  .sci-header .sci-btn-primary, .sci-track-cta {
+    background: linear-gradient(150deg, color-mix(in srgb,var(--track-color,var(--sci-cyan)) 85%,var(--sci-navy)), var(--track-color,var(--sci-cyan)));
+    box-shadow: 0 2px 5px #08172a22;
+  }
+  .sci-courses-head h2 { font-size: var(--sci-heading); font-weight: 700; }
+  .sci-courses-head p { font-size: 13px; }
+
+  .sci-program-card .sci-item-media, .sci-grid-2 .sci-course-card .sci-item-media {
+    background: linear-gradient(150deg,var(--catalog-tint),white 85%);
+    padding: 4px;
+  }
+  .sci-program-card .sci-item-media img, .sci-grid-2 .sci-course-card .sci-item-media img {
+    mix-blend-mode: multiply;
+  }
+  .sci-program-card .sci-item-body h3 {
+    font-size: 14px;
+    font-weight: 700;
+    min-block-size: 2.5em;
+  }
+  .sci-program-card .sci-course-sub { min-block-size: 2.7em; }
+  .sci-program-card .sci-course-facts, .sci-grid-2 .sci-course-facts {
+    color: var(--catalog-accent);
+    font-weight: 650;
+  }
+
+  .sci-program-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 31%);
+    width: min(960px,100%);
+    max-width: none;
+    padding: var(--sci-gutter);
+    gap: var(--sci-gutter);
+    align-items: center;
+  }
+  .sci-program-detail > .sci-detail-media {
+    grid-column: 2;
+    grid-row: 1;
+    aspect-ratio: 16/9;
+    max-height: 158px;
+    background: linear-gradient(145deg,var(--catalog-tint),white);
+  }
+  .sci-program-detail > .sci-detail-media img {
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .sci-program-detail > .sci-detail-top {
+    grid-column: 1;
+    grid-row: 1;
+    justify-items: start;
+    text-align: start;
+    gap: 4px;
+  }
+  .sci-program-detail .sci-detail-top h2 {
+    font-size: var(--sci-display);
+    color: var(--catalog-accent);
+    font-weight: 700;
+  }
+  .sci-program-detail .lead { font-size: 14px; font-weight: 550; }
+  .sci-program-detail .sci-meta { justify-content: start; gap: 4px; }
+  .sci-program-detail .sci-chip, .sci-peak-head .sci-chip {
+    background: var(--catalog-tint);
+    border: 0;
+    color: var(--catalog-accent);
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .sci-program-detail > .sci-blocks { grid-column: 1 / -1; gap: 0; }
+  .sci-program-detail .sci-block {
+    padding: 10px 0;
+    background: none;
+    border: 0;
+    border-block-start: 1px solid var(--sci-line);
+    border-radius: 0;
+  }
+  .sci-program-detail .sci-block h3 { color: var(--catalog-accent); font-weight: 700; }
+  .sci-program-detail .sci-block :is(p,li) { font-size: var(--sci-reading); }
+  .sci-program-detail .sci-prose { gap: 6px; }
+  .sci-program-detail .sci-process { gap: 5px; }
+  .sci-program-detail .sci-process-step {
+    min-height: 0;
+    padding: 6px 9px;
+    background: linear-gradient(155deg,var(--catalog-tint),white);
+    border: 1px solid color-mix(in srgb,var(--catalog-accent) 18%,white);
+    color: var(--catalog-accent);
+    font-size: 13px;
+  }
+  .sci-program-detail .sci-process-step:nth-child(4n + 3) {
+    background: color-mix(in srgb,var(--catalog-tint) 64%,white);
+  }
+  .sci-program-detail .sci-process-arrow { color: var(--catalog-accent); }
+  .sci-program-detail .sci-skill {
+    min-height: 0;
+    padding: 5px 7px;
+    border-color: transparent;
+    background: var(--catalog-tint);
+    color: var(--sci-ink);
+    font-size: 12.5px;
+  }
+  .sci-program-detail .sci-skill-icon { width: 15px; height: 15px; color: var(--catalog-accent); }
+  .sci-program-detail .sci-outcome {
+    align-content: start;
+    border: 0;
+    border-inline-start: 2px solid var(--catalog-accent);
+    border-radius: 0;
+    background: none;
+    padding: 3px 8px;
+    font-size: 13px;
+  }
+  .sci-program-detail .sci-syllabus-details > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border: 1px solid var(--sci-line);
+    border-radius: 8px;
+    color: var(--catalog-accent);
+    font-size: 13px;
+  }
+  .sci-program-detail .sci-syllabus-details > summary::after { content: "+"; }
+  .sci-program-detail .sci-syllabus-details[open] > summary::after { content: "−"; }
+  .sci-program-detail .sci-syllabus-table :is(th,td) { padding-block: 4px; }
+  .sci-program-detail .sci-syllabus-table :is(thead,.sci-syllabus-unit) th {
+    background: var(--catalog-tint);
+    color: var(--catalog-accent);
+  }
+
+  .sci-peak-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-block: 4px 12px;
+  }
+  .sci-peak-head > div:not(.sci-peak-hero-icon) { justify-items: start; text-align: start; }
+  .sci-peak-head .sci-peak-hero-icon {
+    display: block;
+    flex: 0 0 60px;
+    width: 60px;
+    height: 60px;
+  }
+  .sci-peak-head h2 { color: var(--catalog-accent); }
+  .sci-peak-head .sci-meta { justify-content: start; }
+  .sci-peak-stations .sci-station-card .sci-item-media {
+    aspect-ratio: auto;
+    height: 93px;
+    background: linear-gradient(145deg,var(--catalog-tint),white);
+  }
+  .sci-peak-stations .sci-item-media img { mix-blend-mode: multiply; }
+  .sci-peak-stations .sci-item-body h3 { font-size: 14px; font-weight: 700; }
+  .sci-peak-stations .sci-course-sub { font-size: 12px; }
+  .sci-peak-stations .sci-course-facts { color: var(--catalog-accent); }
+  .sci-peak-stations .sci-course-facts span {
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: var(--catalog-tint);
+  }
+
+  :is(.sci-space-page,.sci-techno-page) .sci-main {
+    background: linear-gradient(150deg,var(--catalog-tint), var(--sci-paper) 330px);
+    color: var(--sci-ink);
+  }
+  :is(.sci-space-page,.sci-techno-page) .sci-main::before,
+  :is(.sci-space-page,.sci-techno-page) .sci-main::after,
+  .sci-camp-newsletter::before, .sci-camp-newsletter::after {
+    content: none;
+  }
+  :is(.sci-space-page,.sci-techno-page) .sci-crumbs,
+  :is(.sci-space-page,.sci-techno-page) .sci-crumbs a {
+    color: var(--sci-muted);
+  }
+  #scienceRoot .sci-camp-newsletter {
+    --space-ink: var(--sci-ink);
+    --space-muted: var(--sci-muted);
+    --space-cyan: var(--catalog-accent);
+    --space-line: var(--sci-line);
+    width: min(990px,100%);
+    max-width: none;
+    margin: 4px auto 0;
+    padding: 0;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,33%);
+    align-items: center;
+    gap: var(--sci-gutter);
+    min-height: 0;
+    margin: 0;
+    padding: var(--sci-gutter);
+    border: 1px solid var(--sci-line);
+    border-radius: var(--sci-radius);
+    background: linear-gradient(155deg,white 35%,var(--catalog-tint));
+    box-shadow: var(--sci-shadow-card);
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero-copy {
+    text-align: start;
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+    gap: 5px;
+  }
+  #scienceRoot .sci-camp-newsletter :is(.sci-space-kicker,.sci-space-hero-prompt,.sci-space-eyebrow,.sci-techno-workshop-intro) {
+    display: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero h1 {
+    margin: 0;
+    font-size: var(--sci-display);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--catalog-accent);
+    text-shadow: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero .lead {
+    margin: 0;
+    color: var(--sci-ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-description {
+    max-width: 69ch;
+    margin: 0;
+    color: var(--sci-body-ink);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-description p { color: inherit; font: inherit; }
+  #scienceRoot .sci-camp-newsletter .sci-space-description p + p { margin-top: 5px; }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero-art {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    max-height: 210px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sci-radius);
+    overflow: hidden;
+    background: transparent;
+    box-shadow: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    background: none;
+    border: 0;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-fact {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--catalog-tint);
+    color: var(--catalog-accent);
+    text-align: start;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-fact :is(span,strong) {
+    color: inherit;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-fact-icon { width: 13px; height: 13px; color: inherit; }
+  #scienceRoot .sci-camp-newsletter :is(.sci-space-caveat,.sci-space-note) {
+    flex-basis: 100%;
+    margin: 2px 0 0;
+    color: var(--sci-muted);
+    text-align: start;
+    font-size: 11px;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-section {
+    margin: 0;
+    padding: 8px 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--sci-line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-section-head { margin: 0 0 6px; text-align: start; }
+  #scienceRoot .sci-camp-newsletter .sci-space-section-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--catalog-accent);
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-topic-list { display: flex; flex-wrap: wrap; justify-content: start; gap: 5px; }
+  #scienceRoot .sci-camp-newsletter .sci-space-topic {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    gap: 4px;
+    min-height: 0;
+    font-size: 12px;
+    background: var(--catalog-tint);
+    color: var(--catalog-accent);
+    border: 0;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-topic-icon { width: 15px; height: 15px; color: inherit; }
+  #scienceRoot .sci-camp-newsletter .sci-space-mission { gap: 6px; }
+  #scienceRoot .sci-camp-newsletter .sci-space-day {
+    min-height: 0;
+    padding: 7px 8px;
+    gap: 3px;
+    background: linear-gradient(160deg,var(--catalog-tint),white 72%);
+    color: var(--sci-ink);
+    border: 1px solid var(--sci-line);
+    border-radius: 9px;
+    box-shadow: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-day::before { content: none; }
+  #scienceRoot .sci-camp-newsletter .sci-space-day h4 { color: var(--sci-ink); font-size: 13px; font-weight: 700; margin: 0; }
+  #scienceRoot .sci-camp-newsletter .sci-space-day p { color: var(--sci-body-ink); font-size: 12px; line-height: 1.4; }
+  #scienceRoot .sci-camp-newsletter .sci-day-num {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    padding: 2px 6px;
+    font-size: 11px;
+    color: var(--catalog-accent);
+    background: var(--catalog-tint);
+  }
+  #scienceRoot .sci-camp-newsletter .sci-techno-day-icon { width: 13px; height: 13px; }
+  #scienceRoot .sci-camp-newsletter .sci-space-stations {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    max-width: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-teaser {
+    flex: 0 0 min(135px,calc((100% - 6px)/2));
+    width: min(135px,calc((100% - 6px)/2));
+    display: flex;
+    flex-direction: column;
+    max-width: 135px;
+    min-height: 132px;
+    padding: 4px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--sci-ink);
+    background: linear-gradient(175deg,var(--catalog-tint),transparent);
+    box-shadow: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-teaser:hover {
+    background: var(--catalog-tint);
+    box-shadow: var(--sci-shadow-card);
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-teaser .sci-item-media {
+    width: 84px;
+    height: 74px;
+    aspect-ratio: auto;
+    margin: 0 auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-teaser .sci-item-media img {
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-teaser .sci-item-body {
+    justify-content: start;
+    align-items: center;
+    flex: 1;
+    gap: 3px;
+    padding: 3px;
+    text-align: center;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-teaser h3 {
+    color: var(--sci-ink);
+    font-size: 12.5px;
+    line-height: 1.25;
+    font-weight: 650;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-teaser .sci-course-facts {
+    color: var(--catalog-accent);
+    font-size: 10.5px;
+    line-height: 1.3;
+    min-height: 0;
+    border: 0;
+    padding: 0;
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-closing {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 0 0;
+    border-color: var(--sci-line);
+    background: none;
+    color: var(--catalog-accent);
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-closing p { font-size: 13px; font-weight: 650; }
+  #scienceRoot .sci-camp-newsletter .sci-space-closing-icon { width: 16px; height: 16px; flex-basis: 16px; color: inherit; }
+}
+
+@media screen and (min-width: 740px) {
+  .sci-peak-stations { --cw: min(var(--cwmax),calc((100% - 3 * var(--cg))/4)); }
+}
+@media screen and (max-width: 700px) {
+  #scienceRoot .sci-camp-newsletter .sci-space-mission {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+  #scienceRoot .sci-camp-newsletter .sci-space-day { grid-column: span 2; }
+  #scienceRoot .sci-camp-newsletter .sci-space-day:last-child { grid-column: 2 / span 2; }
+}
+@media screen and (max-width: 560px) {
+  .sci-program-detail, #scienceRoot .sci-camp-newsletter .sci-space-hero {
+    grid-template-columns: minmax(0,1fr) minmax(0,29%);
+  }
+  .sci-program-detail .sci-meta { flex-wrap: wrap; }
+  .sci-program-detail .sci-chip { font-size: 11px; }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero-copy { display: contents; }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero h1 { grid-column: 1; grid-row: 1; }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero .lead { grid-column: 1; grid-row: 2; }
+  #scienceRoot .sci-camp-newsletter .sci-space-hero-art { grid-column: 2; grid-row: 1 / span 2; }
+  #scienceRoot .sci-camp-newsletter :is(.sci-space-facts,.sci-space-description) { grid-column: 1 / -1; }
+}

@@ -1,0 +1,254 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ojRWfkprAVXbJm6kY7AlH"
+uri = "file://.local/visual-checks/stem-home-before-desktop.jpg"
+type = "image"
+title = "לפני התיקון — כרטיסי המסלולים במחשב"
+description = "צילום המצב הקיים ברוחב 1920 פיקסלים, לפני שינוי העיצוב."
+logical_id = "9c866226-0d15-4643-bb10-4ee86693caa3"
+content_hash = "sha256:b0de3f8ad63872cba682154d8878aed64a4eb5fdc6f2ae960ff8aeb660c8a1a2"
+size = 95448
+mtime_ms = 1796307926395
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/9c866226-0d15-4643-bb10-4ee86693caa3/c49dc163-4340-466f-843b-1961644f3e5e"
+storage_version_token = "1796307969611745"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "rvJ9e-nHILiA1D0WuU4To"
+uri = "file://.local/visual-checks/stem-home-comparison.jpg"
+type = "image"
+title = "השוואת כרטיסי המסלולים — לפני ואחרי"
+description = "אותן תמונות ואותם צבעים, עם כרטיסים אחידים וממורכזים ורצועות הפינה המקוריות."
+logical_id = "5381e03d-7d16-4754-b623-18577a64636a"
+content_hash = "sha256:6bc13c53d9515e4afc61eeabff0deba6c2bfb692b10821880e82b07338b756e4"
+size = 73727
+mtime_ms = 1796308432156
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/5381e03d-7d16-4754-b623-18577a64636a/29f34271-e171-4258-9cb8-92391985dc2a"
+storage_version_token = "1796308631685453"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "FgPfvzzfVw7D2u-UrTQ25"
+uri = "file://.local/visual-checks/stem-home-after-mobile.jpg"
+type = "image"
+title = "כרטיסי המסלולים — תצוגת מובייל אחרי התיקון"
+description = "עמודה ממורכזת ללא גלילה אופקית, עם תמונות מלאות ורצועות פינה במידות קבועות."
+logical_id = "12aee9b0-d85a-4223-968f-d3d96f005b9c"
+content_hash = "sha256:da6c432c70d2da852c68783e00ffda6ee191d6cc8ab8de02244fc13796f49b00"
+size = 70271
+mtime_ms = 1796308253631
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/12aee9b0-d85a-4223-968f-d3d96f005b9c/ca902d31-453f-43a5-ad8a-99345575d9ea"
+storage_version_token = "1796308633135050"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "26b0ZnndBkRZBNMFU1fgI"
+uri = "file://.local/visual-checks/syllabus-after-1440.jpg"
+type = "image"
+title = "דוגמה לסילבוס לאחר התאמת העמודות"
+description = "עמודת מפגש נשארה ברוחבה, עמודת נושא צומצמה, התיאור הורחב ונוספו קווי הפרדה עדינים."
+logical_id = "fe6bcfc7-a312-443e-b34b-a2895eb5b69e"
+content_hash = "sha256:ab07bb63f99a43488cb3fc343c9f623b3cd340ec8bd3fc9a588b52e3e9dfc082"
+size = 89106
+mtime_ms = 1796311174935
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/fe6bcfc7-a312-443e-b34b-a2895eb5b69e/c77fcb2d-ca63-4774-94d0-6aacceba3228"
+storage_version_token = "1796311286047005"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "3SCh4smCbuO3xTRiNMs6w"
+uri = "file://.local/visual-checks/track2-after-desktop.jpg"
+type = "image"
+title = "מסלול 2 — תצוגת מחשב"
+description = "בורר גיל כמו במסלול 1, מספר סדנאות מתעדכן ופריסה ממורכזת בארבע עמודות."
+logical_id = "12615161-5fc2-4f41-ac04-0ab07e3acf8c"
+content_hash = "sha256:10b39e183b0684f3017c0cbd7ca79010c3ae6afb415b27debd0a31a0f913e571"
+size = 142743
+mtime_ms = 1796311984864
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/12615161-5fc2-4f41-ac04-0ab07e3acf8c/69fa417c-b38d-4d80-b65f-6d05254a85bc"
+storage_version_token = "1796312150233837"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "iqDdS2PwHgNh1UwEhbKGd"
+uri = "file://.local/visual-checks/track2-after-tablet.jpg"
+type = "image"
+title = "מסלול 2 — תצוגת טאבלט"
+description = "רוחב כרטיסים ופריסה התואמים למסלול הקורסים."
+logical_id = "f8196d46-3b3e-4b04-bb3a-a7a9e87cca68"
+content_hash = "sha256:667e6eec930174dbeac713ccbb39fe63509293974d0cfb560f3e26b528dc7685"
+size = 151667
+mtime_ms = 1796311986196
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/f8196d46-3b3e-4b04-bb3a-a7a9e87cca68/94a6686f-a4ca-4beb-b0e3-46891008013a"
+storage_version_token = "1796312151547702"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "bJtQpOoQhyOwHeSQEqDZd"
+uri = "file://.local/visual-checks/track2-after-phone.jpg"
+type = "image"
+title = "מסלול 2 — תצוגת מובייל"
+description = "בורר קומפקטי ושתי עמודות, ללא עמוד ביניים לבחירת גיל."
+logical_id = "32d4a44e-2c49-4831-ab1f-4ec004d3347d"
+content_hash = "sha256:d5bb9ca1dd059cf179d1b0fbff817f320927593ba14bd71cfb502380dffeb7de"
+size = 63846
+mtime_ms = 1796311987320
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/32d4a44e-2c49-4831-ab1f-4ec004d3347d/a0b1cbd9-27dd-4831-8db9-72f82fa564cf"
+storage_version_token = "1796312152942880"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Rmb18BYvQkOrMdTjlP0mR"
+uri = "file://.local/visual-checks/space-before-desktop.jpg"
+type = "image"
+title = "קייטנת על חלל — לפני העיצוב"
+description = "העמוד המקורי לצורך השוואה."
+logical_id = "d170fa29-007c-4736-b15a-defc4aaf119c"
+content_hash = "sha256:f482354e02a259324af64fc6b5ec95b8b736527e81605aea1a63cab41a353d6e"
+size = 224238
+mtime_ms = 1796313363359
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/d170fa29-007c-4736-b15a-defc4aaf119c/68e361ae-e270-4e3c-8f8c-35959bc083b7"
+storage_version_token = "1796315134005273"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "f85A9XEM5Ir-bMOp2sUIj"
+uri = "file://.local/visual-checks/space-after-desktop.jpg"
+type = "image"
+title = "קייטנת על חלל — אחרי העיצוב"
+description = "עיצוב חללי רציף עם מסלול בן חמישה ימים ושישה כרטיסי סדנאות קומפקטיים."
+logical_id = "076cc220-573e-4a2e-b525-c48bfebc33a0"
+content_hash = "sha256:8f7ee7b21b8e175644aaa1e96754bc9d3c0c8672a9bca5257f532031475f57eb"
+size = 175589
+mtime_ms = 1796314290963
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/076cc220-573e-4a2e-b525-c48bfebc33a0/e9901043-bc18-43a3-9336-e2af5e7c907d"
+storage_version_token = "1796315135316662"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "3fgwCFajrm0H68UOcgxNF"
+uri = "file://.local/visual-checks/space-camp-a4.pdf"
+type = "pdf"
+title = "על חלל — דוגמת A4 לבדיקה"
+description = "דוגמה מתצוגת הפיתוח, לא להפצה. כל התוכן והתמונות בעמוד בהיר אחד; קוד ה־QR שייך לסביבת הבדיקה."
+logical_id = "b2d680ab-176d-4bba-8bb5-283bbc8d1296"
+content_hash = "sha256:5658932fcab83534bdc7caabe9131e51624f08172039c754cfde8b4ed5e89720"
+size = 3499364
+mtime_ms = 1796314786407
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/b2d680ab-176d-4bba-8bb5-283bbc8d1296/7fc13dad-add4-4cf2-9a3e-d823fcff81b2"
+storage_version_token = "1796315136682026"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "pEH4aifg1rSJwvNwpymxH"
+uri = "file://.local/visual-checks/techno-before-desktop.jpg"
+type = "image"
+title = "טכנו־כיף — לפני העיצוב"
+description = "העמוד המקורי להשוואה."
+logical_id = "24092fac-412d-452d-93a0-733fa03c533a"
+content_hash = "sha256:d21ef4e4f4deae758681a24a78a4209e40e09db39041a7a9962bfd23652f0d59"
+size = 345281
+mtime_ms = 1796315845851
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/24092fac-412d-452d-93a0-733fa03c533a/0d88c7ed-ec4d-4793-8187-168e29c0b08c"
+storage_version_token = "1796317362697856"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "ZjNxikj5GaEqgup_z3B-g"
+uri = "file://.local/visual-checks/techno-after-desktop.jpg"
+type = "image"
+title = "טכנו־כיף — אחרי העיצוב"
+description = "העיצוב הקיצי עם מסלול חמשת הימים וכל 13 הסדנאות המקוריות."
+logical_id = "fc15b70e-cec6-4642-bc92-54f524be520a"
+content_hash = "sha256:25427765c3cf38b6b077e450c1182e489d761882377ddef3ef23c11b411d92f3"
+size = 216462
+mtime_ms = 1796316561148
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/fc15b70e-cec6-4642-bc92-54f524be520a/61846fa8-39f4-4c0b-a6bd-7f8ca9853484"
+storage_version_token = "1796317363957807"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "PA2J14adwHqPrt4TR4vYi"
+uri = "file://.local/visual-checks/camp-techno-kef-a4-after-techno.pdf"
+type = "pdf"
+title = "טכנו־כיף — דוגמת A4 לבדיקה"
+description = "כל התוכן והתמונות בעמוד בהיר אחד. דוגמת בדיקה בלבד; קוד ה־QR שייך לסביבת הבדיקה ולא מיועד להפצה."
+logical_id = "44292b62-38ba-4d2c-a52f-9edd899c332f"
+content_hash = "sha256:daf3bae500ac03d62cd3aa28e420bcdd9bd7dd004c4dc7084119c18c8d699331"
+size = 6338436
+mtime_ms = 1796316578795
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/44292b62-38ba-4d2c-a52f-9edd899c332f/7c7dff4a-5ae4-4452-a41d-abeda9dc5444"
+storage_version_token = "1796317365338744"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "Cgo3fnAh0sXTuGCXoET3F"
+uri = "file://.local/visual-checks/pdf-upgrade/compact-course.pdf"
+type = "pdf"
+title = "דוגמת הדפסה — קורס ביומימיקרי"
+description = "שני עמודים: תיאור הקורס וסילבוס נפרד. דוגמה לבדיקה חזותית, ללא פרסום לאתר."
+logical_id = "25d4cbad-a481-4b86-a4f2-9a7080f2ddf3"
+content_hash = "sha256:9f23f724e68d805ebf5faa4e50dcf1f5e2c8af54200826703442cf383010f248"
+size = 2598418
+mtime_ms = 1796324127428
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/25d4cbad-a481-4b86-a4f2-9a7080f2ddf3/73203223-ac2c-4466-a5f4-4b313bd39280"
+storage_version_token = "1796324784819977"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "E0vNI-mEz4SyE_ftn8vi3"
+uri = "file://.local/visual-checks/pdf-upgrade/after-space.pdf"
+type = "pdf"
+title = "דוגמת הדפסה — קייטנת על חלל"
+description = "שני עמודים עם תוכנית הקייטנה ושש פעילויות המייקרים. דוגמה לבדיקה חזותית."
+logical_id = "695de46e-0505-48fd-8225-6ef6fb3ac0da"
+content_hash = "sha256:1ff130e07a2327db7c238cea220f6ce65549d1a731d8c0d6f8830c20f20e5971"
+size = 3746073
+mtime_ms = 1796324235172
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/695de46e-0505-48fd-8225-6ef6fb3ac0da/c0dcfeec-1ca6-44fc-a177-1ba91479f1fd"
+storage_version_token = "1796324786286368"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "tmv5LvVv3s4iE6aYXcYzG"
+uri = "file://.local/visual-checks/brand-refresh/brand-palette.png"
+type = "image"
+title = "פלטת הצבעים שחולצה מהלוגו"
+description = "ששת הגוונים המייצגים מהלוגו המקורי, ללא שינוי בלוגו."
+logical_id = "12b63128-a08e-410c-a5ce-45fa7c344bc3"
+content_hash = "sha256:06dcabc80f63ab06b811958b3a8e1ebf275a3a8355c38ff23bf24092d3233d93"
+size = 46473
+mtime_ms = 1796325854768
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/12b63128-a08e-410c-a5ce-45fa7c344bc3/e4110fb4-89f9-4515-a085-007120495291"
+storage_version_token = "1796326273644046"
+content_type = "image/png"
+
+[[outputs]]
+id = "hUjbu-b008KX4n4r2AIqS"
+uri = "file://.local/visual-checks/brand-refresh/course-brand-a4.pdf"
+type = "pdf"
+title = "דוגמת A4 בצבעים החדשים"
+description = "שני עמודים מתוך הקטלוג המלא: ביומימיקרי והסילבוס. מספור העמודים המקורי של הקטלוג נשמר."
+logical_id = "a3152692-22c3-4f24-a354-231109525efa"
+content_hash = "sha256:b3affa42d16aef847c4bf41ba1f5fc2366cacde02717a6ed7f30bfdbb905ba99"
+size = 2945355
+mtime_ms = 1796326192044
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/a3152692-22c3-4f24-a354-231109525efa/c62cbb4b-a042-42ce-8663-159ee65828b8"
+storage_version_token = "1796326275693608"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "t_ueTZnKtwwtvYshr8JFx"
+uri = "file://.local/visual-checks/portzot-derech-updated.pdf"
+type = "pdf"
+title = "פורצות דרך — נוסח מעודכן ב־A4"
+description = "שני עמודים: התוכן החדש לפי הקובץ המצורף והסילבוס המקורי של כל 14 המפגשים."
+logical_id = "e3241d7c-1d50-42cd-950f-625b30cdcb6b"
+content_hash = "sha256:e688b0de79346b147a1ffbdb3ef4c12d132810db6ddf59952b99d536c233bff0"
+size = 2888024
+mtime_ms = 1796330139859
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:8500090c-b8dd-4517-ad6b-821718959ff6/e3241d7c-1d50-42cd-950f-625b30cdcb6b/92f0c5b9-99da-4fec-866d-423ae1179716"
+storage_version_token = "1796330358397802"
+content_type = "application/pdf"

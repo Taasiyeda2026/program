@@ -66,6 +66,38 @@ async function openPage(hash, viewport = VIEWPORTS.desktop) {
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const rect = (page, sel) => page.$$eval(sel, els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2 }; }));
 
+test('Portzot Derech approved copy keeps all 14 syllabus meetings and appears in A4', async () => {
+  const page = await openPage('#/track/courses/item/course-3604');
+  try {
+    await page.waitForSelector('.sci-detail .sci-syllabus-entry', {state:'attached'});
+    assert.equal(await page.locator('.sci-detail .sci-syllabus-entry').count(), 14);
+    const syllabus = await page.$$eval('.sci-detail .sci-syllabus-entry', es => es.map(e => e.textContent));
+    const text = await page.textContent('.sci-detail');
+    for (const phrase of [
+      'לכל נערה יש את היכולת ליזום, להוביל ולחולל שינוי.',
+      'תוכנית פורצות דרך יוצרת מרחב המאפשר למשתתפות לגלות את החוזקות שלהן',
+      'במהלך התוכנית פועלות המשתתפות בצוותי יזמות',
+      'התהליך משלב בין התפתחות אישית לעשייה טכנולוגית',
+      'חיזוק תחושת המסוגלות והביטחון העצמי של המשתתפות',
+      '14 מפגשים', '28 שעות'
+    ]) assert.ok(text.includes(phrase), phrase);
+    assert.deepEqual(await page.$$eval('.sci-detail .sci-process-step > span', es => es.map(e => e.textContent)),
+      ['מתחברות', 'מזהות', 'מפתחות', 'מדייקות', 'משיקות']);
+    assert.deepEqual(await page.$$eval('.sci-detail .sci-skill > span', es => es.map(e => e.textContent)),
+      ['מנהיגות והעצמה אישית', 'חשיבה ביקורתית ויצירתית', 'חשיבה יזמית והנדסית', 'אוריינות מידע ובינה מלאכותית', 'פתרון בעיות וקבלת החלטות', 'אפיון ופיתוח מוצר', 'עבודת צוות', 'מיומנויות הצגה ועמידה מול קהל']);
+    assert.deepEqual(await page.$$eval('.sci-detail .sci-outcome', es => es.map(e => e.textContent)),
+      ['מיזם טכנולוגי', 'אב-טיפוס', 'הדמיה דיגיטלית באמצעות AI', 'מיתוג המיזם', 'פוסטר חקר', 'פיץ׳ יזמי']);
+    await page.evaluate(async () => {
+      window.print = () => {};
+      await SCIENCE_UI.printA4({scope:'item', itemId:'course-3604'});
+    });
+    const printed = await page.textContent('#printRoot');
+    for (const row of syllabus) assert.ok(printed.replace(/\s/g, '').includes(row.replace(/\s/g, '')), row);
+    for (const phrase of ['מנהיגות והעצמה אישית', 'הדמיה דיגיטלית באמצעות AI', 'מתחברות', 'מזהות', 'משיקות'])
+      assert.ok(printed.includes(phrase), phrase);
+  } finally { await page.close(); }
+});
+
 describe('courses page: annual clubs section', () => {
   for (const [name, vp] of Object.entries(VIEWPORTS)) {
     test(`four courses, then the clubs heading and three uniform cards (${name})`, async () => {

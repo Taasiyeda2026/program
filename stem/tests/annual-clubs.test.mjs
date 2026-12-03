@@ -119,7 +119,7 @@ describe('courses page: annual clubs section', () => {
       assert.ok(await page.$$eval(`${clubCards} img`, e => e.every(i => i.naturalWidth > 0)));
       assert.deepEqual(
         await page.$$eval(`${clubCards} .sci-course-facts`, e => e.map(x => x.innerText.replace(/\s+/g, ' ').trim())),
-        CLUBS.map(c => 'כיתות ד׳–ו׳ 30 מפגשים ' + (clubsFx[c.id].meta.duration_label || '30 שעות'))
+        CLUBS.map(() => 'כיתות ד׳–ו׳ 30 מפגשים 30 שעות')
       );
       const r = await rect(page, clubCards);
       assert.ok(r.every(c => Math.abs(c.w - r[0].w) < 1 && Math.abs(c.h - r[0].h) < 2), 'uniform club cards');
@@ -157,7 +157,7 @@ describe('club program pages', () => {
       assert.equal(await page.textContent(`${d} h2`), c.title);
       assert.equal(await page.textContent(`${d} .lead`), c.sub);
       assert.equal(await page.$eval(`${d} .sci-detail-media img`, i => new URL(i.src).pathname), `/stem/assets/images/courses/${c.img}`);
-      assert.deepEqual(await page.$$eval(`${d} .sci-meta .sci-chip`, e => e.map(x => x.textContent.trim())), ['כיתות ד׳–ו׳', '30 מפגשים', fx.meta.duration_label || '30 שעות']);
+      assert.deepEqual(await page.$$eval(`${d} .sci-meta .sci-chip`, e => e.map(x => x.textContent.trim())), ['כיתות ד׳–ו׳', '30 מפגשים', '30 שעות']);
       assert.deepEqual(await page.$$eval(`${d} .sci-block > h3`, e => e.map(x => x.textContent.trim())),
         ['תקציר', 'תיאור התוכנית', approvedCopy ? 'מטרת-על' : 'מטרת־על', 'תהליך הלמידה', 'כלים ומיומנויות', approvedCopy ? 'תוצרי הפעילות' : 'תוצרי סיום', 'סילבוס התוכנית']);
       const text = await page.$eval(d, e => e.innerText);
@@ -253,7 +253,7 @@ describe('club program pages', () => {
       assert.ok(text.includes(c.sub), `print misses ${c.sub}`);
     }
     assert.match(text, /30 מפגשים/);
-    assert.match(text, /60 דקות/);
+    assert.match(text, /30 שעות/);
     assert.ok(await page.locator('#printRoot table').count() >= 12, 'complete program syllabuses, not an overview');
     await page.close();
   });

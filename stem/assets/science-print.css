@@ -539,14 +539,14 @@
   font-weight: 700;
 }
 
-.sp-syllabus-page h2 {
-  margin: 0 0 2.5mm;
+.sp-syllabus-heading {
+  margin: 3mm 0 2mm;
   color: var(--sci-print-heading);
   font-size: 16pt;
   line-height: 1.25;
 }
 
-.sp-syllabus-page h2 small {
+.sp-syllabus-heading small {
   display: block;
   margin-top: 1mm;
   color: var(--sci-print-muted);
@@ -570,7 +570,7 @@
 
 .sp-syllabus-table th,
 .sp-syllabus-table td {
-  padding: 1.5mm 1.7mm;
+  padding: .9mm 1.7mm;
   border: .25mm solid var(--sci-print-line);
   vertical-align: top;
   text-align: right;
@@ -591,7 +591,7 @@
 
 .sp-syllabus-table .sci-syllabus-unit th,
 .sp-syllabus-table tr.sp-syllabus-unit th {
-  padding-block: 1.4mm;
+  padding-block: .9mm;
   background: var(--sci-print-wash-mint);
   color: var(--sci-print-mint);
   font-size: 8.8pt;
@@ -659,6 +659,11 @@
   max-height: 100%;
   object-fit: contain;
 }
+
+/* Fit more workshop rows while keeping the text at the catalog's normal size. */
+.sp-maker-print-row { margin-block-end: 2mm; }
+.sp-maker-print-row .sp-workshop-card { padding: 1.7mm; }
+.sp-maker-print-row .sp-workshop-card > img { height: 24mm; }
 
 .sp-workshop-card h3 {
   margin: 0 0 1mm;
@@ -1469,3 +1474,7 @@
     transition: none !important;
   }
 }
+
+/* Separate a new catalog entry from the previous one on a shared sheet. */
+.sp-page-body > :not(:first-child).sp-workshop-intro-group,
+.sp-syllabus-table + * { margin-block-start: 4mm; }

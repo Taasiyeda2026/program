@@ -158,7 +158,7 @@ describe('peak days', () => {
   test('each peak day uses its assigned existing icon, small, uniform and uncropped', async () => {
     const ICONS = { 'pk-ab-stars': 'stars', 'pk-ab-motion': 'motion', 'pk-ab-magic': 'magic', 'pk-cd-light': 'light', 'pk-cd-young-engineers': 'innovation', 'pk-cd-explorers': 'nature', 'pk-ef-spacetech': 'space', 'pk-ef-engineers': 'engineers', 'pk-ef-science-lab': 'life' };
     for (const [gid, g] of Object.entries(GROUPS)) {
-      const page = await openPage(`#/track/peak_days/age/${gid}`);
+      const page = await openPage(`#/track/peak_days/age/${gid}`, { width: 1280, height: 720 });
       await page.waitForSelector('.sci-peak-card');
       const cards = await page.$$eval('.sci-peak-card', e => e.map(c => ({ id: c.getAttribute('href').split('/').pop(), src: new URL(c.querySelector('img').src).pathname, fit: getComputedStyle(c.querySelector('img')).objectFit, h: c.querySelector('img').getBoundingClientRect().height })));
       assert.equal(cards.length, 3);
@@ -189,6 +189,8 @@ describe('peak days', () => {
         assert.ok(chips.includes('4 סדנאות') && chips.includes('4 שעות פעילות'), chips.join('|'));
         const cards = await rect(page, '.sci-station-card');
         assert.ok(cards.every(c => Math.abs(c.w - cards[0].w) < 1 && c.w <= 210));
+        assert.equal(new Set(cards.map(card => Math.round(card.y))).size, 1);
+        assert.ok(await page.locator('.sci-peak-stations').evaluate(grid => grid.getBoundingClientRect().bottom <= innerHeight));
         assert.ok(await noOverflow(page));
         const subs = await page.$$eval('.sci-station-card .sci-course-sub', e => e.map(x => x.textContent.trim()));
         assert.ok(subs.every(Boolean), 'each station shows a short description');
@@ -407,7 +409,8 @@ describe('camp detail pages', () => {
         assert.ok(cards.every(r => Math.abs(r.w - cards[0].w) < 1 && Math.abs(r.h - cards[0].h) < 1), 'all teaser dimensions must match');
         const rows = new Set(cards.map(r => Math.round(r.y))).size;
         assert.equal(rows, name === 'desktop' ? 1 : name === 'tablet' ? 2 : 3);
-        assert.ok(cards.every(r => r.h < 260), 'teasers must remain compact');
+        assert.ok(cards.every(r => r.w <= 150 && r.h <= 150), 'teasers must remain compact');
+        assert.ok((await rect(page, '.sci-space-teaser .sci-item-media')).every(r => r.w <= 90 && r.h <= 90));
         assert.equal(await page.$eval('.sci-space-detail', e => getComputedStyle(e).borderTopWidth), '0px', 'no outer panel');
         assert.deepEqual(await page.$$eval('.sci-space-teaser img', es => es.map(e => new URL(e.src).pathname)), [
           '/space-workshops/images/1020.webp', '/space-workshops/images/1009.webp',
@@ -421,7 +424,7 @@ describe('camp detail pages', () => {
         }
         const days = await rect(page, '.sci-space-day');
         if (name === 'desktop') assert.equal(new Set(days.map(r => Math.round(r.y))).size, 1);
-        if (name === 'phone') assert.equal(new Set(days.map(r => Math.round(r.y))).size, 5);
+        if (name === 'phone') assert.equal(new Set(days.map(r => Math.round(r.y))).size, 3);
         assert.equal(await page.textContent('.sci-space-closing p'), 'חוקרים את החלל, בונים במו ידינו ולוקחים הביתה את חוויית הגילוי!');
         assert.ok(await noOverflow(page));
         await page.evaluate(() => window.SCIENCE_UI.navigate({ track: 'camps', item: 'camp-techno-kef' }));
@@ -505,8 +508,8 @@ describe('camp detail pages', () => {
   const technoImages = ['1001', '1000', '1029', '1030', '1004', '1011', '1012', '1016', '1008', '1024', '1005', '1022', '1019'];
   for (const [name, vp, allowedColumns] of [
     ['wide', VIEWPORTS.desktop, [6, 7]],
-    ['medium', { width: 1100, height: 1000 }, [5, 6]],
-    ['tablet', VIEWPORTS.tablet, [3, 4]],
+    ['medium', { width: 1100, height: 1000 }, [6, 7]],
+    ['tablet', VIEWPORTS.tablet, [4, 5]],
     ['phone', VIEWPORTS.phone, [2]]
   ]) {
     test(`techno summer newsletter: original 13 images, uniform cards and centered last row (${name})`, async () => {
@@ -530,7 +533,8 @@ describe('camp detail pages', () => {
         assert.equal(await page.locator('.sci-space-day svg').count(), 5);
         const cards = await rect(page, '.sci-space-teaser');
         assert.equal(cards.length, 13);
-        assert.ok(cards.every(c => Math.abs(c.w - cards[0].w) < 1 && Math.abs(c.h - cards[0].h) < 1 && c.h < 235), 'uniform small cards without stretching');
+        assert.ok(cards.every(c => Math.abs(c.w - cards[0].w) < 1 && Math.abs(c.h - cards[0].h) < 1 && c.w <= 150 && c.h <= 150), 'uniform small cards without stretching');
+        assert.ok((await rect(page, '.sci-techno-teaser .sci-item-media')).every(r => r.w <= 90 && r.h <= 90));
         const firstRow = cards.filter(c => Math.abs(c.y - cards[0].y) < 1);
         assert.ok(allowedColumns.includes(firstRow.length), `${name}: ${firstRow.length} columns`);
         const lastRow = cards.filter(c => Math.abs(c.y - cards.at(-1).y) < 1);

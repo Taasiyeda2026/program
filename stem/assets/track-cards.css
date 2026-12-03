@@ -45,15 +45,17 @@
   min-height:0;
 }
 
-/* Accent wave kept clear of titles/blurbs. */
-.sci-is-home .sci-track-body::before,
-.sci-is-home .sci-track-body::after{
-  content:"";position:absolute;pointer-events:none;z-index:0;
-  inset-inline-start:-14px;bottom:-48px;
-  width:102px;height:66px;
-  transform:rotate(-24deg);border-radius:55% 0 0 0;background:var(--track-tint);
+/* The wave follows the bottom edge of the image band across the full card. */
+.sci-is-home .sci-track-media{position:relative;isolation:isolate}
+.sci-is-home .sci-track-media::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(155deg,var(--track-tint),var(--sci-surface) 55%,var(--track-wave));
+  clip-path:polygon(0 0,100% 0,100% 78%,90% 81%,80% 87%,70% 93%,60% 96%,50% 94%,40% 88%,30% 83%,20% 82%,10% 86%,0 92%);
 }
-.sci-is-home .sci-track-body::after{bottom:-56px;background:var(--track-wave)}
+.sci-is-home .sci-track-media img{mix-blend-mode:multiply}
 
 .sci-is-home .sci-track-heading,
 .sci-is-home .sci-track-body > p,
@@ -69,21 +71,15 @@
   align-self:center;
   color:var(--track-color);background:var(--track-tint);border-radius:999px;
   padding:4px 11px;white-space:nowrap;font-size:11px;letter-spacing:0;flex:none;
-  line-height:1.2;font-weight:800;
+  line-height:1.2;font-weight:700;
 }
 .sci-is-home .sci-track-body h2{
-  font-size:clamp(12px,1.1vw,15px);line-height:1.3;font-weight:800;
+  font-size:clamp(12px,1.1vw,15px);line-height:1.3;font-weight:700;
   width:100%;max-width:100%;margin:0;padding:0 2px;
   text-align:center;
   text-wrap:balance;
   min-height:2.6em;
   display:flex;align-items:center;justify-content:center;
-}
-/* Track 5 title: slightly tighter so “קייטנות מדע וטכנולוגיה” wraps cleanly. */
-.sci-is-home .sci-track-card[data-track="camps"] .sci-track-body h2{
-  font-size:clamp(11.5px,1.05vw,14.5px);
-  letter-spacing:-.015em;
-  max-width:16ch;
 }
 .sci-is-home .sci-track-body > p{
   font-size:clamp(11px,0.95vw,13px);line-height:1.4;
@@ -96,7 +92,7 @@
   align-self:center;margin-top:auto;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   background:var(--track-color);color:var(--sci-surface);border-radius:999px;
-  padding:6px 12px;font-size:12px;font-weight:800;line-height:1.2;
+  padding:6px 12px;font-size:12px;font-weight:700;line-height:1.2;
   min-height:30px;
 }
 .sci-track-chevron{font-size:18px;line-height:.8}
@@ -119,7 +115,7 @@
     flex:1 1 auto;min-height:0;
     display:grid;
     grid-template-rows:auto auto;
-    gap:clamp(4px,1vh,10px);
+    gap:8px;padding-block:6px;
     align-content:center;
     justify-items:stretch;
   }
@@ -134,7 +130,7 @@
     grid-template-columns:repeat(4,minmax(0,1fr)) !important;
     grid-auto-flow:row;
     grid-template-rows:auto;
-    gap:clamp(8px,1vw,12px);
+    gap:10px;
     width:100%;
     max-width:1120px;
     justify-self:center;
@@ -145,20 +141,13 @@
     justify-items:stretch;
   }
   .sci-is-home .sci-track-card{grid-column:auto;animation:none;max-width:none;width:100%;height:100%;min-width:0}
-  .sci-is-home .sci-track-media{
-    aspect-ratio:16/9;height:auto;
-    max-height:min(20vh,170px);
-    padding:8px 10px 4px;
-  }
-  .sci-is-home .sci-track-body{
-    padding:8px 10px 14px;gap:6px;
-  }
-  .sci-is-home .sci-track-heading{min-height:5.2em;gap:7px}
-  .sci-is-home .sci-track-body > p{min-height:4em;font-size:clamp(11px,0.9vw,13px)}
-  .sci-is-home .sci-track-body h2{font-size:clamp(12px,1.02vw,14.5px);min-height:2.6em}
-  .sci-is-home .sci-track-card[data-track="camps"] .sci-track-body h2{
-    font-size:clamp(11.5px,0.98vw,14px);
-  }
+  .sci-is-home .sci-track-media{aspect-ratio:auto;height:clamp(76px,14dvh,130px);max-height:none;padding:4px 8px;background:var(--sci-surface)}
+  .sci-is-home .sci-track-body{padding:4px 10px 8px;gap:4px}
+  .sci-is-home .sci-track-heading{min-height:0;gap:3px}
+  .sci-is-home .sci-track-body h2{min-height:1.35em;max-width:100%;font-size:14px;line-height:1.3}
+  .sci-is-home .sci-track-num{padding:2px 9px}
+  .sci-is-home .sci-track-body > p{min-height:0;max-width:none;font-size:12px;line-height:1.3}
+  .sci-is-home .sci-track-cta{min-height:24px;padding:3px 10px;font-size:11px}
   .sci-is-home .sci-footer{flex:0 0 auto}
   .sci-is-home .sci-footer-inner{
     width:min(1480px,94%);
@@ -168,14 +157,7 @@
 
 @media screen and (min-width:901px) and (max-height:780px){
   .sci-is-home .sci-header-inner{min-height:40px;height:40px}
-  .sci-is-home .sci-track-media{max-height:min(16vh,140px);padding:6px 8px 2px}
-  .sci-is-home .sci-track-body{padding:6px 8px 10px;gap:4px}
-  .sci-is-home .sci-track-heading{min-height:4.6em;gap:5px}
-  .sci-is-home .sci-track-body > p{min-height:3.4em;font-size:11px}
-  .sci-is-home .sci-track-body h2{min-height:2.4em}
   .sci-is-home .sci-hero h1{font-size:22px}
-  .sci-is-home .sci-main > .sci-wrap{gap:4px}
-  .sci-is-home .sci-track-cta{padding:5px 10px;font-size:11px;min-height:26px}
 }
 
 @media screen and (min-width:560px) and (max-width:900px){
@@ -200,7 +182,6 @@
   .sci-is-home .sci-track-card{max-width:none;width:100%}
   .sci-is-home .sci-track-heading{min-height:4.4em}
   .sci-is-home .sci-track-body{padding:10px 12px 16px}
-  .sci-is-home .sci-track-card[data-track="camps"] .sci-track-body h2{max-width:18ch}
   .sci-is-home .sci-footer-inner{width:min(1440px,92%)}
 }
 
@@ -209,19 +190,6 @@
   .sci-is-home .sci-track-media img{animation:none;transition:none}
 }
 
-/* Compact desktop home: keep both rows visible at normal laptop heights. */
-@media screen and (min-width:901px){
-  .sci-is-home .sci-track-grid{max-width:1120px;gap:10px;grid-template-rows:auto}
-  .sci-is-home .sci-track-media{aspect-ratio:auto;height:clamp(76px,14dvh,130px);max-height:none;padding:4px 8px;background:var(--sci-surface)}
-  .sci-is-home .sci-track-body{padding:4px 10px 8px;gap:4px}
-  .sci-is-home .sci-track-heading{min-height:0;gap:3px}
-  .sci-is-home .sci-track-body h2,
-  .sci-is-home .sci-track-card[data-track="camps"] .sci-track-body h2{min-height:1.35em;max-width:100%;font-size:14px;line-height:1.3}
-  .sci-is-home .sci-track-num{padding:2px 9px}
-  .sci-is-home .sci-track-body > p{min-height:0;max-width:none;font-size:12px;line-height:1.3}
-  .sci-is-home .sci-track-cta{min-height:24px;padding:3px 10px;font-size:11px}
-  .sci-is-home .sci-main > .sci-wrap{padding-block:6px;gap:8px}
-}
 @media screen and (min-width:901px) and (max-height:620px){
   .sci-is-home .sci-track-media{height:66px}
   .sci-is-home .sci-track-body > p{font-size:11px}

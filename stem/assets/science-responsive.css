@@ -96,46 +96,6 @@
     line-height: 1.5;
   }
 
-  .sci-camp-newsletter .sci-space-caveat,
-  .sci-camp-newsletter .sci-space-note {
-    font-size: 11px;
-    line-height: 1.55;
-  }
-
-  .sci-camp-newsletter .sci-space-description {
-    font-size: 14px;
-    line-height: 1.7;
-  }
-
-  .sci-camp-newsletter .sci-space-day p {
-    font-size: 13px;
-    line-height: 1.55;
-  }
-
-  .sci-techno-detail .sci-space-note.sci-camp-note {
-    font-size: 12px;
-    line-height: 1.55;
-  }
-
-  .sci-camp-newsletter .sci-space-stations .sci-item-body h3 {
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  .sci-camp-newsletter .sci-space-stations .sci-course-facts {
-    font-size: 11px;
-    line-height: 1.45;
-  }
-
-  .sci-camp-newsletter .sci-space-stations .sci-course-facts span {
-    font-size: inherit;
-  }
-
-  .sci-camp-newsletter .sci-techno-workshop-intro {
-    font-size: 13px;
-    line-height: 1.55;
-  }
-
   .sci-syllabus-table {
     font-size: 13px;
     line-height: 1.5;
@@ -238,32 +198,6 @@
   .sci-course-facts {
     font-size: 11px;
     line-height: 1.5;
-  }
-
-  .sci-camp-newsletter {
-    padding-block: 18px 24px;
-  }
-
-  .sci-camp-newsletter .sci-space-caveat,
-  .sci-camp-newsletter .sci-space-note {
-    font-size: 11px;
-  }
-
-  .sci-techno-detail .sci-space-note.sci-camp-note {
-    font-size: 11px;
-  }
-
-  .sci-camp-newsletter .sci-space-stations .sci-item-body h3 {
-    font-size: 13px;
-  }
-
-  .sci-techno-detail .sci-space-stations .sci-item-body h3 {
-    min-height: 2.8em;
-    line-height: 1.4;
-  }
-
-  .sci-camp-newsletter .sci-space-stations .sci-course-facts {
-    font-size: 12px;
   }
 
   .sci-syllabus-table {

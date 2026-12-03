@@ -298,8 +298,8 @@
     return parts.length > 1 ? parts : null;
   }
 
-  function makePaginator(documentNode, model, runningTitle, pageClass, continuationTitle, entryId) {
-    let current = null;
+  function makePaginator(documentNode, model, runningTitle, pageClass, continuationTitle, entryId, previousPage = null, sharedTitle = null) {
+    let current = previousPage;
 
     function createPage() {
       current = buildPage(documentNode, model, runningTitle, pageClass, entryId);
@@ -310,7 +310,13 @@
       if (!current) createPage();
       current.body.append(group);
       await waitForImages(group);
-      if (bodyFits(current.body)) return;
+      if (bodyFits(current.body)) {
+        if (current === previousPage && sharedTitle) {
+          const label = current.page.querySelector('.sp-running-label');
+          label.lastChild.textContent = ' · ' + sharedTitle;
+        }
+        return;
+      }
       group.remove();
 
       if (!emptyBody(current.body)) {
@@ -318,7 +324,7 @@
         current.body.append(group);
         await waitForImages(group);
         if (bodyFits(current.body)) {
-          const hasHeading = group.matches('.sp-section-start,.sp-camp-section,.sp-workshop-intro-group') ||
+          const hasHeading = group.matches('.sp-detail-hero,.sp-section-start,.sp-camp-section,.sp-workshop-intro-group') ||
             !!group.querySelector(':scope > h1,:scope > h2,:scope > h3,.sp-camp-section-heading,.sp-workshop-section-title');
           const label = group.dataset.sectionTitle || continuationTitle || runningTitle;
           if (!hasHeading && label) {
@@ -551,7 +557,7 @@
       .join(' · ') || model.title;
   }
 
-  async function startEntryFlow(documentNode, model, entry, trackTitle, kindClass) {
+  async function startEntryFlow(documentNode, model, entry, trackTitle, kindClass, previousPage) {
     const pageLabel = entryPageLabel(entry, trackTitle, model);
     const paginator = makePaginator(
       documentNode,
@@ -559,7 +565,9 @@
       pageLabel,
       'sp-page--' + (kindClass || entry.kind || 'entry'),
       entry.title || '',
-      entry.id
+      entry.id,
+      previousPage,
+      trackTitle
     );
     const hero = buildDetailHero(entry.node, entry);
     if (hero) await paginator.appendGroup(hero);
@@ -570,11 +578,11 @@
     const groups = genericGroups(entry.node);
     for (const group of groups) await paginator.appendGroup(group);
     const table = getSyllabus(entry.node);
-    if (table) addSyllabusPages(documentNode, model, entry, trackTitle, table);
+    return table ? addSyllabusPages(documentNode, model, entry, trackTitle, table, paginator.current) : paginator.current;
   }
 
-  function createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable) {
-    const page = buildPage(
+  function createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable, previousPage) {
+    const page = previousPage || buildPage(
       documentNode,
       model,
       trackTitle || entry.trackTitle || model.title,
@@ -582,7 +590,7 @@
       entry.id
     );
     const body = page.body;
-    const title = make('h2', '', 'סילבוס התוכנית');
+    const title = make('h2', 'sp-syllabus-heading', 'סילבוס התוכנית');
     const subtitle = make('small', '', entry.title || '');
     title.append(subtitle);
     body.append(title);
@@ -607,7 +615,7 @@
     const tbody = make('tbody', '');
     table.append(tbody);
     body.append(table);
-    return { ...page, table, tbody };
+    return { ...page, title, table, tbody };
   }
 
   function rowFits(page, row) {
@@ -660,10 +668,29 @@
     return parts.map((text, index) => makeSyllabusContinuation(sourceRow, targetIndex, text, index > 0));
   }
 
-  function addSyllabusPages(documentNode, model, entry, trackTitle, sourceTable) {
+  function addSyllabusPages(documentNode, model, entry, trackTitle, sourceTable, previousPage) {
     const rows = [...sourceTable.querySelectorAll('tbody > tr')];
     if (!rows.length) return;
-    let page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable);
+    let page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable, previousPage);
+    if (previousPage) {
+      // Keep the heading and at least two meetings together when starting a table
+      // on a page that also contains program text.
+      const firstRows = [];
+      let meetings = 0;
+      for (const row of rows) {
+        firstRows.push(cleanClone(row));
+        if (!row.classList.contains('sci-syllabus-unit')) meetings++;
+        if (meetings === 2) break;
+      }
+      page.tbody.append(...firstRows);
+      const fits = bodyFits(page.body);
+      page.tbody.replaceChildren();
+      if (!fits) {
+        page.title.remove();
+        page.table.remove();
+        page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable);
+      }
+    }
     for (const sourceRow of rows) {
       const row = cleanClone(sourceRow);
       if (!row) continue;
@@ -671,7 +698,10 @@
       if (bodyFits(page.body)) continue;
       row.remove();
       if (page.tbody.children.length) {
+        const unit = page.tbody.lastElementChild;
+        const carryUnit = unit.classList.contains('sci-syllabus-unit') && page.tbody.children.length > 1;
         page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable);
+        if (carryUnit) page.tbody.append(unit);
         page.tbody.append(row);
         if (bodyFits(page.body)) continue;
         row.remove();
@@ -695,6 +725,7 @@
         }
       }
     }
+    return page;
   }
 
   function cloneWorkshopCard(source) {
@@ -720,7 +751,7 @@
     return rows;
   }
 
-  async function buildWorkshopEntry(documentNode, model, entry, trackTitle) {
+  async function buildWorkshopEntry(documentNode, model, entry, trackTitle, previousPage, sharedTitle) {
     const node = entry.node;
     const pageLabel = entryPageLabel(entry, trackTitle, model);
     const paginator = makePaginator(
@@ -729,13 +760,15 @@
       pageLabel,
       'sp-page--workshops',
       entry.title || '',
-      entry.id
+      entry.id,
+      previousPage,
+      sharedTitle
     );
     const title = make('h2', 'sp-workshop-section-title', titleText(node, 'h2', entry.title || 'סדנאות מייקרים'));
     const ageSource = node && node.querySelector('.sci-pdf-age');
     const age = make('p', 'sp-workshop-age', (entry.age || (ageSource && ageSource.textContent.trim()) || '').trim());
     const cardsSource = workshopCardSources(node);
-    const rows = workshopRows(cardsSource, 3, '');
+    const rows = workshopRows(cardsSource, 3, 'sp-maker-print-row');
     if (!rows.length) {
       throw new Error('לא נמצאו כרטיסי סדנאות להדפסה עבור ' + (entry.title || 'המסלול שנבחר') + '.');
     }
@@ -749,6 +782,7 @@
       row.dataset.sectionTitle = continuationTitle;
       await paginator.appendGroup(row, false);
     }
+    return paginator.current;
   }
 
   function makeCampSectionHeading(source) {
@@ -1091,6 +1125,8 @@
       buildTrackCover(documentNode, model, track);
     }
 
+    let previousPage = null;
+    let previousTrack = null;
     for (const entry of entries) {
       if (!entry.node || entry.node.nodeType !== 1) {
         throw new Error('חסר תוכן מקור לתוכנית ' + (entry.title || entry.id || '') + '.');
@@ -1098,16 +1134,23 @@
       const track = trackFor(entry, tracks);
       const runningTitle = entry.trackTitle || (track && track.title) || model.title;
       const kind = String(entry.kind || '').toLowerCase();
+      const sharedPage = previousTrack === entry.trackId ? previousPage : null;
       if (kind === 'camp') {
         await buildCampEntry(documentNode, model, entry, runningTitle);
+        previousPage = null;
       } else if (kind === 'workshops') {
-        await buildWorkshopEntry(documentNode, model, entry, runningTitle);
+        // In a full catalog, a short final syllabus can share a sheet with the
+        // first workshop group, whose track and age headings stay with its cards.
+        const followsCourses = scope.scope === 'full' && previousTrack === 'courses';
+        previousPage = await buildWorkshopEntry(documentNode, model, entry, runningTitle,
+          followsCourses ? previousPage : sharedPage, followsCourses ? model.title : runningTitle);
       } else {
-        if (kind === 'peak') {
-          // Peak-day entries intentionally begin on a fresh page.
-        }
-        await startEntryFlow(documentNode, model, entry, runningTitle, kind === 'peak' ? 'peak' : 'program');
+        const peak = kind === 'peak';
+        const page = await startEntryFlow(documentNode, model, entry, runningTitle,
+          peak ? 'peak' : 'program', peak ? null : sharedPage);
+        previousPage = peak ? null : page;
       }
+      previousTrack = entry.trackId;
     }
     if (!documentNode.querySelector('.sp-page')) {
       throw new Error('לא נמצאו עמודים להדפסה בהיקף שנבחר.');

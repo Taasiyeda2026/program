@@ -18,9 +18,13 @@
     --catalog-accent: var(--sci-mint);
     --catalog-tint: var(--sci-soft-mint);
   }
-  [data-theme="making"], .sci-techno-page {
+  [data-theme="making"] {
     --catalog-accent: var(--sci-orange);
     --catalog-tint: var(--sci-soft-orange);
+  }
+  .sci-techno-page, .sci-techno-page [data-theme="camp-techno-kef"] {
+    --catalog-accent: #087f91;
+    --catalog-tint: #eaf8fa;
   }
   [data-theme="enterprise"] {
     --catalog-accent: var(--sci-magenta);
@@ -217,7 +221,7 @@
     --space-muted: var(--sci-muted);
     --space-cyan: var(--catalog-accent);
     --space-line: var(--sci-line);
-    width: min(990px,100%);
+    width: min(800px,100%);
     max-width: none;
     margin: 4px auto 0;
     padding: 0;
@@ -390,17 +394,17 @@
     max-width: none;
   }
   #scienceRoot .sci-camp-newsletter .sci-space-teaser {
-    flex: 0 0 min(135px,calc((100% - 6px)/2));
-    width: min(135px,calc((100% - 6px)/2));
+    flex: 0 0 min(100px,calc((100% - 6px)/2));
+    width: min(100px,calc((100% - 6px)/2));
     display: flex;
     flex-direction: column;
-    max-width: 135px;
-    min-height: 132px;
+    max-width: 100px;
+    min-height: 0;
     padding: 4px;
     border: 0;
     border-radius: 9px;
     color: var(--sci-ink);
-    background: linear-gradient(175deg,var(--catalog-tint),transparent);
+    background: white;
     box-shadow: none;
   }
   #scienceRoot .sci-camp-newsletter .sci-space-teaser:hover {
@@ -408,8 +412,8 @@
     box-shadow: var(--sci-shadow-card);
   }
   #scienceRoot .sci-camp-newsletter .sci-space-teaser .sci-item-media {
-    width: 84px;
-    height: 74px;
+    width: 62px;
+    height: 54px;
     aspect-ratio: auto;
     margin: 0 auto;
     padding: 0;
@@ -431,17 +435,12 @@
   }
   #scienceRoot .sci-camp-newsletter .sci-space-teaser h3 {
     color: var(--sci-ink);
-    font-size: 12.5px;
+    font-size: 11px;
     line-height: 1.25;
-    font-weight: 650;
+    font-weight: 600;
   }
   #scienceRoot .sci-camp-newsletter .sci-space-teaser .sci-course-facts {
-    color: var(--catalog-accent);
-    font-size: 10.5px;
-    line-height: 1.3;
-    min-height: 0;
-    border: 0;
-    padding: 0;
+    display: none;
   }
   #scienceRoot .sci-camp-newsletter .sci-space-closing {
     display: flex;

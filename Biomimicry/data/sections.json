@@ -1,0 +1,12 @@
+{
+  "organism": [
+    { "key": "fact", "zone": "highlight", "icon": "spark", "label": { "he": "יכולת ייחודית", "ar": "قدرة مميّزة" } },
+    { "key": "intro", "zone": "overview", "icon": "compass", "label": { "he": "היכרות עם האורגניזם", "ar": "التعرّف على الكائن" } },
+    { "key": "habitat", "zone": "overview", "icon": "pin", "label": { "he": "סביבת חיים", "ar": "بيئة العيش" } }
+  ],
+  "mechanism": [
+    { "key": "principle", "role": "title", "label": { "he": "העיקרון בטבע", "ar": "المبدأ في الطبيعة" } },
+    { "key": "how", "icon": "gear", "label": { "he": "כיצד המנגנון פועל", "ar": "كيف تعمل الآلية" } },
+    { "key": "role", "icon": "leaf", "label": { "he": "תפקיד המנגנון בטבע", "ar": "دور الآلية في الطبيعة" } }
+  ]
+}

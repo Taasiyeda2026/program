@@ -416,7 +416,8 @@ function navRow(parts){
   else if(parts.age){backParts.track=parts.track}
   const back=button('חזרה',()=>navigate(backParts),'sci-btn sci-btn-back');
   const home=button('לעמוד הראשי',()=>navigate({}),'sci-btn sci-btn-ghost');
-  return el('div',{class:'sci-nav-row'},crumbs(parts),el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},back,home));
+  headerActions([back,home]);
+  return el('div',{class:'sci-nav-row'},crumbs(parts));
 }
 
 function setHomeMode(on){
@@ -539,7 +540,7 @@ function ageTabs(trackId,list,activeId){
         'aria-selected':on?'true':'false',
         href:buildHash({track:trackId,age:a.id}),
         onclick:e=>{e.preventDefault();if(!on)navigate({track:trackId,age:a.id},{replace:true})}
-      },a.display_title);
+      },trackId==='courses'?(a.id==='age-courses-primary'?'יסודי':a.id==='age-courses-middle'?'חטיבות':a.display_title):a.display_title);
     })
   );
 }
@@ -1139,19 +1140,30 @@ function buildPublicSyllabus(item){
     }));
 }
 
-function renderSyllabusNode(syllabus){
+function renderSyllabusNode(syllabus,item=null){
   if(!syllabus.length)return null;
   const meetings=syllabusMeetingCount(syllabus);
-  const summary=el('summary',{},'לפתיחת סילבוס התוכנית ('+meetings+' מפגשים)');
-  const details=el('details',{class:'sci-syllabus-details'},
-    summary,
-    el('div',{class:'sci-syllabus'},...syllabus.map(s=>el('article',{},
-      syllabusHeading(s,s.meeting_order),
-      s.description?el('p',{},s.description):null
-    )))
-  );
+  const summary=el('summary',{},'לפתיחת הסילבוס ('+meetings+' מפגשים)');
+  const groups={
+    'club-makers':[[1,'כוחות, מגנטיות ותנועה'],[7,'תעופה והנדסה'],[14,'גוף האדם והחומר'],[17,'קול ואופטיקה'],[22,'חלל ויצירה'],[29,'אתגר וסיכום']],
+    'club-young-hitech':[[1,'ביומימיקרי'],[6,'טכנולוגיות החלל'],[11,'הנדסה ומייקרים'],[15,'יישומי בינה מלאכותית'],[21,'פיתוח משחקים'],[24,'יזמות ופיתוח מוצר']],
+    'club-science-fest':[[1,'חוקרים את העולם'],[7,'מדעי החיים והחומר'],[13,'הטבע כבר המציא'],[19,'מדע למען הסביבה'],[25,'מפתחים פתרון מקיים']]
+  };
+  const sections=new Map(groups[item?.id]||[]);
+  const body=el('tbody',{});
+  for(const s of syllabus){
+    if(sections.has(Number(s.meeting_label)))body.append(el('tr',{class:'sci-syllabus-unit'},el('th',{colspan:3},sections.get(Number(s.meeting_label)))));
+    body.append(el('tr',{class:'sci-syllabus-entry'},
+      el('td',{class:'sci-syllabus-number'},ltrSpan(s.meeting_label)),
+      el('th',{scope:'row'},el('bdi',{},s.title)),
+      el('td',{},s.description)
+    ));
+  }
+  const table=el('table',{class:'sci-syllabus-table','aria-label':'סילבוס התוכנית',dir:'rtl'},
+    el('thead',{},el('tr',{},...['מפגש','נושא','תוכן הפעילות'].map(t=>el('th',{scope:'col'},t)))),body);
+  const details=el('details',{class:'sci-syllabus-details'},summary,table);
   details.addEventListener('toggle',()=>{
-    summary.textContent=(details.open?'סגירת':'לפתיחת')+' סילבוס התוכנית ('+meetings+' מפגשים)';
+    summary.textContent=(details.open?'סגירת':'לפתיחת')+' הסילבוס ('+meetings+' מפגשים)';
   });
   return details;
 }
@@ -1230,8 +1242,7 @@ function renderProgramDetail(item){
   const facts=el('div',{class:'sci-meta'},
     grades?el('span',{class:'sci-chip'},'כיתות '+grades):null,
     item.meetings?el('span',{class:'sci-chip green'},item.meetings+' מפגשים'):null,
-    item.hours?el('span',{class:'sci-chip'},item.hours+' שעות'):null,
-    item.meeting_minutes?el('span',{class:'sci-chip'},item.meeting_minutes+' דק׳ למפגש'):null
+    item.hours?el('span',{class:'sci-chip'},item.hours+' שעות'):null
   );
   const syllabus=buildPublicSyllabus(item);
   const short=meta.marketing_short||program.short_description||item.description;
@@ -1258,8 +1269,8 @@ function renderProgramDetail(item){
       block('כלים ומיומנויות',renderSkillsGrid(skills)||(tools?el('ul',{},...tools.map(t=>el('li',{},t))):null)),
       block('תוצרי סיום',renderOutcomes(outcomes)),
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
-      meta.escape_room_note?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
-      block('סילבוס התוכנית',renderSyllabusNode(syllabus))
+      meta.escape_room_note&&!syllabus.some(s=>/חדר בריחה/.test(s.title+' '+s.description))?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
+      block('סילבוס התוכנית',renderSyllabusNode(syllabus,item))
     )
   );
 }

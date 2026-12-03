@@ -50,9 +50,9 @@
 .ws-embed.catalog-app .workshop-card .card-media img{width:100%;height:100%}
 .ws-embed.catalog-app .card-body{gap:3px;padding:8px 10px 10px}
 .ws-embed.catalog-app .category-line{font-size:10.5px}
-.ws-embed.catalog-app .card-title{font-size:12px;letter-spacing:-.35px;min-height:0;line-height:1.35}
+.ws-embed.catalog-app .card-title{font-size:13px;letter-spacing:-.35px;min-height:0;line-height:1.35}
 @media screen and (min-width: 961px){
-  .ws-embed.catalog-app .card-title{white-space:nowrap;font-size:clamp(10px,5.7cqi,12px)}
+  .ws-embed.catalog-app .card-title{font-size:13px;letter-spacing:-.45px;white-space:normal;overflow-wrap:normal}
   .ws-embed.catalog-app .card-body{container-type:inline-size}
 }
 .ws-embed.catalog-app .card-subtitle{font-size:11.5px;line-height:1.35;min-height:0}
@@ -83,7 +83,7 @@
 @media (max-width:620px){
   .ws-embed.catalog-app .card-body{padding:7px 8px 9px}
   .ws-embed.catalog-app .category-line{flex-wrap:wrap;row-gap:1px;font-size:10px}
-  .ws-embed.catalog-app .card-title{font-size:11.5px;line-height:1.25}
+  .ws-embed.catalog-app .card-title{font-size:13px;line-height:1.25}
   .ws-embed.catalog-app .card-subtitle,.ws-embed.catalog-app .card-summary{font-size:11px}
   .ws-embed.catalog-app .card-actions .detail-btn{font-size:11px}
 }

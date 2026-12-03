@@ -1,0 +1,78 @@
+/* Home: gateway to the five habitats */
+
+.page-home .app { display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 3vh, 30px); }
+
+.home-hero { text-align: center; max-width: 820px; margin: 0 auto; display: grid; gap: 10px; }
+.eyebrow {
+  justify-self: center;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 14px; border-radius: 999px;
+  font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: var(--brand-sky);
+  background: rgba(176, 236, 251, .08); border: 1px solid rgba(176, 236, 251, .25);
+}
+.eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-orange); box-shadow: 0 0 10px var(--brand-orange); }
+.home-title {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 800; letter-spacing: -.02em;
+  background: linear-gradient(100deg, #fff 10%, var(--brand-sky) 45%, #ffd9ea 75%, var(--brand-orange));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, .4));
+}
+.home-lead { color: var(--ink-2); font-size: clamp(.98rem, 1.6vw, 1.12rem); max-width: 700px; text-wrap: balance; margin: 0 auto; }
+
+/* portals */
+.portals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); }
+.portal {
+  position: relative; overflow: hidden; isolation: isolate;
+  aspect-ratio: 3 / 4.3; min-height: 260px;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: var(--shadow-2);
+  display: flex; align-items: flex-end;
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s, border-color .45s;
+  animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 80ms);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.portal-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1), filter .6s; filter: saturate(1.05); }
+.portal::before { /* readability gradient */
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, color-mix(in srgb, var(--deep) 55%, transparent) 62%, color-mix(in srgb, var(--deep) 94%, black) 100%);
+}
+.portal::after { /* inner frame */
+  content: ''; position: absolute; inset: 7px; border-radius: calc(var(--r-lg) - 6px);
+  border: 1px solid rgba(255, 255, 255, .18); pointer-events: none;
+  transition: border-color .45s, inset .45s;
+}
+.portal-glow {
+  position: absolute; inset: auto -20% -30%; height: 60%; z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, transparent), transparent);
+  opacity: .35; transition: opacity .45s;
+}
+.portal-body { width: 100%; padding: 16px 16px 18px; display: grid; gap: 4px; justify-items: start; }
+.portal-count {
+  font-size: .74rem; font-weight: 600; color: var(--ink);
+  padding: 2px 9px; border-radius: 999px;
+  background: rgba(0, 0, 0, .35); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  backdrop-filter: blur(6px);
+}
+.portal-count b { color: var(--accent); }
+.portal-name { font-size: clamp(1.35rem, 1.9vw, 1.7rem); font-weight: 800; text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
+.portal-tag { font-size: .85rem; color: var(--ink-2); line-height: 1.4; min-height: 2.8em; }
+.portal-cta { margin-top: 8px; height: 34px; font-size: .86rem; }
+.portal:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--accent) 60%, white); box-shadow: 0 30px 70px -26px rgba(0, 0, 0, .95), 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 18px 60px -30px var(--accent); }
+.portal:hover .portal-img { transform: scale(1.08); filter: saturate(1.2); }
+.portal:hover .portal-glow { opacity: .7; }
+.portal:hover::after { border-color: color-mix(in srgb, var(--accent) 55%, transparent); inset: 5px; }
+
+@media (max-width: 1100px) {
+  .portals { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .portal { grid-column: span 2; aspect-ratio: 4 / 4.2; min-height: 0; }
+  .portal:nth-child(4), .portal:nth-child(5) { grid-column: span 3; aspect-ratio: 16 / 10; }
+}
+@media (max-width: 680px) {
+  .portals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal, .portal:nth-child(4), .portal:nth-child(5) { grid-column: span 1; aspect-ratio: 3 / 3.8; min-height: 0; }
+  .portal:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .portal-tag { display: none; }
+  .portal-body { padding: 12px; }
+  .portal-cta { display: none; }
+}

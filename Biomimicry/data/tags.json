@@ -1,0 +1,7 @@
+{
+  "tags": [
+    { "id": "pressure-flow", "name": { "he": "לחץ וזרימה", "ar": "الضغط والجريان" } },
+    { "id": "structures-materials", "name": { "he": "מבנים וחומרים", "ar": "البنى والمواد" } },
+    { "id": "adhesion-grip", "name": { "he": "היצמדות ואחיזה", "ar": "الالتصاق والإمساك" } }
+  ]
+}

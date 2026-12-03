@@ -1,0 +1,39 @@
+{
+  "habitats": [
+    {
+      "id": "sea",
+      "order": 1,
+      "name": { "he": "ים", "ar": "البحر" },
+      "tagline": { "he": "שוניות, זרמים ועומקים כחולים", "ar": "شعاب وتيارات وأعماق زرقاء" },
+      "theme": { "accent": "#3fd4f7", "accent2": "#ff5aa8", "deep": "#03192f", "ambient": "bubbles", "rays": true, "focus": "50% 35%" }
+    },
+    {
+      "id": "forest",
+      "order": 2,
+      "name": { "he": "יער", "ar": "الغابة" },
+      "tagline": { "he": "קומות של ירק, לחות ואור מסונן", "ar": "طبقات من الخضرة والرطوبة والضوء المتسلّل" },
+      "theme": { "accent": "#86e38f", "accent2": "#e38bff", "deep": "#06190e", "ambient": "spores", "rays": true, "focus": "55% 40%" }
+    },
+    {
+      "id": "savanna",
+      "order": 3,
+      "name": { "he": "סוואנה", "ar": "السافانا" },
+      "tagline": { "he": "מרחבי עשב, שמש ועונות מתחלפות", "ar": "سهول عشبية وشمس ومواسم متبدّلة" },
+      "theme": { "accent": "#ffbb4d", "accent2": "#ff7a3d", "deep": "#241304", "ambient": "dust", "rays": false, "focus": "40% 45%" }
+    },
+    {
+      "id": "desert",
+      "order": 4,
+      "name": { "he": "מדבר", "ar": "الصحراء" },
+      "tagline": { "he": "חום, יובש וחיים בתנאי קיצון", "ar": "حرارة وجفاف وحياة في ظروف قاسية" },
+      "theme": { "accent": "#ff9161", "accent2": "#ffd27a", "deep": "#2a0f08", "ambient": "sand", "rays": false, "focus": "60% 55%" }
+    },
+    {
+      "id": "near-home",
+      "order": 5,
+      "name": { "he": "ליד הבית", "ar": "بالقرب من البيت" },
+      "tagline": { "he": "עולם שלם בגינה, בשדה ובחצר", "ar": "عالم كامل في الحديقة والحقل والساحة" },
+      "theme": { "accent": "#c79bff", "accent2": "#ffd34f", "deep": "#150f22", "ambient": "pollen", "rays": false, "focus": "45% 50%" }
+    }
+  ]
+}

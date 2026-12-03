@@ -1,0 +1,1002 @@
+.sci-space-page .sci-main {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: #edf8ff;
+  background:
+    radial-gradient(ellipse at 83% 8%, rgba(21, 112, 156, .32), transparent 32rem),
+    radial-gradient(ellipse at 8% 44%, rgba(20, 85, 129, .28), transparent 38rem),
+    radial-gradient(ellipse at 80% 82%, rgba(17, 83, 117, .22), transparent 32rem),
+    linear-gradient(145deg, #061a34 0%, #082748 48%, #061b37 100%);
+}
+
+.sci-space-page .sci-main::before,
+.sci-space-page .sci-main::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  inset: 0;
+}
+
+.sci-space-page .sci-crumbs,
+.sci-space-page .sci-crumbs a {
+  color: #bdd6e8;
+}
+
+.sci-space-page .sci-main::before {
+  opacity: .56;
+  background-image:
+    radial-gradient(1px 1px at 7% 8%, #d7f4ff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 21% 16%, #82d7ff 99%, transparent),
+    radial-gradient(1px 1px at 72% 12%, #effbff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 92% 27%, #b1eaff 99%, transparent),
+    radial-gradient(1px 1px at 43% 33%, #e9faff 99%, transparent),
+    radial-gradient(1px 1px at 12% 55%, #d6f7ff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 86% 62%, #a1e5ff 99%, transparent),
+    radial-gradient(1px 1px at 28% 74%, #effbff 99%, transparent),
+    radial-gradient(1px 1px at 61% 89%, #c0edff 99%, transparent),
+    radial-gradient(1px 1px at 96% 94%, #f5fcff 99%, transparent);
+}
+
+.sci-space-page .sci-main::after {
+  opacity: .32;
+  background:
+    radial-gradient(ellipse 32rem 8rem at 88% 36%, transparent 64%, rgba(62, 176, 216, .22) 65%, transparent 66%),
+    radial-gradient(ellipse 28rem 7rem at 8% 74%, transparent 64%, rgba(98, 193, 218, .15) 65%, transparent 66%);
+}
+
+.sci-space-detail {
+  --space-ink: #edf8ff;
+  --space-muted: #b9d3e3;
+  --space-cyan: #74d7ee;
+  --space-line: rgba(154, 220, 241, .22);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  margin: 24px 0 48px;
+  padding: clamp(20px, 4vw, 48px) 0 28px;
+  overflow: hidden;
+  color: var(--space-ink);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sci-space-detail::before {
+  position: absolute;
+  z-index: -1;
+  top: -150px;
+  left: -110px;
+  width: 330px;
+  height: 330px;
+  content: "";
+  border: 1px solid rgba(115, 205, 233, .12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 25px rgba(90, 181, 214, .025), 0 0 0 58px rgba(90, 181, 214, .025);
+}
+
+.sci-space-detail,
+.sci-space-detail * {
+  box-sizing: border-box;
+}
+
+.sci-space-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 34%);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  direction: rtl;
+}
+
+.sci-space-hero-copy {
+  min-width: 0;
+  max-width: 680px;
+}
+
+.sci-space-kicker,
+.sci-space-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #82def0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.sci-space-kicker::before,
+.sci-space-eyebrow::before {
+  width: 22px;
+  height: 1px;
+  content: "";
+  background: currentColor;
+}
+
+.sci-space-hero h1 {
+  margin: 12px 0 0;
+  color: #f4fbff;
+  font-size: clamp(44px, 6vw, 76px);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: .99;
+}
+
+.sci-space-hero .lead {
+  margin: 9px 0 0;
+  color: #9fd9eb;
+  font-size: clamp(16px, 2vw, 21px);
+  font-weight: 650;
+}
+
+.sci-space-hero-prompt {
+  margin: 28px 0 10px;
+  color: #f5fbff;
+  font-size: clamp(20px, 2.3vw, 28px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.sci-space-description {
+  max-width: 650px;
+  color: #c4dbe8;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.sci-space-description p {
+  margin: 0 0 9px;
+}
+
+.sci-space-hero-art.sci-detail-media {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  margin: 0;
+  justify-self: center;
+  aspect-ratio: 16 / 9;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sci-space-hero-art::before {
+  position: absolute;
+  z-index: -1;
+  inset: 14% 2%;
+  content: "";
+  border-radius: 50%;
+  background: rgba(41, 171, 203, .16);
+  filter: blur(28px);
+}
+
+.sci-space-hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(2.45% 1.35%);
+  mask-image: linear-gradient(90deg, transparent 1.4%, #000 5%, #000 95%, transparent 98.6%), linear-gradient(0deg, transparent 2.5%, #000 8%, #000 92%, transparent 97.5%);
+  mask-composite: intersect;
+  border-radius: 16px;
+  filter: drop-shadow(0 15px 27px rgba(0, 8, 20, .24));
+}
+
+.sci-space-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 590px;
+  margin-top: 22px;
+}
+
+.sci-space-fact {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 9px;
+  min-width: 0;
+  padding: 7px 0;
+  text-align: right;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sci-space-fact-icon {
+  grid-row: 1 / span 2;
+  width: 25px;
+  height: 25px;
+  padding: 4px;
+  color: #78d8eb;
+  border: 1px solid rgba(120, 216, 235, .32);
+  border-radius: 50%;
+}
+
+.sci-space-fact-label {
+  color: #a9c9da;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sci-space-fact strong {
+  color: #f0faff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sci-space-caveat {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #9fbdd0;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.sci-space-rule {
+  height: 1px;
+  margin: 36px 0 30px;
+  background: linear-gradient(90deg, transparent, rgba(132, 210, 236, .33), transparent);
+}
+
+.sci-space-rule-short {
+  margin: 28px 0 25px;
+}
+
+.sci-space-detail .sci-space-section {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sci-space-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 17px;
+}
+
+.sci-space-section-head h2 {
+  margin: 0;
+  color: #f1f9ff;
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 850;
+  letter-spacing: -.025em;
+}
+
+.sci-space-topic-list.sci-camp-topics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  justify-content: stretch;
+}
+
+.sci-space-topic.sci-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 45px;
+  padding: 8px 9px;
+  color: #d9f4ff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid rgba(125, 208, 232, .16);
+  border-radius: 11px;
+  background: rgba(18, 69, 101, .42);
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+}
+
+.sci-space-topic-icon {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  color: #79d9ed;
+}
+
+.sci-space-mission.sci-item-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.sci-space-mission::before {
+  position: absolute;
+  top: 20px;
+  right: 6%;
+  left: 6%;
+  height: 1px;
+  content: "";
+  background: repeating-linear-gradient(90deg, rgba(117, 209, 234, .44) 0 5px, transparent 5px 11px);
+}
+
+.sci-space-day.sci-day-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  grid-column: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 10px 4px;
+  text-align: right;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sci-space-day .sci-day-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #06223b;
+  font-size: 11px;
+  font-weight: 900;
+  border: 4px solid #092b4d;
+  border-radius: 50%;
+  background: #8ce0f0;
+  box-shadow: 0 0 0 1px rgba(130, 221, 241, .5);
+}
+
+.sci-space-day h4 {
+  margin: 3px 0 0;
+  color: #eaf7ff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.sci-space-day p {
+  margin: 0;
+  color: #b3ccdc;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.sci-space-note.sci-camp-note {
+  margin: 16px 0 0;
+  color: #a6c3d3;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.sci-space-stations.sci-item-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  align-items: stretch;
+  width: 100%;
+  max-width: none;
+}
+
+.sci-space-stations .sci-space-teaser {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  overflow: hidden;
+  color: #e8f7ff;
+  text-decoration: none;
+  border: 1px solid rgba(143, 212, 234, .2);
+  border-radius: 12px;
+  background: rgba(13, 48, 78, .67);
+  box-shadow: none;
+  transition: transform .22s ease, border-color .22s ease, background-color .22s ease;
+}
+
+.sci-space-stations .sci-item-media {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.45 / 1;
+  overflow: hidden;
+  background: rgba(114, 190, 214, .08);
+}
+
+.sci-space-stations .sci-item-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sci-space-stations .sci-item-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 10px 10px 11px;
+}
+
+.sci-space-stations .sci-item-body h3 {
+  margin: 0;
+  color: #eef9ff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.sci-space-stations .sci-course-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: auto;
+  color: #97dff0;
+  font-size: 10px;
+}
+
+.sci-space-stations .sci-course-facts span {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 750;
+}
+
+.sci-space-closing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 34px 0 0;
+  padding: 20px 0 2px;
+  color: #f1fbff;
+  border-top: 1px solid rgba(129, 210, 234, .2);
+}
+
+.sci-space-closing p {
+  margin: 0;
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 850;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.sci-space-closing-icon {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  color: #83deef;
+}
+
+.sci-space-detail .sci-space-teaser:focus-visible,
+.sci-space-detail .sci-space-topic:focus-visible {
+  outline: 2px solid #9be8f5;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .sci-space-topic:hover {
+    transform: translateY(-2px);
+    border-color: rgba(131, 222, 243, .5);
+    background-color: rgba(23, 89, 125, .55);
+  }
+
+  .sci-space-stations .sci-space-teaser:hover {
+    transform: translateY(-3px);
+    border-color: rgba(131, 222, 243, .58);
+    background-color: rgba(17, 62, 96, .9);
+  }
+
+}
+
+@media (max-width: 980px) {
+  .sci-space-detail {
+    width: 100%;
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .sci-space-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 34%);
+    gap: 24px;
+  }
+
+  .sci-space-stations.sci-item-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .sci-space-detail {
+    width: 100%;
+    max-width: none;
+    margin: 12px 0 26px;
+    padding: 20px 0 22px;
+    border-radius: 0;
+  }
+
+  .sci-space-hero {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .sci-space-hero-copy {
+    display: contents;
+  }
+
+  .sci-space-kicker {
+    order: 0;
+  }
+
+  .sci-space-hero h1,
+  .sci-space-hero .lead,
+  .sci-space-hero-prompt,
+  .sci-space-description,
+  .sci-space-facts {
+    order: 1;
+  }
+
+  .sci-space-hero-art.sci-detail-media {
+    order: 2;
+    width: min(100%, 380px);
+    margin: 0 auto;
+  }
+
+  .sci-space-hero-prompt {
+    margin-top: 14px;
+  }
+
+  .sci-space-description {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .sci-space-facts {
+    width: 100%;
+    margin-top: 2px;
+    gap: 6px;
+  }
+
+  .sci-space-fact {
+    grid-template-columns: 23px 1fr;
+    column-gap: 6px;
+  }
+
+  .sci-space-fact-icon {
+    width: 21px;
+    height: 21px;
+    padding: 3px;
+  }
+
+  .sci-space-fact strong {
+    font-size: 11px;
+  }
+
+  .sci-space-fact-label {
+    font-size: 9px;
+  }
+
+  .sci-space-caveat {
+    font-size: 10px;
+  }
+
+  .sci-space-rule {
+    margin: 27px 0 23px;
+  }
+
+  .sci-space-rule-short {
+    margin: 23px 0 21px;
+  }
+
+  .sci-space-section-head {
+    display: block;
+    margin-bottom: 13px;
+  }
+
+  .sci-space-section-head h2 {
+    margin-top: 5px;
+  }
+
+  .sci-space-topic-list.sci-camp-topics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .sci-space-topic.sci-chip {
+    min-height: 43px;
+    gap: 5px;
+    padding: 6px 5px;
+    font-size: 10px;
+  }
+
+  .sci-space-topic-icon {
+    flex-basis: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .sci-space-mission.sci-item-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-right: 2px;
+  }
+
+  .sci-space-mission::before {
+    top: 16px;
+    right: 19px;
+    bottom: 18px;
+    left: auto;
+    width: 1px;
+    height: auto;
+    background: repeating-linear-gradient(180deg, rgba(117, 209, 234, .44) 0 5px, transparent 5px 11px);
+  }
+
+  .sci-space-day.sci-day-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 0 0 17px;
+  }
+
+  .sci-space-day .sci-day-num {
+    grid-row: 1 / span 2;
+  }
+
+  .sci-space-day h4 {
+    margin: 3px 0 0;
+    font-size: 13px;
+  }
+
+  .sci-space-day p {
+    font-size: 11px;
+  }
+
+  .sci-space-note.sci-camp-note {
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .sci-space-stations.sci-item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sci-space-stations .sci-item-body {
+    gap: 5px;
+    padding: 8px 8px 9px;
+  }
+
+  .sci-space-stations .sci-item-body h3 {
+    font-size: 12px;
+  }
+
+  .sci-space-closing {
+    gap: 9px;
+    margin-top: 25px;
+    padding-top: 17px;
+  }
+
+  .sci-space-closing p {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 370px) {
+  .sci-space-detail {
+    padding-inline: 0;
+  }
+
+  .sci-space-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .sci-space-fact {
+    grid-template-columns: 26px 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sci-space-detail *,
+  .sci-space-detail *::before,
+  .sci-space-detail *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+.sci-space-print {
+  display: block;
+  direction: rtl;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: #172c3c;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+  font-family: inherit;
+  overflow: visible;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.sci-space-print,
+.sci-space-print * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.sci-space-print .sci-space-hero {
+  grid-template-columns: minmax(0, 1fr) 27%;
+  gap: 10mm;
+}
+
+.sci-space-print .sci-space-hero h1 {
+  margin-top: 1.5mm;
+  font-size: 23pt;
+}
+
+.sci-space-print .sci-space-hero-prompt {
+  margin: 3mm 0 1mm;
+  color: #142a3d;
+  font-size: 13pt;
+}
+
+.sci-space-print .sci-space-description {
+  font-size: 8pt;
+  line-height: 1.35;
+}
+
+.sci-space-print .sci-space-description p {
+  margin-bottom: 1.5mm;
+}
+
+.sci-space-print .sci-space-facts {
+  gap: 2mm;
+  margin-top: 2mm;
+}
+
+.sci-space-print .sci-space-caveat {
+  font-size: 7pt;
+}
+
+.sci-space-print .sci-space-topic-list.sci-camp-topics {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5mm;
+}
+
+.sci-space-print .sci-space-section-head h2 {
+  font-size: 13pt;
+  line-height: 1.15;
+}
+
+.sci-space-print .sci-space-eyebrow {
+  font-size: 7pt;
+}
+
+.sci-space-print .sci-space-hero h1,
+.sci-space-print .sci-space-section-head h2,
+.sci-space-print .sci-space-day h4,
+.sci-space-print .sci-space-closing {
+  color: #142a3d;
+}
+
+.sci-space-print .sci-space-kicker,
+.sci-space-print .sci-space-eyebrow,
+.sci-space-print .sci-space-fact-icon,
+.sci-space-print .sci-space-topic-icon,
+.sci-space-print .sci-space-closing-icon {
+  color: #116d85;
+}
+
+.sci-space-print .lead {
+  color: #32687b;
+}
+
+.sci-space-print .sci-space-description,
+.sci-space-print .sci-space-day p,
+.sci-space-print .sci-space-note,
+.sci-space-print .sci-space-caveat {
+  color: #344b5a;
+}
+
+.sci-space-print .sci-space-fact strong {
+  color: #172c3c;
+}
+
+.sci-space-print .sci-space-fact-label {
+  color: #526b79;
+}
+
+.sci-space-print .sci-space-topic.sci-chip {
+  min-height: 30px;
+  padding: 4px 6px;
+  color: #234657;
+  border-color: #c5dce4;
+  background: #f1f8fa;
+  font-size: 9px;
+}
+
+.sci-space-print .sci-space-topic-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.sci-space-print .sci-space-hero-art img {
+  filter: none;
+  mask-image: none;
+}
+
+.sci-space-print .sci-space-rule {
+  margin: 5mm 0 4mm;
+  background: #c9dce4;
+}
+
+.sci-space-print .sci-space-section-head {
+  margin-bottom: 3mm;
+}
+
+.sci-space-print .sci-space-mission.sci-item-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2mm;
+}
+
+.sci-space-print .sci-space-mission::before {
+  background: repeating-linear-gradient(90deg, #8dbac8 0 3px, transparent 3px 6px);
+}
+
+.sci-space-print .sci-space-day.sci-day-card {
+  gap: 2mm;
+  padding-inline: 1.5mm;
+}
+
+.sci-space-print .sci-space-day .sci-day-num {
+  width: 8mm;
+  height: 8mm;
+  color: #154254;
+  border-color: #fff;
+  background: #c9edf2;
+  box-shadow: 0 0 0 1px #90bdc8;
+}
+
+.sci-space-print .sci-space-day h4 {
+  font-size: 9pt;
+}
+
+.sci-space-print .sci-space-day p {
+  font-size: 7.5pt;
+  line-height: 1.4;
+}
+
+.sci-space-print .sci-space-note.sci-camp-note {
+  margin-top: 3mm;
+  font-size: 8pt;
+}
+
+.sci-space-print .sci-space-stations.sci-item-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2mm;
+}
+
+.sci-space-print .sci-space-stations .sci-space-teaser {
+  color: #172c3c;
+  border-color: #c7d9df;
+  border-radius: 2mm;
+  background: #f7fafb;
+  box-shadow: none;
+}
+
+.sci-space-print .sci-space-stations .sci-item-media {
+  aspect-ratio: 1.6 / 1;
+}
+
+.sci-space-print .sci-space-stations .sci-item-media img {
+  object-fit: contain;
+}
+
+.sci-space-print .sci-space-stations .sci-item-body {
+  gap: 1mm;
+  padding: 2mm;
+}
+
+.sci-space-print .sci-space-stations .sci-item-body h3 {
+  color: #17384a;
+  font-size: 7.5pt;
+}
+
+.sci-space-print .sci-space-stations .sci-course-facts {
+  color: #286c7c;
+  font-size: 7pt;
+}
+
+.sci-space-print .sci-space-closing {
+  gap: 2mm;
+  margin-top: 4mm;
+  padding-top: 3mm;
+  border-color: #c4d9e0;
+}
+
+.sci-space-print .sci-space-closing p {
+  font-size: 12pt;
+}
+
+.sci-space-print-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4mm;
+  margin-top: 4mm;
+  padding-top: 2mm;
+  color: #405866;
+  font-size: 7.5pt;
+  border-top: 1px solid #d5e2e7;
+}
+
+.sci-space-print-footer img,
+.sci-space-print-footer svg {
+  width: 14mm;
+  height: 14mm;
+  object-fit: contain;
+}
+
+@media print {
+  .sci-space-print {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    color: #172c3c;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sci-space-print .sci-space-topic-list.sci-camp-topics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .sci-space-print .sci-space-mission.sci-item-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .sci-space-print .sci-space-stations.sci-item-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .sci-space-print .sci-space-hero,
+  .sci-space-print .sci-space-section,
+  .sci-space-print .sci-space-day,
+  .sci-space-print .sci-space-teaser,
+  .sci-space-print .sci-space-closing,
+  .sci-space-print .sci-space-print-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sci-space-print .sci-space-detail::before,
+  .sci-space-print::before {
+    display: none;
+  }
+}

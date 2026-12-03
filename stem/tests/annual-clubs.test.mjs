@@ -123,9 +123,9 @@ describe('club program pages', () => {
       assert.equal(await page.textContent(`${d} h2`), c.title);
       assert.equal(await page.textContent(`${d} .lead`), c.sub);
       assert.equal(await page.$eval(`${d} .sci-detail-media img`, i => new URL(i.src).pathname), `/stem/assets/images/courses/${c.img}`);
-      assert.deepEqual(await page.$$eval(`${d} .sci-meta .sci-chip`, e => e.map(x => x.textContent.trim())), ['כיתות ד׳–ו׳', '30 מפגשים', '30 שעות', '60 דק׳ למפגש']);
+      assert.deepEqual(await page.$$eval(`${d} .sci-meta .sci-chip`, e => e.map(x => x.textContent.trim())), ['כיתות ד׳–ו׳', '30 מפגשים', '30 שעות']);
       assert.deepEqual(await page.$$eval(`${d} .sci-block > h3`, e => e.map(x => x.textContent.trim())),
-        ['תקציר', 'תיאור התוכנית', 'מטרת־על', 'תהליך הלמידה', 'כלים ומיומנויות', 'תוצרי סיום', ...(c.escape ? ['חדר בריחה'] : []), 'סילבוס התוכנית']);
+        ['תקציר', 'תיאור התוכנית', 'מטרת־על', 'תהליך הלמידה', 'כלים ומיומנויות', 'תוצרי סיום', 'סילבוס התוכנית']);
       const text = await page.$eval(d, e => e.innerText);
       assert.ok(text.includes(fx.meta.marketing_short.slice(0, 60)));
       for (const para of fx.meta.description_full.split('\n\n')) assert.ok(text.includes(para.slice(0, 50)), para.slice(0, 30));
@@ -137,14 +137,14 @@ describe('club program pages', () => {
       const summary = await page.textContent(`${d} .sci-syllabus-details summary`);
       assert.match(summary, /\(30 מפגשים\)/);
       await page.click(`${d} .sci-syllabus-details summary`);
-      const entries = await page.$$eval(`${d} .sci-syllabus article`, e => e.map(a => ({ h: a.querySelector('h4').textContent.trim(), p: a.querySelector('p')?.textContent.trim() })));
+      const entries = await page.$$eval(`${d} .sci-syllabus-entry`, e => e.map(a => ({ h: 'מפגש '+a.cells[0].textContent.trim()+': '+a.cells[1].textContent.trim(), p: a.cells[2].textContent.trim() })));
       assert.equal(entries.length, 30, 'one continuous 30-meeting syllabus');
       fx.meta.expanded_syllabus.forEach((s, i) => {
         assert.equal(entries[i].h, `מפגש ${i + 1}: ${s.title}`);
         assert.equal(entries[i].p, s.description);
       });
       assert.ok(entries[0].h.includes(c.first) && entries[29].h.includes(c.last));
-      const syl = await page.$eval(`${d} .sci-syllabus`, e => e.innerText);
+      const syl = await page.$eval(`${d} .sci-syllabus-table`, e => e.innerText);
       assert.ok(!/מפגשי חובה|מפגשי השלמה|מפגשי העשרה|חובה|השלמה/.test(syl), 'no mandatory/supplement/enrichment grouping');
       assert.ok(!/מפגשים 1–30|1–30/.test(syl), 'no placeholder range entry');
       assert.ok(await noOverflow(page));

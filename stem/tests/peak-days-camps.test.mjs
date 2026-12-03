@@ -86,14 +86,14 @@ const noOverflow = page => page.evaluate(() => document.documentElement.scrollWi
 const rect = (page, sel) => page.$$eval(sel, els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2 }; }));
 
 describe('shared design and compact age selectors', () => {
-  test('courses: centered head, compact tabs (36-40px, fit-content), switching without reload', async () => {
+  test('courses: centered head, compact tabs (28-34px, fit-content), switching without reload', async () => {
     const page = await openPage('#/track/courses');
     await page.waitForSelector('.sci-tab');
     await page.evaluate(() => { window.__noReload = true; });
     const tabs = await rect(page, '.sci-tab');
     const bar = (await rect(page, '.sci-tabs'))[0];
     assert.equal(tabs.length, 2);
-    assert.ok(bar.h >= 36 && bar.h <= 42, `tab bar height ${bar.h}`);
+    assert.ok(bar.h >= 28 && bar.h <= 34, `tab bar height ${bar.h}`);
     assert.ok(bar.w < 520, `tab bar must fit its text, got ${bar.w}px`);
     assert.ok(Math.abs(bar.cx - 720) < 2, 'tabs must be centered');
     const h2 = (await rect(page, '.sci-courses-head h2'))[0];
@@ -126,7 +126,7 @@ describe('peak days', () => {
     assert.deepEqual(await page.$$eval('.sci-tab', e => e.map(x => x.textContent.trim())), Object.values(GROUPS).map(g => g.tab));
     assert.equal(await page.$eval('.sci-tab.is-active', e => e.textContent.trim()), 'כיתות א׳–ב׳');
     const bar = (await rect(page, '.sci-tabs'))[0];
-    assert.ok(bar.h >= 36 && bar.h <= 42 && bar.w < 360, `tab bar ${bar.w}x${bar.h}`);
+    assert.ok(bar.h >= 28 && bar.h <= 34 && bar.w < 360, `tab bar ${bar.w}x${bar.h}`);
     assert.equal(await page.$$eval('.sci-age-card', e => e.length), 0, 'no age navigation cards');
 
     await page.evaluate(() => { window.__noReload = true; });

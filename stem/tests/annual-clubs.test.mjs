@@ -21,9 +21,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, tablet: { width: 820, height: 1100 }, phone: { width: 390, height: 844 } };
 
 const CLUBS = [
-  { id: 'club-makers', title: 'מייקרים', sub: 'יוצרים. חוקרים. מגלים.', img: 'makers.webp', first: 'טלסקופ קפלר', last: 'לוכד החלומות' },
-  { id: 'club-young-hitech', title: 'צעירים להייטק', sub: 'טעימות מתחומי המדע והטכנולוגיה', img: 'hitech.webp', first: 'השראה מהטבע', last: 'אירוע סיום', escape: true },
-  { id: 'club-science-fest', title: 'חגיגה מדעית', sub: 'חדשנות וקיימות', img: 'science.webp', first: 'הטבע כמקור לחדשנות', last: 'הממציאים של המחר' }
+  { id: 'club-makers', title: 'מייקרים', sub: 'יוצרים, חוקרים ומגלים', img: 'makers.webp', first: 'מכונית מגנטית', last: 'חגיגת המייקרים' },
+  { id: 'club-young-hitech', title: 'צעירים להייטק', sub: 'טעימות מתחומי המדע והטכנולוגיה', img: 'hitech.webp', first: 'ביו-מי?', last: 'משיקים ומשפיעים', escape: true },
+  { id: 'club-science-fest', title: 'חגיגה מדעית', sub: 'חדשנות וקיימות', img: 'science.webp', first: 'חושבים כמו מדענים', last: 'חגיגת המדע' }
 ];
 
 let server, base, browser;

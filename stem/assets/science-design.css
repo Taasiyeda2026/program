@@ -477,3 +477,15 @@
   #scienceRoot .sci-camp-newsletter .sci-space-hero-art { grid-column: 2; grid-row: 1 / span 2; }
   #scienceRoot .sci-camp-newsletter :is(.sci-space-facts,.sci-space-description) { grid-column: 1 / -1; }
 }
+
+@media screen and (max-width: 760px) {
+  .sci-camp-newsletter .sci-space-caveat,
+  .sci-camp-newsletter .sci-space-note { line-height: 1.55; }
+  .sci-techno-detail .sci-space-note.sci-camp-note { line-height: 1.55; }
+  .sci-camp-newsletter .sci-space-stations .sci-course-facts { line-height: 1.45; }
+  .sci-camp-newsletter .sci-space-stations .sci-course-facts span { font-size: inherit; }
+}
+
+@media screen and (max-width: 480px) {
+  .sci-techno-detail .sci-space-stations .sci-item-body h3 { min-height: 2.8em; }
+}

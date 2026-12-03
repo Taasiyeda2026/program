@@ -109,6 +109,16 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(await page.$$eval('#printRoot img',es=>es.every(i=>i.loading==='eager'&&i.complete&&i.naturalWidth>0)));
   });
 
+  test('syllabus tables use available space without leaving a heading or one meeting behind',async()=>{
+    const tables=await page.$$eval('#printRoot .sp-syllabus-table',nodes=>nodes.map(table=>({
+      followsContent:!!table.previousElementSibling?.previousElementSibling,
+      meetings:table.querySelectorAll('tbody .sci-syllabus-entry').length
+    })));
+    const shared=tables.filter(table=>table.followsContent);
+    assert.ok(shared.length>0,'some syllabuses should begin on a used page');
+    assert.ok(shared.every(table=>table.meetings>=2),'keep the title with at least two meetings');
+  });
+
   test('real PDF pages match the numbered frames, with no footer-only extra page',async()=>{
     const expected=await page.locator('#printRoot .sp-page').count();
     const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});

@@ -68,9 +68,9 @@ const FALLBACK_COURSES=[
 ];
 
 const FALLBACK_CLUB_NAMES=[
-  'מייקרים',
-  'צעירים להייטק',
-  'חגיגה מדעית'
+  'מייקרים – יוצרים. חוקרים. מגלים.',
+  'צעירים להייטק – טעימות מתחומי המדע והטכנולוגיה',
+  'חגיגה מדעית – חדשנות וקיימות'
 ];
 
 const FALLBACK_AGES=[
@@ -1252,7 +1252,7 @@ function renderProgramDetail(item){
     ),
     el('div',{class:'sci-blocks'},
       block('תקציר',textOrList(short)),
-      block('תיאור הקורס',textOrList(fullText&&fullText!==short?fullText:null)),
+      block(item.item_type==='club'?'תיאור התוכנית':'תיאור הקורס',textOrList(fullText&&fullText!==short?fullText:null)),
       block('מטרת־על',textOrList(goals)),
       block('תהליך הלמידה',renderLearningProcess(process)),
       block('כלים ומיומנויות',renderSkillsGrid(skills)||(tools?el('ul',{},...tools.map(t=>el('li',{},t))):null)),
@@ -1391,7 +1391,7 @@ function courseNamesForPrint(){
 }
 
 function clubNamesForPrint(){
-  const fromApi=itemsOf('courses','club').map(c=>c.display_title);
+  const fromApi=itemsOf('courses','club').map(c=>c.display_title+(c.display_subtitle?' – '+c.display_subtitle:''));
   if(fromApi.length)return fromApi;
   return FALLBACK_CLUB_NAMES.slice();
 }
@@ -1422,7 +1422,7 @@ async function printA4(opts={}){
     el('h3',{},'מסלול '+TRACK_META.courses.number+' – '+TRACK_META.courses.short),
     el('p',{class:'muted'},'9 קורסים:'),
     el('ul',{},...courses.map(n=>el('li',{},n))),
-    el('p',{class:'muted',style:'margin-top:2mm'},'3 חוגי העשרה:'),
+    el('p',{class:'muted',style:'margin-top:2mm'},COURSES_CLUBS_TITLE+' · '+COURSES_CLUBS_SUB+':'),
     el('ul',{},...clubs.map(n=>el('li',{},n)))
   );
 

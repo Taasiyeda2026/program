@@ -1,36 +1,24 @@
 /* One research-page template for every organism (organism.html?id=<id>).
-   Sections are driven by data/sections.json; empty sections are hidden. */
+   Everything shown comes from data/organisms.json; parts without content are not rendered. */
 
 import { boot, setTitle } from '../core/boot.js';
 import { $, esc, params } from '../core/dom.js';
-import { getLang, pick, hasText, t } from '../core/i18n.js';
+import { getLang, pick, t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { organismsFor, isAvailable } from '../core/data.js';
 import { renderHeader, renderScene, applyTheme } from '../core/ui.js';
-import { mainImage, wirePlaceholders, organismDir, probeSeries, caption, videoEmbed, videoThumb } from '../core/media.js';
+import { mainImage, wirePlaceholders, probeSeries, organismZoomPrefix, videoEmbed, videoThumb } from '../core/media.js';
+import { renderZones } from '../components/zones.js';
+import { renderSteps } from '../components/steps.js';
+import { renderQuiz } from '../components/quiz.js';
+import { renderNotebook } from '../components/notebook.js';
+import { renderZoom, wireZoomViewer } from '../components/zoom.js';
+import { glossaryPanel, wireTermPopover } from '../components/glossary.js';
 
-const para = text => text.split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
-
-function figure(o, url, kind) {
-  const c = caption(o, url);
-  const label = kind ? `<span class="fig-kind">${esc(t(kind))}</span>` : '';
-  return `<figure class="fig fig--${kind || 'photo'}">
-    <button type="button" class="fig-open" data-full="${esc(url)}" data-cap="${esc(c.text)}" aria-label="${esc(c.text || t(kind || 'gallery'))}">
-      <img src="${esc(url)}" alt="${esc(c.text)}" loading="lazy" decoding="async">
-    </button>
-    ${label}
-    ${c.text || c.credit ? `<figcaption>${esc(c.text)}${c.credit ? ` <small>${esc(c.credit)}</small>` : ''}</figcaption>` : ''}
-  </figure>`;
-}
-
-function sectionCard(def, value) {
-  return `<section class="info-card">
-    <h2 class="info-title">${def.icon ? icon(def.icon) : ''}${esc(pick(def.label))}</h2>
-    <div class="info-text">${para(pick(value))}</div>
-  </section>`;
-}
+let stopSteps = () => {};
 
 boot(async data => {
+  stopSteps();
   const lang = getLang();
   const o = data.byId.get(params().get('id') || '');
   const h = o ? data.habitatById.get(o.habitat) : null;
@@ -39,7 +27,9 @@ boot(async data => {
   renderScene(h, { dim: true });
   renderHeader(data, {
     current: h ? h.id : '',
-    back: h ? { href: `habitat.html?h=${h.id}`, label: t('backTo', { name: pick(h.name) }) } : { href: 'index.html', label: t('navHome') }
+    back: h
+      ? { href: `habitat.html?h=${h.id}`, label: t('navBackHabitat', { name: pick(h.name) }), text: pick(h.name) }
+      : { href: 'index.html', label: t('navHome') }
   });
 
   if (!o || !isAvailable(o, lang)) {
@@ -51,48 +41,12 @@ boot(async data => {
     </section>`;
     return;
   }
-
   setTitle(pick(o.names), pick(h.name));
-  const defs = data.sections.organism;
-  const filled = defs.filter(d => hasText(o.sections[d.key]));
-  const highlight = filled.filter(d => d.zone === 'highlight');
-  const overview = filled.filter(d => d.zone !== 'highlight');
 
-  /* names */
-  const names = [
-    o.names.scientific && `<div><dt>${esc(t('scientificName'))}</dt><dd class="sci" lang="la">${esc(o.names.scientific)}</dd></div>`,
-    o.names.en && `<div><dt>${esc(t('englishName'))}</dt><dd lang="en" dir="ltr">${esc(o.names.en)}</dd></div>`,
-    lang === 'he' && o.names.ar && t('otherLangName') && `<div><dt>${esc(t('otherLangName'))}</dt><dd lang="ar">${esc(o.names.ar)}</dd></div>`
-  ].filter(Boolean).join('');
-
-  /* mechanisms */
-  const mDefs = data.sections.mechanism;
-  const mechs = o.mechanisms.filter(m => mDefs.some(d => hasText(m[d.key])));
-  const mechHTML = mechs.map((m, i) => {
-    const titleDef = mDefs.find(d => d.role === 'title');
-    const body = mDefs.filter(d => d.role !== 'title' && hasText(m[d.key]));
-    return `<div class="mech" data-mech="${i + 1}">
-      ${mechs.length > 1 ? `<span class="mech-num">${esc(t('mechanismN', { n: i + 1 }))}</span>` : ''}
-      ${titleDef && hasText(m[titleDef.key]) ? `<div class="mech-principle">
-        <span class="mech-principle-label">${esc(pick(titleDef.label))}</span>
-        <p class="mech-principle-text">${esc(pick(m[titleDef.key]))}</p>
-      </div>` : ''}
-      <div class="mech-body">
-        <div class="mech-steps">
-          ${body.map(d => `<section class="mech-step">
-            <h3>${d.icon ? icon(d.icon) : ''}${esc(pick(d.label))}</h3>
-            <div class="info-text">${para(pick(m[d.key]))}</div>
-          </section>`).join('')}
-        </div>
-        <div class="mech-media" hidden></div>
-      </div>
-    </div>`;
-  }).join('');
-
-  const questions = o.questions.map(q => pick(q)).filter(Boolean);
+  const teaser = pick(o.teaser);
+  const idFields = data.structure.idCard.filter(f => pick(o.idCard[f.key]));
   const videos = (o.media.videos || []).filter(v => videoEmbed(v) || (v.type === 'file' && v.src));
   const sources = o.sources.filter(s => s && (s.title || s.url) && (!s.lang || s.lang === lang || s.lang === 'en'));
-
   const all = organismsFor(data, lang, h.id);
   const pos = all.findIndex(x => x.id === o.id);
   const prev = all[pos - 1], next = all[pos + 1];
@@ -106,31 +60,26 @@ boot(async data => {
           <a class="chip chip--hab" href="habitat.html?h=${h.id}"><i class="dot"></i>${esc(pick(h.name))}</a>
           ${o.status !== 'verified' ? `<span class="status" title="${esc(t('statusReviewHint'))}">${esc(t('statusReview'))}</span>` : ''}
         </div>
-        <h1 class="org-name">${esc(pick(o.names))}</h1>
-        ${names ? `<dl class="names">${names}</dl>` : ''}
+        <div class="org-titles">
+          <h1 class="org-name">${esc(pick(o.names))}</h1>
+          <p class="org-sub">${o.names.en ? `<span lang="en" dir="ltr">${esc(o.names.en)}</span>` : ''}${o.names.en && o.names.scientific ? '<i aria-hidden="true">·</i>' : ''}${o.names.scientific ? `<span class="sci" lang="la">${esc(o.names.scientific)}</span>` : ''}</p>
+        </div>
+        ${teaser ? `<p class="org-teaser">${esc(teaser)}</p>` : ''}
         ${o.tags.length ? `<div class="chips">${o.tags.map(id => `<a class="chip" href="habitat.html?h=${h.id}&t=${id}">${esc(pick(data.tagById.get(id).name))}</a>`).join('')}</div>` : ''}
-        ${highlight.map(d => `<div class="highlight">
-          <span class="highlight-ico">${icon(d.icon || 'spark')}</span>
-          <div><h2>${esc(pick(d.label))}</h2>${para(pick(o.sections[d.key]))}</div>
-        </div>`).join('')}
+        ${idFields.length ? `<section class="idcard" aria-label="${esc(t('idCardTitle'))}">
+          <h2 class="idcard-title">${icon('idcard')}${esc(t('idCardTitle'))}</h2>
+          <dl class="idcard-grid">${idFields.map(f => `<div class="idcard-item">
+            <span class="idcard-ico">${icon(f.icon)}</span><dt>${esc(pick(f.label))}</dt><dd>${esc(pick(o.idCard[f.key]))}</dd></div>`).join('')}</dl>
+        </section>` : ''}
       </div>
     </section>
 
-    ${overview.length ? `<div class="org-overview">${overview.map(d => sectionCard(d, o.sections[d.key])).join('')}</div>` : ''}
+    <section class="block discover" id="discover"></section>
 
-    ${mechs.length ? `<section class="block block--mech">
-      <h2 class="block-title">${icon('gear')}${esc(t(mechs.length > 1 ? 'mechanismsTitle' : 'mechanismTitle'))}</h2>
-      ${mechHTML}
-    </section>` : ''}
-
-    ${questions.length ? `<section class="block">
-      <h2 class="block-title">${icon('question')}${esc(t('questions'))}</h2>
-      <ol class="questions">${questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
-    </section>` : ''}
-
-    <section class="block block--gallery" hidden>
-      <h2 class="block-title">${icon('image')}${esc(t('gallery'))}</h2>
-      <div class="gallery"></div>
+    <section class="block tools" id="tools">
+      <h2 class="block-title">${icon('lens')}${esc(t('toolsTitle'))}</h2>
+      <div class="tool-tabs" role="tablist"></div>
+      <div class="tool-panels"></div>
     </section>
 
     ${videos.length ? `<section class="block">
@@ -161,42 +110,48 @@ boot(async data => {
   <dialog class="lightbox"><button type="button" class="btn btn-icon lightbox-close" aria-label="${esc(t('close'))}">${icon('close')}</button><img alt=""><p class="lightbox-cap"></p></dialog>`;
 
   wirePlaceholders($('#app'), data.byId);
-  scrollTo(0, 0);
 
-  /* videos: load the player only when asked */
+  /* discovery zones (selected zone is kept in the URL hash) */
+  renderZones($('#discover'), o, data.structure, lang, location.hash.slice(1));
+  wireTermPopover($('#app'), o.glossary, lang);
+
+  /* researcher's toolkit: only tools that have content (the notebook always does) */
+  const tools = [];
+  const addTool = (key, ico, render) => tools.push({ key, ico, render });
+  if (o.steps.some(s => pick(s.title, lang) && pick(s.text, lang))) addTool('toolSteps', 'steps', p => { stopSteps = renderSteps(p, o, lang); });
+  if (o.glossary.some(g => pick(g.term, lang) && pick(g.def, lang))) addTool('toolGlossary', 'book', p => { p.innerHTML = glossaryPanel(o.glossary, lang); });
+  if (o.quiz.some(q => pick(q.q, lang))) addTool('toolQuiz', 'quiz', p => renderQuiz(p, o, lang));
+  addTool('toolNotebook', 'notebook', p => renderNotebook(p, o));
+
+  const tabsEl = $('.tool-tabs'), panelsEl = $('.tool-panels');
+  const drawTabs = () => {
+    tabsEl.innerHTML = tools.map((tl, i) => `<button type="button" class="tool-tab" role="tab" id="tt-${tl.key}" aria-controls="tp-${tl.key}" data-i="${i}">${icon(tl.ico)}<span>${esc(t(tl.key))}</span></button>`).join('');
+    panelsEl.innerHTML = tools.map(tl => `<div class="tool-panel" role="tabpanel" id="tp-${tl.key}" aria-labelledby="tt-${tl.key}" hidden></div>`).join('');
+    tools.forEach(tl => tl.render(panelsEl.querySelector(`#tp-${tl.key}`)));
+  };
+  const openTool = i => {
+    [...tabsEl.children].forEach((b, j) => b.setAttribute('aria-selected', String(j === i)));
+    [...panelsEl.children].forEach((p, j) => { p.hidden = j !== i; });
+    if (tools[i].key !== 'toolSteps') stopSteps();
+  };
+  tabsEl.addEventListener('click', e => { const b = e.target.closest('.tool-tab'); if (b) openTool(Number(b.dataset.i)); });
+  drawTabs();
+  openTool(0);
+
+  /* videos load only when asked */
   $('#app').querySelectorAll('.video-facade').forEach(btn => btn.addEventListener('click', () => {
     const v = videos[Number(btn.dataset.v)];
     btn.outerHTML = `<iframe src="${esc(videoEmbed(v))}" title="${esc(pick(v.title))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   }));
 
-  /* images uploaded by file-name convention */
-  const dir = organismDir(o);
-  const [gallery, ...mechMedia] = await Promise.all([
-    probeSeries(`${dir}gallery`),
-    ...mechs.map((_, i) => Promise.all([probeSeries(`${dir}mechanism-${i + 1}-photo`), probeSeries(`${dir}mechanism-${i + 1}-diagram`)]))
-  ]);
-  if (gallery.length) {
-    const block = $('.block--gallery');
-    block.querySelector('.gallery').innerHTML = gallery.map(u => figure(o, u, '')).join('');
-    block.hidden = false;
+  /* close-ups appear as a tool once uploaded */
+  wireZoomViewer($('#app'));
+  const zooms = await probeSeries(organismZoomPrefix(o));
+  if (zooms.length && $('.tool-tabs') === tabsEl) {
+    const current = [...tabsEl.children].findIndex(b => b.getAttribute('aria-selected') === 'true');
+    tools.splice(1, 0, { key: 'toolZoom', ico: 'zoom', render: p => renderZoom(p, o, zooms) });
+    stopSteps();
+    drawTabs();
+    openTool(current >= 1 ? current + 1 : current);
   }
-  mechMedia.forEach(([photos, diagrams], i) => {
-    if (!photos.length && !diagrams.length) return;
-    const box = $(`.mech[data-mech="${i + 1}"] .mech-media`);
-    box.innerHTML = [...diagrams.map(u => figure(o, u, 'diagram')), ...photos.map(u => figure(o, u, 'closeup'))].join('');
-    box.hidden = false;
-    box.closest('.mech-body').classList.add('has-media');
-  });
-
-  /* lightbox */
-  const dlg = $('.lightbox');
-  $('#app').onclick = e => {
-    const b = e.target.closest('.fig-open');
-    if (!b) return;
-    dlg.querySelector('img').src = b.dataset.full;
-    dlg.querySelector('img').alt = b.dataset.cap;
-    dlg.querySelector('.lightbox-cap').textContent = b.dataset.cap;
-    dlg.showModal();
-  };
-  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.lightbox-close')) dlg.close(); });
 });

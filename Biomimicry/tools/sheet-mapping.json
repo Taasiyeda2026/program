@@ -1,0 +1,207 @@
+{
+  "_readme": "Explicit mapping from Google Sheets column headers to the public JSON fields. ONLY the columns listed here are read; every other column (instructor notes, human applications, product ideas, application domains, student challenges…) is ignored and never exported. Each field lists accepted header names; the first one found in the sheet is used.",
+  "sheetId": "143-vDS61pyl018ynh-WKWxH7hS5YVLHJvniRIYUG3EE",
+  "gids": [
+    "70122001"
+  ],
+  "columns": {
+    "id": [
+      "מזהה",
+      "מזהה באנגלית",
+      "id"
+    ],
+    "names.he": [
+      "שם בעברית"
+    ],
+    "names.ar": [
+      "שם בערבית"
+    ],
+    "names.en": [
+      "שם באנגלית"
+    ],
+    "names.scientific": [
+      "שם מדעי"
+    ],
+    "habitat": [
+      "בית גידול"
+    ],
+    "stage": [
+      "שלב"
+    ],
+    "status": [
+      "סטטוס בקרה",
+      "בקרת תוכן",
+      "סטטוס"
+    ],
+    "image": [
+      "שם קובץ תמונה",
+      "קובץ תמונה"
+    ],
+    "tags": [
+      "תגיות סינון",
+      "עקרונות בטבע",
+      "תגיות"
+    ],
+    "teaser.he": [
+      "משפט פתיחה"
+    ],
+    "teaser.ar": [
+      "משפט פתיחה (ערבית)"
+    ],
+    "idCard.group.he": [
+      "תעודת זהות – קבוצה",
+      "קבוצה"
+    ],
+    "idCard.group.ar": [
+      "תעודת זהות – קבוצה (ערבית)",
+      "קבוצה (ערבית)"
+    ],
+    "idCard.size.he": [
+      "תעודת זהות – גודל",
+      "גודל"
+    ],
+    "idCard.size.ar": [
+      "תעודת זהות – גודל (ערבית)",
+      "גודל (ערבית)"
+    ],
+    "idCard.diet.he": [
+      "תעודת זהות – תזונה",
+      "תזונה"
+    ],
+    "idCard.diet.ar": [
+      "תעודת זהות – תזונה (ערבית)",
+      "תזונה (ערבית)"
+    ],
+    "idCard.lifespan.he": [
+      "תעודת זהות – אורך חיים",
+      "אורך חיים"
+    ],
+    "idCard.lifespan.ar": [
+      "תעודת זהות – אורך חיים (ערבית)",
+      "אורך חיים (ערבית)"
+    ],
+    "zones.meet.he": [
+      "נעים להכיר"
+    ],
+    "zones.meet.ar": [
+      "נעים להכיר (ערבית)"
+    ],
+    "zones.world.he": [
+      "העולם שלי"
+    ],
+    "zones.world.ar": [
+      "העולם שלי (ערבית)"
+    ],
+    "zones.challenge.he": [
+      "אתגר ההישרדות"
+    ],
+    "zones.challenge.ar": [
+      "אתגר ההישרדות (ערבית)"
+    ],
+    "zones.power.he": [
+      "כוח-העל שלי"
+    ],
+    "zones.power.ar": [
+      "כוח-העל שלי (ערבית)"
+    ],
+    "zones.secret.he": [
+      "סוד המנגנון"
+    ],
+    "zones.secret.ar": [
+      "סוד המנגנון (ערבית)"
+    ],
+    "zones.science.he": [
+      "המדע שמאחורי הקסם"
+    ],
+    "zones.science.ar": [
+      "המדע שמאחורי הקסם (ערבית)"
+    ],
+    "zones.advantage.he": [
+      "היתרון שלי בטבע"
+    ],
+    "zones.advantage.ar": [
+      "היתרון שלי בטבע (ערבית)"
+    ],
+    "zones.mechanismId.he": [
+      "תעודת הזהות של המנגנון"
+    ],
+    "zones.mechanismId.ar": [
+      "תעודת הזהות של המנגנון (ערבית)"
+    ],
+    "zones.didYouKnow.he": [
+      "הידעתם?"
+    ],
+    "zones.didYouKnow.ar": [
+      "הידעתם? (ערבית)"
+    ],
+    "zones.think.he": [
+      "בואו נחשוב"
+    ],
+    "zones.think.ar": [
+      "בואו נחשוב (ערבית)"
+    ],
+    "steps.he": [
+      "איך זה עובד?",
+      "איך זה עובד",
+      "שלבי המנגנון"
+    ],
+    "steps.ar": [
+      "איך זה עובד? (ערבית)",
+      "שלבי המנגנון (ערבית)"
+    ],
+    "glossary.he": [
+      "מילון החוקר",
+      "מונחים"
+    ],
+    "glossary.ar": [
+      "מילון החוקר (ערבית)",
+      "מונחים (ערבית)"
+    ],
+    "quiz.he": [
+      "בדקו את עצמכם",
+      "שאלות הבנה"
+    ],
+    "quiz.ar": [
+      "בדקו את עצמכם (ערבית)",
+      "שאלות הבנה (ערבית)"
+    ],
+    "videos": [
+      "סרטונים",
+      "סרטון"
+    ],
+    "sources": [
+      "מקורות מדעיים",
+      "מקורות"
+    ]
+  },
+  "values": {
+    "habitat": {
+      "ים": "sea",
+      "יער": "forest",
+      "סוואנה": "savanna",
+      "מדבר": "desert",
+      "ליד הבית": "near-home",
+      "sea": "sea",
+      "forest": "forest",
+      "savanna": "savanna",
+      "desert": "desert",
+      "near-home": "near-home"
+    },
+    "stage": {
+      "ראשון": 1,
+      "שני": 2,
+      "1": 1,
+      "2": 2,
+      "שלב ראשון": 1,
+      "שלב שני": 2
+    },
+    "approved": [
+      "מאושר",
+      "אושר",
+      "מאומת",
+      "אומת",
+      "verified",
+      "approved"
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Checks the Biomimicry data files and writes images/IMAGE-MAP.md.
+/* Checks the Biomimicry data files and writes assets/images/IMAGE-MAP.md.
    Run from the Biomimicry folder:  node tools/validate.mjs
    No dependencies. Exit code 1 when an error is found. */
 
@@ -10,21 +10,28 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['he', 'ar'];
 const STAGES = [1, 2];
-const PER_HABITAT = 20;
-const PER_STAGE = 10;
-const MAX_SERIES = 12;
-/* Content that must never reach the public data files. */
-const FORBIDDEN_KEYS = /^(application|applications|human_?application|inspiration|product|products|idea|ideas|challenge|student_?challenge|domains|application_?domains|notes|internal|staff|review_?notes)$/i;
+const PER_HABITAT = 20, PER_STAGE = 10, MAX_SERIES = 12;
+const ORG_IMG = 'assets/images/organisms';
 
-const errors = [], warnings = [], info = [];
+/* Staff-only content must never reach the public data files. */
+const FORBIDDEN_KEYS = /^(application|applications|human_?application|inspiration|product|products|idea|ideas|invention|inventions|challenge_?for_?students|student_?challenge|domains|application_?domains|technology|notes|internal|staff|instructor|review_?notes)$/i;
+/* Words that may reveal technological solutions to students (pedagogical check). */
+const SOLUTION_WORDS = {
+  he: ['המצא', 'ממציא', 'מוצר', 'יישום', 'יישומ', 'טכנולוג', 'רובוט', 'בהשראת', 'מהנדס', 'הנדסה', 'הנדסי', 'פטנט', 'תכננו', 'לתכנן', 'תכנון', 'פיתוח מוצר', 'ביומימיקרי'],
+  ar: ['اختراع', 'مخترع', 'منتج', 'تطبيق', 'تقنية', 'تكنولوج', 'روبوت', 'مستوحى', 'مهندس', 'هندسة', 'براءة', 'صمّموا', 'صمموا', 'تصميم منتج', 'المحاكاة الحيوية']
+};
+
+const errors = [], warnings = [], pedagogy = [], words = [], info = [];
 const err = m => errors.push(m), warn = m => warnings.push(m);
 
 function load(name) {
   try { return JSON.parse(readFileSync(join(ROOT, 'data', `${name}.json`), 'utf8')); }
   catch (e) { err(`data/${name}.json: ${e.message}`); return null; }
 }
+const wordCount = s => String(s || '').replace(/[:：|]/g, ' ').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+const text = (v, l) => (v && typeof v === 'object' ? String(v[l] || '').trim() : '');
 
-const habitatsFile = load('habitats'), tagsFile = load('tags'), sectionsFile = load('sections'), uiFile = load('ui'), orgFile = load('organisms');
+const habitatsFile = load('habitats'), tagsFile = load('tags'), structure = load('structure'), uiFile = load('ui'), orgFile = load('organisms');
 if (errors.length) finish();
 
 const habitats = habitatsFile.habitats;
@@ -39,48 +46,67 @@ for (const h of habitats) {
   for (const l of LANGS) if (!h.name?.[l]) err(`habitats.json: "${h.id}" has no ${l} name`);
   if (!existsSync(join(ROOT, 'images', `${h.id}.webp`))) err(`habitat card image missing: images/${h.id}.webp`);
 }
-
-/* UI strings: same keys in both languages */
 const heKeys = Object.keys(uiFile.he), arKeys = Object.keys(uiFile.ar);
 heKeys.filter(k => !(k in uiFile.ar)).forEach(k => err(`ui.json: key "${k}" missing in ar`));
 arKeys.filter(k => !(k in uiFile.he)).forEach(k => err(`ui.json: key "${k}" missing in he`));
 
+const zoneDefs = structure.zones, zoneKeys = new Set(zoneDefs.map(z => z.key));
+const idKeys = new Set(structure.idCard.map(f => f.key));
+const { min: WMIN, max: WMAX } = structure.wordRange;
+
 function scanForbidden(obj, path) {
   if (!obj || typeof obj !== 'object') return;
   for (const [k, v] of Object.entries(obj)) {
-    if (FORBIDDEN_KEYS.test(k)) err(`${path}.${k}: this field is staff-only / not allowed in public data`);
+    if (FORBIDDEN_KEYS.test(k)) err(`${path}.${k}: staff-only field – not allowed in public data`);
     scanForbidden(v, `${path}.${k}`);
   }
 }
+/* every student-facing string of a record, per language */
+function studentTexts(o, l) {
+  const out = [];
+  const add = (where, v) => { const s = text(v, l); if (s) out.push([where, s]); };
+  add('teaser', o.teaser);
+  for (const [k, v] of Object.entries(o.zones || {})) add(`zones.${k}`, v);
+  for (const [k, v] of Object.entries(o.idCard || {})) add(`idCard.${k}`, v);
+  (o.steps || []).forEach((s, i) => { add(`steps[${i}].title`, s.title); add(`steps[${i}].text`, s.text); });
+  (o.glossary || []).forEach((g, i) => { add(`glossary[${i}].term`, g.term); add(`glossary[${i}].def`, g.def); });
+  (o.quiz || []).forEach((q, i) => { add(`quiz[${i}].q`, q.q); add(`quiz[${i}].explain`, q.explain); (q.options || []).forEach((op, j) => add(`quiz[${i}].options[${j}]`, op)); });
+  return out;
+}
 
-const sectionKeys = new Set(sectionsFile.organism.map(s => s.key));
-const mechKeys = new Set(sectionsFile.mechanism.map(s => s.key));
-const ids = new Map(), names = new Map();
-const isUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol); } catch { return false; } };
-
+const ids = new Map(), names = new Map(), images = new Map();
+const isUrl = u => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
 const orgs = orgFile.organisms || [];
+
 orgs.forEach((o, i) => {
   const where = `organisms[${i}]${o.id ? ` (${o.id})` : ''}`;
   scanForbidden(o, where);
   if (!o.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) err(`${where}: id must be lowercase English letters, digits and hyphens`);
-  if (ids.has(o.id)) err(`${where}: duplicate id "${o.id}" (also at index ${ids.get(o.id)})`); else ids.set(o.id, i);
+  if (ids.has(o.id)) err(`${where}: duplicate id "${o.id}"`); else ids.set(o.id, i);
+  if (!o.image || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.image)) err(`${where}: image must be the English name in lowercase with hyphens (e.g. "requiem-shark")`);
+  else {
+    const k = `${o.habitat}/${o.image}`;
+    if (images.has(k)) err(`${where}: image "${o.image}" already used by ${images.get(k)}`); else images.set(k, o.id);
+    const slug = String(o.names?.en || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-');
+    if (slug && slug !== o.image) warn(`${where}: image "${o.image}" differs from English name slug "${slug}"`);
+  }
   if (!habitatIds.has(o.habitat)) err(`${where}: unknown habitat "${o.habitat}"`);
   if (!STAGES.includes(o.stage)) err(`${where}: stage must be 1 or 2`);
   if (!['review', 'verified'].includes(o.status)) err(`${where}: status must be "review" or "verified"`);
   if (!o.names?.he) err(`${where}: names.he is required`);
-  if (!o.names?.scientific) warn(`${where}: names.scientific is empty`);
   for (const key of ['he', 'ar', 'en', 'scientific']) {
-    const n = (o.names?.[key] || '').trim().toLowerCase();
-    if (!n) continue;
+    const n = String(o.names?.[key] || '').trim().toLowerCase();
+    if (!n) { if (key !== 'ar') warn(`${where}: names.${key} is empty`); continue; }
     const k = `${key}:${n}`;
     if (names.has(k)) err(`${where}: name "${o.names[key]}" (${key}) duplicates ${names.get(k)}`); else names.set(k, o.id);
   }
   (o.tags || []).forEach(tg => { if (!tagIds.has(tg)) err(`${where}: unknown tag "${tg}" (add it to tags.json)`); });
-  if (new Set(o.tags).size !== (o.tags || []).length) warn(`${where}: repeated tag`);
-  Object.keys(o.sections || {}).forEach(k => { if (!sectionKeys.has(k)) warn(`${where}: section "${k}" is not defined in sections.json and will not show`); });
-  (o.mechanisms || []).forEach((m, j) => Object.keys(m).forEach(k => {
-    if (!mechKeys.has(k)) warn(`${where}: mechanisms[${j}].${k} is not defined in sections.json and will not show`);
-  }));
+  Object.keys(o.zones || {}).forEach(k => { if (!zoneKeys.has(k)) err(`${where}: zones.${k} is not a discovery zone in structure.json`); });
+  Object.keys(o.idCard || {}).forEach(k => { if (!idKeys.has(k)) warn(`${where}: idCard.${k} is not defined in structure.json and will not show`); });
+  (o.quiz || []).forEach((q, j) => {
+    if (!Array.isArray(q.options) || q.options.length < 2) err(`${where}: quiz[${j}] needs at least 2 options`);
+    else if (!Number.isInteger(q.answer) || !q.options[q.answer]) err(`${where}: quiz[${j}].answer must point to an option (0 = first)`);
+  });
   (o.sources || []).forEach((s, j) => { if (s.url && !isUrl(s.url)) err(`${where}: sources[${j}].url is not a valid http(s) URL`); });
   (o.media?.videos || []).forEach((v, j) => {
     if (v.type === 'youtube' && !/^[\w-]{6,20}$/.test(v.id || '')) err(`${where}: videos[${j}] needs a YouTube video id`);
@@ -88,15 +114,26 @@ orgs.forEach((o, i) => {
     else if (!['youtube', 'file'].includes(v.type)) err(`${where}: videos[${j}].type must be "youtube" or "file"`);
   });
 
-  /* translation completeness (Arabic sections without text are hidden on the site) */
-  const missing = [];
-  if (!o.names?.ar) missing.push('names.ar (organism hidden in Arabic)');
-  for (const [k, v] of Object.entries(o.sections || {})) if (v?.he && !v?.ar) missing.push(`sections.${k}`);
-  (o.mechanisms || []).forEach((m, j) => { for (const [k, v] of Object.entries(m)) if (v?.he && !v?.ar) missing.push(`mechanisms[${j}].${k}`); });
-  if (missing.length) info.push(`${o.id}: Arabic missing – ${missing.join(', ')}`);
+  for (const l of LANGS) {
+    /* word counts: 450–550 per language, zone targets as guidance */
+    const counts = zoneDefs.map(z => [z, wordCount(text(o.zones?.[z.key], l))]);
+    const total = counts.reduce((a, [, n]) => a + n, 0);
+    const missing = counts.filter(([, n]) => !n).map(([z]) => z.label.he);
+    if (total) {
+      const off = counts.filter(([z, n]) => n && Math.abs(n - z.words) > Math.max(8, z.words * 0.3)).map(([z, n]) => `${z.label.he} ${n}/${z.words}`);
+      const line = `${o.id} [${l}]: ${total} words${total < WMIN || total > WMAX ? ` – outside ${WMIN}–${WMAX}` : ''}${missing.length ? ` · empty: ${missing.join(', ')}` : ''}${off.length ? ` · far from target: ${off.join(', ')}` : ''}`;
+      (total < WMIN || total > WMAX || missing.length ? warnings : words).push(line);
+    } else if (l === 'he') warn(`${where}: no discovery-zone content yet`);
+    else if (o.names?.ar) info.push(`${o.id}: Arabic name exists but no Arabic zone text – Arabic page will show the header only`);
+    /* pedagogy: no technological solutions in student-facing text */
+    for (const [path, s] of studentTexts(o, l)) {
+      const hits = SOLUTION_WORDS[l].filter(w => s.includes(w));
+      if (hits.length) pedagogy.push(`${o.id} ${path} [${l}]: "${hits.join('", "')}" – check that no solution or product is revealed`);
+    }
+  }
+  if (!o.names?.ar) info.push(`${o.id}: no Arabic name – hidden in the Arabic interface`);
 });
 
-/* capacity per habitat / stage */
 for (const h of habitats) {
   const list = orgs.filter(o => o.habitat === h.id);
   if (list.length > PER_HABITAT) warn(`habitat "${h.id}" has ${list.length} organisms (planned: ${PER_HABITAT})`);
@@ -112,35 +149,31 @@ const series = prefix => { let n = 0; while (n < MAX_SERIES && has(`${prefix}-${
 const mark = ok => (ok ? '✅' : '⬜');
 let md = `# מפת תמונות – אתר ביומימיקרי
 
-> קובץ זה נוצר אוטומטית על ידי \`node tools/validate.mjs\`. אין לערוך אותו ידנית.
-> הנחיות מלאות לשמות, מידות ופורמטים: [images/README.md](README.md)
+> הקובץ נוצר אוטומטית על ידי \`node tools/validate.mjs\`. אין לערוך אותו ידנית.
+> הנחיות לשמות, מידות ופורמטים: [README.md](README.md)
 
-✅ קיים · ⬜ חסר (האתר מציג רכיב זמני מעוצב)
+✅ קיים · ⬜ חסר (האתר מציג רכיב זמני מעוצב או מסתיר את הרכיב)
 
 ## תמונות בתי הגידול
 
-| בית גידול | כרטיס בעמוד הבית (קיים) | רקע פנורמי לעמוד בית הגידול |
+| בית גידול | כרטיס בעמוד הבית | רקע פנורמי לעמוד בית הגידול |
 |---|---|---|
 `;
-for (const h of habitats) {
-  md += `| ${h.name.he} | ${mark(has(`images/${h.id}.webp`))} \`images/${h.id}.webp\` | ${mark(has(`images/habitats/${h.id}-bg.webp`))} \`images/habitats/${h.id}-bg.webp\` |\n`;
-}
+for (const h of habitats) md += `| ${h.name.he} | ${mark(has(`images/${h.id}.webp`))} \`images/${h.id}.webp\` | ${mark(has(`assets/images/habitats/${h.id}-bg.webp`))} \`assets/images/habitats/${h.id}-bg.webp\` |\n`;
 md += `\nכל עוד אין רקע פנורמי, עמוד בית הגידול משתמש בתמונת הכרטיס.\n`;
-
 for (const h of habitats) {
   const list = orgs.filter(o => o.habitat === h.id);
-  md += `\n## ${h.name.he} – \`images/organisms/${h.id}/\`\n\n`;
+  md += `\n## ${h.name.he} – \`${ORG_IMG}/${h.id}/\`\n\n`;
   if (!list.length) { md += `טרם הוזנו אורגניזמים.\n`; continue; }
-  md += `| אורגניזם | תיקייה | תמונה ראשית \`main.webp\` | גלריה \`gallery-N.webp\` | תקריבי מנגנון \`mechanism-M-photo-N.webp\` | איורי המחשה \`mechanism-M-diagram-N.webp\` |\n|---|---|---|---|---|---|\n`;
+  md += `| אורגניזם | תמונה ראשית | תקריבים לזום \`-zoom-N\` | איורי שלבים \`-step-N\` |\n|---|---|---|---|\n`;
   for (const o of list) {
-    const dir = `images/organisms/${o.habitat}/${o.id}`;
-    const m = (o.mechanisms || []).length || 1;
-    const photos = [], diagrams = [];
-    for (let k = 1; k <= m; k++) { photos.push(`M${k}: ${series(`${dir}/mechanism-${k}-photo`)}`); diagrams.push(`M${k}: ${series(`${dir}/mechanism-${k}-diagram`)}`); }
-    md += `| ${o.names.he} (\`${o.id}\`) | \`${dir}/\` | ${mark(has(`${dir}/main.webp`))} | ${series(`${dir}/gallery`)} | ${photos.join(' · ')} | ${diagrams.join(' · ')} |\n`;
+    const base = `${ORG_IMG}/${o.habitat}/${o.image}`;
+    const steps = (o.steps || []).length;
+    const stepFiles = Array.from({ length: steps }, (_, k) => has(`${base}-step-${k + 1}.webp`)).filter(Boolean).length;
+    md += `| ${o.names.he} (\`${o.id}\`) | ${mark(has(`${base}.webp`))} \`${o.image}.webp\` | ${series(`${base}-zoom`)} | ${steps ? `${stepFiles}/${steps}` : '–'} |\n`;
   }
 }
-writeFileSync(join(ROOT, 'images', 'IMAGE-MAP.md'), md);
+if (!errors.length) writeFileSync(join(ROOT, 'assets', 'images', 'IMAGE-MAP.md'), md);
 
 finish();
 
@@ -148,8 +181,10 @@ function finish() {
   const print = (title, list) => { if (list.length) { console.log(`\n${title} (${list.length})`); list.forEach(m => console.log('  - ' + m)); } };
   print('ERRORS', errors);
   print('WARNINGS', warnings);
+  print('PEDAGOGY – possible solution reveal', pedagogy);
+  print('WORD COUNT', words);
   print('TRANSLATION', info);
-  console.log(`\n${errors.length ? '✗' : '✓'} ${orgs?.length ?? 0} organisms checked · ${errors.length} errors · ${warnings.length} warnings`);
-  if (!errors.length) console.log('  images/IMAGE-MAP.md updated');
+  console.log(`\n${errors.length ? '✗' : '✓'} ${orgs?.length ?? 0} organisms checked · ${errors.length} errors · ${warnings.length} warnings · ${pedagogy.length} pedagogy flags`);
+  if (!errors.length) console.log('  assets/images/IMAGE-MAP.md updated');
   process.exit(errors.length ? 1 : 0);
 }

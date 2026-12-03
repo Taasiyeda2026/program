@@ -1,18 +1,21 @@
 /* Image and video conventions.
    Images are found by fixed file names, so uploading a file to the right folder
-   is enough for it to appear — no code or data change needed.
-   See images/README.md for the full naming guide. */
+   is enough for it to appear: no code or data change is needed.
+   Full guide: assets/images/README.md */
 
 import { esc } from './dom.js';
 import { pick, t } from './i18n.js';
 import { icon } from './icons.js';
 
 export const MAX_SERIES = 12;
+const ORG = 'assets/images/organisms';
 
 export const habitatCard = h => `images/${h.id}.webp`;
-export const habitatBackground = h => `images/habitats/${h.id}-bg.webp`;
-export const organismDir = o => `images/organisms/${o.habitat}/${o.id}/`;
-export const organismMain = o => `${organismDir(o)}main.webp`;
+export const habitatBackground = h => `assets/images/habitats/${h.id}-bg.webp`;
+export const organismBase = o => `${ORG}/${o.habitat}/${o.image}`;
+export const organismMain = o => `${organismBase(o)}.webp`;
+export const organismZoomPrefix = o => `${organismBase(o)}-zoom`;
+export const organismStep = (o, n) => `${organismBase(o)}-step-${n}.webp`;
 
 const probeCache = new Map();
 export function probe(url) {
@@ -61,11 +64,11 @@ export function placeholder(o, small = false) {
 }
 
 /* <img> for an organism's main photo that swaps itself for the placeholder if missing. */
-export function mainImage(o, { eager = false, sizes = '' } = {}) {
-  const alt = pick(o.names);
+export function mainImage(o, { eager = false } = {}) {
   return `<div class="media-slot" data-ph-for="${esc(o.id)}">
-    <img src="${esc(organismMain(o))}" alt="${esc(alt)}" width="1600" height="1200"
-      ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${sizes ? `sizes="${sizes}"` : ''}>
+    <img src="${esc(organismMain(o))}" alt="${esc(pick(o.names))}" width="1600" height="1200"
+      ${o.focus ? `style="object-position:${esc(o.focus)}"` : ''}
+      ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
   </div>`;
 }
 
@@ -78,7 +81,8 @@ export function wirePlaceholders(root, organismById, small = false) {
     if (!img) return;
     if (img.complete && img.naturalWidth === 0) swap();
     else img.addEventListener('error', swap, { once: true });
-    img.addEventListener('load', () => slot.classList.add('is-loaded'), { once: true });
+    if (img.complete && img.naturalWidth) slot.classList.add('is-loaded');
+    else img.addEventListener('load', () => slot.classList.add('is-loaded'), { once: true });
   });
 }
 

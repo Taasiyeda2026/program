@@ -11,7 +11,7 @@ videos/<habitat>/<organism-id>/<name>.mp4
 ```json
 "videos": [
   { "type": "youtube", "id": "VIDEO_ID", "title": { "he": "…", "ar": "…" } },
-  { "type": "file", "src": "videos/sea/shark/skin.mp4", "poster": "images/organisms/sea/shark/gallery-1.webp", "title": { "he": "…", "ar": "…" } }
+  { "type": "file", "src": "videos/sea/shark/skin.mp4", "title": { "he": "…", "ar": "…" } }
 ]
 ```
 

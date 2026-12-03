@@ -15,9 +15,10 @@ let firstRender = true;
 function searchText(o, data, lang) {
   const parts = [
     o.names.he, o.names.ar, o.names.en, o.names.scientific,
+    pick(o.teaser, lang),
     ...o.tags.map(id => pick(data.tagById.get(id).name, lang)),
-    ...o.mechanisms.flatMap(m => Object.values(m).map(v => pick(v, lang))),
-    ...Object.values(o.sections).map(v => pick(v, lang))
+    ...Object.values(o.zones).map(v => pick(v, lang)),
+    ...o.glossary.map(g => pick(g.term, lang))
   ];
   return norm(parts.filter(Boolean).join(' '));
 }
@@ -115,7 +116,7 @@ boot(async data => {
       (!state.habs.length || state.habs.includes(o.habitat)) &&
       terms.every(term => index.get(o.id).includes(term)));
     grid.innerHTML = list.length
-      ? list.map(o => organismCard(o, data, { showHabitat: !habitat })).join('')
+      ? list.map(o => organismCard(o, data, { showHabitat: !habitat, lang })).join('')
       : `<div class="panel panel--msg">${icon('lens')}<p>${esc(t('noResults'))}</p></div>`;
     wirePlaceholders(grid, data.byId, true);
     results.innerHTML = `<b>${list.length}</b> ${esc(t('results'))}`;

@@ -4,6 +4,7 @@ import { esc, $ } from './dom.js';
 import { otherLang, setLang, t, pick } from './i18n.js';
 import { icon } from './icons.js';
 import { mainImage, resolveBackground } from './media.js';
+import { explored, zoneKeys } from './store.js';
 
 /* ---------- theme ---------- */
 export function themeVars(h) {
@@ -25,9 +26,10 @@ export function renderHeader(data, { current = '', back = null } = {}) {
 
   host.innerHTML = `
     <div class="hdr">
-      ${back ? `<a class="btn btn-icon hdr-back" href="${esc(back.href)}" data-back title="${esc(back.label)}" aria-label="${esc(back.label)}">${icon('back')}</a>` : ''}
+      ${back ? `<a class="btn hdr-back${back.text ? '' : ' btn-icon'}" href="${esc(back.href)}" data-back title="${esc(back.label)}" aria-label="${esc(back.label)}">${icon('back')}${back.text ? `<span>${esc(back.text)}</span>` : ''}</a>` : ''}
+      ${current !== 'home' ? `<a class="btn btn-icon hdr-home" href="index.html" title="${esc(t('navHome'))}" aria-label="${esc(t('navHome'))}">${icon('home')}</a>` : ''}
       <a class="brand" href="index.html" aria-label="${esc(t('navHome'))}">
-        <span class="brand-badge"><img src="images/brand/taasiyeda-logo.webp" alt="${esc(t('orgName'))}" width="150" height="160"></span>
+        <span class="brand-badge"><img src="assets/images/brand/taasiyeda-logo.webp" alt="${esc(t('orgName'))}" width="150" height="160"></span>
         <span class="brand-text"><strong>${esc(t('siteTitle'))}</strong><small>${esc(t('siteSub'))}</small></span>
       </a>
       <nav class="hdr-nav" id="hdr-nav" aria-label="${esc(t('navMenu'))}">
@@ -64,7 +66,7 @@ export function renderHeader(data, { current = '', back = null } = {}) {
 export function renderFooter() {
   const f = $('#site-footer');
   const text = t('footer');
-  f.innerHTML = text ? `<div class="ftr"><img src="images/brand/taasiyeda-logo.webp" alt="" width="150" height="160"><span>${esc(text)}</span></div>` : '';
+  f.innerHTML = text ? `<div class="ftr"><img src="assets/images/brand/taasiyeda-logo.webp" alt="" width="150" height="160"><span>${esc(text)}</span></div>` : '';
 }
 
 /* ---------- habitat scene (background + light + particles) ---------- */
@@ -94,21 +96,29 @@ export async function renderScene(h, { dim = false } = {}) {
 }
 
 /* ---------- organism card ---------- */
-export function organismCard(o, data, { showHabitat = false } = {}) {
+export function organismCard(o, data, { showHabitat = false, lang } = {}) {
   const h = data.habitatById.get(o.habitat);
-  const first = o.mechanisms[0];
-  const principle = first ? pick(first.principle) : '';
+  const teaser = pick(o.teaser);
   const tags = o.tags.slice(0, 2).map(id => `<span class="chip chip--xs">${esc(pick(data.tagById.get(id).name))}</span>`).join('');
+  const keys = zoneKeys(o, data.structure, lang);
+  const done = keys.filter(k => explored(o.id).has(k)).length;
+  const progress = done
+    ? `<span class="org-card-progress${done === keys.length ? ' is-done' : ''}" title="${esc(t('progress', { n: done, total: keys.length }))}">
+        ${done === keys.length ? icon('check') : ''}<b>${done}/${keys.length}</b></span>`
+    : '';
   return `
     <a class="org-card" href="organism.html?id=${encodeURIComponent(o.id)}" style="${themeVars(h)}">
       <div class="org-card-media">
         ${mainImage(o)}
         ${showHabitat ? `<span class="org-card-hab"><i class="dot"></i>${esc(pick(h.name))}</span>` : ''}
+        ${progress}
       </div>
       <div class="org-card-body">
-        <h3 class="org-card-name">${esc(pick(o.names))}</h3>
-        ${o.names.scientific ? `<p class="sci">${esc(o.names.scientific)}</p>` : ''}
-        ${principle ? `<p class="org-card-principle">${icon('gear')}<span>${esc(principle)}</span></p>` : ''}
+        <div class="org-card-names">
+          <h3 class="org-card-name">${esc(pick(o.names))}</h3>
+          ${o.names.scientific ? `<p class="sci">${esc(o.names.scientific)}</p>` : ''}
+        </div>
+        ${teaser ? `<p class="org-card-teaser">${esc(teaser)}</p>` : ''}
         <div class="org-card-foot">
           <div class="chips">${tags}</div>
           <span class="org-card-go" aria-hidden="true">${icon('next')}</span>

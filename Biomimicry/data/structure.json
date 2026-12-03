@@ -1,0 +1,21 @@
+{
+  "zones": [
+    { "key": "meet",        "icon": "hand",    "color": "#4ddec2", "words": 55,  "label": { "he": "נעים להכיר", "ar": "تعرّفوا إليّ" } },
+    { "key": "world",       "icon": "globe",   "color": "#5cc4f8", "words": 45,  "label": { "he": "העולם שלי", "ar": "عالمي" } },
+    { "key": "challenge",   "icon": "mountain","color": "#ff7d5c", "words": 45,  "label": { "he": "אתגר ההישרדות", "ar": "تحدّي البقاء" } },
+    { "key": "power",       "icon": "bolt",    "color": "#fcae3e", "words": 40,  "label": { "he": "כוח-העל שלי", "ar": "قوّتي الخارقة" } },
+    { "key": "secret",      "icon": "key",     "color": "#b98bff", "words": 100, "label": { "he": "סוד המנגנון", "ar": "سرّ الآلية" } },
+    { "key": "science",     "icon": "flask",   "color": "#7a95ff", "words": 80,  "label": { "he": "המדע שמאחורי הקסם", "ar": "العلم وراء السحر" } },
+    { "key": "advantage",   "icon": "leaf",    "color": "#7fd98f", "words": 40,  "label": { "he": "היתרון שלי בטבע", "ar": "ميزتي في الطبيعة" } },
+    { "key": "mechanismId", "icon": "idcard",  "color": "#fc5aa0", "words": 40,  "label": { "he": "תעודת הזהות של המנגנון", "ar": "بطاقة هوية الآلية" } },
+    { "key": "didYouKnow",  "icon": "bulb",    "color": "#ffd84d", "words": 30,  "label": { "he": "הידעתם?", "ar": "هل تعلمون؟" } },
+    { "key": "think",       "icon": "thought", "color": "#9ee6ff", "words": 25,  "label": { "he": "בואו נחשוב", "ar": "هيّا نفكّر" } }
+  ],
+  "wordRange": { "min": 450, "max": 550 },
+  "idCard": [
+    { "key": "group",    "icon": "tree",  "label": { "he": "קבוצה", "ar": "المجموعة" } },
+    { "key": "size",     "icon": "ruler", "label": { "he": "גודל", "ar": "الحجم" } },
+    { "key": "diet",     "icon": "food",  "label": { "he": "תזונה", "ar": "الغذاء" } },
+    { "key": "lifespan", "icon": "clock", "label": { "he": "אורך חיים", "ar": "مدة الحياة" } }
+  ]
+}

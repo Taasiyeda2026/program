@@ -1,7 +1,7 @@
 /* Data loading and normalization.
    All content lives in /data/*.json — this module only reads, checks and indexes it. */
 
-const FILES = ['habitats', 'tags', 'sections', 'ui', 'organisms'];
+const FILES = ['habitats', 'tags', 'structure', 'ui', 'organisms'];
 const LANGS = ['he', 'ar'];
 let cache = null;
 
@@ -14,18 +14,24 @@ async function fetchJSON(name) {
 const warn = (...a) => console.warn('[biomimicry data]', ...a);
 
 function normalizeOrganism(raw, habitatById, tagById) {
+  const arr = v => (Array.isArray(v) ? v : []);
   const o = {
     id: String(raw.id || '').trim(),
+    image: String(raw.image || raw.id || '').trim(),
+    focus: raw.focus || '',
     habitat: raw.habitat,
     stage: raw.stage ?? null,
     status: raw.status || 'review',
     names: raw.names || {},
-    tags: Array.isArray(raw.tags) ? raw.tags : [],
-    sections: raw.sections || {},
-    mechanisms: Array.isArray(raw.mechanisms) ? raw.mechanisms : [],
-    questions: Array.isArray(raw.questions) ? raw.questions : [],
+    tags: arr(raw.tags),
+    teaser: raw.teaser || {},
+    idCard: raw.idCard || {},
+    zones: raw.zones || {},
+    steps: arr(raw.steps),
+    glossary: arr(raw.glossary),
+    quiz: arr(raw.quiz).filter(q => q && Array.isArray(q.options) && Number.isInteger(q.answer) && q.options[q.answer]),
     media: { captions: {}, videos: [], ...(raw.media || {}) },
-    sources: Array.isArray(raw.sources) ? raw.sources : []
+    sources: arr(raw.sources)
   };
   if (!o.id) { warn('organism without id skipped', raw); return null; }
   if (!habitatById.has(o.habitat)) { warn(`"${o.id}": unknown habitat "${o.habitat}" – skipped`); return null; }
@@ -37,7 +43,7 @@ function normalizeOrganism(raw, habitatById, tagById) {
 
 export async function loadData() {
   if (cache) return cache;
-  const [h, t, s, ui, org] = await Promise.all(FILES.map(fetchJSON));
+  const [h, t, st, ui, org] = await Promise.all(FILES.map(fetchJSON));
 
   const habitats = [...h.habitats].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   const habitatById = new Map(habitats.map(x => [x.id, x]));
@@ -57,7 +63,7 @@ export async function loadData() {
   cache = {
     langs: LANGS,
     habitats, habitatById, tags, tagById,
-    sections: s, ui, organisms,
+    structure: st, ui, organisms,
     byId: new Map(organisms.map(o => [o.id, o]))
   };
   return cache;

@@ -1,27 +1,27 @@
 /* Habitat page and all-organisms explorer */
 
 .hab-head {
-  min-height: clamp(120px, 20vh, 200px);
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 14px;
-  padding-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 10px;
 }
 .hab-head-panel {
-  padding: 14px 20px 16px; border-radius: var(--r-lg);
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; min-width: 0;
+  padding: 8px 18px 9px; border-radius: var(--r);
   background: linear-gradient(90deg, rgba(6, 10, 20, .62), rgba(6, 10, 20, .28));
   border: 1px solid rgba(255, 255, 255, .14);
   border-inline-start: 3px solid var(--accent);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   box-shadow: var(--shadow-1);
 }
-.hab-title { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; text-shadow: 0 4px 24px rgba(0, 0, 0, .55); }
-.hab-tagline { color: var(--ink-2); font-size: clamp(.92rem, 1.5vw, 1.05rem); margin-top: 2px; }
+.hab-title { font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.25; font-weight: 800; text-shadow: 0 4px 24px rgba(0, 0, 0, .55); }
+.hab-tagline { color: var(--ink-2); font-size: clamp(.86rem, 1.2vw, .98rem); }
 .count-badge {
   display: inline-flex; align-items: center; gap: 8px; flex: none;
-  padding: 6px 14px 6px 8px; border-radius: 999px; font-size: .86rem; color: var(--ink-2);
+  padding: 4px 12px 4px 5px; border-radius: 999px; font-size: .82rem; color: var(--ink-2);
   background: rgba(6, 10, 20, .6); border: 1px solid var(--line-2); backdrop-filter: blur(8px);
 }
 .count-badge b {
-  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center;
+  min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; display: grid; place-items: center;
   color: #07111c; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent));
 }
 
@@ -29,7 +29,7 @@
 .toolbar {
   position: sticky; top: calc(var(--hdr-h) + 8px); z-index: 10;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
-  padding: 10px 12px; margin-bottom: 16px;
+  padding: 8px 12px; margin-bottom: 12px;
   border-radius: var(--r);
   background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)), rgba(7, 12, 23, .78);
   border: 1px solid var(--line);
@@ -57,7 +57,6 @@
   .toolbar { position: static; }
   .search { max-width: none; flex-basis: 100%; }
   .filter-row { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
-  .hab-head { min-height: 120px; }
   .count-badge { display: none; }
 }
 

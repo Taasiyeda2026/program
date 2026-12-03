@@ -723,13 +723,14 @@ body.no-scroll{overflow:hidden}
 .sci-syllabus-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:13px;line-height:1.55;text-align:start;overflow-wrap:anywhere}
 .sci-syllabus-table th,.sci-syllabus-table td{padding:7px 9px;border-bottom:1px solid #dce8e9;vertical-align:top;text-align:start}
 .sci-syllabus-table thead th{background:#e6f2f3;color:#195a68;font-weight:800}
-.sci-syllabus-table thead th:first-child{width:11%;text-align:center}
-.sci-syllabus-table thead th:nth-child(2){width:30%}
+.sci-syllabus-table thead th:first-child{width:9%;text-align:center}
+.sci-syllabus-table thead th:nth-child(2){width:23%}
+.sci-syllabus-table thead th:nth-child(3){width:68%}
 .sci-syllabus-table .sci-syllabus-number{text-align:center;font-variant-numeric:tabular-nums;color:#426575}
 .sci-syllabus-table .sci-syllabus-entry th{font-weight:700;color:inherit}
 .sci-syllabus-table .sci-syllabus-entry td:last-child{color:var(--muted)}
 .sci-syllabus-table .sci-syllabus-unit th{background:#edf5f5;color:#195a68;padding:8px 9px;font-weight:800}
-@media(max-width:480px){.sci-syllabus-table{font-size:12px}.sci-syllabus-table th,.sci-syllabus-table td{padding:6px 4px}.sci-syllabus-table thead th:first-child{width:15%}.sci-syllabus-table thead th:nth-child(2){width:32%}}
+@media(max-width:480px){.sci-syllabus-table{font-size:12px}.sci-syllabus-table th,.sci-syllabus-table td{padding:6px 4px}.sci-syllabus-table thead th:first-child{width:13%}.sci-syllabus-table thead th:nth-child(2){width:23%}.sci-syllabus-table thead th:nth-child(3){width:64%}}
 @media print{.sci-syllabus-table{font-size:10pt}.sci-syllabus-table tr{break-inside:avoid}.sci-syllabus-table thead{display:table-header-group}}
 
 /* Shared sticky navigation and compact age selector. */

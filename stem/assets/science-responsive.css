@@ -1,0 +1,341 @@
+/* Public STEM catalog: touch comfort and small-screen readability only.
+   All changes are screen-scoped so the existing A4 output is untouched. */
+@media screen and (pointer: coarse) {
+  .sci-header-actions .sci-btn,
+  .sci-nav-row .sci-btn {
+    min-height: 44px;
+  }
+
+  .sci-tabs {
+    gap: 18px 7px;
+    padding: 3px 5px;
+    margin-block: 10px 20px;
+  }
+
+  .sci-tabs .sci-tab {
+    margin-block: 0;
+  }
+
+  .sci-tabs .sci-tab::after {
+    inset: -9px 0;
+  }
+
+  .sci-is-home .sci-track-cta {
+    min-height: 44px;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .sci-header-inner {
+    min-height: 52px;
+    height: auto;
+    padding-block: 5px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sci-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .sci-header-actions .sci-btn,
+  .sci-nav-row .sci-btn {
+    min-height: 44px;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .sci-nav-row {
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .sci-crumbs {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .sci-tabs {
+    gap: 18px 7px;
+    padding: 3px 5px;
+    margin-block: 10px 20px;
+  }
+
+  .sci-tabs .sci-tab {
+    margin-block: 0;
+  }
+
+  .sci-tabs .sci-tab::after {
+    inset: -9px 0;
+  }
+
+  .sci-section-title {
+    margin-bottom: 12px;
+  }
+
+  .sci-section-title p,
+  .sci-courses-head p,
+  .sci-clubs-head p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .sci-item-body h3,
+  .sci-age-card h3 {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .sci-item-body p,
+  .sci-age-card p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .sci-camp-newsletter .sci-space-caveat,
+  .sci-camp-newsletter .sci-space-note {
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  .sci-camp-newsletter .sci-space-description {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .sci-camp-newsletter .sci-space-day p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .sci-techno-detail .sci-space-note.sci-camp-note {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .sci-camp-newsletter .sci-space-stations .sci-item-body h3 {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .sci-camp-newsletter .sci-space-stations .sci-course-facts {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .sci-camp-newsletter .sci-space-stations .sci-course-facts span {
+    font-size: inherit;
+  }
+
+  .sci-camp-newsletter .sci-techno-workshop-intro {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .sci-syllabus-table {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .sci-wrap {
+    width: min(var(--max), calc(100% - 24px));
+  }
+
+  .sci-header-inner {
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+
+  .sci-header-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .sci-header-actions .sci-btn {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .sci-brand img {
+    width: 28px;
+    height: 32px;
+  }
+
+  .sci-nav-row {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .sci-nav-row .sci-btn {
+    min-width: 44px;
+    padding-inline: 10px;
+  }
+
+  .sci-tabs {
+    width: fit-content;
+    max-width: 100%;
+    justify-content: center;
+    gap: 18px 6px;
+    padding: 2px 4px;
+  }
+
+  .sci-tabs .sci-tab {
+    min-height: 26px;
+    margin-block: 0;
+    padding-inline: 10px;
+    font-size: 12.5px;
+  }
+
+  .sci-tabs .sci-tab::after {
+    inset: -9px 0;
+  }
+
+  .sci-track-grid {
+    gap: 10px;
+  }
+
+  .sci-item-body,
+  .sci-age-card {
+    padding: 9px 9px 11px;
+  }
+
+  .sci-item-body h3,
+  .sci-age-card h3 {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .sci-item-body p,
+  .sci-age-card p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .sci-meta {
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+  .sci-course-card .sci-course-sub {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .sci-clubs-head + .sci-item-grid .sci-course-sub {
+    min-height: 2.9em;
+  }
+
+  .sci-course-facts {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .sci-camp-newsletter {
+    padding-block: 18px 24px;
+  }
+
+  .sci-camp-newsletter .sci-space-caveat,
+  .sci-camp-newsletter .sci-space-note {
+    font-size: 11px;
+  }
+
+  .sci-techno-detail .sci-space-note.sci-camp-note {
+    font-size: 11px;
+  }
+
+  .sci-camp-newsletter .sci-space-stations .sci-item-body h3 {
+    font-size: 13px;
+  }
+
+  .sci-techno-detail .sci-space-stations .sci-item-body h3 {
+    min-height: 2.8em;
+    line-height: 1.4;
+  }
+
+  .sci-camp-newsletter .sci-space-stations .sci-course-facts {
+    font-size: 12px;
+  }
+
+  .sci-syllabus-table {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .sci-syllabus-table th,
+  .sci-syllabus-table td {
+    padding-block: 7px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 359px) {
+  .sci-header-inner {
+    align-items: flex-start;
+  }
+
+  .sci-header-actions {
+    justify-content: flex-start;
+  }
+
+  .sci-header-actions .sci-btn {
+    padding-inline: 7px;
+    font-size: 11.5px;
+  }
+
+  .sci-tabs {
+    column-gap: 4px;
+  }
+
+  .sci-tabs .sci-tab {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .sci-is-home .sci-track-body h2,
+  .sci-is-home .sci-track-card[data-track="camps"] .sci-track-body h2 {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .sci-is-home .sci-track-body > p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .sci-is-home .sci-track-cta {
+    font-size: 14px;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .sci-is-home .sci-track-body h2,
+  .sci-is-home .sci-track-card[data-track="camps"] .sci-track-body h2 {
+    font-size: 18px;
+  }
+}
+
+@media screen and (max-height: 520px) and (min-width: 561px) {
+  .sci-header-inner {
+    min-height: 48px;
+  }
+
+  .sci-main {
+    padding-block: 10px 18px;
+  }
+
+  .sci-detail {
+    animation: none;
+  }
+}

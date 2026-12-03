@@ -80,7 +80,7 @@
 /* Desktop: the whole gateway fits the viewport (no page scroll). The cards take
    the height left under the hero (flex-shrink), capped by their width so tall
    screens never over-stretch them; the block is centred vertically. */
-@media (min-width: 1101px) and (min-height: 560px) {
+@media (min-width: 1101px) and (min-height: 420px) {
   body.page-home { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
   .page-home .app {
     --home-w: min(100vw, 1560px);
@@ -106,6 +106,19 @@
   .page-home .ftr { padding: 0 var(--pad) clamp(8px, 1.4vh, 16px); }
   .page-home .hdr { max-width: min(100vw, 1560px); }
 }
-@media (min-width: 1101px) and (min-height: 560px) and (max-height: 720px) {
-  .portal-tag { min-height: 0; }
+@media (min-width: 1101px) and (min-height: 420px) and (max-height: 720px) {
+  .portal-tag { min-height: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .home-lead { max-width: 900px; }
+}
+/* Short desktop windows (e.g. laptops with display scaling): drop the eyebrow
+   and tighten everything so the five cards stay fully visible. */
+@media (min-width: 1101px) and (min-height: 420px) and (max-height: 620px) {
+  .eyebrow { display: none; }
+  .page-home .app { padding-top: calc(var(--hdr-h) + 10px); gap: 12px; }
+  .home-title { font-size: clamp(1.35rem, 4.6vh, 1.9rem); }
+  .home-lead { font-size: .88rem; line-height: 1.4; }
+  .portal-body { gap: 2px; padding: 10px 12px 12px; }
+  .portal-name { font-size: clamp(1.1rem, 3.4vh, 1.4rem); }
+  .portal-cta { height: 28px; font-size: .8rem; margin-top: 4px; }
+  .page-home .ftr { display: none; }
 }

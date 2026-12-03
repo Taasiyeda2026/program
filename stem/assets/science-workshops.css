@@ -104,6 +104,11 @@
     box-sizing:border-box;
   }
 
+  .ws-embed.catalog-app .dialog.workshop-detail {
+    height:fit-content;
+    border-top:0;
+  }
+
   .ws-embed.catalog-app .workshop-detail>.dialog-scroll,
   #catalogRoot.catalog-app .workshop-detail>.dialog-scroll{
     position:relative;
@@ -400,8 +405,12 @@
 }
 .ws-embed.catalog-app:not(.space-theme) .dialog::backdrop{background:var(--sci-overlay)}
 .ws-embed.catalog-app:not(.space-theme) .dialog-top{
-  background:var(--sci-native-accent-soft);
+  background:linear-gradient(145deg,white,color-mix(in srgb,var(--detail-accent,var(--sci-cyan)) 9%,white));
   border-color:var(--sci-line);
+}
+.ws-embed.catalog-app:not(.space-theme) .dialog-title{
+  font-size:clamp(18px,2.2vw,24px);
+  font-weight:700;
 }
 .ws-embed.catalog-app:not(.space-theme) .dialog-title,
 .ws-embed.catalog-app:not(.space-theme) .section-block h3{color:var(--sci-ink)}

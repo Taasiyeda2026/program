@@ -854,10 +854,10 @@ function renderCampItem(itemId){
   const view={host,ready:null,ui:null,variantAge:'',workshopIds:stations.map(s=>s.id)};
   state.peakView=view;
 
-  if(camp.id==='camp-space'){
+  if(camp.id==='camp-space'||camp.id==='camp-techno-kef'){
     wrap.replaceChildren(
       navRow({track:'camps',item:camp.id}),
-      SCIENCE_SPACE_CAMP.render({camp,stations,view,el,setImg,stationCard,ageSpan,campImage,note:CAMP_NOTE}),
+      SCIENCE_CAMP_NEWSLETTER.render({camp,stations,view,el,setImg,stationCard,ageSpan,campImage,note:CAMP_NOTE}),
       host
     );
     return;
@@ -1400,8 +1400,11 @@ function render(){
   const wrap=document.getElementById('sciMainWrap');
   if(!wrap)return;
   state.route=parseRoute();
-  root.classList.toggle('sci-space-page',state.route.track==='camps'&&state.route.item==='camp-space');
-  if(!root.classList.contains('sci-space-page')&&printRoot?.querySelector('.sci-space-print'))printRoot.replaceChildren();
+  const campId=state.route.track==='camps'?state.route.item:null;
+  root.classList.toggle('sci-space-page',campId==='camp-space');
+  root.classList.toggle('sci-techno-page',campId==='camp-techno-kef');
+  const printedCamp=printRoot?.querySelector('.sci-camp-print');
+  if(printedCamp&&printedCamp.dataset.campId!==campId)printRoot.replaceChildren();
   if(state.peakView&&!(state.route.view==='item'&&(state.route.track==='peak_days'||state.route.track==='camps')))destroyPeakView();
   if(state.wsView&&!(state.route.track==='workshops'&&(state.route.age||'a-c')===state.wsView.age&&state.wsView.host.isConnected)){
     destroyWorkshopsView();
@@ -1464,17 +1467,17 @@ function clubNamesForPrint(){
   return FALLBACK_CLUB_NAMES.slice();
 }
 
-let spacePrintInProgress=false;
+let campPrintInProgress=false;
 
 async function printA4(opts={}){
   const url=opts.url||shareBaseUrl()+(location.hash||'#/');
   const qr=qrDataUrl(url);
-  const spaceSource=document.querySelector('#sciMainWrap > .sci-space-detail');
-  if(spaceSource){
-    spacePrintInProgress=true;
+  const campSource=document.querySelector('#sciMainWrap > .sci-camp-newsletter');
+  if(campSource){
+    campPrintInProgress=true;
     try{
-      await SCIENCE_SPACE_CAMP.print(spaceSource,printRoot,{qr,footerName:ORG_FOOTER_NAME,contact:state.marketing});
-    }finally{spacePrintInProgress=false}
+      await SCIENCE_CAMP_NEWSLETTER.print(campSource,printRoot,{qr,footerName:ORG_FOOTER_NAME,contact:state.marketing});
+    }finally{campPrintInProgress=false}
     return;
   }
   const courses=courseNamesForPrint();
@@ -1579,9 +1582,9 @@ async function boot(){
   window.addEventListener('hashchange',()=>render());
   window.addEventListener('popstate',()=>render());
   window.addEventListener('beforeprint',()=>{
-    if(spacePrintInProgress)return;
-    const source=document.querySelector('#sciMainWrap > .sci-space-detail');
-    if(source)SCIENCE_SPACE_CAMP.preparePrint(source,printRoot,{
+    if(campPrintInProgress)return;
+    const source=document.querySelector('#sciMainWrap > .sci-camp-newsletter');
+    if(source)SCIENCE_CAMP_NEWSLETTER.preparePrint(source,printRoot,{
       qr:qrDataUrl(shareBaseUrl()+(location.hash||'#/')),footerName:ORG_FOOTER_NAME,contact:state.marketing
     });
   });

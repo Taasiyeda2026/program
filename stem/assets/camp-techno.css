@@ -1,0 +1,702 @@
+.sci-techno-page .sci-main {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: #173a4c;
+  background:
+    radial-gradient(ellipse at 5% 4%, rgba(255, 208, 104, .38), transparent 25rem),
+    radial-gradient(ellipse at 94% 14%, rgba(88, 205, 215, .27), transparent 30rem),
+    radial-gradient(ellipse at 8% 72%, rgba(255, 181, 127, .17), transparent 34rem),
+    radial-gradient(ellipse at 87% 82%, rgba(120, 210, 215, .2), transparent 34rem),
+    linear-gradient(145deg, #f5fcfa 0%, #e8f8fa 48%, #f8f9ed 100%);
+}
+
+.sci-techno-page .sci-main::before,
+.sci-techno-page .sci-main::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  inset: 0;
+}
+
+.sci-techno-page .sci-main::before {
+  opacity: .48;
+  background-image:
+    radial-gradient(2px 2px at 8% 11%, rgba(39, 131, 149, .55) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 33% 8%, rgba(255, 179, 87, .72) 99%, transparent),
+    radial-gradient(2px 2px at 88% 28%, rgba(50, 150, 164, .5) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 16% 49%, rgba(255, 166, 114, .62) 99%, transparent),
+    radial-gradient(2px 2px at 75% 58%, rgba(54, 161, 168, .42) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 95% 77%, rgba(255, 183, 99, .6) 99%, transparent);
+}
+
+.sci-techno-page .sci-main::after {
+  opacity: .45;
+  background:
+    radial-gradient(ellipse 26rem 9rem at 96% 43%, transparent 65%, rgba(41, 158, 171, .13) 66%, transparent 67%),
+    radial-gradient(ellipse 25rem 8rem at 3% 88%, transparent 65%, rgba(237, 158, 91, .14) 66%, transparent 67%);
+}
+
+.sci-techno-page .sci-crumbs,
+.sci-techno-page .sci-crumbs a {
+  color: #587989;
+}
+
+.sci-techno-detail {
+  --space-ink: #18394b;
+  --space-muted: #547383;
+  --space-cyan: #319cac;
+  --space-line: rgba(59, 137, 151, .2);
+  color: var(--space-ink);
+}
+
+.sci-techno-detail::before {
+  border-color: rgba(240, 171, 88, .22);
+  box-shadow: 0 0 0 25px rgba(241, 176, 96, .035), 0 0 0 58px rgba(49, 156, 172, .035);
+}
+
+.sci-techno-detail .sci-space-kicker,
+.sci-techno-detail .sci-space-eyebrow {
+  color: #328d9b;
+  letter-spacing: .06em;
+}
+
+.sci-techno-detail .sci-space-kicker::before,
+.sci-techno-detail .sci-space-eyebrow::before {
+  background: #f0a24f;
+}
+
+.sci-techno-detail .sci-space-hero h1 {
+  color: #15384b;
+  letter-spacing: -.035em;
+}
+
+.sci-techno-detail .lead {
+  color: #328495;
+}
+
+.sci-techno-detail .sci-space-hero-prompt {
+  margin-top: 25px;
+  color: #1c5365;
+}
+
+.sci-techno-detail .sci-space-description {
+  color: #39596a;
+}
+
+.sci-techno-detail .sci-space-hero-art.sci-detail-media {
+  max-width: 410px;
+  aspect-ratio: 2 / 1;
+}
+
+.sci-techno-detail .sci-space-hero-art::before {
+  inset: 8% 2%;
+  background: rgba(74, 191, 202, .16);
+  filter: blur(32px);
+}
+
+.sci-techno-detail .sci-space-hero-art img {
+  object-fit: cover;
+  object-position: center top;
+  clip-path: inset(1.2% 1% 0 1%);
+  mask-image:
+    linear-gradient(90deg, transparent .5%, #000 4%, #000 96%, transparent 99.5%),
+    linear-gradient(180deg, transparent 1%, #000 6%, #000 95%, transparent 99%);
+  mask-composite: intersect;
+  border-radius: 0;
+  filter: drop-shadow(0 15px 26px rgba(28, 91, 106, .15));
+}
+
+.sci-techno-detail .sci-space-facts {
+  gap: 14px;
+  max-width: 620px;
+  margin-top: 20px;
+}
+
+.sci-techno-detail .sci-space-fact-icon {
+  color: #278d9a;
+  border-color: rgba(49, 156, 172, .32);
+  background: rgba(255, 255, 255, .34);
+}
+
+.sci-techno-detail .sci-space-fact-label {
+  color: #587888;
+}
+
+.sci-techno-detail .sci-space-fact strong {
+  color: #173b4e;
+}
+
+.sci-techno-detail .sci-space-caveat {
+  color: #5c7581;
+}
+
+.sci-techno-detail .sci-space-rule {
+  background: linear-gradient(90deg, transparent, rgba(68, 161, 170, .34), transparent);
+}
+
+.sci-techno-detail .sci-space-section-head h2 {
+  color: #173a4d;
+}
+
+.sci-techno-detail .sci-space-topic-list.sci-camp-topics {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sci-techno-detail .sci-space-topic.sci-chip {
+  min-height: 43px;
+  color: #315b6b;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.sci-techno-detail .sci-space-topic-icon {
+  color: #319aa5;
+}
+
+.sci-techno-detail .sci-techno-topic:nth-child(3n + 1) .sci-space-topic-icon {
+  color: #dc9650;
+}
+
+.sci-techno-detail .sci-techno-topic:nth-child(3n + 2) .sci-space-topic-icon {
+  color: #45a4ac;
+}
+
+.sci-techno-detail .sci-space-mission.sci-item-grid {
+  gap: 18px;
+}
+
+.sci-techno-detail .sci-space-mission::before {
+  top: 20px;
+  background: repeating-linear-gradient(90deg, rgba(232, 165, 83, .62) 0 4px, transparent 4px 10px);
+}
+
+.sci-techno-detail .sci-space-day.sci-day-card {
+  gap: 9px;
+  padding-inline: 8px;
+}
+
+.sci-techno-detail .sci-space-day .sci-techno-day-num {
+  display: inline-flex;
+  width: auto;
+  min-width: 42px;
+  height: 40px;
+  gap: 5px;
+  padding: 0 9px;
+  color: #214c5e;
+  border: 3px solid #f5fcfa;
+  border-radius: 999px;
+  background: #d9f2ef;
+  box-shadow: 0 0 0 1px rgba(66, 158, 168, .35);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.sci-techno-day-icon {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: #298f9d;
+}
+
+.sci-techno-detail .sci-space-day:nth-child(2) .sci-techno-day-icon,
+.sci-techno-detail .sci-space-day:nth-child(5) .sci-techno-day-icon {
+  color: #db9551;
+}
+
+.sci-techno-detail .sci-space-day h4 {
+  color: #1e4355;
+}
+
+.sci-techno-detail .sci-space-day p {
+  color: #54707e;
+}
+
+.sci-techno-detail .sci-space-note.sci-camp-note {
+  color: #647c86;
+}
+
+.sci-techno-workshop-intro {
+  margin: -3px 0 17px;
+  color: #4b7080;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.sci-techno-detail .sci-space-stations.sci-item-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  max-width: none;
+}
+
+.sci-techno-detail .sci-space-stations .sci-techno-teaser {
+  display: flex;
+  flex: 0 0 calc((100% - 60px) / 7);
+  flex-direction: column;
+  width: calc((100% - 60px) / 7);
+  max-width: calc((100% - 60px) / 7);
+  min-width: 0;
+  overflow: hidden;
+  color: #24495a;
+  text-decoration: none;
+  border: 1px solid rgba(79, 149, 160, .15);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .37);
+  box-shadow: 0 4px 15px rgba(52, 107, 116, .045);
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+}
+
+.sci-techno-detail .sci-space-stations .sci-item-media {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.35 / 1;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .5);
+}
+
+.sci-techno-detail .sci-space-stations .sci-item-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: none;
+  transition: none;
+}
+
+.sci-techno-detail .sci-space-stations .sci-item-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 9px 10px;
+}
+
+.sci-techno-detail .sci-space-stations .sci-item-body h3 {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+  color: #1d4355;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.45;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sci-techno-detail .sci-space-stations .sci-course-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: auto;
+  color: #347f89;
+  font-size: 10px;
+}
+
+.sci-techno-detail .sci-space-stations .sci-course-facts span {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 750;
+}
+
+.sci-techno-detail .sci-space-closing {
+  position: relative;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 22px 0 2px;
+  color: #20485b;
+  border-top-color: rgba(72, 153, 165, .22);
+}
+
+.sci-techno-detail .sci-space-closing p {
+  color: #20485b;
+}
+
+.sci-techno-detail .sci-techno-closing-icon {
+  color: #e89e4b;
+}
+
+.sci-techno-detail .sci-techno-teaser:focus-visible,
+.sci-techno-detail .sci-techno-topic:focus-visible {
+  outline: 2px solid #2b9ba5;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .sci-techno-detail .sci-space-topic:hover {
+    color: #1e7180;
+    background-color: transparent;
+  }
+
+  .sci-techno-detail .sci-space-stations .sci-techno-teaser:hover {
+    transform: translateY(-3px);
+    border-color: rgba(58, 152, 164, .44);
+    background-color: rgba(255, 255, 255, .75);
+  }
+}
+
+@media (max-width: 1199px) {
+  .sci-techno-detail .sci-space-stations .sci-techno-teaser {
+    flex-basis: calc((100% - 50px) / 6);
+    width: calc((100% - 50px) / 6);
+    max-width: calc((100% - 50px) / 6);
+  }
+}
+
+@media (max-width: 1010px) {
+  .sci-techno-detail .sci-space-stations .sci-techno-teaser {
+    flex-basis: calc((100% - 40px) / 5);
+    width: calc((100% - 40px) / 5);
+    max-width: calc((100% - 40px) / 5);
+  }
+}
+
+@media (max-width: 850px) {
+  .sci-techno-detail .sci-space-stations .sci-techno-teaser {
+    flex-basis: calc((100% - 30px) / 4);
+    width: calc((100% - 30px) / 4);
+    max-width: calc((100% - 30px) / 4);
+  }
+}
+
+@media (max-width: 700px) {
+  .sci-techno-detail .sci-space-topic-list.sci-camp-topics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sci-techno-detail .sci-space-stations .sci-techno-teaser {
+    flex-basis: calc((100% - 20px) / 3);
+    width: calc((100% - 20px) / 3);
+    max-width: calc((100% - 20px) / 3);
+  }
+}
+
+@media (max-width: 560px) {
+  .sci-techno-detail .sci-space-hero-art.sci-detail-media {
+    width: min(100%, 380px);
+    aspect-ratio: 2 / 1;
+  }
+
+  .sci-techno-detail .sci-space-facts {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .sci-techno-detail .sci-space-fact {
+    grid-template-columns: 23px 1fr;
+    column-gap: 6px;
+  }
+
+  .sci-techno-detail .sci-space-fact-icon {
+    width: 21px;
+    height: 21px;
+    padding: 3px;
+  }
+
+  .sci-techno-detail .sci-space-fact-label {
+    font-size: 9px;
+  }
+
+  .sci-techno-detail .sci-space-fact strong {
+    font-size: 11px;
+  }
+
+  .sci-techno-detail .sci-space-caveat {
+    font-size: 10px;
+  }
+
+  .sci-techno-detail .sci-space-topic-list.sci-camp-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sci-techno-detail .sci-space-mission.sci-item-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-right: 2px;
+  }
+
+  .sci-techno-detail .sci-space-mission::before {
+    top: 17px;
+    right: 19px;
+    bottom: 16px;
+    left: auto;
+    width: 1px;
+    height: auto;
+    background: repeating-linear-gradient(180deg, rgba(232, 165, 83, .62) 0 4px, transparent 4px 10px);
+  }
+
+  .sci-techno-detail .sci-space-day.sci-day-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 13px;
+    row-gap: 3px;
+    padding: 0 0 16px;
+  }
+
+  .sci-techno-detail .sci-space-day .sci-techno-day-num {
+    grid-row: 1 / span 2;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0;
+    flex-direction: column;
+    gap: 1px;
+    border-width: 3px;
+    font-size: 8px;
+  }
+
+  .sci-techno-detail .sci-space-day h4 {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .sci-techno-detail .sci-space-day p {
+    font-size: 11px;
+  }
+
+  .sci-techno-workshop-intro {
+    margin: -2px 0 12px;
+    font-size: 12px;
+  }
+
+  .sci-techno-detail .sci-space-stations .sci-techno-teaser {
+    flex-basis: calc((100% - 10px) / 2);
+    width: calc((100% - 10px) / 2);
+    max-width: calc((100% - 10px) / 2);
+  }
+
+  .sci-techno-detail .sci-space-stations .sci-item-body {
+    padding: 8px 8px 9px;
+  }
+
+  .sci-techno-detail .sci-space-stations .sci-item-body h3 {
+    font-size: 11px;
+  }
+
+  .sci-techno-detail .sci-space-closing {
+    gap: 9px;
+    margin-top: 25px;
+    padding-top: 17px;
+  }
+
+  .sci-techno-detail .sci-space-closing p {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sci-techno-detail *,
+  .sci-techno-detail *::before,
+  .sci-techno-detail *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+.sci-techno-print {
+  color: #18394b;
+  background: #fff;
+}
+
+.sci-techno-print .sci-space-hero {
+  grid-template-columns: minmax(0, 1fr) 27%;
+  gap: 7mm;
+}
+
+.sci-techno-print .sci-space-hero-art.sci-detail-media {
+  max-width: none;
+  aspect-ratio: 2 / 1;
+}
+
+.sci-techno-print .sci-space-hero-art img {
+  mask-image: none;
+  filter: none;
+}
+
+.sci-techno-print .sci-space-hero h1,
+.sci-techno-print .sci-space-section-head h2,
+.sci-techno-print .sci-space-day h4,
+.sci-techno-print .sci-space-closing,
+.sci-techno-print .sci-space-closing p {
+  color: #18394b;
+}
+
+.sci-techno-print .sci-space-kicker,
+.sci-techno-print .sci-space-eyebrow,
+.sci-techno-print .sci-space-fact-icon,
+.sci-techno-print .sci-space-topic-icon,
+.sci-techno-print .sci-space-closing-icon {
+  color: #258b96;
+}
+
+.sci-techno-print .sci-space-description,
+.sci-techno-print .sci-space-day p,
+.sci-techno-print .sci-space-note,
+.sci-techno-print .sci-space-caveat {
+  color: #3e5966;
+}
+
+.sci-techno-print .sci-space-hero-prompt {
+  color: #245c68;
+}
+
+.sci-techno-print .sci-space-topic-list.sci-camp-topics {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.sci-techno-print .sci-space-topic.sci-chip {
+  min-height: 25px;
+  padding: 2mm 1mm;
+  color: #315967;
+  border: 0;
+  background: transparent;
+  font-size: 7.5pt;
+}
+
+.sci-techno-print .sci-space-topic-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.sci-techno-print .sci-space-mission.sci-item-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5mm;
+}
+
+.sci-techno-print .sci-space-mission::before {
+  background: repeating-linear-gradient(90deg, #dcaa69 0 2px, transparent 2px 5px);
+}
+
+.sci-techno-print .sci-space-day.sci-day-card {
+  gap: 1mm;
+  padding-inline: 1mm;
+}
+
+.sci-techno-print .sci-space-day .sci-techno-day-num {
+  min-width: 8mm;
+  height: 8mm;
+  padding: 0 1.2mm;
+  color: #245363;
+  border-color: #fff;
+  background: #e4f3eb;
+  box-shadow: 0 0 0 1px #a6c8be;
+  font-size: 6.5pt;
+}
+
+.sci-techno-print .sci-techno-day-icon {
+  width: 11px;
+  height: 11px;
+  flex-basis: 11px;
+}
+
+.sci-techno-print .sci-space-day h4 {
+  font-size: 8pt;
+}
+
+.sci-techno-print .sci-space-day p {
+  font-size: 7pt;
+  line-height: 1.25;
+}
+
+.sci-techno-print .sci-space-note.sci-camp-note {
+  margin-top: 2mm;
+  font-size: 7pt;
+}
+
+.sci-techno-print .sci-techno-workshop-intro {
+  margin: 0 0 2mm;
+  color: #3e6571;
+  font-size: 8pt;
+}
+
+.sci-techno-print .sci-space-stations.sci-item-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2mm;
+  width: 100%;
+  max-width: none;
+}
+
+.sci-techno-print .sci-space-stations .sci-techno-teaser {
+  flex: 0 0 calc((100% - 12mm) / 7);
+  width: calc((100% - 12mm) / 7);
+  max-width: calc((100% - 12mm) / 7);
+  color: #193b4d;
+  border-color: #c7d9dc;
+  border-radius: 1.5mm;
+  background: #fbfdfb;
+  box-shadow: none;
+}
+
+.sci-techno-print .sci-space-stations .sci-item-media {
+  aspect-ratio: 1.8 / 1;
+}
+
+.sci-techno-print .sci-space-stations .sci-item-media img {
+  object-fit: contain;
+}
+
+.sci-techno-print .sci-space-stations .sci-item-body {
+  gap: .5mm;
+  padding: 1.5mm 2mm;
+}
+
+.sci-techno-print .sci-space-stations .sci-item-body h3 {
+  color: #193b4d;
+  font-size: 7pt;
+  line-height: 1.25;
+}
+
+.sci-techno-print .sci-space-stations .sci-course-facts {
+  color: #347b83;
+  font-size: 6.5pt;
+}
+
+.sci-techno-print .sci-space-closing {
+  margin-top: 3mm;
+  padding-top: 2mm;
+  border-color: #c4d9d8;
+}
+
+.sci-techno-print .sci-space-closing p {
+  font-size: 10pt;
+}
+
+@media print {
+  .sci-techno-print {
+    color: #18394b;
+    background: #fff;
+  }
+
+  .sci-techno-print .sci-space-hero,
+  .sci-techno-print .sci-space-section,
+  .sci-techno-print .sci-space-day,
+  .sci-techno-print .sci-techno-teaser,
+  .sci-techno-print .sci-space-closing,
+  .sci-techno-print .sci-camp-print-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sci-techno-print .sci-space-stations.sci-item-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}

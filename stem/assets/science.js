@@ -831,6 +831,7 @@ function renderPeakDay(itemId){
   for(const st of stations)grid.append(stationCard(st,view));
   wrap.replaceChildren(
     navRow({track:'peak_days',age:group.id,item:day.id}),
+    ageTabs('peak_days',peakGroups(),group.id),
     head,
     stations.length?grid:el('p',{class:'sci-empty'},'סדנאות היום יוצגו כאן לאחר פרסום.'),
     host

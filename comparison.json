@@ -1,0 +1,530 @@
+{
+  "layout": [
+    {
+      "name": "home",
+      "w": 390,
+      "h": 844,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "courses",
+      "w": 390,
+      "h": 844,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "workshops",
+      "w": 390,
+      "h": 844,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "peak",
+      "w": 390,
+      "h": 844,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camps",
+      "w": 390,
+      "h": 844,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-space",
+      "w": 390,
+      "h": 844,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-techno-kef",
+      "w": 390,
+      "h": 844,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "home",
+      "w": 768,
+      "h": 768,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "courses",
+      "w": 768,
+      "h": 768,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "workshops",
+      "w": 768,
+      "h": 768,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "peak",
+      "w": 768,
+      "h": 768,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camps",
+      "w": 768,
+      "h": 768,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-space",
+      "w": 768,
+      "h": 768,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-techno-kef",
+      "w": 768,
+      "h": 768,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "home",
+      "w": 901,
+      "h": 780,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "courses",
+      "w": 901,
+      "h": 780,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "workshops",
+      "w": 901,
+      "h": 780,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "peak",
+      "w": 901,
+      "h": 780,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camps",
+      "w": 901,
+      "h": 780,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-space",
+      "w": 901,
+      "h": 780,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-techno-kef",
+      "w": 901,
+      "h": 780,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "home",
+      "w": 1280,
+      "h": 620,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "courses",
+      "w": 1280,
+      "h": 620,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "workshops",
+      "w": 1280,
+      "h": 620,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "peak",
+      "w": 1280,
+      "h": 620,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camps",
+      "w": 1280,
+      "h": 620,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-space",
+      "w": 1280,
+      "h": 620,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-techno-kef",
+      "w": 1280,
+      "h": 620,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "home",
+      "w": 1440,
+      "h": 900,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "courses",
+      "w": 1440,
+      "h": 900,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "workshops",
+      "w": 1440,
+      "h": 900,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "peak",
+      "w": 1440,
+      "h": 900,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camps",
+      "w": 1440,
+      "h": 900,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-space",
+      "w": 1440,
+      "h": 900,
+      "equal": true,
+      "diffs": []
+    },
+    {
+      "name": "camp-techno-kef",
+      "w": 1440,
+      "h": 900,
+      "equal": true,
+      "diffs": []
+    }
+  ],
+  "personal": [
+    {
+      "who": "esraa",
+      "pages": 5,
+      "contact": true,
+      "qr": true
+    },
+    {
+      "who": "yael",
+      "pages": 5,
+      "contact": true,
+      "qr": true
+    }
+  ],
+  "peak": [
+    {
+      "id": "pk-ab-stars",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-cd-light",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ef-spacetech",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ab-motion",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-cd-young-engineers",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ef-engineers",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ab-magic",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-cd-explorers",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ef-science-lab",
+      "w": 1280,
+      "h": 720,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ab-stars",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-cd-light",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ef-spacetech",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ab-motion",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-cd-young-engineers",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ef-engineers",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ab-magic",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-cd-explorers",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    },
+    {
+      "id": "pk-ef-science-lab",
+      "w": 1440,
+      "h": 900,
+      "rows": 1,
+      "cards": 4,
+      "scroll": false,
+      "fit": true
+    }
+  ],
+  "print": {
+    "before": 50,
+    "after": 40,
+    "rows": 217,
+    "rowsMatch": true,
+    "workshopsMatch": true,
+    "programsMatch": true,
+    "blank": 0,
+    "gapsBefore": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gapsAfter": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

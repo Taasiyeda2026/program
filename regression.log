@@ -1,0 +1,676 @@
+TAP version 13
+# Subtest: Portzot Derech approved copy keeps all 14 syllabus meetings and appears in A4
+ok 1 - Portzot Derech approved copy keeps all 14 syllabus meetings and appears in A4
+  ---
+  duration_ms: 4475.572137
+  type: 'test'
+  ...
+# Subtest: courses page: annual clubs section
+    # Subtest: four courses, then the clubs heading and three uniform cards (desktop)
+    ok 1 - four courses, then the clubs heading and three uniform cards (desktop)
+      ---
+      duration_ms: 3442.995795
+      type: 'test'
+      ...
+    # Subtest: four courses, then the clubs heading and three uniform cards (tablet)
+    ok 2 - four courses, then the clubs heading and three uniform cards (tablet)
+      ---
+      duration_ms: 2434.250285
+      type: 'test'
+      ...
+    # Subtest: four courses, then the clubs heading and three uniform cards (phone)
+    ok 3 - four courses, then the clubs heading and three uniform cards (phone)
+      ---
+      duration_ms: 3475.544658
+      type: 'test'
+      ...
+    # Subtest: a club card opens its full program page; back returns to the courses list
+    ok 4 - a club card opens its full program page; back returns to the courses list
+      ---
+      duration_ms: 1559.052664
+      type: 'test'
+      ...
+    1..4
+ok 2 - courses page: annual clubs section
+  ---
+  duration_ms: 10913.375073
+  type: 'suite'
+  ...
+# Subtest: club program pages
+    # Subtest: חוג מייקרים: all content sections and a continuous 30-meeting syllabus
+    ok 1 - חוג מייקרים: all content sections and a continuous 30-meeting syllabus
+      ---
+      duration_ms: 2007.946977
+      type: 'test'
+      ...
+    # Subtest: צעירים להייטק: all content sections and a continuous 30-meeting syllabus
+    ok 2 - צעירים להייטק: all content sections and a continuous 30-meeting syllabus
+      ---
+      duration_ms: 1876.497451
+      type: 'test'
+      ...
+    # Subtest: חגיגה מדעית: all content sections and a continuous 30-meeting syllabus
+    ok 3 - חגיגה מדעית: all content sections and a continuous 30-meeting syllabus
+      ---
+      duration_ms: 2044.595842
+      type: 'test'
+      ...
+    # Subtest: club page is readable on phone without horizontal scrolling
+    ok 4 - club page is readable on phone without horizontal scrolling
+      ---
+      duration_ms: 2467.919291
+      type: 'test'
+      ...
+    # Subtest: course and club syllabus columns keep numbering, expand descriptions and show separators (desktop)
+    ok 5 - course and club syllabus columns keep numbering, expand descriptions and show separators (desktop)
+      ---
+      duration_ms: 8910.288441
+      type: 'test'
+      ...
+    # Subtest: course and club syllabus columns keep numbering, expand descriptions and show separators (tablet)
+    ok 6 - course and club syllabus columns keep numbering, expand descriptions and show separators (tablet)
+      ---
+      duration_ms: 9132.2346
+      type: 'test'
+      ...
+    # Subtest: course and club syllabus columns keep numbering, expand descriptions and show separators (phone)
+    ok 7 - course and club syllabus columns keep numbering, expand descriptions and show separators (phone)
+      ---
+      duration_ms: 7373.912674
+      type: 'test'
+      ...
+    # Subtest: A4 print lists the three annual clubs with subtitles and the club format
+    ok 8 - A4 print lists the three annual clubs with subtitles and the club format
+      ---
+      duration_ms: 4375.161038
+      type: 'test'
+      ...
+    1..8
+ok 3 - club program pages
+  ---
+  duration_ms: 38189.811882
+  type: 'suite'
+  ...
+# Subtest: brand samples match the original logo and the logo artwork is unchanged
+ok 4 - brand samples match the original logo and the logo artwork is unchanged
+  ---
+  duration_ms: 6.15054
+  type: 'test'
+  ...
+# Subtest: all public catalog entrypoints load the same central palette before their styles
+ok 5 - all public catalog entrypoints load the same central palette before their styles
+  ---
+  duration_ms: 0.716341
+  type: 'test'
+  ...
+# Subtest: normal text, accessible accents and focus have sufficient neutral-surface contrast
+ok 6 - normal text, accessible accents and focus have sufficient neutral-surface contrast
+  ---
+  duration_ms: 1.143175
+  type: 'test'
+  ...
+# Subtest: screen, embedded workshops and PDF use shared brand colors without legacy teal tokens
+ok 7 - screen, embedded workshops and PDF use shared brand colors without legacy teal tokens
+  ---
+  duration_ms: 0.969993
+  type: 'test'
+  ...
+# Subtest: shared design and compact age selectors
+    # Subtest: courses: centered head, compact tabs (28-34px, fit-content), switching without reload
+    ok 1 - courses: centered head, compact tabs (28-34px, fit-content), switching without reload
+      ---
+      duration_ms: 4045.901667
+      type: 'test'
+      ...
+    # Subtest: workshops track uses the same centered head
+    ok 2 - workshops track uses the same centered head
+      ---
+      duration_ms: 2500.325847
+      type: 'test'
+      ...
+    1..2
+ok 8 - shared design and compact age selectors
+  ---
+  duration_ms: 6920.986281
+  type: 'suite'
+  ...
+# Subtest: peak days
+    # Subtest: direct view: heading, compact tabs, 3 cards per group, default א׳–ב׳
+    ok 1 - direct view: heading, compact tabs, 3 cards per group, default א׳–ב׳
+      ---
+      duration_ms: 2704.033726
+      type: 'test'
+      ...
+    # Subtest: each peak day uses its assigned existing icon, small, uniform and uncropped
+    ok 2 - each peak day uses its assigned existing icon, small, uniform and uncropped
+      ---
+      duration_ms: 5106.344427
+      type: 'test'
+      ...
+    # Subtest: days of כיתות א׳–ב׳: 4 stations each, escape room only inside a day
+    ok 3 - days of כיתות א׳–ב׳: 4 stations each, escape room only inside a day
+      ---
+      duration_ms: 2081.51166
+      type: 'test'
+      ...
+    # Subtest: days of כיתות ג׳–ד׳: 4 stations each, escape room only inside a day
+    ok 4 - days of כיתות ג׳–ד׳: 4 stations each, escape room only inside a day
+      ---
+      duration_ms: 2303.301179
+      type: 'test'
+      ...
+    # Subtest: days of כיתות ה׳–ו׳: 4 stations each, escape room only inside a day
+    ok 5 - days of כיתות ה׳–ו׳: 4 stations each, escape room only inside a day
+      ---
+      duration_ms: 2561.290172
+      type: 'test'
+      ...
+    # Subtest: workshop station opens the original catalog detail; back and Escape work
+    ok 6 - workshop station opens the original catalog detail; back and Escape work
+      ---
+      duration_ms: 2774.698027
+      type: 'test'
+      ...
+    # Subtest: escape-room station opens its details with the preparation note
+    ok 7 - escape-room station opens its details with the preparation note
+      ---
+      duration_ms: 2145.224239
+      type: 'test'
+      ...
+    # Subtest: legacy routes and unpublished compositions are not shown
+    ok 8 - legacy routes and unpublished compositions are not shown
+      ---
+      duration_ms: 6345.730126
+      type: 'test'
+      ...
+    # Subtest: layout (desktop)
+    ok 9 - layout (desktop)
+      ---
+      duration_ms: 11847.342743
+      type: 'test'
+      ...
+    # Subtest: layout (tablet)
+    ok 10 - layout (tablet)
+      ---
+      duration_ms: 8364.683748
+      type: 'test'
+      ...
+    # Subtest: layout (phone)
+    ok 11 - layout (phone)
+      ---
+      duration_ms: 7448.979144
+      type: 'test'
+      ...
+    1..11
+ok 9 - peak days
+  ---
+  duration_ms: 53690.399589
+  type: 'suite'
+  ...
+# Subtest: camps
+    # Subtest: two equal cards shown immediately, no intermediate step, detail view
+    ok 1 - two equal cards shown immediately, no intermediate step, detail view
+      ---
+      duration_ms: 2937.327587
+      type: 'test'
+      ...
+    # Subtest: two cards side by side on phone
+    ok 2 - two cards side by side on phone
+      ---
+      duration_ms: 1989.545955
+      type: 'test'
+      ...
+    1..2
+ok 10 - camps
+  ---
+  duration_ms: 4927.345205
+  type: 'suite'
+  ...
+# Subtest: camp detail pages
+    # Subtest: טכנו-כיף: content, order, five uniform day cards, repository workshops
+    ok 1 - טכנו-כיף: content, order, five uniform day cards, repository workshops
+      ---
+      duration_ms: 2526.145642
+      type: 'test'
+      ...
+    # Subtest: על חלל: content, order, five uniform day cards, repository workshops
+    ok 2 - על חלל: content, order, five uniform day cards, repository workshops
+      ---
+      duration_ms: 2498.976089
+      type: 'test'
+      ...
+    # Subtest: camp workshop opens the original catalog dialog; Escape closes it
+    ok 3 - camp workshop opens the original catalog dialog; Escape closes it
+      ---
+      duration_ms: 3100.183809
+      type: 'test'
+      ...
+    # Subtest: space newsletter: scoped theme, original images and compact responsive layout (desktop)
+    ok 4 - space newsletter: scoped theme, original images and compact responsive layout (desktop)
+      ---
+      duration_ms: 2346.172588
+      type: 'test'
+      ...
+    # Subtest: space newsletter: scoped theme, original images and compact responsive layout (tablet)
+    ok 5 - space newsletter: scoped theme, original images and compact responsive layout (tablet)
+      ---
+      duration_ms: 2522.084188
+      type: 'test'
+      ...
+    # Subtest: space newsletter: scoped theme, original images and compact responsive layout (phone)
+    ok 6 - space newsletter: scoped theme, original images and compact responsive layout (phone)
+      ---
+      duration_ms: 2326.46804
+      type: 'test'
+      ...
+    # Subtest: all six space teasers open their original workshop and retain the camp route
+    ok 7 - all six space teasers open their original workshop and retain the camp route
+      ---
+      duration_ms: 4709.472912
+      type: 'test'
+      ...
+    # Subtest: space A4 uses a bright complete newsletter; Ctrl+P and other-track catalog printing remain available
+    ok 8 - space A4 uses a bright complete newsletter; Ctrl+P and other-track catalog printing remain available
+      ---
+      duration_ms: 5052.209475
+      type: 'test'
+      ...
+    # Subtest: space automatic print entry waits for all six original workshop images
+    ok 9 - space automatic print entry waits for all six original workshop images
+      ---
+      duration_ms: 3023.520903
+      type: 'test'
+      ...
+    # Subtest: techno summer newsletter: original 13 images, uniform cards and centered last row (wide)
+    ok 10 - techno summer newsletter: original 13 images, uniform cards and centered last row (wide)
+      ---
+      duration_ms: 3165.191347
+      type: 'test'
+      ...
+    # Subtest: techno summer newsletter: original 13 images, uniform cards and centered last row (medium)
+    ok 11 - techno summer newsletter: original 13 images, uniform cards and centered last row (medium)
+      ---
+      duration_ms: 2626.99406
+      type: 'test'
+      ...
+    # Subtest: techno summer newsletter: original 13 images, uniform cards and centered last row (tablet)
+    ok 12 - techno summer newsletter: original 13 images, uniform cards and centered last row (tablet)
+      ---
+      duration_ms: 1957.228461
+      type: 'test'
+      ...
+    # Subtest: techno summer newsletter: original 13 images, uniform cards and centered last row (phone)
+    ok 13 - techno summer newsletter: original 13 images, uniform cards and centered last row (phone)
+      ---
+      duration_ms: 1919.44552
+      type: 'test'
+      ...
+    # Subtest: all 13 techno teasers open their original workshop without leaving the camp
+    ok 14 - all 13 techno teasers open their original workshop without leaving the camp
+      ---
+      duration_ms: 3835.79778
+      type: 'test'
+      ...
+    # Subtest: techno A4 and cold automatic printing retain all 13 products and do not leak between themes
+    ok 15 - techno A4 and cold automatic printing retain all 13 products and do not leak between themes
+      ---
+      duration_ms: 3496.429424
+      type: 'test'
+      ...
+    # Subtest: camp detail layout (desktop)
+    ok 16 - camp detail layout (desktop)
+      ---
+      duration_ms: 1219.741932
+      type: 'test'
+      ...
+    # Subtest: camp detail layout (tablet)
+    ok 17 - camp detail layout (tablet)
+      ---
+      duration_ms: 1384.477684
+      type: 'test'
+      ...
+    # Subtest: camp detail layout (phone)
+    ok 18 - camp detail layout (phone)
+      ---
+      duration_ms: 1236.227112
+      type: 'test'
+      ...
+    # Subtest: legacy and unknown camp links fall back to the camps screen
+    ok 19 - legacy and unknown camp links fall back to the camps screen
+      ---
+      duration_ms: 1256.837374
+      type: 'test'
+      ...
+    1..19
+ok 11 - camp detail pages
+  ---
+  duration_ms: 50206.639856
+  type: 'suite'
+  ...
+# Subtest: home, print and other tracks
+    # Subtest: home lists exactly four tracks with the approved names, order, texts and images
+    ok 1 - home lists exactly four tracks with the approved names, order, texts and images
+      ---
+      duration_ms: 1594.404205
+      type: 'test'
+      ...
+    # Subtest: home track cards layout (desktop)
+    ok 2 - home track cards layout (desktop)
+      ---
+      duration_ms: 2906.340246
+      type: 'test'
+      ...
+    # Subtest: home track cards layout (tablet)
+    ok 3 - home track cards layout (tablet)
+      ---
+      duration_ms: 2158.809048
+      type: 'test'
+      ...
+    # Subtest: home track cards layout (phone)
+    ok 4 - home track cards layout (phone)
+      ---
+      duration_ms: 2156.907383
+      type: 'test'
+      ...
+    # Subtest: legacy industry links return to the home page; camps keep their link
+    ok 5 - legacy industry links return to the home page; camps keep their link
+      ---
+      duration_ms: 2812.714519
+      type: 'test'
+      ...
+    # Subtest: A4 print lists the nine peak days without a standalone escape room
+    ok 6 - A4 print lists the nine peak days without a standalone escape room
+      ---
+      duration_ms: 1790.582001
+      type: 'test'
+      ...
+    1..6
+ok 12 - home, print and other tracks
+  ---
+  duration_ms: 13420.425572
+  type: 'suite'
+  ...
+# Subtest: dedicated A4 catalog
+    # Subtest: camp print accents remain legible on their distinct dark and summer backgrounds
+    ok 1 - camp print accents remain legible on their distinct dark and summer backgrounds
+      ---
+      duration_ms: 4956.956575
+      type: 'test'
+      ...
+    # Subtest: full export includes all tracks, age groups, programs and camp products
+    ok 2 - full export includes all tracks, age groups, programs and camp products
+      ---
+      duration_ms: 1231.134864
+      type: 'test'
+      ...
+    # Subtest: every page has a logo, live text, organization, website and reliable numbering
+    ok 3 - every page has a logo, live text, organization, website and reliable numbering
+      ---
+      duration_ms: 41.044692
+      type: 'test'
+      ...
+    # Subtest: skills and learning steps retain compact grids instead of one full-width row per label
+    ok 4 - skills and learning steps retain compact grids instead of one full-width row per label
+      ---
+      duration_ms: 38.317887
+      type: 'test'
+      ...
+    # Subtest: all pages fit the A4 content box, without hidden or overflowing body text
+    ok 5 - all pages fit the A4 content box, without hidden or overflowing body text
+      ---
+      duration_ms: 34.448236
+      type: 'test'
+      ...
+    # Subtest: syllabus tables use available space without leaving a heading or one meeting behind
+    ok 6 - syllabus tables use available space without leaving a heading or one meeting behind
+      ---
+      duration_ms: 12.372953
+      type: 'test'
+      ...
+    # Subtest: real PDF pages match the numbered frames, with no footer-only extra page
+    ok 7 - real PDF pages match the numbered frames, with no footer-only extra page
+      ---
+      duration_ms: 12594.6573
+      type: 'test'
+      ...
+    # Subtest: syllabus columns and repeated headers remain readable on continuation pages
+    ok 8 - syllabus columns and repeated headers remain readable on continuation pages
+      ---
+      duration_ms: 25.883
+      type: 'test'
+      ...
+    # Subtest: track scope exports both workshop age variants, not the visible tab only
+    ok 9 - track scope exports both workshop age variants, not the visible tab only
+      ---
+      duration_ms: 963.956598
+      type: 'test'
+      ...
+    # Subtest: single-program export preserves every syllabus row from the website
+    ok 10 - single-program export preserves every syllabus row from the website
+      ---
+      duration_ms: 678.866798
+      type: 'test'
+      ...
+    # Subtest: printing and beforeprint restore do not mutate on-screen program content
+    ok 11 - printing and beforeprint restore do not mutate on-screen program content
+      ---
+      duration_ms: 828.690072
+      type: 'test'
+      ...
+    # Subtest: existing print button exposes full, track and item choices
+    ok 12 - existing print button exposes full, track and item choices
+      ---
+      duration_ms: 349.37763
+      type: 'test'
+      ...
+    1..12
+ok 13 - dedicated A4 catalog
+  ---
+  duration_ms: 25540.036801
+  type: 'suite'
+  ...
+# Subtest: catalog responsive coverage
+    # Subtest: small phone: all32 public views fit and remain usable
+    ok 1 - small phone: all32 public views fit and remain usable
+      ---
+      duration_ms: 7843.157865
+      type: 'test'
+      ...
+    # Subtest: phone: all32 public views fit and remain usable
+    ok 2 - phone: all32 public views fit and remain usable
+      ---
+      duration_ms: 7540.171467
+      type: 'test'
+      ...
+    # Subtest: landscape: all32 public views fit and remain usable
+    ok 3 - landscape: all32 public views fit and remain usable
+      ---
+      duration_ms: 6119.158014
+      type: 'test'
+      ...
+    # Subtest: wide landscape: all32 public views fit and remain usable
+    ok 4 - wide landscape: all32 public views fit and remain usable
+      ---
+      duration_ms: 4380.335437
+      type: 'test'
+      ...
+    # Subtest: tablet: all32 public views fit and remain usable
+    ok 5 - tablet: all32 public views fit and remain usable
+      ---
+      duration_ms: 5308.759502
+      type: 'test'
+      ...
+    # Subtest: small desktop: all32 public views fit and remain usable
+    ok 6 - small desktop: all32 public views fit and remain usable
+      ---
+      duration_ms: 6990.429856
+      type: 'test'
+      ...
+    # Subtest: desktop: all32 public views fit and remain usable
+    ok 7 - desktop: all32 public views fit and remain usable
+      ---
+      duration_ms: 6145.976755
+      type: 'test'
+      ...
+    # Subtest: short desktop: all32 public views fit and remain usable
+    ok 8 - short desktop: all32 public views fit and remain usable
+      ---
+      duration_ms: 6658.398704
+      type: 'test'
+      ...
+    # Subtest: wide desktop: all32 public views fit and remain usable
+    ok 9 - wide desktop: all32 public views fit and remain usable
+      ---
+      duration_ms: 5210.568594
+      type: 'test'
+      ...
+    # Subtest: small phone: touch age tabs, gallery and a reachable close button after scrolling
+    ok 10 - small phone: touch age tabs, gallery and a reachable close button after scrolling
+      ---
+      duration_ms: 5165.926858
+      type: 'test'
+      ...
+    # Subtest: landscape: touch age tabs, gallery and a reachable close button after scrolling
+    ok 11 - landscape: touch age tabs, gallery and a reachable close button after scrolling
+      ---
+      duration_ms: 3045.26944
+      type: 'test'
+      ...
+    # Subtest: tablet: touch age tabs, gallery and a reachable close button after scrolling
+    ok 12 - tablet: touch age tabs, gallery and a reachable close button after scrolling
+      ---
+      duration_ms: 3965.570409
+      type: 'test'
+      ...
+    # Subtest: mobile course syllabus keeps its three readable columns and original proportions
+    ok 13 - mobile course syllabus keeps its three readable columns and original proportions
+      ---
+      duration_ms: 1803.553537
+      type: 'test'
+      ...
+    1..13
+ok 14 - catalog responsive coverage
+  ---
+  duration_ms: 70772.877731
+  type: 'suite'
+  ...
+# Subtest: contract with the original catalog (/workshops/)
+    # Subtest: original page still exposes the assets and APIs STEM depends on
+    ok 1 - original page still exposes the assets and APIs STEM depends on
+      ---
+      duration_ms: 78.725457
+      type: 'test'
+      ...
+    # Subtest: STEM_UI / STEM_API runtime contract and data shape
+    ok 2 - STEM_UI / STEM_API runtime contract and data shape
+      ---
+      duration_ms: 2143.55952
+      type: 'test'
+      ...
+    1..2
+ok 15 - contract with the original catalog (/workshops/)
+  ---
+  duration_ms: 2895.23747
+  type: 'suite'
+  ...
+# Subtest: STEM track 2 embed
+    # Subtest: age a-c: card list equals the original catalog data for א׳–ג׳
+    ok 1 - age a-c: card list equals the original catalog data for א׳–ג׳
+      ---
+      duration_ms: 3140.111305
+      type: 'test'
+      ...
+    # Subtest: age d-f: card list equals the original catalog data for ד׳–ו׳
+    ok 2 - age d-f: card list equals the original catalog data for ד׳–ו׳
+      ---
+      duration_ms: 3291.178912
+      type: 'test'
+      ...
+    # Subtest: default age and A4 print use the original data without an age-picker page
+    ok 3 - default age and A4 print use the original data without an age-picker page
+      ---
+      duration_ms: 5244.262983
+      type: 'test'
+      ...
+    # Subtest: shared course shell, direct age switching and return navigation (desktop)
+    ok 4 - shared course shell, direct age switching and return navigation (desktop)
+      ---
+      duration_ms: 4047.170995
+      type: 'test'
+      ...
+    # Subtest: shared course shell, direct age switching and return navigation (tablet)
+    ok 5 - shared course shell, direct age switching and return navigation (tablet)
+      ---
+      duration_ms: 4534.976577
+      type: 'test'
+      ...
+    # Subtest: shared course shell, direct age switching and return navigation (phone)
+    ok 6 - shared course shell, direct age switching and return navigation (phone)
+      ---
+      duration_ms: 4403.003087
+      type: 'test'
+      ...
+    # Subtest: layout and readability (desktop)
+    ok 7 - layout and readability (desktop)
+      ---
+      duration_ms: 3199.206363
+      type: 'test'
+      ...
+    # Subtest: layout and readability (tablet)
+    ok 8 - layout and readability (tablet)
+      ---
+      duration_ms: 3797.381217
+      type: 'test'
+      ...
+    # Subtest: layout and readability (phone)
+    ok 9 - layout and readability (phone)
+      ---
+      duration_ms: 2961.494076
+      type: 'test'
+      ...
+    # Subtest: modal: hidden selection UI, prices, models, gallery, uncropped images, navigation
+    ok 10 - modal: hidden selection UI, prices, models, gallery, uncropped images, navigation
+      ---
+      duration_ms: 4426.59736
+      type: 'test'
+      ...
+    # Subtest: leaving the workshops route cleans up
+    ok 11 - leaving the workshops route cleans up
+      ---
+      duration_ms: 2400.803882
+      type: 'test'
+      ...
+    # Subtest: graceful message when the original catalog assets are unavailable
+    ok 12 - graceful message when the original catalog assets are unavailable
+      ---
+      duration_ms: 1786.945065
+      type: 'test'
+      ...
+    1..12
+ok 16 - STEM track 2 embed
+  ---
+  duration_ms: 43234.867369
+  type: 'suite'
+  ...
+# Subtest: original catalog stays unchanged and fully functional
+    # Subtest: /workshops/ keeps the selection button active
+    ok 1 - /workshops/ keeps the selection button active
+      ---
+      duration_ms: 2096.519729
+      type: 'test'
+      ...
+    1..1
+ok 17 - original catalog stays unchanged and fully functional
+  ---
+  duration_ms: 2096.766834
+  type: 'suite'
+  ...
+1..17
+# tests 97
+# suites 12
+# pass 97
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 130666.877793

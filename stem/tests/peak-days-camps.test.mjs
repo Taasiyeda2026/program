@@ -437,6 +437,21 @@ describe('home, print and other tracks', () => {
       if (name === 'desktop') assert.equal(rows.size, 1, 'four cards in one row on desktop');
       if (name === 'tablet') assert.equal(rows.size, 2, 'two by two on tablet');
       if (name === 'phone') assert.equal(rows.size, 4, 'single column on phone');
+      assert.ok(r.every(c => c.w <= 300.5 && c.h >= 290 && c.h <= 320), 'bounded card proportions');
+      const media = await rect(page, '.sci-track-media');
+      assert.ok(media.every(m => m.h >= 110 && m.h <= 130), 'uniform fixed-height image band');
+      const ctas = await rect(page, '.sci-track-cta');
+      const firstRow = r.map((c, i) => ({ ...c, cta: ctas[i] })).filter(c => Math.abs(c.y - r[0].y) < 1).sort((a, b) => a.x - b.x);
+      for (let i = 1; i < firstRow.length; i++) {
+        assert.ok(Math.abs(firstRow[i].x - firstRow[i - 1].x - firstRow[i - 1].w - 20) < 1, '20px card gap');
+        assert.ok(Math.abs(firstRow[i].cta.y - firstRow[0].cta.y) < 1, 'aligned call-to-action buttons');
+      }
+      const artwork = await page.$$eval('.sci-track-body', bodies => bodies.flatMap(body => ['::before', '::after'].map(pseudo => {
+        const style = getComputedStyle(body, pseudo);
+        return { width: style.width, height: style.height, right: style.right, transform: style.transform };
+      })));
+      assert.ok(artwork.every(a => a.width === '102px' && a.height === '66px' && a.right === '-14px'), 'original fixed-size bottom-right curves');
+      assert.ok(artwork.every(a => a.transform === artwork[0].transform && a.transform !== 'none'), 'consistent original curve rotation');
       assert.ok(await noOverflow(page));
       await page.close();
     });

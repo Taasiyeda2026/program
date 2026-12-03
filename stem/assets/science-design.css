@@ -58,20 +58,22 @@
   .sci-program-card .sci-item-body h3 {
     font-size: 14px;
     font-weight: 700;
-    min-block-size: 2.5em;
+    min-block-size: 0;
   }
-  .sci-program-card .sci-course-sub { min-block-size: 2.7em; }
+  .sci-program-card .sci-course-sub { min-block-size: 0; }
   .sci-program-card .sci-course-facts, .sci-grid-2 .sci-course-facts {
     color: var(--catalog-accent);
     font-weight: 650;
   }
 
   .sci-program-detail {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 31%);
-    width: min(960px,100%);
-    max-width: none;
-    padding: var(--sci-gutter);
-    gap: var(--sci-gutter);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+    box-sizing: border-box;
+    padding: 16px;
+    gap: 12px;
     align-items: center;
   }
   .sci-program-detail > .sci-detail-media {

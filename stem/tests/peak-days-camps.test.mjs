@@ -83,7 +83,8 @@ async function openPage(hash, viewport = VIEWPORTS.desktop) {
 
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-const rect = (page, sel) => page.$$eval(sel, els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2 }; }));
+// Measure the live interface, not its hidden, independently sized print clones.
+const rect = (page, sel) => page.$$eval(sel, els => els.filter(e=>!e.closest('#printRoot,.sp-print-stage')).map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2 }; }));
 
 describe('shared design and compact age selectors', () => {
   test('courses: centered head, compact tabs (28-34px, fit-content), switching without reload', async () => {
@@ -296,7 +297,7 @@ describe('camps', () => {
     ]);
     await page.click('.sci-course-card >> nth=1');
     await page.waitForSelector('.sci-detail');
-    assert.match(await page.textContent('.sci-detail h2'), /על חלל/);
+    assert.match(await page.textContent('.sci-detail h1, .sci-detail h2'), /על חלל/);
     assert.match(await page.textContent('.sci-detail'), /מסע מרתק בעולמות החלל/);
     assert.ok(await noOverflow(page));
     await page.click('.sci-btn-back');
@@ -304,7 +305,7 @@ describe('camps', () => {
     assert.equal(await page.evaluate(() => location.hash), '#/track/camps');
     await page.goto(`${base}/stem/#/track/camps/item/camp-techno-kef`);
     await page.waitForSelector('.sci-detail');
-    assert.match(await page.textContent('.sci-detail h2'), /טכנו-כיף/);
+    assert.match(await page.textContent('.sci-detail h1'), /טכנו-כיף/);
     assert.deepEqual(page.errors, []);
     await page.close();
   });
@@ -342,14 +343,18 @@ describe('camp detail pages', () => {
       const page = await openPage(`#/track/camps/item/${id}`);
       await page.waitForSelector('.sci-camp-detail .sci-station-card');
       const detail = '.sci-camp-detail';
-      assert.equal(await page.textContent(`${detail} h2`), c.title);
+      const space = id === 'camp-space';
+      assert.equal(await page.textContent(`${detail} h1`), c.title);
       assert.equal(await page.textContent(`${detail} .lead`), c.sub);
-      assert.match(await page.textContent(`${detail} .sci-block`), c.desc);
-      const order = await page.$$eval(`${detail} .sci-detail-media, ${detail} .sci-detail-top, ${detail} .sci-block > h3`, e => e.map(x => x.matches('.sci-detail-media') ? 'img' : x.matches('.sci-detail-top') ? 'title' : x.textContent.trim()));
-      assert.deepEqual(order, ['img', 'title', 'תיאור הקייטנה', 'קהל היעד ומתכונת הפעילות', 'תחומי התוכן', 'תוכנית פעילות לדוגמה', 'סדנאות מייקרים מתוך המאגר']);
+      assert.match(await page.textContent(`${detail} .sci-space-description`), c.desc);
+      const order = await page.$$eval(`${detail} > header, ${detail} > section, ${detail} > footer`, es => es.map(e => e.tagName.toLowerCase()));
+      assert.deepEqual(order, ['header', 'section', 'section', 'section', 'footer']);
       assert.equal(await page.$eval(`${detail} .sci-detail-media img`, i => new URL(i.src).pathname), `/stem/assets/images/${c.img}`);
-      const facts = await page.$$eval('.sci-camp-fact', e => e.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-      assert.deepEqual(facts, ['קהל יעד כיתות א׳–ו׳, בהתאמה לשכבות הגיל', 'מתכונת מוצעת 5 ימי פעילות · 5 שעות ביום']);
+      assert.deepEqual(await page.$$eval('.sci-space-fact', es => es.map(e => e.innerText.replace(/\s+/g, ' ').trim())), ['שכבות גיל כיתות א׳–ו׳', 'ימי פעילות 5', 'שעות ביום 5']);
+      assert.match(await page.textContent('.sci-space-caveat'), /בהתאמה לשכבות הגיל.*מתכונת מוצעת/);
+      const headings = await page.$$eval('.sci-space-section-head h2', es => es.map(e => e.textContent));
+      assert.ok(headings.includes(space ? 'חמישה ימים של מסע בחלל' : 'חמישה ימים של חוויות וגילויים'));
+      assert.ok(headings.includes('טעימה מסדנאות המייקרים'));
       assert.deepEqual(await page.$$eval('.sci-camp-topics .sci-chip', e => e.map(x => x.textContent.trim())), c.topics);
       const days = await page.$$eval('.sci-day-card', e => e.map(x => [x.querySelector('.sci-day-num').textContent.trim(), x.querySelector('h4').textContent.trim(), x.querySelector('p').textContent.trim()]));
       assert.deepEqual(days, c.days.map(([t, x], i) => ['יום ' + (i + 1), t, x]));
@@ -363,7 +368,11 @@ describe('camp detail pages', () => {
       c.workshops.forEach((w, i) => assert.ok(titles[i].startsWith(w), `${titles[i]} vs ${w}`));
       assert.ok(titles.every(t => !/לוויין/.test(t)), 'no satellite or dish');
       const facts2 = await page.$$eval('.sci-station-card .sci-course-facts', e => e.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-      assert.ok(facts2.every(f => /^יום [1-5] .*כיתות .* לפרטי הסדנה$/.test(f)), facts2.join('|'));
+      if (space) {
+        assert.deepEqual(facts2, ['כיתות א׳–ו׳', 'כיתות ד׳–ו׳', 'כיתות א׳–ג׳', 'כיתות א׳–ג׳', 'כיתות ד׳–ו׳', 'כיתות א׳–ג׳']);
+      } else assert.deepEqual(facts2, ['א׳–ג׳', 'א׳–ג׳', 'ד׳–ו׳', 'ד׳–ו׳', 'א׳–ו׳', 'ד׳–ו׳', 'ד׳–ו׳', 'א׳–ו׳', 'ד׳–ו׳', 'ד׳–ו׳', 'א׳–ו׳', 'א׳–ו׳', 'א׳–ו׳'].map(age => 'כיתות ' + age));
+      assert.equal(await page.locator('.sci-space-teaser p').count(), 0);
+      assert.ok(!/המאגר המרכזי|לפרטי הסדנה|יום [1-5]/.test(await page.textContent('.sci-space-stations')));
       assert.ok(await noOverflow(page));
       assert.deepEqual(page.errors, []);
       await page.close();
@@ -382,12 +391,223 @@ describe('camp detail pages', () => {
   });
 
   for (const [name, vp] of Object.entries(VIEWPORTS)) {
+    test(`space newsletter: scoped theme, original images and compact responsive layout (${name})`, async () => {
+      const page = await openPage('#/track/camps/item/camp-space', vp);
+      try {
+        await page.waitForSelector('.sci-space-teaser');
+        await page.waitForFunction(() => document.querySelectorAll('.sci-space-detail img').length === 7);
+        await page.$$eval('.sci-space-detail img', async images => {
+          images.forEach(image => { image.loading = 'eager'; });
+          await Promise.all(images.map(image => image.decode()));
+        });
+        await page.evaluate(() => document.fonts.ready);
+        assert.ok(await page.$('#scienceRoot.sci-space-page'));
+        const cards = await rect(page, '.sci-space-teaser');
+        assert.equal(cards.length, 6);
+        assert.ok(cards.every(r => Math.abs(r.w - cards[0].w) < 1 && Math.abs(r.h - cards[0].h) < 1), 'all teaser dimensions must match');
+        const rows = new Set(cards.map(r => Math.round(r.y))).size;
+        assert.equal(rows, name === 'desktop' ? 1 : name === 'tablet' ? 2 : 3);
+        assert.ok(cards.every(r => r.h < 260), 'teasers must remain compact');
+        assert.equal(await page.$eval('.sci-space-detail', e => getComputedStyle(e).borderTopWidth), '0px', 'no outer panel');
+        assert.deepEqual(await page.$$eval('.sci-space-teaser img', es => es.map(e => new URL(e.src).pathname)), [
+          '/space-workshops/images/1020.webp', '/space-workshops/images/1009.webp',
+          '/space-workshops/images/1010.webp', '/space-workshops/images/1018.webp',
+          '/space-workshops/images/1037.webp', '/space-workshops/images/1015.webp'
+        ]);
+        assert.ok(await page.$$eval('.sci-space-teaser img', es => es.every(e => getComputedStyle(e).objectFit === 'contain')));
+        if (name === 'desktop') {
+          const ratio = await page.$eval('.sci-space-hero-art', e => e.getBoundingClientRect().width / e.closest('.sci-space-hero').getBoundingClientRect().width);
+          assert.ok(ratio >= .3 && ratio <= .36, 'hero illustration must occupy approximately one third');
+        }
+        const days = await rect(page, '.sci-space-day');
+        if (name === 'desktop') assert.equal(new Set(days.map(r => Math.round(r.y))).size, 1);
+        if (name === 'phone') assert.equal(new Set(days.map(r => Math.round(r.y))).size, 5);
+        assert.equal(await page.textContent('.sci-space-closing p'), 'חוקרים את החלל, בונים במו ידינו ולוקחים הביתה את חוויית הגילוי!');
+        assert.ok(await noOverflow(page));
+        await page.evaluate(() => window.SCIENCE_UI.navigate({ track: 'camps', item: 'camp-techno-kef' }));
+        await page.waitForSelector('.sci-camp-detail:not(.sci-space-detail)');
+        assert.equal(await page.locator('.sci-space-page, .sci-space-detail').count(), 0, 'theme must not leak to the other camp');
+        assert.deepEqual(page.errors, []);
+      } finally { await page.close(); }
+    });
+  }
+
+  test('all six space teasers open their original workshop and retain the camp route', async () => {
+    const page = await openPage('#/track/camps/item/camp-space');
+    try {
+      await page.waitForSelector('.sci-space-teaser');
+      const names = ['מערכת השמש', 'חללית בראשית', 'טיל סופרנובה', 'אסטרונאוט מרחף', 'מופעי הירח', 'מעבורת חלל'];
+      for (let i = 0; i < names.length; i++) {
+        await page.locator('.sci-space-teaser').nth(i).click();
+        await page.waitForFunction(() => document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog.workshop-detail[open]'));
+        const title = await page.$eval('.sci-ws-host', h => h.shadowRoot.querySelector('dialog.workshop-detail[open]').innerText);
+        assert.ok(title.includes(names[i]), names[i] + ': wrong workshop');
+        assert.equal(await page.evaluate(() => location.hash), '#/track/camps/item/camp-space');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog[open]'));
+      }
+      await page.locator('.sci-btn-back').click();
+      await page.waitForSelector('.sci-course-card');
+      assert.equal(await page.evaluate(() => location.hash), '#/track/camps');
+      assert.equal(await page.locator('.sci-space-page').count(), 0);
+      assert.deepEqual(page.errors, []);
+    } finally { await page.close(); }
+  });
+
+  test('space A4 uses a bright complete newsletter; Ctrl+P and other-track catalog printing remain available', async () => {
+    const page = await openPage('#/track/camps/item/camp-space');
+    try {
+      await page.waitForFunction(() => document.querySelectorAll('.sci-space-detail img').length === 7);
+      await page.evaluate(async () => {
+        window.__spacePrinted = 0;
+        window.print = () => { window.__spacePrinted++; };
+        await window.SCIENCE_UI.printA4();
+      });
+      assert.equal(await page.evaluate(() => window.__spacePrinted), 1);
+      assert.equal(await page.locator('#printRoot .sci-space-day').count(), 5);
+      assert.equal(await page.locator('#printRoot .sci-space-teaser').count(), 6);
+      assert.equal(await page.textContent('#printRoot h1'), 'על חלל');
+      assert.ok(await page.$$eval('#printRoot img', images => images.every(image => image.loading === 'eager' && image.complete && image.naturalWidth > 0)), 'cold print must load offscreen images before printing');
+      await page.evaluate(() => {
+        document.getElementById('printRoot').replaceChildren();
+        window.dispatchEvent(new Event('beforeprint'));
+      });
+      assert.ok(await page.locator('#printRoot .sp-camp-page.space').count() >= 1, 'Ctrl+P must restore the current camp');
+      await page.emulateMedia({ media: 'print' });
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.space', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.space', e => getComputedStyle(e).opacity), '1', 'entry animations must not create blank print pages');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.space', e => getComputedStyle(e).animationName), 'none');
+      assert.notEqual(await page.$eval('#printRoot .sci-space-hero-prompt', e => getComputedStyle(e).color), 'rgb(255, 255, 255)', 'bright print layout retains visible dark text');
+      assert.ok(await page.$$eval('#printRoot .sci-space-teaser', es => es.every(e => getComputedStyle(e).breakInside === 'avoid')));
+      assert.equal(await page.$eval('.sci-main', e => getComputedStyle(e).display), 'none');
+      await page.emulateMedia({ media: 'screen' });
+      await page.evaluate(() => window.SCIENCE_UI.navigate({ track: 'courses' }));
+      assert.equal(await page.locator('#printRoot .sp-camp-page.space').count(), 0, 'a previous camp print must not leak to other routes');
+      await page.evaluate(() => window.SCIENCE_UI.printA4());
+      assert.ok(await page.locator('#printRoot .sp-page').count() > 9, 'courses export includes full programs and syllabuses');
+      assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0);
+      assert.deepEqual(page.errors, []);
+    } finally { await page.close(); }
+  });
+
+  test('space automatic print entry waits for all six original workshop images', async () => {
+    const page = await openPage('#/track/camps');
+    try {
+      await page.addInitScript(() => { window.__autoPrint = 0; window.print = () => window.__autoPrint++; });
+      await page.goto(`${base}/stem/?print=1#/track/camps/item/camp-space`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.__autoPrint === 1, null, { timeout: 30000 });
+      assert.equal(await page.locator('#printRoot .sci-space-teaser img').count(), 6);
+      assert.ok(await page.$$eval('#printRoot img', images => images.every(image => image.complete && image.naturalWidth > 0)));
+      assert.deepEqual(page.errors, []);
+    } finally { await page.close(); }
+  });
+
+  const technoImages = ['1001', '1000', '1029', '1030', '1004', '1011', '1012', '1016', '1008', '1024', '1005', '1022', '1019'];
+  for (const [name, vp, allowedColumns] of [
+    ['wide', VIEWPORTS.desktop, [6, 7]],
+    ['medium', { width: 1100, height: 1000 }, [5, 6]],
+    ['tablet', VIEWPORTS.tablet, [3, 4]],
+    ['phone', VIEWPORTS.phone, [2]]
+  ]) {
+    test(`techno summer newsletter: original 13 images, uniform cards and centered last row (${name})`, async () => {
+      const page = await openPage('#/track/camps/item/camp-techno-kef', vp);
+      try {
+        await page.waitForFunction(() => document.querySelectorAll('.sci-techno-detail img').length === 14);
+        await page.$$eval('.sci-techno-detail img', async images => {
+          images.forEach(image => { image.loading = 'eager'; });
+          await Promise.all(images.map(image => image.decode()));
+        });
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await page.locator('#scienceRoot.sci-techno-page').count(), 1);
+        assert.equal(await page.locator('.sci-space-page,.sci-space-detail').count(), 0);
+        assert.equal(await page.$eval('.sci-techno-detail', e => getComputedStyle(e).borderTopWidth), '0px');
+        assert.equal(await page.$eval('.sci-space-hero-prompt', e => e.textContent), 'קיץ של מדע, יצירה והנאה!');
+        assert.ok((await page.textContent('.sci-techno-detail')).includes('בונים, יוצרים, מגלים ולוקחים הביתה תוצרים אישיים!'));
+        assert.equal(await page.textContent('.sci-space-closing p'), 'בכל יום מגלים עולם חדש, בונים במו ידינו ולוקחים הביתה את הכיף שבמדע!');
+        assert.deepEqual(await page.$$eval('.sci-space-teaser img', es => es.map(e => new URL(e.src).pathname)), technoImages.map(n => `/space-workshops/images/${n}.webp`));
+        assert.ok(await page.$$eval('.sci-space-teaser img', es => es.every(e => getComputedStyle(e).objectFit === 'contain')));
+        assert.equal(await page.locator('.sci-space-topic svg').count(), 7);
+        assert.equal(await page.locator('.sci-space-day svg').count(), 5);
+        const cards = await rect(page, '.sci-space-teaser');
+        assert.equal(cards.length, 13);
+        assert.ok(cards.every(c => Math.abs(c.w - cards[0].w) < 1 && Math.abs(c.h - cards[0].h) < 1 && c.h < 235), 'uniform small cards without stretching');
+        const firstRow = cards.filter(c => Math.abs(c.y - cards[0].y) < 1);
+        assert.ok(allowedColumns.includes(firstRow.length), `${name}: ${firstRow.length} columns`);
+        const lastRow = cards.filter(c => Math.abs(c.y - cards.at(-1).y) < 1);
+        const grid = (await rect(page, '.sci-space-stations'))[0];
+        const center = (Math.min(...lastRow.map(c => c.x)) + Math.max(...lastRow.map(c => c.x + c.w))) / 2;
+        assert.ok(Math.abs(center - grid.cx) < 1.5, 'last row centered within original container');
+        assert.ok(await page.$$eval('.sci-space-teaser h3', es => es.every(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)), 'full titles, no clipping');
+        if (vp.width >= 1000) {
+          const ratio = await page.$eval('.sci-space-hero-art', e => e.getBoundingClientRect().width / e.closest('.sci-space-hero').getBoundingClientRect().width);
+          assert.ok(ratio >= .30 && ratio <= .35, 'original hero illustration occupies about one third');
+        }
+        assert.ok(await noOverflow(page));
+        await page.evaluate(() => window.SCIENCE_UI.navigate({ track: 'courses' }));
+        assert.equal(await page.locator('.sci-techno-page,.sci-techno-detail').count(), 0, 'summer theme must not leak');
+        assert.deepEqual(page.errors, []);
+      } finally { await page.close(); }
+    });
+  }
+
+  test('all 13 techno teasers open their original workshop without leaving the camp', async () => {
+    const page = await openPage('#/track/camps/item/camp-techno-kef');
+    try {
+      await page.waitForSelector('.sci-techno-detail .sci-space-teaser');
+      const names = CAMPS['camp-techno-kef'].workshops;
+      for (let i = 0; i < names.length; i++) {
+        await page.locator('.sci-space-teaser').nth(i).click();
+        await page.waitForFunction(() => document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog.workshop-detail[open]'));
+        const text = await page.$eval('.sci-ws-host', host => host.shadowRoot.querySelector('dialog.workshop-detail[open]').innerText);
+        assert.ok(text.includes(names[i]), names[i] + ': incorrect workshop');
+        assert.equal(await page.evaluate(() => location.hash), '#/track/camps/item/camp-techno-kef');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog.workshop-detail[open]'));
+      }
+      assert.deepEqual(page.errors, []);
+    } finally { await page.close(); }
+  });
+
+  test('techno A4 and cold automatic printing retain all 13 products and do not leak between themes', async () => {
+    const page = await openPage('#/track/camps/item/camp-techno-kef');
+    try {
+      await page.waitForSelector('.sci-techno-detail');
+      await page.evaluate(async () => { window.print = () => {}; await SCIENCE_UI.printA4(); });
+      assert.ok(await page.locator('#printRoot .sp-camp-page.summer').count() >= 1);
+      assert.equal(await page.locator('#printRoot .sp-camp-page.space').count(), 0);
+      assert.equal(await page.locator('#printRoot .sci-space-day').count(), 5);
+      assert.equal(await page.locator('#printRoot .sci-space-teaser img').count(), 13);
+      assert.ok(await page.$$eval('#printRoot img', images => images.every(i => i.loading === 'eager' && i.complete && i.naturalWidth > 0)));
+      await page.evaluate(() => { document.getElementById('printRoot').replaceChildren(); window.dispatchEvent(new Event('beforeprint')); });
+      assert.ok(await page.locator('#printRoot .sp-camp-page.summer').count() >= 1);
+      await page.emulateMedia({ media: 'print' });
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.summer', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.summer', e => getComputedStyle(e).opacity), '1');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.summer', e => getComputedStyle(e).animationName), 'none');
+      assert.ok(await page.$$eval('#printRoot .sci-space-teaser', es => es.every(e => getComputedStyle(e).breakInside === 'avoid')));
+      await page.emulateMedia({ media: 'screen' });
+      await page.evaluate(() => SCIENCE_UI.navigate({ track: 'camps', item: 'camp-space' }));
+      assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0);
+      await page.evaluate(() => SCIENCE_UI.printA4());
+      assert.ok(await page.locator('#printRoot .sp-camp-page.space').count() >= 1);
+      assert.equal(await page.locator('#printRoot .sp-camp-page.summer').count(), 0);
+      assert.equal(await page.locator('#printRoot .sci-space-teaser').count(), 6);
+      await page.addInitScript(() => { window.__summerPrinted = 0; window.print = () => window.__summerPrinted++; });
+      await page.goto(`${base}/stem/?print=1#/track/camps/item/camp-techno-kef`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.__summerPrinted === 1, null, { timeout: 30000 });
+      assert.equal(await page.locator('#printRoot .sci-space-teaser img').count(), 13);
+      assert.ok(await page.$$eval('#printRoot img', images => images.every(i => i.complete && i.naturalWidth > 0)));
+      assert.deepEqual(page.errors, []);
+    } finally { await page.close(); }
+  });
+
+  for (const [name, vp] of Object.entries(VIEWPORTS)) {
     test(`camp detail layout (${name})`, async () => {
       const page = await openPage('#/track/camps/item/camp-techno-kef', vp);
       await page.waitForSelector('.sci-day-card');
       await page.waitForTimeout(400);
       assert.ok(await noOverflow(page));
-      const r = await rect(page, '.sci-day-card');
+      const r = await rect(page, '#sciMainWrap .sci-day-card');
       assert.ok(r.every(d => Math.abs(d.w - r[0].w) < 1 && Math.abs(d.h - r[0].h) < 1));
       const rows = new Set(r.map(d => Math.round(d.y))).size;
       if (name === 'desktop') assert.equal(rows, 1);
@@ -465,8 +685,9 @@ describe('home, print and other tracks', () => {
     for (const g of Object.values(GROUPS)) for (const d of g.days) assert.ok(text.includes(d), `print misses ${d}`);
     assert.ok(!/חדר בריחה:/.test(text));
     assert.ok(!/חשיפה לעולם התעשייה|מסלול 5/.test(text), 'no industry track or track 5 in print');
-    assert.equal(await page.$$eval('#printRoot .print-track', e => e.length), 4);
-    assert.match(text, /מסלול 4 – קייטנות מדע וטכנולוגיה/);
+    assert.equal(await page.$eval('#printRoot .sp-print-document', e => e.dataset.trackId), 'peak_days');
+    assert.equal(await page.$$eval('#printRoot [data-entry-id]', es => new Set(es.map(e => e.dataset.entryId)).size), 9);
+    assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0, 'selected track does not export camps');
     assert.equal(await page.evaluate(() => window.__printed), true);
     await page.close();
   });

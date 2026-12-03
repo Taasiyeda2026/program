@@ -1,0 +1,143 @@
+/** Read-only responsive checks for the entire public STEM catalog. */
+import {test,before,after,describe} from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright-core';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const fixture=JSON.parse(fs.readFileSync(path.join(root,'stem/tests/fixtures/peak-days-v2.json'),'utf8'));
+const peakIds=['pk-ab-stars','pk-ab-motion','pk-ab-magic','pk-cd-light','pk-cd-young-engineers','pk-cd-explorers','pk-ef-spacetech','pk-ef-engineers','pk-ef-science-lab'];
+const screens=[
+  ['small phone',320,740,true],['phone',390,844,true],['landscape',844,390,true],
+  ['wide landscape',932,430,true],['tablet',820,1100,true],['small desktop',1024,768,false],
+  ['desktop',1440,900,false],['short desktop',1280,400,false],['wide desktop',1920,1080,false]
+];
+let browser,server,base;
+before(async()=>{
+  if(process.env.STEM_BASE)base=process.env.STEM_BASE.replace(/\/$/,'');
+  else{
+    server=http.createServer((req,res)=>{
+      let file=path.join(root,decodeURIComponent(new URL(req.url,'http://x').pathname));
+      if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
+      if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+      if(!fs.existsSync(file)){res.writeHead(404).end();return}
+      const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ico':'image/x-icon'};
+      res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});
+      fs.createReadStream(file).pipe(res);
+    });
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    base=`http://127.0.0.1:${server.address().port}`;
+  }
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});
+});
+after(async()=>{await browser?.close();server?.close()});
+
+async function openPage(width,height,touch=true){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'});
+  page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));
+  await page.route('**/rest/v1/rpc/science_tech_public',async route=>{
+    const response=await route.fetch(),data=await response.json();
+    const items=[...fixture.items,...fixture.camps.items],ids=new Set(items.map(i=>i.id));
+    data.items=[...data.items.filter(i=>!ids.has(i.id)),...items];
+    data.links=[...data.links.filter(l=>!(l.link_role==='station'&&ids.has(l.item_id))),...fixture.links,...fixture.camps.links];
+    await route.fulfill({response,json:data});
+  });
+  await page.goto(base+'/stem/');
+  await page.waitForSelector('.sci-track-card');
+  return page;
+}
+
+describe('catalog responsive coverage',()=>{
+  for(const[name,width,height,touch]of screens){
+    test(`${name}: all32 public views fit and remain usable`,async()=>{
+      const page=await openPage(width,height,touch);
+      try{
+        const courses=await page.evaluate(async()=>{const d=await SCIENCE_API.publicData();return d.items.filter(i=>['course','club'].includes(i.item_type)).map(i=>({track:'courses',age:i.parent_id,item:i.id}))});
+        const routes=[{}, {track:'courses'},{track:'courses',age:'age-courses-middle'},...courses,
+          ...['a-c','d-f'].map(age=>({track:'workshops',age})),
+          ...['a-b','c-d','e-f'].map(age=>({track:'peak_days',age:'peak-grp-'+age})),
+          ...peakIds.map(item=>({track:'peak_days',item})),{track:'camps'},
+          ...['camp-space','camp-techno-kef'].map(item=>({track:'camps',item}))];
+        for(const route of routes){
+          await page.evaluate(r=>SCIENCE_UI.navigate(r),route);
+          if(route.track==='workshops')await page.waitForFunction(()=>document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('.workshop-card'));
+          else await page.waitForFunction(()=>!document.querySelector('#sciMainWrap .sci-loading'));
+          const metrics=await page.evaluate(()=>{
+            const bad=[...document.querySelectorAll('#sciMainWrap h1,#sciMainWrap h2,#sciMainWrap h3,.sci-header')].filter(e=>{
+              const r=e.getBoundingClientRect();return e.getClientRects().length&&(r.left< -1||r.right>innerWidth+1);
+            }).map(e=>e.className||e.tagName);
+            return{width:document.documentElement.scrollWidth,bad,buttons:[...document.querySelectorAll('.sci-header-actions .sci-btn')].map(e=>e.getBoundingClientRect().height)};
+          });
+          assert.ok(metrics.width<=width+1,JSON.stringify(route)+': document overflow');
+          assert.deepEqual(metrics.bad,[],JSON.stringify(route)+': clipped heading/navigation');
+          if(touch)assert.ok(metrics.buttons.every(h=>h>=44),JSON.stringify(route)+': comfortable touch navigation');
+        }
+        await page.evaluate(()=>SCIENCE_UI.navigate({}));
+        await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+        assert.ok(await page.$eval('.sci-track-card:last-child',e=>e.getBoundingClientRect().bottom<=innerHeight+1),'last home track must remain reachable, even on short screens');
+        assert.ok(!/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:[, ]|$)/i.test(await page.locator('meta[name="viewport"]').getAttribute('content')),'browser zoom remains available');
+        assert.deepEqual(page.errors,[]);
+      }finally{await page.close()}
+    });
+  }
+
+  for(const[name,width,height]of [['small phone',320,740],['landscape',844,390],['tablet',820,1100]]){
+    test(`${name}: touch age tabs, gallery and a reachable close button after scrolling`,async()=>{
+      const page=await openPage(width,height,true);
+      try{
+        await page.evaluate(()=>SCIENCE_UI.navigate({track:'courses'}));
+        const target=await page.locator('.sci-tab:not(.is-active)').evaluate(e=>{
+          const r=e.getBoundingClientRect(),s=getComputedStyle(e,'::after');
+          return{x:r.x+r.width/2,y:r.y+r.height/2,h:r.height-Math.min(0,parseFloat(s.top)||0)-Math.min(0,parseFloat(s.bottom)||0)};
+        });
+        assert.ok(target.h>=44,'effective age-tab target is at least44px');
+        await page.touchscreen.tap(target.x,target.y);
+        await page.waitForFunction(()=>location.hash.includes('age-courses-middle'));
+        await page.evaluate(()=>SCIENCE_UI.navigate({track:'workshops',age:'a-c'}));
+        assert.ok(await page.locator('.sci-ws-host .detail-btn').first().evaluate(e=>e.getBoundingClientRect().height>=44),'workshop touch target');
+        await page.locator('.sci-ws-host .detail-btn').first().click();
+        await page.waitForFunction(()=>document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog.workshop-detail[open]'));
+        const bounds=await page.$eval('.sci-ws-host',h=>{
+          const d=h.shadowRoot.querySelector('dialog.workshop-detail[open]'),r=d.getBoundingClientRect(),c=d.querySelector('.dialog-close').getBoundingClientRect();
+          return{l:r.left,r:r.right,t:r.top,b:r.bottom,closeW:c.width,closeH:c.height};
+        });
+        assert.ok(bounds.l>=8&&bounds.r<=width-8&&bounds.t>=8&&bounds.b<=height-8,'dialog has safe margins on every edge');
+        assert.ok(bounds.closeW>=44&&bounds.closeH>=44,'touch close target');
+        await page.$eval('.sci-ws-host',h=>h.shadowRoot.querySelector('dialog.workshop-detail .gallery-main img').click());
+        await page.waitForFunction(()=>document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog.lightbox[open]'));
+        assert.ok(await page.$eval('.sci-ws-host',h=>{
+          const img=h.shadowRoot.querySelector('dialog.lightbox[open] img'),r=img.getBoundingClientRect();
+          return getComputedStyle(img).objectFit==='contain'&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1;
+        }),'uncropped lightbox image fits');
+        await page.keyboard.press('Escape');
+        await page.$eval('.sci-ws-host',h=>{const s=h.shadowRoot.querySelector('dialog.workshop-detail .dialog-scroll');s.scrollTop=s.scrollHeight});
+        await page.waitForFunction(()=>{
+          const d=document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog.workshop-detail[open]'),r=d.getBoundingClientRect(),c=d.querySelector('.dialog-close').getBoundingClientRect();
+          return c.top>=r.top&&c.bottom<=r.bottom;
+        });
+        await page.locator('.sci-ws-host dialog.workshop-detail .dialog-close').click();
+        await page.waitForFunction(()=>!document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog.workshop-detail').open);
+        assert.deepEqual(page.errors,[]);
+      }finally{await page.close()}
+    });
+  }
+
+  test('mobile course syllabus keeps its three readable columns and original proportions',async()=>{
+    const page=await openPage(320,740,true);
+    try{
+      await page.evaluate(()=>SCIENCE_UI.navigate({track:'courses',item:'course-3604'}));
+      await page.locator('.sci-syllabus-details summary').click();
+      const table=await page.$eval('.sci-syllabus-table',e=>{
+        const width=e.getBoundingClientRect().width;
+        return{width,ratios:[...e.querySelectorAll('thead th')].map(h=>h.getBoundingClientRect().width/width),font:parseFloat(getComputedStyle(e).fontSize)};
+      });
+      assert.ok(table.width>0&&table.width<=296);
+      [.15,.27,.58].forEach((v,i)=>assert.ok(Math.abs(table.ratios[i]-v)<.025,'original syllabus column'+i));
+      assert.ok(table.font>=12);
+      assert.deepEqual(page.errors,[]);
+    }finally{await page.close()}
+  });
+});

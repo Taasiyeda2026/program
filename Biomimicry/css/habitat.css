@@ -62,7 +62,7 @@
 }
 
 /* grid */
-.org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: clamp(12px, 1.5vw, 18px); }
+.org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: clamp(10px, 1.1vw, 14px); }
 .org-grid .org-card { animation: cardIn .5s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
-@media (max-width: 520px) { .org-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .org-card-teaser { -webkit-line-clamp: 2; font-size: .8rem; } .org-card-name { font-size: 1rem; } .org-card-names { display: grid; } .org-card-body { padding: 10px 11px; } }
+@media (max-width: 520px) { .org-grid { grid-template-columns: 1fr 1fr; gap: 9px; } }

@@ -3,7 +3,7 @@
 import { esc, $ } from './dom.js';
 import { otherLang, setLang, t, pick } from './i18n.js';
 import { icon } from './icons.js';
-import { mainImage, resolveBackground } from './media.js';
+import { mainImage, resolveBackground, habitatCard } from './media.js';
 import { explored, zoneKeys } from './store.js';
 
 /* ---------- theme ---------- */
@@ -20,9 +20,15 @@ export function applyTheme(h) {
 /* ---------- header ---------- */
 export function renderHeader(data, { current = '', back = null } = {}) {
   const host = $('#site-header');
-  const pills = data.habitats.map(h => `
-    <a class="nav-pill${current === h.id ? ' is-current' : ''}" href="habitat.html?h=${h.id}" style="${themeVars(h)}"
-       ${current === h.id ? 'aria-current="page"' : ''}><i class="dot"></i>${esc(pick(h.name))}</a>`).join('');
+  const active = data.habitatById.get(current) || null;
+  const items = data.habitats.map(h => {
+    const on = current === h.id;
+    return `<li role="none"><a role="menuitem" class="hab-item${on ? ' is-current' : ''}" href="habitat.html?h=${h.id}" style="${themeVars(h)}"${on ? ' aria-current="page"' : ''}>
+      <span class="hab-thumb"><img src="${habitatCard(h)}" alt="" width="64" height="40" loading="lazy" decoding="async" style="object-position:${esc(h.theme.focus || 'center')}"></span>
+      <span class="hab-item-name">${esc(pick(h.name))}</span>
+      ${on ? `<span class="hab-item-check">${icon('check')}</span>` : '<i class="dot"></i>'}
+    </a></li>`;
+  }).join('');
 
   host.innerHTML = `
     <div class="hdr">
@@ -32,24 +38,53 @@ export function renderHeader(data, { current = '', back = null } = {}) {
         <span class="brand-badge"><img src="assets/images/brand/taasiyeda-logo.webp" alt="${esc(t('orgName'))}" width="150" height="160"></span>
         <span class="brand-text"><strong>${esc(t('siteTitle'))}</strong><small>${esc(t('siteSub'))}</small></span>
       </a>
-      <nav class="hdr-nav" id="hdr-nav" aria-label="${esc(t('navMenu'))}">
-        ${pills}
-        <a class="nav-pill nav-all${current === 'all' ? ' is-current' : ''}" href="habitat.html">${icon('search')}${esc(t('navAll'))}</a>
+      <nav class="hdr-nav" aria-label="${esc(t('navMenu'))}">
+        <div class="hab-menu"${active ? ` style="${themeVars(active)}"` : ''}>
+          <button class="btn hab-menu-btn${active ? ' has-active' : ''}" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hab-menu-list">
+            ${active ? '<i class="dot"></i>' : icon('globe')}<span>${esc(t('navHabitats'))}</span><span class="hab-menu-caret">${icon('next')}</span>
+          </button>
+          <ul class="hab-menu-list" id="hab-menu-list" role="menu" hidden>${items}</ul>
+        </div>
+        <a class="btn nav-all${current === 'all' ? ' is-current' : ''}" href="habitat.html" title="${esc(t('navAll'))}"${current === 'all' ? ' aria-current="page"' : ''}>${icon('search')}<span>${esc(t('navAll'))}</span></a>
       </nav>
       <button class="btn btn-lang" type="button" lang="${otherLang()}" aria-label="${esc(t('switchLang'))}">${icon('globe')}<span>${esc((data.ui[otherLang()] || {}).langName || '')}</span></button>
-      <button class="btn btn-icon hdr-menu" type="button" aria-expanded="false" aria-controls="hdr-nav" aria-label="${esc(t('navMenu'))}">${icon('menu')}</button>
     </div>`;
 
   const skip = $('.skip-link');
   if (skip) skip.textContent = t('skip');
-
   host.querySelector('.btn-lang').addEventListener('click', () => setLang(otherLang()));
-  const menuBtn = host.querySelector('.hdr-menu');
-  menuBtn.addEventListener('click', () => {
-    const open = host.classList.toggle('menu-open');
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.innerHTML = icon(open ? 'close' : 'menu');
+
+  /* habitats dropdown */
+  const menu = host.querySelector('.hab-menu');
+  const btn = menu.querySelector('.hab-menu-btn');
+  const list = menu.querySelector('.hab-menu-list');
+  const links = [...list.querySelectorAll('a')];
+  const setOpen = (open, focusFirst = false) => {
+    list.hidden = !open;
+    menu.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (open && focusFirst) (links.find(a => a.classList.contains('is-current')) || links[0]).focus();
+  };
+  btn.addEventListener('click', () => setOpen(list.hidden));
+  btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true, true); } });
+  list.addEventListener('keydown', e => {
+    const i = links.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      links[(i + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
+    }
   });
+  if (!renderHeader.wired) {
+    renderHeader.wired = true;
+    document.addEventListener('click', e => {
+      const m = document.querySelector('.hab-menu.is-open');
+      if (m && !m.contains(e.target)) m.querySelector('.hab-menu-btn').click();
+    });
+    document.addEventListener('keydown', e => {
+      const m = document.querySelector('.hab-menu.is-open');
+      if (e.key === 'Escape' && m) { m.querySelector('.hab-menu-btn').click(); m.querySelector('.hab-menu-btn').focus(); }
+    });
+  }
 
   /* Back: return through history when we came from inside the site (keeps search,
      filters and scroll), otherwise go to the logical parent page. */

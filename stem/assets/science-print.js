@@ -1,0 +1,1531 @@
+(function () {
+  'use strict';
+
+  const FOOTER_FALLBACK = 'תעשיידע – תעשייה למען חינוך מתקדם ע"ר';
+  const API = {};
+  let config = { root: null, provider: null, getContext: null };
+  let dialog = null;
+  let buildSequence = 0;
+  let activeBuild = null;
+  let activePrint = null;
+  let lastPrepared = null;
+  let scheduledBuild = 0;
+  let status = { ready: false, pages: 0, scope: null, error: null };
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function append(parent, ...children) {
+    children.flat(Infinity).forEach(child => {
+      if (child === null || child === undefined || child === false) return;
+      parent.append(child.nodeType ? child : document.createTextNode(String(child)));
+    });
+    return parent;
+  }
+
+  function asRoot(value) {
+    if (typeof value === 'string') return document.querySelector(value);
+    return value && value.nodeType === 1 ? value : null;
+  }
+
+  function safeContext() {
+    try {
+      const value = typeof config.getContext === 'function' ? config.getContext() : {};
+      return value && typeof value === 'object' ? value : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function contextKey(context) {
+    const value = context || {};
+    return JSON.stringify({
+      trackId: value.trackId || '',
+      itemId: value.itemId || '',
+      tracks: Array.isArray(value.tracks) ? value.tracks.map(item => [item.id, item.title]) : [],
+      items: Array.isArray(value.items) ? value.items.map(item => [item.id, item.trackId, item.title]) : []
+    });
+  }
+
+  function defaultScope(context) {
+    if (context && context.itemId) {
+      return { scope: 'item', trackId: context.trackId || '', itemId: context.itemId };
+    }
+    if (context && context.trackId) {
+      return { scope: 'track', trackId: context.trackId, itemId: '' };
+    }
+    return { scope: 'full', trackId: '', itemId: '' };
+  }
+
+  function normalizeScope(options, context) {
+    const source = options && typeof options === 'object' ? options : {};
+    const fallback = defaultScope(context);
+    const scope = ['full', 'track', 'item'].includes(source.scope) ? source.scope : fallback.scope;
+    return {
+      scope,
+      trackId: scope === 'full' ? '' : String(source.trackId || fallback.trackId || ''),
+      itemId: scope === 'item' ? String(source.itemId || fallback.itemId || '') : ''
+    };
+  }
+
+  function scopeKey(scope) {
+    return [scope.scope, scope.trackId || '', scope.itemId || ''].join('|');
+  }
+
+  function resolveSourceImage(image) {
+    if (!image) return '';
+    if (typeof image === 'string') return image;
+    if (image.nodeType === 1) {
+        image.getAttribute('data-src') ||
+        image.getAttribute('data-lazy-src') ||
+        image.currentSrc ||
+        image.getAttribute('src') ||
+        '';
+    }
+    return image.src || image.url || image.path || '';
+  }
+
+  function copyImage(source, alt, className) {
+    const src = resolveSourceImage(source);
+    if (!src) return null;
+    const image = make('img', className || '');
+    image.setAttribute('src', src);
+    image.alt = alt || (source && source.alt) || '';
+    image.loading = 'eager';
+    image.decoding = 'sync';
+    return image;
+  }
+
+  function cleanClone(source) {
+    if (!source || source.nodeType !== 1) return null;
+    const clone = source.cloneNode(true);
+    const removeSelector = [
+      'script', 'style', 'button', 'input', 'select', 'textarea', 'nav',
+      'summary', '.sci-tabs', '.sci-nav-row', '.sci-age-filter',
+      '.sci-age-tabs', '.sci-actions', '.sci-workshop-actions',
+      '.sci-camp-print-footer'
+    ].join(',');
+    if (clone.matches(removeSelector)) return null;
+    clone.querySelectorAll(removeSelector).forEach(node => node.remove());
+    clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    clone.querySelectorAll('*').forEach(node => {
+      [...node.attributes].forEach(attribute => {
+        if (/^on/i.test(attribute.name)) node.removeAttribute(attribute.name);
+      });
+    });
+    clone.querySelectorAll('a').forEach(anchor => {
+      anchor.removeAttribute('href');
+      anchor.removeAttribute('target');
+    });
+    normalizeImages(clone);
+    return clone;
+  }
+
+  function normalizeImages(container) {
+    if (!container || !container.querySelectorAll) return;
+    const images = [];
+    if (container.tagName === 'IMG') images.push(container);
+    images.push(...container.querySelectorAll('img'));
+    images.forEach(image => {
+      const src = image.getAttribute('data-src') ||
+        image.getAttribute('data-lazy-src') ||
+        image.currentSrc ||
+        image.getAttribute('src') ||
+        '';
+      if (src && image.getAttribute('src') !== src) image.setAttribute('src', src);
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      image.loading = 'eager';
+      image.decoding = 'sync';
+    });
+  }
+
+  function titleText(node, selector, fallback) {
+    const found = node && node.querySelector(selector);
+    const text = found ? found.textContent.trim() : '';
+    return text || fallback || '';
+  }
+
+  function getContextLists(context) {
+    return {
+      tracks: Array.isArray(context.tracks) ? context.tracks : [],
+      items: Array.isArray(context.items) ? context.items : []
+    };
+  }
+
+  function buildPage(documentNode, model, runningTitle, pageClass, entryId) {
+    const page = make('section', 'sp-page' + (pageClass ? ' ' + pageClass : ''));
+    page.dir = 'rtl';
+    page.lang = 'he';
+    if (entryId !== undefined && entryId !== null && String(entryId)) {
+      page.dataset.entryId = String(entryId);
+    }
+
+    const header = make('header', 'sp-running-header');
+    const logo = copyImage(model.logo || '/pictures/logo.png', 'לוגו תעשיידע', 'sp-running-logo');
+    if (logo) header.append(logo);
+    const label = make('div', 'sp-running-label');
+    const brand = make('strong', '', 'תעשיידע');
+    append(label, brand, document.createTextNode(' · ' + (runningTitle || model.title || 'קטלוג מדע וטכנולוגיה')));
+    header.append(label);
+
+    const body = make('div', 'sp-page-body');
+    body.dir = 'rtl';
+
+    const footer = make('footer', 'sp-page-footer');
+    const footerBrand = make('div', 'sp-footer-brand');
+    append(
+      footerBrand,
+      make('strong', '', model.footerName || FOOTER_FALLBACK),
+      make('span', 'sp-footer-site', model.website || 'taasiyeda.work')
+    );
+    const footerContact = make('div', 'sp-footer-contact');
+    const contact = model.contact && typeof model.contact === 'object' ? model.contact : {};
+    const contactText = [contact.name, contact.phone, contact.email].filter(Boolean).join(' · ');
+    if (contactText) footerContact.append(make('span', '', contactText));
+    const qrValue = contact.qr || contact.qrImage || model.qrImage || '';
+    const qrSource = resolveSourceImage(qrValue);
+    if (qrSource) {
+      footerContact.append(copyImage(qrSource, 'קוד QR לקטלוג', 'sp-footer-qr'));
+    } else if (qrValue && qrValue.nodeType === 1) {
+      const qrNode = cleanClone(qrValue);
+      if (qrNode) {
+        qrNode.classList.add('sp-footer-qr');
+        footerContact.append(qrNode);
+      }
+    }
+    const pageNumber = make('span', 'sp-page-number', 'עמוד 0 מתוך 0');
+    footerContact.append(pageNumber);
+    append(footer, footerBrand, footerContact);
+
+    append(page, header, body, footer);
+    documentNode.append(page);
+    return { page, body, pageNumber };
+  }
+
+  function newDocument(model, scope) {
+    const wrapper = make('div', 'sp-print-document');
+    wrapper.dir = 'rtl';
+    wrapper.lang = 'he';
+    wrapper.dataset.scope = scope.scope;
+    if (scope.trackId) wrapper.dataset.trackId = scope.trackId;
+    if (scope.itemId) wrapper.dataset.itemId = scope.itemId;
+    return wrapper;
+  }
+
+  function emptyBody(body) {
+    return !body || body.childElementCount === 0;
+  }
+
+  function bodyFits(body) {
+    const height = body.clientHeight;
+    if (!height) throw new Error('לא ניתן למדוד את שטח עמוד ההדפסה. יש לוודא שגליון ההדפסה נטען.');
+    return body.scrollHeight <= height + 1;
+  }
+
+  function textTargetPath(root, target) {
+    const path = [];
+    let current = target;
+    while (current && current !== root) {
+      const parent = current.parentElement;
+      if (!parent) return null;
+      path.unshift([...parent.children].indexOf(current));
+      current = parent;
+    }
+    return current === root ? path : null;
+  }
+
+  function atPath(root, path) {
+    return path.reduce((node, index) => node && node.children[index], root);
+  }
+
+  async function splitTextGroup(group, body) {
+    const target = group.matches('p,li') ? group : group.querySelector('p,li');
+    if (!target) return null;
+    const original = target.textContent.trim();
+    const words = original.split(/\s+/u).filter(Boolean);
+    if (words.length < 2) return null;
+    const path = textTargetPath(group, target);
+    if (!path) return null;
+    const parts = [];
+    let currentText = '';
+
+    function groupWithText(text) {
+      const clone = group.cloneNode(true);
+      const child = atPath(clone, path);
+      if (child) child.textContent = text;
+      return clone;
+    }
+
+    function paragraphContinuation(text) {
+      const paragraph = make('p', 'sp-flow-unit sp-flow-continuation', text);
+      paragraph.dir = 'rtl';
+      if (group.dataset.sectionTitle) paragraph.dataset.sectionTitle = group.dataset.sectionTitle;
+      return paragraph;
+    }
+
+    for (const word of words) {
+      const candidateText = currentText ? currentText + ' ' + word : word;
+      const candidate = parts.length === 0
+        ? groupWithText(candidateText)
+        : paragraphContinuation(candidateText);
+      body.append(candidate);
+      await waitForImages(candidate);
+      const fits = bodyFits(body);
+      candidate.remove();
+      if (fits) {
+        currentText = candidateText;
+        continue;
+      }
+      if (!currentText) return null;
+      parts.push(parts.length === 0 ? groupWithText(currentText) : paragraphContinuation(currentText));
+      currentText = word;
+      const single = parts.length === 0 ? groupWithText(currentText) : paragraphContinuation(currentText);
+      body.append(single);
+      await waitForImages(single);
+      const singleFits = bodyFits(body);
+      single.remove();
+      if (!singleFits) return null;
+    }
+    if (currentText) {
+      parts.push(parts.length === 0 ? groupWithText(currentText) : paragraphContinuation(currentText));
+    }
+    return parts.length > 1 ? parts : null;
+  }
+
+  function makePaginator(documentNode, model, runningTitle, pageClass, continuationTitle, entryId) {
+    let current = null;
+
+    function createPage() {
+      current = buildPage(documentNode, model, runningTitle, pageClass, entryId);
+      return current;
+    }
+
+    async function appendGroup(group, canSplit) {
+      if (!current) createPage();
+      current.body.append(group);
+      await waitForImages(group);
+      if (bodyFits(current.body)) return;
+      group.remove();
+
+      if (!emptyBody(current.body)) {
+        createPage();
+        current.body.append(group);
+        await waitForImages(group);
+        if (bodyFits(current.body)) {
+          const hasHeading = group.matches('.sp-section-start,.sp-camp-section,.sp-workshop-intro-group') ||
+            !!group.querySelector(':scope > h1,:scope > h2,:scope > h3,.sp-camp-section-heading,.sp-workshop-section-title');
+          const label = group.dataset.sectionTitle || continuationTitle || runningTitle;
+          if (!hasHeading && label) {
+            group.remove();
+            const continuation = make('p', 'sp-entry-continuation', label + ' · המשך');
+            current.body.append(continuation, group);
+            if (bodyFits(current.body)) return;
+            continuation.remove();
+            if (bodyFits(current.body)) return;
+          } else {
+            return;
+          }
+        }
+        group.remove();
+      }
+
+      if (canSplit !== false) {
+        const pieces = await splitTextGroup(group, current.body);
+        if (pieces && pieces.length > 1) {
+          for (const piece of pieces) await appendGroup(piece, false);
+          return;
+        }
+      }
+
+      throw new Error('תוכן ארוך במיוחד אינו נכנס לעמוד A4 בלי חיתוך. לא הושמט תוכן; יש לפצל את היחידה במסמך המקור.');
+    }
+
+    return { createPage, appendGroup, get current() { return current; } };
+  }
+
+  function flattenTextNodes(container) {
+    const output = [];
+    function walk(parent) {
+      [...parent.childNodes].forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (node.textContent.trim()) {
+            const paragraph = make('p', 'sp-flow-unit', node.textContent.trim());
+            paragraph.dir = 'rtl';
+            output.push(paragraph);
+          }
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const element = node;
+        if (element.matches('table.sci-syllabus-table')) return;
+        if (element.matches('.sci-pdf-stations,.sci-pdf-workshop-grid')) {
+          const cards = workshopCardSources(element);
+          if (cards.length) {
+            const extras = element.cloneNode(true);
+            extras.querySelectorAll('.sci-pdf-workshop,.sci-workshop-card,.sci-item-card').forEach(card => card.remove());
+            output.push(...flattenTextNodes(extras));
+            output.push(...workshopRows(cards, 2, 'sp-peak-stations'));
+            return;
+          }
+        }
+        if (element.matches('.sci-skills-grid,.sci-outcomes,.sci-process')) {
+          const clone = cleanClone(element);
+          if (clone) {
+            clone.classList.add('sp-flow-unit');
+            output.push(clone);
+          }
+          return;
+        }
+        if (element.matches('ul,ol')) {
+          [...element.children].filter(child => child.tagName === 'LI').forEach(item => {
+            const list = make(element.tagName.toLowerCase(), 'sp-flow-list');
+            const clone = cleanClone(item);
+            if (clone) {
+              clone.classList.add('sp-flow-unit');
+              list.append(clone);
+              output.push(list);
+            }
+          });
+          return;
+        }
+        if (element.matches('p,h4,h5,li')) {
+          const clone = cleanClone(element);
+          if (clone) {
+            clone.classList.add('sp-flow-unit');
+            output.push(clone);
+          }
+          return;
+        }
+        const hasBlockChildren = [...element.children].some(child =>
+          /^(P|UL|OL|DIV|SECTION|ARTICLE|H[1-6])$/.test(child.tagName)
+        );
+        if (hasBlockChildren || element.children.length) {
+          walk(element);
+          return;
+        }
+        const clone = cleanClone(element);
+        if (clone && clone.textContent.trim()) {
+          clone.classList.add('sp-flow-unit');
+          output.push(clone);
+        }
+      });
+    }
+    walk(container);
+    return output;
+  }
+
+  function sectionGroups(section) {
+    const clone = section.cloneNode(true);
+    clone.querySelectorAll('details').forEach(details => {
+      if (details.querySelector('table.sci-syllabus-table')) details.remove();
+    });
+    clone.querySelectorAll('summary').forEach(summary => summary.remove());
+    const headingSource = clone.querySelector(':scope > h3') || clone.querySelector('h3');
+    const heading = headingSource ? cleanClone(headingSource) : null;
+    if (heading) heading.className = 'sp-section-heading';
+    const content = make('div', 'sp-detail-flow');
+    [...clone.childNodes].forEach(node => {
+      if (node === headingSource) return;
+      if (node.nodeType === Node.ELEMENT_NODE && node.matches('h3')) return;
+      const holder = make('div', '');
+      holder.append(node.cloneNode(true));
+      flattenTextNodes(holder).forEach(unit => content.append(unit));
+    });
+    const units = [...content.children];
+    if (!units.length) return [];
+    const groups = [];
+    let index = 0;
+    if (heading) {
+      const first = make('div', 'sp-section-start');
+      first.append(heading, units[0]);
+      index = 1;
+      if (/^H[45]$/.test(units[0].tagName) && units[1]) {
+        first.append(units[1]);
+        index = 2;
+      }
+      groups.push(first);
+    }
+    for (; index < units.length; index += 1) {
+      const wrapper = make('div', 'sp-section-unit');
+      if (heading && heading.textContent.trim()) wrapper.dataset.sectionTitle = heading.textContent.trim();
+      wrapper.append(units[index]);
+      if (/^H[45]$/.test(units[index].tagName) && units[index + 1]) {
+        wrapper.append(units[index + 1]);
+        index += 1;
+      }
+      groups.push(wrapper);
+    }
+    return groups;
+  }
+
+  function genericGroups(node) {
+    const output = [];
+    const blocks = node && node.querySelector('.sci-blocks');
+    if (blocks) {
+      const skills = blocks.querySelector('.sci-skills-grid')?.closest('.sci-block');
+      const outcomes = blocks.querySelector('.sci-outcomes')?.closest('.sci-block');
+      [...blocks.children].forEach(child => {
+        if (skills && outcomes && child === skills) {
+          const columns = make('div', 'sp-program-columns');
+          for (const section of [skills, outcomes]) {
+            const column = make('div', 'sp-program-column');
+            sectionGroups(section).forEach(group => column.append(group));
+            columns.append(column);
+          }
+          output.push(columns);
+          return;
+        }
+        if (skills && outcomes && child === outcomes) return;
+        if (child.matches('.sci-block')) {
+          output.push(...sectionGroups(child));
+          return;
+        }
+        const wrapper = make('div', '');
+        wrapper.append(child.cloneNode(true));
+        flattenTextNodes(wrapper).forEach(unit => output.push(unit));
+      });
+      const extras = node.cloneNode(true);
+      extras.querySelectorAll('.sci-blocks,.sci-detail-media,.sci-detail-top').forEach(element => element.remove());
+      flattenTextNodes(extras).forEach(unit => output.push(unit));
+      return output;
+    }
+
+    const clone = node.cloneNode(true);
+    clone.querySelectorAll('.sci-detail-media,.sci-detail-top').forEach(element => element.remove());
+    flattenTextNodes(clone).forEach(unit => output.push(unit));
+    return output;
+  }
+
+  function buildDetailHero(node, entry) {
+    const mediaSource = node && node.querySelector('.sci-detail-media');
+    const topSource = node && node.querySelector('.sci-detail-top');
+    if (!mediaSource && !topSource) return null;
+    const hero = make('div', 'sp-detail-hero');
+    const copy = make('div', 'sp-detail-hero-copy');
+    if (topSource) {
+      const cleanTop = cleanClone(topSource);
+      if (cleanTop) {
+        cleanTop.querySelectorAll('h2').forEach(heading => {
+          heading.classList.add('sp-entry-title');
+        });
+        copy.append(cleanTop);
+      }
+    }
+    if (!copy.querySelector('h2,h1')) copy.prepend(make('h2', 'sp-entry-title', entry.title || ''));
+    if (entry.subtitle && !copy.querySelector('.lead')) {
+      const titleNode = copy.querySelector('h2,h1');
+      const subtitle = make('p', 'lead', entry.subtitle);
+      if (titleNode) titleNode.after(subtitle);
+      else copy.append(subtitle);
+    }
+    if (entry.age && !copy.textContent.includes(String(entry.age))) {
+      const age = make('div', 'sp-detail-facts');
+      age.append(make('span', '', entry.age));
+      copy.append(age);
+    }
+    const media = make('div', 'sp-detail-hero-media');
+    const cleanMedia = cleanClone(mediaSource);
+    if (cleanMedia) media.append(cleanMedia);
+    if (!media.querySelector('img')) media.remove();
+    hero.append(copy);
+    if (media.isConnected || media.children.length) hero.append(media);
+    else hero.classList.add('sp-detail-text-only');
+    return hero;
+  }
+
+  function getSyllabus(node) {
+    const table = node && node.querySelector('table.sci-syllabus-table');
+    return table ? cleanClone(table) : null;
+  }
+
+  function entryPageLabel(entry, trackTitle, model) {
+    return [entry && entry.title, trackTitle || (entry && entry.trackTitle)]
+      .filter(Boolean)
+      .filter((value, index, values) => values.indexOf(value) === index)
+      .join(' · ') || model.title;
+  }
+
+  async function startEntryFlow(documentNode, model, entry, trackTitle, kindClass) {
+    const pageLabel = entryPageLabel(entry, trackTitle, model);
+    const paginator = makePaginator(
+      documentNode,
+      model,
+      pageLabel,
+      'sp-page--' + (kindClass || entry.kind || 'entry'),
+      entry.title || '',
+      entry.id
+    );
+    const hero = buildDetailHero(entry.node, entry);
+    if (hero) await paginator.appendGroup(hero);
+    else {
+      const title = make('h1', 'sp-workshop-section-title', entry.title || '');
+      await paginator.appendGroup(title);
+    }
+    const groups = genericGroups(entry.node);
+    for (const group of groups) await paginator.appendGroup(group);
+    const table = getSyllabus(entry.node);
+    if (table) addSyllabusPages(documentNode, model, entry, trackTitle, table);
+  }
+
+  function createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable) {
+    const page = buildPage(
+      documentNode,
+      model,
+      trackTitle || entry.trackTitle || model.title,
+      'sp-page--syllabus',
+      entry.id
+    );
+    const body = page.body;
+    const title = make('h2', '', 'סילבוס התוכנית');
+    const subtitle = make('small', '', entry.title || '');
+    title.append(subtitle);
+    body.append(title);
+
+    const table = make('table', 'sp-syllabus-table');
+    table.dir = 'rtl';
+    const colgroup = make('colgroup', '');
+    for (let index = 0; index < 3; index += 1) colgroup.append(make('col', ''));
+    table.append(colgroup);
+    const header = sourceTable.querySelector('thead');
+    if (header) {
+      const clonedHeader = cleanClone(header);
+      if (clonedHeader) table.append(clonedHeader);
+    }
+    if (!table.querySelector('thead')) {
+      const thead = make('thead', '');
+      const tr = make('tr', '');
+      ['מפגש', 'נושא', 'תוכן הפעילות'].forEach(text => tr.append(make('th', '', text)));
+      thead.append(tr);
+      table.append(thead);
+    }
+    const tbody = make('tbody', '');
+    table.append(tbody);
+    body.append(table);
+    return { ...page, table, tbody };
+  }
+
+  function rowFits(page, row) {
+    page.tbody.append(row);
+    const fits = bodyFits(page.body);
+    row.remove();
+    return fits;
+  }
+
+  function makeSyllabusContinuation(row, index, value, continued) {
+    const clone = cleanClone(row);
+    if (!clone) return null;
+    const cells = [...clone.children];
+    const target = cells[index];
+    if (target) target.textContent = value;
+    const number = cells[0];
+    if (continued && number && number !== target) {
+      number.textContent = (number.textContent.trim() || 'מפגש') + ' · המשך';
+    }
+    return clone;
+  }
+
+  function splitSyllabusRow(page, sourceRow) {
+    if (sourceRow.classList.contains('sci-syllabus-unit')) return null;
+    const cells = [...sourceRow.children];
+    let targetIndex = cells.length - 1;
+    while (targetIndex > 0 && !cells[targetIndex].textContent.trim()) targetIndex -= 1;
+    const content = cells[targetIndex] && cells[targetIndex].textContent.trim();
+    if (!content) return null;
+    const words = content.split(/\s+/u).filter(Boolean);
+    if (words.length < 2) return null;
+    const parts = [];
+    let currentText = '';
+    for (const word of words) {
+      const candidateText = currentText ? currentText + ' ' + word : word;
+      const candidate = makeSyllabusContinuation(sourceRow, targetIndex, candidateText, parts.length > 0);
+      if (!candidate) return null;
+      if (rowFits(page, candidate)) {
+        currentText = candidateText;
+      } else {
+        if (!currentText) return null;
+        parts.push(currentText);
+        currentText = word;
+        const single = makeSyllabusContinuation(sourceRow, targetIndex, currentText, true);
+        if (!single || !rowFits(page, single)) return null;
+      }
+    }
+    if (currentText) parts.push(currentText);
+    if (parts.length < 2) return null;
+    return parts.map((text, index) => makeSyllabusContinuation(sourceRow, targetIndex, text, index > 0));
+  }
+
+  function addSyllabusPages(documentNode, model, entry, trackTitle, sourceTable) {
+    const rows = [...sourceTable.querySelectorAll('tbody > tr')];
+    if (!rows.length) return;
+    let page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable);
+    for (const sourceRow of rows) {
+      const row = cleanClone(sourceRow);
+      if (!row) continue;
+      page.tbody.append(row);
+      if (bodyFits(page.body)) continue;
+      row.remove();
+      if (page.tbody.children.length) {
+        page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable);
+        page.tbody.append(row);
+        if (bodyFits(page.body)) continue;
+        row.remove();
+      }
+      const fragments = splitSyllabusRow(page, sourceRow);
+      if (!fragments || !fragments.length) {
+        throw new Error('שורת סילבוס ארוכה מדי להדפסה ללא חיתוך. לא הושמט תוכן; יש לקצר או לפצל את השורה במקור הנתונים.');
+      }
+      for (const fragment of fragments) {
+        if (page.tbody.children.length) {
+          const candidate = fragment.cloneNode(true);
+          page.tbody.append(candidate);
+          if (bodyFits(page.body)) continue;
+          candidate.remove();
+          page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable);
+        }
+        page.tbody.append(fragment);
+        if (!bodyFits(page.body)) {
+          fragment.remove();
+          throw new Error('לא ניתן להתאים את שורת הסילבוס ל-A4 ללא אובדן מידע.');
+        }
+      }
+    }
+  }
+
+  function cloneWorkshopCard(source) {
+    const card = cleanClone(source);
+    if (!card) return null;
+    card.classList.add('sp-workshop-card');
+    return card;
+  }
+
+  function workshopCardSources(container) {
+    const candidates = [...container.querySelectorAll('.sci-pdf-workshop,.sci-workshop-card,.sci-item-card')];
+    return candidates.filter(card => !candidates.some(parent => parent !== card && parent.contains(card)));
+  }
+
+  function workshopRows(sourceCards, columns, extraClass) {
+    const cards = sourceCards.map(cloneWorkshopCard).filter(Boolean);
+    const rows = [];
+    for (let index = 0; index < cards.length; index += columns) {
+      const row = make('div', 'sp-workshop-grid-row' + (extraClass ? ' ' + extraClass : ''));
+      cards.slice(index, index + columns).forEach(card => row.append(card));
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  async function buildWorkshopEntry(documentNode, model, entry, trackTitle) {
+    const node = entry.node;
+    const pageLabel = entryPageLabel(entry, trackTitle, model);
+    const paginator = makePaginator(
+      documentNode,
+      model,
+      pageLabel,
+      'sp-page--workshops',
+      entry.title || '',
+      entry.id
+    );
+    const title = make('h2', 'sp-workshop-section-title', titleText(node, 'h2', entry.title || 'סדנאות מייקרים'));
+    const ageSource = node && node.querySelector('.sci-pdf-age');
+    const age = make('p', 'sp-workshop-age', (entry.age || (ageSource && ageSource.textContent.trim()) || '').trim());
+    const cardsSource = workshopCardSources(node);
+    const rows = workshopRows(cardsSource, 3, '');
+    if (!rows.length) {
+      throw new Error('לא נמצאו כרטיסי סדנאות להדפסה עבור ' + (entry.title || 'המסלול שנבחר') + '.');
+    }
+    const first = make('div', 'sp-workshop-intro-group');
+    first.append(title);
+    if (age.textContent) first.append(age);
+    first.append(rows[0]);
+    await paginator.appendGroup(first, false);
+    const continuationTitle = title.textContent + (age.textContent ? ' · ' + age.textContent : '');
+    for (const row of rows.slice(1)) {
+      row.dataset.sectionTitle = continuationTitle;
+      await paginator.appendGroup(row, false);
+    }
+  }
+
+  function makeCampSectionHeading(source) {
+    const heading = make('div', 'sp-camp-section-heading');
+    const eyebrow = source && source.querySelector('.sci-space-eyebrow');
+    const title = source && source.querySelector('h2');
+    if (eyebrow && eyebrow.textContent.trim()) heading.append(make('span', 'sci-space-eyebrow', eyebrow.textContent.trim()));
+    if (title && title.textContent.trim()) heading.append(make('h2', '', title.textContent.trim()));
+    return heading;
+  }
+
+  function campCard(source) {
+    const card = cleanClone(source);
+    if (!card) return null;
+    card.classList.add('sp-camp-workshop-card');
+    return card;
+  }
+
+  function campCardRows(sources, columns, compact) {
+    const cards = sources.map(campCard).filter(Boolean);
+    const rows = [];
+    for (let index = 0; index < cards.length; index += columns) {
+      const row = make('div', 'sp-camp-station-row' + (compact ? ' compact' : ''));
+      cards.slice(index, index + columns).forEach(card => row.append(card));
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function dayRows(sources) {
+    const cards = sources.map(source => cleanClone(source)).filter(Boolean);
+    cards.forEach(card => card.classList.add('sp-camp-day'));
+    const rows = [];
+    for (let index = 0; index < cards.length; index += 3) {
+      const row = make('div', 'sp-day-row');
+      cards.slice(index, index + 3).forEach(card => row.append(card));
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  async function buildCampEntry(documentNode, model, entry, trackTitle) {
+    const source = entry.node;
+    const summer = source.classList.contains('sci-techno-detail') ||
+      source.querySelector('.sci-techno-stations') !== null ||
+      entry.id === 'camp-techno-kef';
+    const pageClass = 'sp-page--camp sp-camp-page' + (summer ? ' summer' : ' space');
+    const pageLabel = entryPageLabel(entry, trackTitle, model);
+    const paginator = makePaginator(
+      documentNode,
+      model,
+      pageLabel,
+      pageClass,
+      entry.title || '',
+      entry.id
+    );
+    const heroSource = source.querySelector('.sci-space-hero');
+    const hero = make('div', 'sp-camp-hero' + (summer ? ' summer' : ''));
+    const heroCopySource = heroSource && heroSource.querySelector('.sci-space-hero-copy');
+    const heroCopy = cleanClone(heroCopySource);
+    if (heroCopy) heroCopy.classList.add('sp-camp-hero-copy');
+    const heroMediaSource = heroSource && heroSource.querySelector('.sci-space-hero-art');
+    const heroMedia = make('div', 'sp-camp-hero-media');
+    const heroMediaClone = cleanClone(heroMediaSource);
+    if (heroMediaClone) heroMedia.append(heroMediaClone);
+    if (heroCopy) hero.append(heroCopy);
+    if (heroMedia.querySelector('img')) hero.append(heroMedia);
+    if (hero.children.length) await paginator.appendGroup(hero);
+    else await paginator.appendGroup(make('h1', 'sp-workshop-section-title', entry.title || ''));
+
+    const sections = [...source.querySelectorAll('.sci-space-section')];
+    const topicsSection = sections.find(section => section.querySelector('.sci-space-topic-list'));
+    if (topicsSection) {
+      const group = make('div', 'sp-camp-section');
+      group.append(makeCampSectionHeading(topicsSection));
+      const list = topicsSection.querySelector('.sci-space-topic-list');
+      const topics = make('div', 'sp-camp-topics');
+      [...list.children].forEach(topic => {
+        const text = topic.textContent.trim();
+        if (text) topics.append(make('span', 'sp-camp-topic', text));
+      });
+      group.append(topics);
+      await paginator.appendGroup(group, false);
+    }
+
+    const programSection = sections.find(section => section.querySelector('.sci-space-day'));
+    if (programSection) {
+      const heading = makeCampSectionHeading(programSection);
+      const days = [...programSection.querySelectorAll('.sci-space-day')];
+      const rows = dayRows(days);
+      if (rows.length) {
+        const sectionLabel = makeCampSectionHeading(programSection).textContent.trim();
+        rows.slice(1).forEach(row => { row.dataset.sectionTitle = sectionLabel; });
+        const first = make('div', 'sp-camp-section');
+        first.append(heading, rows[0]);
+        await paginator.appendGroup(first, false);
+        for (const row of rows.slice(1)) await paginator.appendGroup(row, false);
+      } else {
+        const group = make('div', 'sp-camp-section');
+        group.append(heading);
+        await paginator.appendGroup(group, false);
+      }
+      const note = programSection.querySelector('.sci-space-note');
+      if (note) {
+        const noteClone = cleanClone(note);
+        if (noteClone) {
+          noteClone.className = 'sp-camp-note';
+          await paginator.appendGroup(noteClone);
+        }
+      }
+    }
+
+    const stationSection = sections.find(section => section.querySelector('.sci-space-stations'));
+    if (stationSection) {
+      const stationGrid = stationSection.querySelector('.sci-space-stations');
+      const cards = [...stationGrid.querySelectorAll('.sci-space-teaser')];
+    const expectedCards = summer ? 13 : 6;
+    if (cards.length !== expectedCards) {
+      throw new Error('נתוני הקייטנה כוללים ' + cards.length + ' סדנאות במקום ' + expectedCards + '. לא ניתן להפיק מסמך חלקי.');
+    }
+      const rows = campCardRows(cards, summer ? 5 : 3, !summer);
+      if (rows.length) {
+        const first = make('div', 'sp-camp-section');
+        first.append(makeCampSectionHeading(stationSection));
+        const intro = stationSection.querySelector('.sci-techno-workshop-intro');
+        if (intro) {
+          const introClone = cleanClone(intro);
+          if (introClone) {
+            introClone.className = 'sp-camp-note';
+            first.append(introClone);
+          }
+        }
+        first.append(...rows);
+        await paginator.appendGroup(first, false);
+      }
+    }
+
+    const closingSource = source.querySelector('.sci-space-closing');
+    if (closingSource) {
+      const closing = cleanClone(closingSource);
+      if (closing) {
+        closing.className = 'sp-camp-closing';
+        await paginator.appendGroup(closing);
+      }
+    }
+  }
+
+  function buildTrackCover(documentNode, model, track) {
+    const page = buildPage(documentNode, model, track.title || model.title, 'sp-page--track-cover');
+    const body = page.body;
+    const intro = make('div', 'sp-track-intro');
+    const copy = make('div', '');
+    copy.append(make('p', 'sp-cover-kicker', 'מסלול מדע וטכנולוגיה'));
+    copy.append(make('h1', '', track.title || ''));
+    if (track.subtitle) copy.append(make('p', '', track.subtitle));
+    intro.append(copy);
+    const image = copyImage(track.image, track.title || '', '');
+    if (image) intro.append(image);
+    body.append(intro);
+    return page;
+  }
+
+  function buildCover(documentNode, model) {
+    const page = buildPage(documentNode, model, model.title || 'קטלוג מדע וטכנולוגיה', 'sp-page--cover');
+    page.body.classList.add('sp-cover-body');
+    page.body.append(make('p', 'sp-cover-kicker', 'תעשיידע · קטלוג תוכניות'));
+    page.body.append(make('h1', 'sp-cover-title', model.title || 'קטלוג מדע וטכנולוגיה'));
+    const existingIntro = document.querySelector('#sciMainWrap .sci-hero .subtitle');
+    const introText = model.intro || model.subtitle || model.openingLine ||
+      (existingIntro && existingIntro.textContent.trim()) || '';
+    if (introText) page.body.append(make('p', 'sp-cover-intro', introText));
+    const tracks = Array.isArray(model.tracks) ? model.tracks : [];
+    if (tracks.length) {
+      const grid = make('div', 'sp-track-grid');
+      tracks.forEach(track => {
+        const card = make('article', 'sp-track-card');
+        const image = copyImage(track.image, track.title || '', '');
+        if (image) card.append(image);
+        const copy = make('div', 'sp-track-card-copy');
+        copy.append(make('h2', '', track.title || ''));
+        if (track.subtitle) copy.append(make('p', '', track.subtitle));
+        card.append(copy);
+        grid.append(card);
+      });
+      page.body.append(grid);
+    }
+  }
+
+  function trackFor(entry, tracks) {
+    return tracks.find(track => String(track.id) === String(entry.trackId)) || null;
+  }
+
+  function itemErrorPage(root, message) {
+    const page = make('section', 'sp-print-error-page');
+    page.dir = 'rtl';
+    page.lang = 'he';
+    page.append(make('h1', '', 'לא ניתן להכין את מסמך ההדפסה'));
+    page.append(make('p', '', message));
+    root.classList.add('sp-print-ready');
+    root.replaceChildren(page);
+    return page;
+  }
+
+  function assignPageNumbers(documentNode) {
+    const pages = [...documentNode.querySelectorAll('.sp-page')];
+    pages.forEach((page, index) => {
+      const node = page.querySelector('.sp-page-number');
+      if (node) node.textContent = 'עמוד ' + (index + 1) + ' מתוך ' + pages.length;
+    });
+    return pages.length;
+  }
+
+  async function waitForImages(container) {
+    const images = [];
+    if (container && container.tagName === 'IMG') images.push(container);
+    images.push(...container.querySelectorAll('img'));
+    await Promise.all(images.map(async image => {
+      const src = image.getAttribute('data-src') ||
+        image.getAttribute('data-lazy-src') ||
+        image.currentSrc ||
+        image.getAttribute('src') ||
+        '';
+      if (!src) {
+        throw new Error('חסרה כתובת לתמונה ' + (image.alt ? '״' + image.alt + '״' : 'במסמך') + '.');
+      }
+      image.loading = 'eager';
+      if (!image.complete) {
+        await new Promise((resolve, reject) => {
+          const timeout = window.setTimeout(() => {
+            clean();
+            reject(new Error('תם הזמן לטעינת התמונה ' + (image.alt ? '״' + image.alt + '״' : 'בקטלוג') + '.'));
+          }, 20000);
+          const onLoad = () => {
+            clean();
+            resolve();
+          };
+          const onError = () => {
+            clean();
+            reject(new Error('לא ניתן לטעון את התמונה ' + (image.alt ? '״' + image.alt + '״' : 'בקטלוג') + '. בדקו את קובץ המקור ונסו שוב.'));
+          };
+          function clean() {
+            window.clearTimeout(timeout);
+            image.removeEventListener('load', onLoad);
+            image.removeEventListener('error', onError);
+          }
+          image.addEventListener('load', onLoad, { once: true });
+          image.addEventListener('error', onError, { once: true });
+        });
+      }
+      if (typeof image.decode === 'function') {
+        try {
+          await image.decode();
+        } catch (error) {
+          throw new Error('לא ניתן לפענח את התמונה ' + (image.alt ? '״' + image.alt + '״' : 'בקטלוג') + '.');
+        }
+      }
+      if (!image.naturalWidth || !image.naturalHeight) {
+        throw new Error('התמונה ' + (image.alt ? '״' + image.alt + '״' : 'בקטלוג') + ' לא נטענה כראוי.');
+      }
+    }));
+  }
+
+  async function waitForFontsAndLayout() {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
+
+  function createAssetPreloader(model, scope, stage) {
+    const preloader = make('div', 'sp-image-preload');
+    preloader.setAttribute('aria-hidden', 'true');
+    const sources = new Set();
+    const addSource = value => {
+      const src = resolveSourceImage(value);
+      if (src) sources.add(src);
+    };
+    addSource(model.logo || '/pictures/logo.png');
+
+    const entries = model.entries.filter(entry => {
+      if (!entry || entry.kind === 'cover') return false;
+      if (scope.scope === 'track') return String(entry.trackId) === String(scope.trackId);
+      if (scope.scope === 'item') return String(entry.id) === String(scope.itemId);
+      return true;
+    });
+    const selectedTrackId = scope.trackId || (entries[0] && entries[0].trackId);
+    const tracks = scope.scope === 'full'
+      ? model.tracks
+      : model.tracks.filter(track => String(track.id) === String(selectedTrackId));
+    tracks.forEach(track => addSource(track.image));
+    entries.forEach(entry => {
+      if (!entry.node || !entry.node.querySelectorAll) return;
+      const images = [];
+      if (entry.node.tagName === 'IMG') images.push(entry.node);
+      images.push(...entry.node.querySelectorAll('img'));
+      images.forEach(addSource);
+    });
+    const contact = model.contact && typeof model.contact === 'object' ? model.contact : {};
+    addSource(contact.qr || contact.qrImage || model.qrImage || '');
+
+    sources.forEach(src => {
+      const image = make('img', '');
+      image.src = src;
+      image.alt = '';
+      image.loading = 'eager';
+      image.decoding = 'sync';
+      preloader.append(image);
+    });
+    stage.append(preloader);
+    return preloader;
+  }
+
+  async function buildRenderedDocument(model, scope, stage) {
+    if (!model || !Array.isArray(model.tracks) || !Array.isArray(model.entries)) {
+      throw new Error('מקור נתוני הקטלוג לא החזיר מסלולים ותוכניות בפורמט הנדרש.');
+    }
+    const documentNode = newDocument(model, scope);
+    stage.append(documentNode);
+    const tracks = model.tracks;
+    const allEntries = model.entries.filter(entry => entry && entry.kind !== 'cover');
+    let entries = allEntries;
+    if (scope.scope === 'track') {
+      entries = allEntries.filter(entry => String(entry.trackId) === String(scope.trackId));
+    } else if (scope.scope === 'item') {
+      entries = allEntries.filter(entry => String(entry.id) === String(scope.itemId));
+      if (!entries.length) {
+        throw new Error('התוכנית שנבחרה אינה זמינה במקור הנתונים להדפסה.');
+      }
+    }
+    const order = new Map(tracks.map((track, index) => [String(track.id), index]));
+    entries = entries.map((entry, index) => ({ entry, index }))
+      .sort((a, b) =>
+        (order.get(String(a.entry.trackId)) ?? 999) - (order.get(String(b.entry.trackId)) ?? 999) ||
+        a.index - b.index
+      )
+      .map(record => record.entry);
+
+    if (scope.scope === 'full') buildCover(documentNode, model);
+    if (scope.scope === 'track') {
+      const track = tracks.find(item => String(item.id) === String(scope.trackId));
+      if (!track) throw new Error('המסלול שנבחר אינו זמין במקור הנתונים להדפסה.');
+      buildTrackCover(documentNode, model, track);
+    }
+
+    for (const entry of entries) {
+      if (!entry.node || entry.node.nodeType !== 1) {
+        throw new Error('חסר תוכן מקור לתוכנית ' + (entry.title || entry.id || '') + '.');
+      }
+      const track = trackFor(entry, tracks);
+      const runningTitle = entry.trackTitle || (track && track.title) || model.title;
+      const kind = String(entry.kind || '').toLowerCase();
+      if (kind === 'camp') {
+        await buildCampEntry(documentNode, model, entry, runningTitle);
+      } else if (kind === 'workshops') {
+        await buildWorkshopEntry(documentNode, model, entry, runningTitle);
+      } else {
+        if (kind === 'peak') {
+          // Peak-day entries intentionally begin on a fresh page.
+        }
+        await startEntryFlow(documentNode, model, entry, runningTitle, kind === 'peak' ? 'peak' : 'program');
+      }
+    }
+    if (!documentNode.querySelector('.sp-page')) {
+      throw new Error('לא נמצאו עמודים להדפסה בהיקף שנבחר.');
+    }
+    return documentNode;
+  }
+
+  function contextIsCurrent(prepared) {
+    if (!prepared) return false;
+    return contextKey(safeContext()) === prepared.contextKey;
+  }
+
+  async function runPreparation(sequence, startContext, scope) {
+    let stage = null;
+    try {
+      if (typeof config.provider !== 'function') {
+        throw new Error('מקור נתוני ההדפסה עדיין לא הוגדר.');
+      }
+      stage = make('div', 'sp-print-stage');
+      stage.setAttribute('aria-hidden', 'true');
+      document.body.append(stage);
+      const model = await config.provider({ ...scope });
+      if (sequence !== buildSequence) throw new Error('הכנת המסמך הופסקה בעקבות בקשת הדפסה חדשה.');
+      if (!model || !Array.isArray(model.tracks) || !Array.isArray(model.entries)) {
+        throw new Error('מקור נתוני הקטלוג לא החזיר מסלולים ותוכניות בפורמט הנדרש.');
+      }
+      if (scope.scope !== 'full' && contextKey(safeContext()) !== contextKey(startContext)) {
+        throw new Error('המסלול השתנה בזמן הכנת ההדפסה. הפעילו שוב את ההדפסה מהמסך הנוכחי.');
+      }
+      await waitForFontsAndLayout();
+      const preloader = createAssetPreloader(model, scope, stage);
+      await waitForImages(preloader);
+      preloader.remove();
+      const documentNode = await buildRenderedDocument(model, scope, stage);
+      await waitForFontsAndLayout();
+      await waitForImages(documentNode);
+      await waitForFontsAndLayout();
+
+      if (sequence !== buildSequence) throw new Error('הכנת המסמך הופסקה בעקבות בקשת הדפסה חדשה.');
+      if (scope.scope !== 'full' && contextKey(safeContext()) !== contextKey(startContext)) {
+        throw new Error('המסלול השתנה בזמן הכנת ההדפסה. הפעילו שוב את ההדפסה מהמסך הנוכחי.');
+      }
+      for (const body of documentNode.querySelectorAll('.sp-page-body')) {
+        if (!bodyFits(body)) {
+          throw new Error('אחד מעמודי הקטלוג חורג משטח ההדפסה. לא הוסתר תוכן; יש להתאים את החלוקה ולנסות שוב.');
+        }
+      }
+      const total = assignPageNumbers(documentNode);
+      if (!total) throw new Error('מסמך ההדפסה נוצר ללא עמודים.');
+
+      config.root.classList.add('sp-print-ready');
+      config.root.classList.remove('sp-print-stage');
+      config.root.replaceChildren(documentNode);
+      stage.remove();
+      stage = null;
+
+      lastPrepared = {
+        document: documentNode,
+        scope: { ...scope },
+        contextKey: contextKey(startContext),
+        pages: total
+      };
+      status = { ready: true, pages: total, scope: scope.scope, error: null };
+      return documentNode;
+    } catch (error) {
+      if (stage) stage.remove();
+      if (sequence === buildSequence) {
+        const message = error && error.message ? error.message : 'אירעה שגיאה לא צפויה בעת הכנת הקטלוג.';
+        status = { ready: false, pages: 0, scope: scope.scope, error: message };
+        if (config.root) itemErrorPage(config.root, message);
+        throw error instanceof Error ? error : new Error(message);
+      }
+      throw error;
+    }
+  }
+
+  function prepare(options) {
+    window.clearTimeout(scheduledBuild);
+    scheduledBuild = 0;
+    if (!config.root || typeof config.provider !== 'function') {
+      const error = new Error('מנגנון ההדפסה עדיין לא הוגדר בעמוד.');
+      status = { ready: false, pages: 0, scope: null, error: error.message };
+      return Promise.reject(error);
+    }
+    const context = safeContext();
+    const scope = normalizeScope(options, context);
+    const key = scopeKey(scope) + '|' + contextKey(context);
+    if (activeBuild && activeBuild.key === key) return activeBuild.promise;
+    const sequence = ++buildSequence;
+    lastPrepared = null;
+    status = { ready: false, pages: 0, scope: scope.scope, error: null };
+    const promise = runPreparation(sequence, context, scope)
+      .finally(() => {
+        if (activeBuild && activeBuild.sequence === sequence) activeBuild = null;
+      });
+    activeBuild = { key, sequence, promise };
+    return promise;
+  }
+
+  function showChoiceError(message) {
+    if (!dialog) return;
+    const statusNode = dialog.querySelector('.sp-choice-status');
+    if (statusNode) {
+      statusNode.textContent = message || '';
+      statusNode.setAttribute('role', message ? 'alert' : 'status');
+      statusNode.setAttribute('aria-live', message ? 'assertive' : 'polite');
+    }
+  }
+
+  function scopeFromDialog() {
+    const selected = dialog.querySelector('input[name="sp-scope"]:checked');
+    const scope = selected ? selected.value : 'full';
+    const trackId = dialog.querySelector('[name="sp-track"]').value;
+    const itemId = dialog.querySelector('[name="sp-item"]').value;
+    return { scope, trackId: scope === 'track' ? trackId : '', itemId: scope === 'item' ? itemId : '' };
+  }
+
+  function updateDialogControls() {
+    if (!dialog) return;
+    const value = dialog.querySelector('input[name="sp-scope"]:checked')?.value || 'full';
+    const track = dialog.querySelector('[name="sp-track"]');
+    const item = dialog.querySelector('[name="sp-item"]');
+    if (track) track.disabled = value !== 'track';
+    if (item) item.disabled = value !== 'item';
+  }
+
+  function setBusy(busy) {
+    if (!dialog) return;
+    dialog.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+    const submit = dialog.querySelector('.sp-choice-submit');
+    if (submit) submit.textContent = busy ? 'מכינים את הקטלוג…' : 'הפקת PDF';
+  }
+
+  function ensureDialog() {
+    if (dialog) return dialog;
+    dialog = make('dialog', 'sp-choice-dialog');
+    dialog.dir = 'rtl';
+    dialog.lang = 'he';
+    dialog.setAttribute('aria-labelledby', 'sp-choice-heading');
+    const form = make('form', 'sp-choice-form');
+    form.noValidate = false;
+    const head = make('header', 'sp-choice-head');
+    const heading = make('h2', '', 'מה להפיק ל-PDF?');
+    heading.id = 'sp-choice-heading';
+    head.append(heading);
+    head.append(make('p', '', 'בחרו את היקף הקטלוג. התוכן, התמונות והסילבוסים ייאספו ממקור הקטלוג המלא.'));
+    form.append(head);
+
+    const options = make('fieldset', 'sp-choice-options');
+    const legend = make('legend', '', 'היקף ההדפסה');
+    options.append(legend);
+    [
+      ['full', 'הקטלוג המלא', 'כל המסלולים, התוכניות ושכבות הגיל.'],
+      ['track', 'מסלול מסוים', 'כל התוכניות והגילים במסלול שתבחרו.'],
+      ['item', 'תוכנית או קייטנה', 'פריט אחד, כולל הסילבוס המלא אם קיים.']
+    ].forEach(([value, title, description], index) => {
+      const label = make('label', 'sp-choice-option');
+      const radio = make('input', '');
+      radio.type = 'radio';
+      radio.name = 'sp-scope';
+      radio.value = value;
+      radio.required = index === 0;
+      if (index === 0) radio.checked = true;
+      const copy = make('span', '');
+      copy.append(make('strong', '', title), make('small', '', description));
+      label.append(radio, copy);
+      options.append(label);
+    });
+    form.append(options);
+
+    const trackWrap = make('div', 'sp-choice-select-wrap');
+    const trackLabel = make('label', '', 'בחירת מסלול');
+    trackLabel.htmlFor = 'sp-choice-track';
+    const trackSelect = make('select', '');
+    trackSelect.name = 'sp-track';
+    trackSelect.id = 'sp-choice-track';
+    trackWrap.append(trackLabel, trackSelect);
+    form.append(trackWrap);
+
+    const itemWrap = make('div', 'sp-choice-select-wrap');
+    const itemLabel = make('label', '', 'בחירת תוכנית');
+    itemLabel.htmlFor = 'sp-choice-item';
+    const itemSelect = make('select', '');
+    itemSelect.name = 'sp-item';
+    itemSelect.id = 'sp-choice-item';
+    itemWrap.append(itemLabel, itemSelect);
+    form.append(itemWrap);
+
+    const statusLine = make('p', 'sp-choice-status');
+    statusLine.setAttribute('role', 'status');
+    statusLine.setAttribute('aria-live', 'polite');
+    form.append(statusLine);
+    const actions = make('div', 'sp-choice-actions');
+    const cancel = make('button', '', 'ביטול');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => closeDialog());
+    const submit = make('button', 'sp-choice-submit', 'הפקת PDF');
+    submit.type = 'submit';
+    actions.append(cancel, submit);
+    form.append(actions);
+    dialog.append(form);
+    document.body.append(dialog);
+
+    dialog.addEventListener('change', event => {
+      if (event.target.matches('input[name="sp-scope"]')) updateDialogControls();
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      showChoiceError('');
+      const selection = scopeFromDialog();
+      if (selection.scope === 'track' && !selection.trackId) {
+        showChoiceError('בחרו מסלול לפני ההפקה.');
+        trackSelect.focus();
+        return;
+      }
+      if (selection.scope === 'item' && !selection.itemId) {
+        showChoiceError('בחרו תוכנית לפני ההפקה.');
+        itemSelect.focus();
+        return;
+      }
+      setBusy(true);
+      const closeAfterPrepare = () => closeDialog();
+      try {
+        await print({ ...selection, _closeDialog: closeAfterPrepare });
+      } catch (error) {
+        showChoiceError(error.message || 'לא ניתן להכין את ה-PDF. נסו שוב.');
+      } finally {
+        setBusy(false);
+      }
+    });
+    dialog.addEventListener('cancel', () => {
+      showChoiceError('');
+      setBusy(false);
+    });
+    return dialog;
+  }
+
+  function closeDialog() {
+    if (!dialog) return;
+    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else dialog.removeAttribute('open');
+    setBusy(false);
+  }
+
+  function setDialogOptions(context) {
+    const { tracks, items } = getContextLists(context);
+    const trackSelect = dialog.querySelector('[name="sp-track"]');
+    const itemSelect = dialog.querySelector('[name="sp-item"]');
+    trackSelect.replaceChildren();
+    itemSelect.replaceChildren();
+    tracks.forEach(track => {
+      const option = make('option', '', track.title || track.id || '');
+      option.value = String(track.id || '');
+      trackSelect.append(option);
+    });
+    items.forEach(item => {
+      const option = make('option', '', (item.title || item.id || '') + (item.trackTitle ? ' · ' + item.trackTitle : ''));
+      option.value = String(item.id || '');
+      option.dataset.trackId = String(item.trackId || '');
+      itemSelect.append(option);
+    });
+
+    const preferred = defaultScope(context);
+    let target = dialog.querySelector('input[name="sp-scope"][value="' + preferred.scope + '"]');
+    if (!target) target = dialog.querySelector('input[name="sp-scope"][value="full"]');
+    target.checked = true;
+    if (preferred.trackId && [...trackSelect.options].some(option => option.value === String(preferred.trackId))) {
+      trackSelect.value = String(preferred.trackId);
+    }
+    if (preferred.itemId && [...itemSelect.options].some(option => option.value === String(preferred.itemId))) {
+      itemSelect.value = String(preferred.itemId);
+    }
+    updateDialogControls();
+  }
+
+  function choose() {
+    if (!config.root || typeof config.provider !== 'function') {
+      const error = new Error('מנגנון ההדפסה עדיין לא הוגדר בעמוד.');
+      status = { ready: false, pages: 0, scope: null, error: error.message };
+      return Promise.reject(error);
+    }
+    const current = ensureDialog();
+    setDialogOptions(safeContext());
+    showChoiceError('');
+    setBusy(false);
+    if (typeof current.showModal === 'function' && !current.open) {
+      current.showModal();
+    } else {
+      current.setAttribute('open', '');
+      current.setAttribute('role', 'dialog');
+      current.setAttribute('aria-modal', 'true');
+    }
+    current.querySelector('input[name="sp-scope"]:checked')?.focus();
+    return Promise.resolve(current);
+  }
+
+  async function performPrint(options) {
+    const settings = options && typeof options === 'object' ? options : {};
+    const documentNode = await prepare(settings);
+    if (!documentNode || !status.ready) {
+      throw new Error(status.error || 'מסמך ההדפסה אינו מוכן.');
+    }
+    await waitForFontsAndLayout();
+    await waitForImages(documentNode);
+    restore();
+    if (!status.ready) throw new Error(status.error || 'מסמך ההדפסה אינו מוכן.');
+    if (typeof settings._closeDialog === 'function') settings._closeDialog();
+    if (typeof window.print !== 'function') throw new Error('הדפסת דפדפן אינה זמינה בסביבה זו.');
+    window.print();
+    return documentNode;
+  }
+
+  function print(options) {
+    if (activePrint) return activePrint;
+    const pending = performPrint(options);
+    activePrint = pending.finally(() => { activePrint = null; });
+    return activePrint;
+  }
+
+  function restore() {
+    if (!config.root) return null;
+    if (activeBuild) {
+      const message = 'המסמך עדיין בהכנה. המתינו לסיום הטעינה ולחצו שוב על הדפסה.';
+      itemErrorPage(config.root, message);
+      status = { ready: false, pages: 0, scope: status.scope, error: message };
+      return config.root;
+    }
+    if (!lastPrepared) {
+      const message = 'עדיין לא הוכן מסמך להדפסה. בחרו היקף והפעילו את ההפקה מחדש.';
+      itemErrorPage(config.root, message);
+      status = { ready: false, pages: 0, scope: null, error: message };
+      return config.root;
+    }
+    if (!contextIsCurrent(lastPrepared)) {
+      const message = 'המסלול השתנה מאז הכנת המסמך. יש להפיק PDF מחדש כדי למנוע הדפסת תוכן לא עדכני.';
+      itemErrorPage(config.root, message);
+      status = { ready: false, pages: 0, scope: lastPrepared.scope.scope, error: message };
+      return config.root;
+    }
+    config.root.classList.add('sp-print-ready');
+    config.root.classList.remove('sp-print-stage');
+    if (config.root.firstElementChild !== lastPrepared.document) {
+      config.root.replaceChildren(lastPrepared.document);
+    }
+    status = {
+      ready: true,
+      pages: lastPrepared.pages,
+      scope: lastPrepared.scope.scope,
+      error: null
+    };
+    return config.root;
+  }
+
+  function schedule(options) {
+    if (!config.root || typeof config.provider !== 'function') return null;
+    window.clearTimeout(scheduledBuild);
+    if (lastPrepared && !contextIsCurrent(lastPrepared)) {
+      lastPrepared = null;
+      config.root.replaceChildren();
+      config.root.classList.remove('sp-print-ready');
+      status = { ready: false, pages: 0, scope: null, error: null };
+    }
+    // Do not download and paginate the entire catalog merely to show a track/home.
+    // Ctrl/Cmd+P prepares on demand; idle preparation is limited to an open item.
+    if (activePrint || (!options && !safeContext().itemId)) return null;
+    scheduledBuild = window.setTimeout(() => {
+      scheduledBuild = 0;
+      prepare(options || {}).catch(() => {});
+    }, 1000);
+    return scheduledBuild;
+  }
+
+  function keyDefaultScope() {
+    const context = safeContext();
+    return defaultScope(context);
+  }
+
+  function onPrintShortcut(event) {
+    const key = String(event.key || '').toLowerCase();
+    if (!(key === 'p' && (event.ctrlKey || event.metaKey))) return;
+    const target = event.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    if (dialog && dialog.open) return;
+    if (!config.root || typeof config.provider !== 'function') return;
+    event.preventDefault();
+    print(keyDefaultScope()).catch(() => {});
+  }
+
+  function configure(options) {
+    const settings = options || {};
+    config = {
+      root: asRoot(settings.root) || config.root || document.getElementById('printRoot'),
+      provider: typeof settings.provider === 'function' ? settings.provider : config.provider,
+      getContext: typeof settings.getContext === 'function' ? settings.getContext : config.getContext
+    };
+    if (!config.root) throw new Error('לא נמצא רכיב #printRoot להדפסה.');
+    config.root.classList.add('sp-print-root');
+    if (!window.__sciencePrintListenersInstalled) {
+      window.__sciencePrintListenersInstalled = true;
+      window.addEventListener('beforeprint', restore);
+      window.addEventListener('keydown', onPrintShortcut);
+    }
+    return API;
+  }
+
+  function getStatus() {
+    return { ...status };
+  }
+
+  Object.assign(API, {
+    configure,
+    prepare,
+    print,
+    choose,
+    restore,
+    schedule,
+    getStatus
+  });
+
+  window.SCIENCE_PRINT = API;
+})();

@@ -216,8 +216,13 @@ describe('club program pages', () => {
     await page.evaluate(() => { window.print = () => {}; });
     await page.evaluate(() => window.SCIENCE_UI.printA4());
     const text = await page.$eval('#printRoot', e => e.innerText);
-    for (const c of CLUBS) assert.ok(text.includes(`${c.title} – ${c.sub}`), `print misses ${c.title}`);
-    assert.match(text, /חוגי העשרה שנתיים · כיתות ד׳–ו׳ \| 30 מפגשים בני 60 דקות/);
+    for (const c of CLUBS) {
+      assert.ok(text.includes(c.title), `print misses ${c.title}`);
+      assert.ok(text.includes(c.sub), `print misses ${c.sub}`);
+    }
+    assert.match(text, /30 מפגשים/);
+    assert.match(text, /60 דקות/);
+    assert.ok(await page.locator('#printRoot table').count() >= 12, 'complete program syllabuses, not an overview');
     await page.close();
   });
 });

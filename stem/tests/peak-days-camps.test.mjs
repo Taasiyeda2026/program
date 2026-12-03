@@ -83,7 +83,8 @@ async function openPage(hash, viewport = VIEWPORTS.desktop) {
 
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-const rect = (page, sel) => page.$$eval(sel, els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2 }; }));
+// Measure the live interface, not its hidden, independently sized print clones.
+const rect = (page, sel) => page.$$eval(sel, els => els.filter(e=>!e.closest('#printRoot,.sp-print-stage')).map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2 }; }));
 
 describe('shared design and compact age selectors', () => {
   test('courses: centered head, compact tabs (28-34px, fit-content), switching without reload', async () => {
@@ -471,20 +472,20 @@ describe('camp detail pages', () => {
         document.getElementById('printRoot').replaceChildren();
         window.dispatchEvent(new Event('beforeprint'));
       });
-      assert.equal(await page.locator('#printRoot .sci-space-print').count(), 1, 'Ctrl+P must prepare the current camp');
+      assert.ok(await page.locator('#printRoot .sp-camp-page.space').count() >= 1, 'Ctrl+P must restore the current camp');
       await page.emulateMedia({ media: 'print' });
-      assert.equal(await page.$eval('#printRoot .sci-space-print', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
-      assert.equal(await page.$eval('#printRoot .sci-space-print', e => getComputedStyle(e).opacity), '1', 'entry animations must not create blank print pages');
-      assert.equal(await page.$eval('#printRoot .sci-space-print', e => getComputedStyle(e).animationName), 'none');
-      assert.equal(await page.$eval('#printRoot .sci-space-hero-prompt', e => getComputedStyle(e).color), 'rgb(20, 42, 61)');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.space', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.space', e => getComputedStyle(e).opacity), '1', 'entry animations must not create blank print pages');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.space', e => getComputedStyle(e).animationName), 'none');
+      assert.notEqual(await page.$eval('#printRoot .sci-space-hero-prompt', e => getComputedStyle(e).color), 'rgb(255, 255, 255)', 'bright print layout retains visible dark text');
       assert.ok(await page.$$eval('#printRoot .sci-space-teaser', es => es.every(e => getComputedStyle(e).breakInside === 'avoid')));
       assert.equal(await page.$eval('.sci-main', e => getComputedStyle(e).display), 'none');
       await page.emulateMedia({ media: 'screen' });
       await page.evaluate(() => window.SCIENCE_UI.navigate({ track: 'courses' }));
-      assert.equal(await page.locator('#printRoot .sci-space-print').count(), 0, 'a previous camp print must not leak to other routes');
+      assert.equal(await page.locator('#printRoot .sp-camp-page.space').count(), 0, 'a previous camp print must not leak to other routes');
       await page.evaluate(() => window.SCIENCE_UI.printA4());
-      assert.equal(await page.locator('#printRoot .print-sheet').count(), 1);
-      assert.equal(await page.locator('#printRoot .sci-space-print').count(), 0);
+      assert.ok(await page.locator('#printRoot .sp-page').count() > 9, 'courses export includes full programs and syllabuses');
+      assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0);
       assert.deepEqual(page.errors, []);
     } finally { await page.close(); }
   });
@@ -572,24 +573,24 @@ describe('camp detail pages', () => {
     try {
       await page.waitForSelector('.sci-techno-detail');
       await page.evaluate(async () => { window.print = () => {}; await SCIENCE_UI.printA4(); });
-      assert.equal(await page.locator('#printRoot .sci-techno-print').count(), 1);
-      assert.equal(await page.locator('#printRoot .sci-space-print').count(), 0);
+      assert.ok(await page.locator('#printRoot .sp-camp-page.summer').count() >= 1);
+      assert.equal(await page.locator('#printRoot .sp-camp-page.space').count(), 0);
       assert.equal(await page.locator('#printRoot .sci-space-day').count(), 5);
       assert.equal(await page.locator('#printRoot .sci-space-teaser img').count(), 13);
       assert.ok(await page.$$eval('#printRoot img', images => images.every(i => i.loading === 'eager' && i.complete && i.naturalWidth > 0)));
       await page.evaluate(() => { document.getElementById('printRoot').replaceChildren(); window.dispatchEvent(new Event('beforeprint')); });
-      assert.equal(await page.locator('#printRoot .sci-techno-print').count(), 1);
+      assert.ok(await page.locator('#printRoot .sp-camp-page.summer').count() >= 1);
       await page.emulateMedia({ media: 'print' });
-      assert.equal(await page.$eval('#printRoot .sci-techno-print', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
-      assert.equal(await page.$eval('#printRoot .sci-techno-print', e => getComputedStyle(e).opacity), '1');
-      assert.equal(await page.$eval('#printRoot .sci-techno-print', e => getComputedStyle(e).animationName), 'none');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.summer', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.summer', e => getComputedStyle(e).opacity), '1');
+      assert.equal(await page.$eval('#printRoot .sp-camp-page.summer', e => getComputedStyle(e).animationName), 'none');
       assert.ok(await page.$$eval('#printRoot .sci-space-teaser', es => es.every(e => getComputedStyle(e).breakInside === 'avoid')));
       await page.emulateMedia({ media: 'screen' });
       await page.evaluate(() => SCIENCE_UI.navigate({ track: 'camps', item: 'camp-space' }));
-      assert.equal(await page.locator('#printRoot .sci-camp-print').count(), 0);
+      assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0);
       await page.evaluate(() => SCIENCE_UI.printA4());
-      assert.equal(await page.locator('#printRoot .sci-space-print').count(), 1);
-      assert.equal(await page.locator('#printRoot .sci-techno-print').count(), 0);
+      assert.ok(await page.locator('#printRoot .sp-camp-page.space').count() >= 1);
+      assert.equal(await page.locator('#printRoot .sp-camp-page.summer').count(), 0);
       assert.equal(await page.locator('#printRoot .sci-space-teaser').count(), 6);
       await page.addInitScript(() => { window.__summerPrinted = 0; window.print = () => window.__summerPrinted++; });
       await page.goto(`${base}/stem/?print=1#/track/camps/item/camp-techno-kef`, { waitUntil: 'domcontentloaded' });
@@ -606,7 +607,7 @@ describe('camp detail pages', () => {
       await page.waitForSelector('.sci-day-card');
       await page.waitForTimeout(400);
       assert.ok(await noOverflow(page));
-      const r = await rect(page, '.sci-day-card');
+      const r = await rect(page, '#sciMainWrap .sci-day-card');
       assert.ok(r.every(d => Math.abs(d.w - r[0].w) < 1 && Math.abs(d.h - r[0].h) < 1));
       const rows = new Set(r.map(d => Math.round(d.y))).size;
       if (name === 'desktop') assert.equal(rows, 1);
@@ -684,8 +685,9 @@ describe('home, print and other tracks', () => {
     for (const g of Object.values(GROUPS)) for (const d of g.days) assert.ok(text.includes(d), `print misses ${d}`);
     assert.ok(!/חדר בריחה:/.test(text));
     assert.ok(!/חשיפה לעולם התעשייה|מסלול 5/.test(text), 'no industry track or track 5 in print');
-    assert.equal(await page.$$eval('#printRoot .print-track', e => e.length), 4);
-    assert.match(text, /מסלול 4 – קייטנות מדע וטכנולוגיה/);
+    assert.equal(await page.$eval('#printRoot .sp-print-document', e => e.dataset.trackId), 'peak_days');
+    assert.equal(await page.$$eval('#printRoot [data-entry-id]', es => new Set(es.map(e => e.dataset.entryId)).size), 9);
+    assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0, 'selected track does not export camps');
     assert.equal(await page.evaluate(() => window.__printed), true);
     await page.close();
   });

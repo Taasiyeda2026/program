@@ -1,0 +1,101 @@
+/* Taasiyeda STEM brand palette, sampled from the existing logo artwork. */
+:root {
+  --sci-logo-navy: #08172a;
+  --sci-logo-magenta: #fc1781;
+  --sci-logo-orange: #fcae3e;
+  --sci-logo-cyan: #afecfb;
+  --sci-logo-mint: #4cddc1;
+  --sci-logo-yellow: #fdf58d;
+
+  /* Deep logo-derived accents retain WCAG AA contrast on white surfaces. */
+  --sci-navy: var(--sci-logo-navy);
+  --sci-magenta: #a20e55;
+  --sci-orange: #8a4e00;
+  --sci-cyan: #07586f;
+  --sci-mint: #08715e;
+  --sci-yellow-ink: #6b5700;
+  --sci-ink: #14283d;
+  --sci-body-ink: #33495b;
+  --sci-muted: #526476;
+  --sci-subtle: #667687;
+  --sci-error: #9f363d;
+
+  --sci-paper: #fbfcfd;
+  --sci-surface: #ffffff;
+  --sci-surface-soft: #f5f7f9;
+  --sci-line: #dfe5eb;
+  --sci-line-strong: #cbd5de;
+  --sci-line-magenta: #f2c2d7;
+  --sci-shadow-soft: 0 5px 18px #08172a12;
+  --sci-shadow-card: 0 3px 12px #08172a0d;
+  --sci-shadow-dialog: 0 20px 50px #08172a24;
+  --sci-overlay: #08172a66;
+  --sci-soft-pink: #fff0f6;
+  --sci-soft-orange: #fff5e8;
+  --sci-soft-cyan: #eaf8fc;
+  --sci-soft-mint: #eaf8f3;
+  --sci-soft-yellow: #fffbe4;
+  --sci-focus: #07586f;
+
+  --sci-track-science: var(--sci-cyan);
+  --sci-track-science-tint: var(--sci-soft-cyan);
+  --sci-track-science-wave: #84d9eb;
+  --sci-track-workshops: var(--sci-magenta);
+  --sci-track-workshops-tint: var(--sci-soft-pink);
+  --sci-track-workshops-wave: #f6a3c8;
+  --sci-track-peak: var(--sci-orange);
+  --sci-track-peak-tint: var(--sci-soft-orange);
+  --sci-track-peak-wave: #f6c16f;
+  --sci-track-industry: var(--sci-mint);
+  --sci-track-industry-tint: var(--sci-soft-mint);
+  --sci-track-industry-wave: #83d9c6;
+  --sci-track-camps: var(--sci-mint);
+  --sci-track-camps-tint: var(--sci-soft-mint);
+  --sci-track-camps-wave: var(--sci-track-industry-wave);
+
+  --sci-summer-ink: #3d6145;
+  --sci-summer-accent: #3d704f;
+  --sci-summer-soft: #f3f8e8;
+  --sci-summer-soft-warm: #fff9df;
+  --sci-summer-line: #d5e2ce;
+  --sci-summer-green: #56804a;
+  --sci-summer-gold: #765000;
+
+  --sci-space-night: #0b1c2b;
+  --sci-space-night-2: #122c40;
+  --sci-space-paper-ink: #f3f8fb;
+  --sci-space-paper-muted: #d5e3eb;
+  --sci-space-paper-line: #456276;
+
+  --sci-print-ink: var(--sci-ink);
+  --sci-print-heading: var(--sci-navy);
+  --sci-print-body: var(--sci-body-ink);
+  --sci-print-muted: var(--sci-muted);
+  --sci-print-subtle: var(--sci-subtle);
+  --sci-print-line: var(--sci-line);
+  --sci-print-line-soft: #e8edf1;
+  --sci-print-paper: var(--sci-surface);
+  --sci-print-wash: var(--sci-surface-soft);
+  --sci-print-wash-cyan: var(--sci-soft-cyan);
+  --sci-print-wash-mint: var(--sci-soft-mint);
+  --sci-print-wash-pink: var(--sci-soft-pink);
+  --sci-print-accent: var(--sci-cyan);
+  --sci-print-magenta: var(--sci-magenta);
+  --sci-print-mint: var(--sci-mint);
+  --sci-print-error: var(--sci-error);
+  --sci-print-accent-line: #b9dce4;
+  --sci-print-summer-ink: var(--sci-summer-ink);
+  --sci-print-summer-accent: var(--sci-summer-accent);
+  --sci-print-summer-soft: var(--sci-summer-soft);
+  --sci-print-summer-line: var(--sci-summer-line);
+  --sci-print-space-night: var(--sci-space-night);
+  --sci-print-space-ink: var(--sci-space-paper-ink);
+  --sci-print-space-muted: var(--sci-space-paper-muted);
+
+  --sci-native-accent: var(--sci-magenta);
+  --sci-native-accent-soft: var(--sci-soft-pink);
+  --sci-native-primary: var(--sci-navy);
+  --sci-native-selected-soft: var(--sci-soft-pink);
+  --sci-native-selected-line: var(--sci-magenta);
+  --sci-native-selected-ink: var(--sci-magenta);
+}

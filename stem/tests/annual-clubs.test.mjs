@@ -21,8 +21,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, tablet: { width: 820, height: 1100 }, phone: { width: 390, height: 844 } };
 
 const CLUBS = [
-  { id: 'club-makers', title: 'מייקרים', sub: 'יוצרים, חוקרים ומגלים', img: 'makers.webp', first: 'מכונית מגנטית', last: 'חגיגת המייקרים' },
-  { id: 'club-young-hitech', title: 'צעירים להייטק', sub: 'טעימות מתחומי המדע והטכנולוגיה', img: 'hitech.webp', first: 'ביו-מי?', last: 'משיקים ומשפיעים', escape: true },
+  { id: 'club-makers', title: 'חוג מייקרים', sub: 'יוצרים. חוקרים. מגלים.', img: 'makers.webp', first: 'מכונית מגנטית', last: 'חגיגת המייקרים' },
+  { id: 'club-young-hitech', title: 'צעירים להייטק', sub: 'טעימות מעולמות המדע, הטכנולוגיה והחדשנות', img: 'hitech.webp', first: 'ביו-מי?', last: 'משיקים ומשפיעים', escape: true },
   { id: 'club-science-fest', title: 'חגיגה מדעית', sub: 'חדשנות וקיימות', img: 'science.webp', first: 'חושבים כמו מדענים', last: 'חגיגת המדע' }
 ];
 
@@ -85,9 +85,10 @@ describe('courses page: annual clubs section', () => {
       assert.deepEqual(await page.$$eval(`${clubCards} .sci-course-sub`, e => e.map(x => x.textContent.trim())), CLUBS.map(c => c.sub));
       assert.deepEqual(await page.$$eval(`${clubCards} img`, e => e.map(i => new URL(i.src).pathname.split('/').pop())), CLUBS.map(c => c.img));
       assert.ok(await page.$$eval(`${clubCards} img`, e => e.every(i => i.naturalWidth > 0)));
-      for (const t of await page.$$eval(`${clubCards} .sci-course-facts`, e => e.map(x => x.innerText.replace(/\s+/g, ' ').trim()))) {
-        assert.equal(t, 'כיתות ד׳–ו׳ 30 מפגשים 30 שעות');
-      }
+      assert.deepEqual(
+        await page.$$eval(`${clubCards} .sci-course-facts`, e => e.map(x => x.innerText.replace(/\s+/g, ' ').trim())),
+        CLUBS.map(c => 'כיתות ד׳–ו׳ 30 מפגשים ' + (clubsFx[c.id].meta.duration_label || '30 שעות'))
+      );
       const r = await rect(page, clubCards);
       assert.ok(r.every(c => Math.abs(c.w - r[0].w) < 1 && Math.abs(c.h - r[0].h) < 2), 'uniform club cards');
       const rows = new Set(r.map(c => Math.round(c.y))).size;
@@ -116,6 +117,7 @@ describe('courses page: annual clubs section', () => {
 describe('club program pages', () => {
   for (const c of CLUBS) {
     const fx = clubsFx[c.id];
+    const approvedCopy = Boolean(fx.meta.closing_line);
     test(`${c.title}: all content sections and a continuous 30-meeting syllabus`, async () => {
       const page = await openPage(`#/track/courses/age/age-courses-primary/item/${c.id}`);
       await page.waitForSelector('.sci-detail .sci-syllabus-details');
@@ -123,9 +125,9 @@ describe('club program pages', () => {
       assert.equal(await page.textContent(`${d} h2`), c.title);
       assert.equal(await page.textContent(`${d} .lead`), c.sub);
       assert.equal(await page.$eval(`${d} .sci-detail-media img`, i => new URL(i.src).pathname), `/stem/assets/images/courses/${c.img}`);
-      assert.deepEqual(await page.$$eval(`${d} .sci-meta .sci-chip`, e => e.map(x => x.textContent.trim())), ['כיתות ד׳–ו׳', '30 מפגשים', '30 שעות']);
+      assert.deepEqual(await page.$$eval(`${d} .sci-meta .sci-chip`, e => e.map(x => x.textContent.trim())), ['כיתות ד׳–ו׳', '30 מפגשים', fx.meta.duration_label || '30 שעות']);
       assert.deepEqual(await page.$$eval(`${d} .sci-block > h3`, e => e.map(x => x.textContent.trim())),
-        ['תקציר', 'תיאור התוכנית', 'מטרת־על', 'תהליך הלמידה', 'כלים ומיומנויות', 'תוצרי סיום', 'סילבוס התוכנית']);
+        ['תקציר', 'תיאור התוכנית', approvedCopy ? 'מטרת-על' : 'מטרת־על', 'תהליך הלמידה', 'כלים ומיומנויות', approvedCopy ? 'תוצרי הפעילות' : 'תוצרי סיום', 'סילבוס התוכנית']);
       const text = await page.$eval(d, e => e.innerText);
       assert.ok(text.includes(fx.meta.marketing_short.slice(0, 60)));
       for (const para of fx.meta.description_full.split('\n\n')) assert.ok(text.includes(para.slice(0, 50)), para.slice(0, 30));
@@ -133,6 +135,16 @@ describe('club program pages', () => {
       for (const step of fx.meta.learning_process) assert.ok(text.includes(step), step);
       for (const s of fx.meta.skills) assert.ok(text.includes(s), s);
       for (const o of fx.meta.outcomes) assert.ok(text.includes(o), o);
+      if (approvedCopy) {
+        const sectionText = title => page.$eval(`${d} .sci-blocks`, (blocks, heading) => [...blocks.querySelectorAll('.sci-block')].find(s => s.querySelector('h3').textContent === heading).lastElementChild.textContent, title);
+        assert.equal(await sectionText('תקציר'), fx.meta.marketing_short);
+        assert.deepEqual(await page.$$eval(`${d} .sci-prose p`, ps => ps.map(p => p.textContent)), fx.meta.description_full.split('\n\n'));
+        assert.equal(await sectionText('מטרת-על'), fx.meta.goal);
+        assert.deepEqual(await page.$$eval(`${d} .sci-process-step`, es => es.map(e => e.textContent)), fx.meta.learning_process);
+        assert.deepEqual(await page.$$eval(`${d} .sci-skill > span`, es => es.map(e => e.textContent)), fx.meta.skills);
+        assert.deepEqual(await page.$$eval(`${d} .sci-outcome strong`, es => es.map(e => e.textContent)), fx.meta.outcomes);
+        assert.equal(await page.textContent(`${d} .sci-blocks > p > strong`), fx.meta.closing_line);
+      }
 
       const summary = await page.textContent(`${d} .sci-syllabus-details summary`);
       assert.match(summary, /\(30 מפגשים\)/);
@@ -160,6 +172,43 @@ describe('club program pages', () => {
     assert.ok(await noOverflow(page));
     await page.close();
   });
+
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+    test(`course and club syllabus columns keep numbering, expand descriptions and show separators (${name})`, async () => {
+      for (const id of ['course-3604', ...CLUBS.map(c => c.id)]) {
+        const page = await openPage(`#/track/courses/item/${id}`, viewport);
+        try {
+          await page.waitForSelector('.sci-syllabus-details');
+          await page.click('.sci-syllabus-details summary');
+          const result = await page.$eval('.sci-syllabus-table', table => {
+            const headers = [...table.tHead.rows[0].cells];
+            const width = table.getBoundingClientRect().width;
+            const rows = [table.tHead.rows[0], ...table.querySelectorAll('.sci-syllabus-entry')];
+            return {
+              scoped: table.classList.contains('sci-syllabus-table-courses'),
+              ratios: headers.map(h => h.getBoundingClientRect().width / width),
+              positions: headers.map(h => h.getBoundingClientRect().x),
+              separators: rows.flatMap(row => [...row.cells].slice(0, 2).map(cell => {
+                const style = getComputedStyle(cell);
+                return [style.borderInlineEndWidth, style.borderInlineEndStyle];
+              }))
+            };
+          });
+          assert.ok(result.scoped, id + ': track 1 only');
+          const phone = viewport.width <= 480;
+          assert.ok(Math.abs(result.ratios[0] - (phone ? 0.15 : 0.11)) < 0.01, id + ': meeting column unchanged');
+          assert.ok(result.ratios[1] < (phone ? 0.32 : 0.30) - 0.01, id + ': topic column narrower');
+          assert.ok(result.ratios[2] > (phone ? 0.53 : 0.59), id + ': more room for descriptions');
+          assert.ok(result.positions[0] > result.positions[1] && result.positions[1] > result.positions[2], id + ': RTL column order');
+          assert.ok(result.separators.every(([width, style]) => width === '1px' && style === 'solid'), id + ': permanent subtle separators');
+          assert.ok(await noOverflow(page), id + ': no horizontal overflow');
+          assert.deepEqual(page.errors, []);
+        } finally {
+          await page.close();
+        }
+      }
+    });
+  }
 
   test('A4 print lists the three annual clubs with subtitles and the club format', async () => {
     const page = await openPage('#/');

@@ -23,12 +23,12 @@
 .ws-embed.catalog-app .catalog-main{display:block;padding:0;margin:0}
 .ws-embed.catalog-app .catalog-main>.wrap{width:100%;max-width:none;margin:0;padding:0}
 
-/* Compact card size for the STEM shell: 4 per row on wide desktop, last row centred. */
+/* Match the course catalog's compact four-column rhythm without changing workshop content. */
 .ws-embed.catalog-app .cards-grid{
-  --cw:224px;--cg:14px;
+  --cwmax:208px;--cw:var(--cwmax);--cg:14px;
   display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
   gap:var(--cg);
-  width:100%;max-width:calc(var(--cw)*4 + var(--cg)*3);margin:0 auto;
+  width:100%;max-width:calc(var(--cwmax)*4 + var(--cg)*3);margin:0 auto;
 }
 .ws-embed.catalog-app .workshop-card{
   flex:0 0 var(--cw);width:var(--cw);max-width:var(--cw);
@@ -36,7 +36,7 @@
   box-shadow:0 4px 13px #1c355314,0 1px 3px #2639510d,inset 0 1px 0 #fff;
 }
 .ws-embed.catalog-app .workshop-card .card-media{
-  aspect-ratio:auto;height:132px;margin:0;padding:6px 8px 4px;width:100%;
+  aspect-ratio:16/9;height:auto;margin:0;padding:6px 8px 4px;width:100%;
   border-radius:12px 12px 0 0;
 }
 .ws-embed.catalog-app .workshop-card .card-media img{width:100%;height:100%}
@@ -47,13 +47,26 @@
 .ws-embed.catalog-app .card-summary{font-size:11.5px;line-height:1.45;min-height:0;margin-bottom:2px}
 .ws-embed.catalog-app .card-actions{margin-top:auto;padding-top:4px}
 .ws-embed.catalog-app .card-actions .detail-btn{padding:6px 5px;font-size:11.5px}
-@media (max-width:620px){
-  .ws-embed.catalog-app .cards-grid{--cg:10px}
-  .ws-embed.catalog-app .workshop-card{flex-basis:calc((100% - var(--cg))/2);width:calc((100% - var(--cg))/2);max-width:none}
-  .ws-embed.catalog-app .workshop-card .card-media{height:112px}
+@media (min-width:700px) and (max-width:960px){
+  .ws-embed.catalog-app .cards-grid{
+    --cw:min(var(--cwmax),calc((100% - var(--cg)*3)/4));
+  }
+}
+@media (max-width:560px){
+  .ws-embed.catalog-app .cards-grid{--cg:10px;max-width:none}
+  .ws-embed.catalog-app .workshop-card{
+    flex-basis:calc((100% - var(--cg))/2);
+    width:calc((100% - var(--cg))/2);
+    max-width:calc((100% - var(--cg))/2);
+  }
 }
 @media (max-width:339px){
-  .ws-embed.catalog-app .workshop-card{flex-basis:100%;width:100%}
+  .ws-embed.catalog-app .workshop-card{flex-basis:100%;width:100%;max-width:100%}
+}
+@media (max-width:560px){
+  .ws-embed.catalog-app .workshop-card .card-media{
+    aspect-ratio:16/9;
+  }
 }
 @media (max-width:620px){
   .ws-embed.catalog-app .card-body{padding:7px 8px 9px}

@@ -122,20 +122,77 @@ describe('STEM track 2 embed', () => {
     });
   }
 
-  test('age picker counts and A4 print use the original data', async () => {
+  test('default age and A4 print use the original data without an age-picker page', async () => {
     const page = await openPage('#/track/workshops');
-    await page.waitForFunction(() => /\d+ סדנאות/.test(document.querySelector('.sci-age-grid')?.innerText || ''), null, { timeout: 30000 });
+    await waitCards(page);
     const { workshops } = await catalogData(page);
-    const counts = await page.$$eval('.sci-age-card', cs => cs.map(c => Number((c.innerText.match(/(\d+) סדנאות/) || [])[1])));
-    assert.deepEqual(counts, Object.values(AGES).map(l => workshops.filter(w => w.variants.some(v => v.age_group === l)).length));
+    assert.equal(await page.locator('.sci-age-card').count(), 0);
+    assert.deepEqual(await page.$$eval('.sci-tabs .sci-tab', es => es.map(e => e.textContent)), ['כיתות א׳–ג׳', 'כיתות ד׳–ו׳']);
+    assert.equal(await page.textContent('.sci-tabs [aria-selected="true"]'), 'כיתות א׳–ג׳');
+    const count = workshops.filter(w => w.variants.some(v => v.age_group === AGES['a-c'])).length;
+    assert.equal(await page.textContent('.sci-workshops-meta'), `${count} סדנאות · משך כל סדנה 45 דקות`);
+    await page.evaluate(async () => { window.print = () => {}; await window.SCIENCE_UI.printA4(); });
+    const print = await page.textContent('#printRoot');
+    assert.ok(print.includes(workshops.length + ' סדנאות · משך 45 דקות'));
+    assert.ok(await page.locator('.sci-tabs').isVisible(), 'printing must not replace the workshop list');
     await page.close();
   });
+
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+    test(`shared course shell, direct age switching and return navigation (${name})`, async () => {
+      const page = await openPage('#/track/courses', viewport);
+      try {
+        await page.waitForSelector('.sci-tabs');
+        const reference = await page.evaluate(() => {
+          const rect = e => { const r = e.getBoundingClientRect(); return { top: r.top, width: r.width, height: r.height }; };
+          const style = getComputedStyle(document.querySelector('.sci-tab'));
+          return { head: rect(document.querySelector('.sci-courses-head')), tabs: rect(document.querySelector('.sci-tabs')), card: rect(document.querySelector('.sci-course-card')), tabFont: style.font, tabRadius: style.borderRadius };
+        });
+        await page.evaluate(() => { location.hash = '#/track/workshops'; });
+        await waitCards(page);
+        const actual = await page.evaluate(() => {
+          const rect = e => { const r = e.getBoundingClientRect(); return { top: r.top, width: r.width, height: r.height }; };
+          const style = getComputedStyle(document.querySelector('.sci-tab'));
+          const sr = document.querySelector('.sci-ws-host').shadowRoot;
+          return { head: rect(document.querySelector('.sci-courses-head')), tabs: rect(document.querySelector('.sci-tabs')), card: rect(sr.querySelector('.workshop-card')), tabFont: style.font, tabRadius: style.borderRadius };
+        });
+        assert.deepEqual(actual.head, reference.head, 'same heading position and content width');
+        assert.equal(actual.tabs.top, reference.tabs.top, 'same selector position');
+        assert.equal(actual.tabs.height, reference.tabs.height, 'same selector height');
+        assert.equal(actual.tabFont, reference.tabFont);
+        assert.equal(actual.tabRadius, reference.tabRadius);
+        assert.ok(Math.abs(actual.card.width - reference.card.width) < 1, 'same card width as courses');
+        const { workshops } = await catalogData(page);
+        for (const ageKey of ['d-f', 'a-c']) {
+          await page.locator(`.sci-tabs a[href$="/age/${ageKey}"]`).click();
+          await waitCards(page);
+          const expected = workshops.filter(w => w.variants.some(v => v.age_group === AGES[ageKey]));
+          const ids = await inShadow(page, sr => [...sr.querySelectorAll('.workshop-card')].map(c => c.dataset.id));
+          assert.deepEqual(ids.sort(), expected.map(w => w.id).sort());
+          assert.equal(await page.textContent('.sci-workshops-meta'), `${expected.length} סדנאות · משך כל סדנה 45 דקות`);
+          assert.equal(await page.textContent('.sci-tabs [aria-selected="true"]'), 'כיתות ' + AGES[ageKey]);
+          assert.equal(await page.locator('.sci-age-card').count(), 0);
+        }
+        await inShadow(page, sr => sr.querySelector('.workshop-card .detail-btn').click());
+        await page.waitForFunction(() => document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog.workshop-detail').open);
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !/\/item\//.test(location.hash));
+        await page.locator('.sci-header-actions .sci-btn-back').click();
+        await page.waitForSelector('.sci-track-grid');
+        assert.equal(await page.locator('.sci-ws-host').count(), 0);
+        assert.deepEqual(page.errors, []);
+      } finally {
+        await page.close();
+      }
+    });
+  }
 
   for (const [name, vp] of Object.entries(VIEWPORTS)) {
     test(`layout and readability (${name})`, async () => {
       const page = await openPage('#/track/workshops/age/d-f', vp);
       await waitCards(page);
       await page.waitForTimeout(500);
+      await page.evaluate(() => document.fonts.ready);
       const m = await inShadow(page, sr => {
         const cards = [...sr.querySelectorAll('.workshop-card')];
         const r = e => e.getBoundingClientRect();
@@ -156,6 +213,7 @@ describe('STEM track 2 embed', () => {
           perRow: [...rows.values()], width: r(sample).width, title: px(sample.querySelector('.card-title'), 'fontSize'),
           subtitle: px(sample.querySelector('.card-subtitle'), 'fontSize'), summary: px(sample.querySelector('.card-summary'), 'fontSize'),
           button: px(sample.querySelector('.detail-btn'), 'fontSize'), category: px(sample.querySelector('.category-line'), 'fontSize'),
+          summaryLineHeight: px(sample.querySelector('.card-summary'), 'lineHeight'),
           maxGap: Math.max(...gaps), medianGap: [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)], overflowX: document.documentElement.scrollWidth > innerWidth, clipped,
           hiddenChoose: cards.every(c => !c.querySelector('.choose-btn')?.checkVisibility()),
           imgFit: [...new Set(imgs.map(i => getComputedStyle(i).objectFit))],
@@ -164,8 +222,12 @@ describe('STEM track 2 embed', () => {
       });
       assert.ok(m.title >= 13, `card title font ${m.title}px is too small`);
       assert.ok(m.subtitle >= 11 && m.summary >= 11 && m.button >= 11 && m.category >= 10, 'card text below readable size: ' + JSON.stringify(m));
-      assert.ok(m.maxGap <= 42, `excess vertical space inside a card: ${m.maxGap}px`);
-      assert.ok(m.medianGap <= 12, `typical card has excess vertical space: ${m.medianGap}px`);
+      // Font metrics and percentage card widths can introduce fractional pixels.
+      assert.ok(Math.round(m.maxGap) <= 42, `excess vertical space inside a card: ${m.maxGap}px`);
+      // Four narrower tablet columns keep complete summaries: equal-height rows
+      // can need one extra line of space compared with the old three-column grid.
+      const medianLimit = 12 + (name === 'tablet' ? m.summaryLineHeight : 0);
+      assert.ok(m.medianGap <= medianLimit, `typical card has excess vertical space: ${m.medianGap}px`);
       assert.equal(m.clipped, 0, 'card titles are clipped');
       assert.equal(m.overflowX, false, 'horizontal overflow');
       assert.ok(m.hiddenChoose, 'card selection buttons must be hidden in STEM');
@@ -173,7 +235,7 @@ describe('STEM track 2 embed', () => {
       assert.ok(m.lastRowCentered, 'last row is not centred');
       const first = m.perRow[0];
       if (name === 'desktop') assert.equal(first, 4, 'wide desktop must show 4 cards per row: ' + m.perRow);
-      if (name === 'tablet') assert.ok(first === 3, `tablet rows: ${m.perRow}`);
+      if (name === 'tablet') assert.equal(first, 4, `tablet must match course columns: ${m.perRow}`);
       if (name === 'phone') assert.equal(first, 2, `phone rows: ${m.perRow}`);
       assert.deepEqual(page.errors, []);
       await page.close();

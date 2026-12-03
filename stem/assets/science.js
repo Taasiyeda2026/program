@@ -68,10 +68,65 @@ const FALLBACK_COURSES=[
 ];
 
 const FALLBACK_CLUB_NAMES=[
-  'מייקרים – יוצרים. חוקרים. מגלים.',
-  'צעירים להייטק – טעימות מתחומי המדע והטכנולוגיה',
+  'חוג מייקרים – יוצרים. חוקרים. מגלים.',
+  'צעירים להייטק – טעימות מעולמות המדע, הטכנולוגיה והחדשנות',
   'חגיגה מדעית – חדשנות וקיימות'
 ];
+
+// Approved public copy only; operational details and the syllabus stay in Supabase.
+const MAKERS_CLUB_COPY={
+  display_title:'חוג מייקרים',
+  display_subtitle:'יוצרים. חוקרים. מגלים.',
+  marketing_short:'תנו לדמיון להמריא ולמדע להתעורר לחיים! חוג מייקרים מזמין את המשתתפים למסע חווייתי ומסקרן בעולמות הכימיה, הפיזיקה, הביולוגיה, הטכנולוגיה, האסטרונומיה, התעופה והחלל. בכל מפגש מגלים תופעה מדעית חדשה, חוקרים כיצד דברים פועלים ובונים תוצר אישי באמצעות ערכת חומרים ייעודית. בסיום כל מפגש לוקחים המשתתפים הביתה את היצירה שבנו במו ידיהם.',
+  description_full:'חוג מייקרים הוא תוכנית העשרה שנתית המשלבת מדע, טכנולוגיה, חקר ויצירה בגישת STEM. התוכנית מבוססת על למידה חווייתית ומעשית המאפשרת למשתתפים לגלות את העולם המדעי והטכנולוגי דרך הידיים, לחבר בין דמיון למציאות ולהבין כיצד הדברים סביבנו פועלים.\n\nבכל מפגש נחשפים המשתתפים לתופעה מדעית או לעיקרון טכנולוגי באמצעות הדגמות, שאלות מעוררות סקרנות והדרכה חווייתית. כל משתתף מקבל ערכה אישית הכוללת את החומרים הנדרשים לבניית דגם, מתנסה בהרכבה ובבנייה עצמית, בודק את פעולת התוצר ומבין את העיקרון המדעי העומד מאחוריו.\n\nלאורך השנה מתנסים המשתתפים במגוון רחב של אתגרי בנייה ויצירה, מפתחים חשיבה עצמאית ויצירתית ומחזקים את הביטחון העצמי ואת תחושת המסוגלות. כל מפגש מעניק חוויית גילוי חדשה ומסתיים בתוצר אישי שהמשתתפים לוקחים הביתה בגאווה.',
+  goal:'טיפוח סקרנות מדעית, חשיבה יצירתית והנדסית ויכולת פתרון בעיות באמצעות התנסות מעשית בעולמות ה-STEM, תוך פיתוח מיומנויות תכנון, בנייה, מוטוריקה עדינה ועבודה עצמאית וחיזוק הביטחון העצמי, תחושת המסוגלות וחדוות היצירה.',
+  learning_process:['מגלים','חוקרים','בונים','מתנסים','מבינים'],
+  skills:['אוריינות מדעית','חשיבה יצירתית','חשיבה ביקורתית','חשיבה הנדסית','חשיבה מרחבית','פתרון בעיות','מוטוריקה עדינה','תכנון ובנייה','עבודה עצמאית','עבודת צוות'],
+  outcomes:[
+    'ערכה אישית בכל מפגש – הכוללת את כל החומרים לבנייה וליצירה.',
+    'תוצר אישי חדש בכל מפגש – דגם מדעי או טכנולוגי שנבנה באופן עצמאי ונלקח הביתה.',
+    'אוסף אישי עשיר ומגוון של יצירות מדעיות וטכנולוגיות לאורך השנה.',
+    'חוויית גילוי ויצירה שממשיכה גם בבית.'
+  ],
+  closing_line:'בכל מפגש מגלים משהו חדש, בונים במו ידינו ולוקחים הביתה את המדע!'
+};
+
+const CLUB_PUBLIC_COPY={
+  'club-makers':MAKERS_CLUB_COPY,
+  'club-young-hitech':{
+    display_title:'צעירים להייטק',
+    display_subtitle:'טעימות מעולמות המדע, הטכנולוגיה והחדשנות',
+    duration_label:'60 דקות למפגש',
+    marketing_short:'איך חושבים כמו חוקרים, יוצרים כמו ממציאים ומפתחים רעיונות כמו יזמים? חוג צעירים להייטק מזמין את המשתתפים למסע חווייתי בעולמות המדע, הטכנולוגיה והחדשנות. באמצעות סדנאות מייקרים, פעילויות חקר, היכרות עם טכנולוגיות החלל, המצאות בהשראת הטבע והתנסות בכלי בינה מלאכותית מגלים המשתתפים עולמות חדשים, בונים תוצרים אישיים ומפתחים מיזם טכנולוגי משלהם.',
+    description_full:'צעירים להייטק היא תוכנית העשרה שנתית המשלבת למידה חווייתית והתנסות מעשית בעולמות המדע, הטכנולוגיה, ההנדסה והמתמטיקה (STEM). התוכנית חושפת את המשתתפים למגוון תחומים מרתקים ובהם ביומימיקרי, טכנולוגיות החלל, הנדסה, מייקרים ובינה מלאכותית ומחברת בין סקרנות, דמיון, יצירתיות וחדשנות.\n\nבמהלך המפגשים חוקרים המשתתפים תופעות מדעיות, נחשפים להמצאות ולטכנולוגיות מתקדמות ומתנסים בסדנאות מייקרים שבהן הם בונים תוצרים אישיים ולוקחים אותם הביתה. לצד ההתנסות המעשית לומדים המשתתפים להשתמש בכלים דיגיטליים ובכלי בינה מלאכותית לצורך חקר, יצירה, פיתוח רעיונות והמחשתם.\n\nהתוכנית משלבת למידה מבוססת פרויקטים (PBL), המאפשרת למשתתפים להביא לידי ביטוי את הרעיונות, תחומי העניין והיצירתיות שלהם. במסגרת התהליך היזמי מפתחים המשתתפים רעיון למיזם טכנולוגי אישי, מתנסים בתכנון, בפיתוח ובשימוש בכלים דיגיטליים ומציגים את המיזם בפני קהל. לאורך הדרך מפתחים המשתתפים עצמאות, יוזמה, ביטחון עצמי ותחושת מסוגלות להפוך רעיונות למציאות.',
+    goal:'פיתוח סקרנות מדעית, חשיבה טכנולוגית, יצירתית, ביקורתית ויזמית באמצעות חשיפה לעולמות המדע והחדשנות, התנסות מעשית ושימוש מושכל בכלים דיגיטליים ובבינה מלאכותית, תוך הקניית מיומנויות חקר, תכנון, פתרון בעיות ועבודת צוות וחיזוק הביטחון העצמי, היוזמה ותחושת המסוגלות.',
+    learning_process:['מגלים','חוקרים','יוצרים','מפתחים','מציגים'],
+    skills:['אוריינות מדעית','אוריינות טכנולוגית','אוריינות דיגיטלית','אוריינות בינה מלאכותית','חשיבה ביקורתית','חשיבה יצירתית','חשיבה הנדסית','חשיבה יזמית','פתרון בעיות','למידה עצמאית','עבודת צוות','הצגה בפני קהל'],
+    outcomes:[
+      'דגמים ותוצרים אישיים – בונים בסדנאות המייקרים ולוקחים הביתה בגאווה.',
+      'יצירות דיגיטליות – מגלים את האפשרויות של הבינה המלאכותית והופכים רעיונות לתוצרים.',
+      'מיזם טכנולוגי אישי – מרעיון מקורי לפיתוח ולהמחשת הפתרון.',
+      'פרזנטציה – מציגים את המיזם ואת תהליך הפיתוח בפני קהל.'
+    ],
+    closing_line:'לחשוב כמו חוקר, ליצור כמו ממציא ולהגשים רעיונות במציאות!'
+  },
+  'club-science-fest':{
+    display_title:'חגיגה מדעית',
+    display_subtitle:'חדשנות וקיימות',
+    marketing_short:'כיצד יכולים המדע, הטכנולוגיה והיצירתיות לעזור לנו לבנות עולם טוב וירוק יותר? תוכנית חגיגה מדעית מזמינה את המשתתפים למסע חווייתי בעולמות המדע, הטבע, החדשנות והקיימות. באמצעות סדנאות מייקרים, התנסויות מדעיות, חקר תופעות בטבע ושימוש בכלי בינה מלאכותית מגלים המשתתפים עולמות חדשים, בונים תוצרים אישיים ומפתחים רעיונות חדשניים להתמודדות עם אתגרים סביבתיים. התהליך מוביל לפיתוח מיזם טכנולוגי-סביבתי אישי ולהצגתו בפני קהל.',
+    description_full:'חגיגה מדעית היא תוכנית העשרה שנתית המשלבת למידה חווייתית והתנסות מעשית בעולמות המדע, הטכנולוגיה, ההנדסה והמתמטיקה (STEM), בדגש על חדשנות ירוקה וקיימות. התוכנית חושפת את המשתתפים למגוון תחומים ובהם מדעי הטבע, ביומימיקרי, טכנולוגיות החלל, מייקרים ובינה מלאכותית ומחברת בין ידע מדעי, יצירתיות ואחריות סביבתית.\n\nבמהלך המפגשים חוקרים המשתתפים תופעות ומנגנונים בטבע, נחשפים לטכנולוגיות ולפתרונות סביבתיים חדשניים ומתנסים בסדנאות מייקרים שבהן הם בונים תוצרים אישיים ולוקחים אותם הביתה. לצד ההתנסות המעשית משתמשים המשתתפים בכלים דיגיטליים ובבינה מלאכותית להעמקת החקר, לפיתוח רעיונות ולהמחשת פתרונות.\n\nהתוכנית משלבת למידה מבוססת פרויקטים (PBL) ומאפשרת למשתתפים לזהות אתגרים סביבתיים, לחקור פתרונות, לגבש רעיון מקורי ולפתח מיזם טכנולוגי-סביבתי משלהם. לאורך התהליך מפתחים המשתתפים חשיבה עצמאית, יוזמה, אחריות סביבתית ותחושת מסוגלות להשפיע על העולם שסביבם. בסיום התוכנית מציגים את המיזמים בפני קהל.',
+    goal:'פיתוח סקרנות מדעית, מודעות סביבתית, חשיבה יצירתית, טכנולוגית ויזמית באמצעות חקר הטבע, התנסות מעשית ושימוש בכלים טכנולוגיים מתקדמים, תוך הקניית מיומנויות חקר, תכנון, פתרון בעיות ועבודת צוות וחיזוק תחושת המסוגלות לפתח פתרונות חדשניים ולתרום לסביבה ולחברה.',
+    learning_process:['מגלים','חוקרים','יוצרים','מפתחים','משפיעים'],
+    skills:['אוריינות מדעית','אוריינות סביבתית','אוריינות טכנולוגית','אוריינות דיגיטלית','חשיבה ביקורתית','חשיבה יצירתית','חשיבה הנדסית','חשיבה יזמית','פתרון בעיות','שימוש בכלי בינה מלאכותית','עבודת צוות','למידה עצמאית','הצגה בפני קהל'],
+    outcomes:[
+      'דגמים ותוצרים אישיים – בונים בסדנאות המייקרים ולוקחים הביתה בגאווה.',
+      'יצירות דיגיטליות – הופכים רעיונות לפתרונות יצירתיים באמצעות בינה מלאכותית.',
+      'מיזם טכנולוגי-סביבתי אישי – מרעיון חדשני לפתרון בעל ערך לסביבה.',
+      'פרזנטציה – מציגים את המיזם ואת תהליך הפיתוח בפני קהל.'
+    ],
+    closing_line:'חוקרים את הטבע, יוצרים באמצעות הטכנולוגיה ומפתחים רעיונות לעולם טוב וירוק יותר!'
+  }
+};
 
 const FALLBACK_AGES=[
   {id:'age-courses-primary',track_id:'courses',item_type:'age_section',display_title:'בתי הספר היסודיים',display_subtitle:'כיתות א׳–ו׳',description:'קורסים וחוגי העשרה לשכבות היסודי.',age_label:'יסודי',sort_order:1,status:'published'},
@@ -296,6 +351,15 @@ async function loadData(){
     if(!nextItems.some(i=>i.track_id==='camps'))nextItems=[...nextItems,...FALLBACK_CAMPS];
     state.items=nextItems;
   }
+  state.items=state.items.map(item=>{
+    const approvedCopy=Object.hasOwn(CLUB_PUBLIC_COPY,item.id)&&CLUB_PUBLIC_COPY[item.id];
+    if(!approvedCopy)return item;
+    const {display_title,display_subtitle,...copy}=approvedCopy;
+    return {
+      ...item,display_title,display_subtitle,description:copy.marketing_short,
+      meta:{...item.meta,...copy,subtitle:display_subtitle}
+    };
+  });
   state.links=links;
   state.snapshot=new Map((data?.workshops_snapshot||[]).map(w=>[w.id,w]));
 
@@ -463,6 +527,7 @@ function renderTrack(trackId){
   setHomeMode(false);
   const track=state.tracks.find(t=>t.id===trackId);
   if(!track){navigate({},{replace:true});return}
+  if(trackId==='workshops'){renderWorkshops();return}
   const d=trackDisplay(track);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
@@ -471,28 +536,6 @@ function renderTrack(trackId){
   if(trackId==='peak_days'){renderPeakDays(null);return}
   if(trackId==='camps'){renderCamps();return}
 
-  if(trackId==='workshops'){
-    const grid=el('div',{class:'sci-age-grid'});
-    for(const key of ['a-c','d-f']){
-      const conf=WORKSHOP_AGE_KEYS[key];
-      const countLine=el('p',{},'סדנאות מייקרים לשכבת הגיל');
-      loadOriginalCatalog().then(lib=>{
-        const n=originalWorkshopsForAge(lib,conf.label).length;
-        if(n)countLine.textContent=n+' סדנאות';
-      }).catch(()=>{});
-      grid.append(el('a',{
-        class:'sci-age-card',
-        href:buildHash({track:'workshops',age:key}),
-        onclick:e=>{e.preventDefault();navigate({track:'workshops',age:key})}
-      },
-        el('h3',{},conf.title),
-        el('span',{class:'sci-chip'},'משך 45 דקות'),
-        countLine
-      ));
-    }
-    wrap.replaceChildren(navRow({track:trackId}),head,grid);
-    return;
-  }
 }
 
 function itemCard(item,ctx){
@@ -510,7 +553,7 @@ function itemCard(item,ctx){
   const facts=[
     item.age_label?gradeChip(item.age_label):null,
     item.meetings?item.meetings+' מפגשים':null,
-    item.hours?item.hours+' שעות':null
+    CLUB_PUBLIC_COPY[item.id]?.duration_label||(item.hours?item.hours+' שעות':null)
   ].filter(Boolean);
   if(!facts.length&&ctx.cta)facts.push(ctx.cta);
   return el('a',{class:'sci-item-card sci-course-card',href,onclick:go},
@@ -840,7 +883,7 @@ function renderCampItem(itemId){
 
 /* ---------- Original workshops catalog (/workshops/) mounted as-is ---------- */
 const WS_BASE='/workshops/';
-const WS_STEM_CSS='/stem/assets/science-workshops.css?v=4';
+const WS_STEM_CSS='/stem/assets/science-workshops.css?v=5';
 let wsLibPromise=null;
 
 function loadScriptOnce(src){
@@ -937,9 +980,8 @@ function syncWorkshopModal(view,itemId){
   }
 }
 
-async function renderWorkshops(ageKey,itemId){
+async function renderWorkshops(ageKey='a-c',itemId){
   setHomeMode(false);
-  headerActions();
   const conf=WORKSHOP_AGE_KEYS[ageKey];
   if(!conf){navigate({track:'workshops'},{replace:true});return}
 
@@ -950,12 +992,13 @@ async function renderWorkshops(ageKey,itemId){
   }
 
   const wrap=document.getElementById('sciMainWrap');
-  const head=el('div',{class:'sci-section-title'},
-    el('div',{},el('h2',{},conf.title),el('p',{},'סדנאות מייקרים · משך כל סדנה 45 דקות'))
-  );
+  const head=pageHead(TRACK_META.workshops.short,TRACK_META.workshops.blurb);
+  const tabs=ageTabs('workshops',Object.values(WORKSHOP_AGE_KEYS).map(a=>({id:a.id,display_title:a.title})),ageKey);
+  const meta=el('p',{class:'sci-workshops-meta',role:'status','aria-live':'polite'},'משך כל סדנה 45 דקות');
   const host=el('div',{class:'sci-ws-host'});
   const status=el('p',{class:'sci-loading'},'טוען את הסדנאות…');
-  wrap.replaceChildren(navRow({track:'workshops',age:ageKey}),head,status,host);
+  const panel=el('div',{class:'sci-tab-panel',role:'tabpanel','aria-label':conf.title},meta,status,host);
+  wrap.replaceChildren(navRow({track:'workshops'}),head,tabs,panel);
 
   let lib;
   try{lib=await loadOriginalCatalog()}
@@ -967,6 +1010,7 @@ async function renderWorkshops(ageKey,itemId){
   }
   if(!host.isConnected)return;
   status.remove();
+  meta.textContent=originalWorkshopsForAge(lib,conf.label).length+' סדנאות · משך כל סדנה 45 דקות';
 
   const shadow=host.attachShadow({mode:'open'});
   shadow.append(el('style',{},lib.css));
@@ -1159,7 +1203,7 @@ function renderSyllabusNode(syllabus,item=null){
       el('td',{},s.description)
     ));
   }
-  const table=el('table',{class:'sci-syllabus-table','aria-label':'סילבוס התוכנית',dir:'rtl'},
+  const table=el('table',{class:'sci-syllabus-table'+(item?.track_id==='courses'?' sci-syllabus-table-courses':''),'aria-label':'סילבוס התוכנית',dir:'rtl'},
     el('thead',{},el('tr',{},...['מפגש','נושא','תוכן הפעילות'].map(t=>el('th',{scope:'col'},t)))),body);
   const details=el('details',{class:'sci-syllabus-details'},summary,table);
   details.addEventListener('toggle',()=>{
@@ -1216,8 +1260,8 @@ function renderLearningProcess(steps){
   return row;
 }
 
-function renderSkillsGrid(skills){
-  const list=Array.isArray(skills)?skills.filter(Boolean).slice(0,9):[];
+function renderSkillsGrid(skills,limit=9){
+  const list=Array.isArray(skills)?skills.filter(Boolean).slice(0,limit):[];
   if(!list.length)return null;
   return el('div',{class:'sci-skills-grid'},...list.map(s=>el('div',{class:'sci-skill'},
     skillIcon(s),
@@ -1225,15 +1269,16 @@ function renderSkillsGrid(skills){
   )));
 }
 
-function renderOutcomes(outcomes){
+function renderOutcomes(outcomes,emphasize=false){
   let list=[];
   if(Array.isArray(outcomes))list=outcomes.map(o=>typeof o==='string'?o:(o.title||o.name||'')).filter(Boolean);
   else if(typeof outcomes==='string')list=outcomes.split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
   if(!list.length)return null;
-  return el('div',{class:'sci-outcomes'},...list.map(o=>el('div',{class:'sci-outcome'},o)));
+  return el('div',{class:'sci-outcomes'},...list.map(o=>el('div',{class:'sci-outcome'},emphasize?el('strong',{},o):o)));
 }
 
 function renderProgramDetail(item){
+  const approvedCopy=Object.hasOwn(CLUB_PUBLIC_COPY,item.id)&&CLUB_PUBLIC_COPY[item.id];
   const program=item.program||{};
   const meta=item.meta||{};
   const media=el('div',{class:'sci-detail-media'});
@@ -1242,7 +1287,7 @@ function renderProgramDetail(item){
   const facts=el('div',{class:'sci-meta'},
     grades?el('span',{class:'sci-chip'},'כיתות '+grades):null,
     item.meetings?el('span',{class:'sci-chip green'},item.meetings+' מפגשים'):null,
-    item.hours?el('span',{class:'sci-chip'},item.hours+' שעות'):null
+    approvedCopy?.duration_label?el('span',{class:'sci-chip'},approvedCopy.duration_label):item.hours?el('span',{class:'sci-chip'},item.hours+' שעות'):null
   );
   const syllabus=buildPublicSyllabus(item);
   const short=meta.marketing_short||program.short_description||item.description;
@@ -1258,16 +1303,17 @@ function renderProgramDetail(item){
     media,
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),
-      item.display_subtitle?el('p',{class:'lead'},item.display_subtitle):null,
+      item.display_subtitle?el('p',{class:'lead'},approvedCopy?el('strong',{},item.display_subtitle):item.display_subtitle):null,
       facts
     ),
     el('div',{class:'sci-blocks'},
       block('תקציר',textOrList(short)),
       block(item.item_type==='club'?'תיאור התוכנית':'תיאור הקורס',textOrList(fullText&&fullText!==short?fullText:null)),
-      block('מטרת־על',textOrList(goals)),
+      block(approvedCopy?'מטרת-על':'מטרת־על',textOrList(goals)),
       block('תהליך הלמידה',renderLearningProcess(process)),
-      block('כלים ומיומנויות',renderSkillsGrid(skills)||(tools?el('ul',{},...tools.map(t=>el('li',{},t))):null)),
-      block('תוצרי סיום',renderOutcomes(outcomes)),
+      block('כלים ומיומנויות',renderSkillsGrid(skills,approvedCopy?Infinity:9)||(tools?el('ul',{},...tools.map(t=>el('li',{},t))):null)),
+      block(approvedCopy?'תוצרי הפעילות':'תוצרי סיום',renderOutcomes(outcomes,!!approvedCopy)),
+      approvedCopy?el('p',{},el('strong',{},meta.closing_line)):null,
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
       meta.escape_room_note&&!syllabus.some(s=>/חדר בריחה/.test(s.title+' '+s.description))?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
       block('סילבוס התוכנית',renderSyllabusNode(syllabus,item))
@@ -1346,7 +1392,7 @@ function render(){
   if(!wrap)return;
   state.route=parseRoute();
   if(state.peakView&&!(state.route.view==='item'&&(state.route.track==='peak_days'||state.route.track==='camps')))destroyPeakView();
-  if(state.wsView&&!(state.route.track==='workshops'&&state.route.view!=='track'&&state.route.age===state.wsView.age&&state.wsView.host.isConnected)){
+  if(state.wsView&&!(state.route.track==='workshops'&&(state.route.age||'a-c')===state.wsView.age&&state.wsView.host.isConnected)){
     destroyWorkshopsView();
   }
   if(state.error){
@@ -1367,7 +1413,7 @@ function render(){
   else if(r.view==='track'&&r.track==='courses')renderCourses(null);
   else if(r.view==='track')renderTrack(r.track);
   else if(r.view==='age'&&r.track==='courses')renderCourses(r.age);
-  else if((r.view==='age'||r.view==='item')&&r.track==='workshops')renderWorkshops(r.age,r.item);
+  else if((r.view==='age'||r.view==='item')&&r.track==='workshops')renderWorkshops(r.age||'a-c',r.item);
   else if(r.view==='age'&&r.track==='peak_days')renderPeakDays(r.age);
   else if(r.view==='item'&&r.track==='peak_days')renderPeakItem(r.item);
   else if(r.view==='item'&&r.track==='camps')renderCampItem(r.item);

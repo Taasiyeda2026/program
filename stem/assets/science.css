@@ -594,6 +594,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
   .sci-course-card .sci-course-sub{font-size:11.5px}
   .sci-course-facts{min-height:3.3em;align-content:flex-start;gap:0 8px}
   .sci-course-facts span+span::before{display:none}
+  /* Keep annual-club rows equal when the approved subtitle wraps on phones. */
+  .sci-clubs-head + .sci-item-grid .sci-course-sub{min-height:2.7em}
+  .sci-clubs-head + .sci-item-grid .sci-course-facts{min-height:calc(3em + 6px)}
 }
 @media (max-width:339px){
   .sci-grid-compact>.sci-item-card{flex-basis:100%;width:100%;max-width:100%}
@@ -645,6 +648,15 @@ button:focus-visible,a:focus-visible,summary:focus-visible{
 /* ===== Peak days, camps and shared compact grids ===== */
 .sci-grid-3{max-width:calc(var(--cwmax)*3 + var(--cg)*2)}
 .sci-grid-2{max-width:calc(var(--cwmax)*2 + var(--cg))}
+
+/* Track 2 workshop status line, directly beneath the shared age pills. */
+.sci-workshops-meta{
+  margin:-4px auto 10px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.4;
+  text-align:center;
+}
 .sci-grid-1{max-width:var(--cwmax)}
 @media (min-width:700px) and (max-width:960px){
   .sci-grid-compact.sci-grid-3{
@@ -730,6 +742,10 @@ body.no-scroll{overflow:hidden}
 .sci-syllabus-table .sci-syllabus-entry td:last-child{color:var(--muted)}
 .sci-syllabus-table .sci-syllabus-unit th{background:#edf5f5;color:#195a68;padding:8px 9px;font-weight:800}
 @media(max-width:480px){.sci-syllabus-table{font-size:12px}.sci-syllabus-table th,.sci-syllabus-table td{padding:6px 4px}.sci-syllabus-table thead th:first-child{width:15%}.sci-syllabus-table thead th:nth-child(2){width:32%}}
+.sci-syllabus-table-courses thead th:nth-child(2){width:22%}
+.sci-syllabus-table-courses thead th:not(:last-child),
+.sci-syllabus-table-courses .sci-syllabus-entry > :not(:last-child){border-inline-end:1px solid #dce8e9}
+@media(max-width:480px){.sci-syllabus-table-courses thead th:nth-child(2){width:27%}}
 @media print{.sci-syllabus-table{font-size:10pt}.sci-syllabus-table tr{break-inside:avoid}.sci-syllabus-table thead{display:table-header-group}}
 
 /* Shared sticky navigation and compact age selector. */

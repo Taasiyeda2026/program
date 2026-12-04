@@ -11,7 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['he', 'ar'];
 const STAGES = [1, 2];
 const PER_HABITAT = 20, PER_STAGE = 10, MAX_SERIES = 12;
-const ORG_IMG = 'assets/images/organisms';
+const ORG_IMG = 'images';
 
 /* Staff-only content must never reach the public data files. */
 const FORBIDDEN_KEYS = /^(application|applications|human_?application|inspiration|product|products|idea|ideas|invention|inventions|challenge_?for_?students|student_?challenge|domains|application_?domains|technology|notes|internal|staff|instructor|review_?notes)$/i;

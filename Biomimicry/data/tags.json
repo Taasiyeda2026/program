@@ -1,7 +1,102 @@
 {
   "tags": [
-    { "id": "pressure-flow", "name": { "he": "לחץ וזרימה", "ar": "الضغط والجريان" } },
-    { "id": "structures-materials", "name": { "he": "מבנים וחומרים", "ar": "البنى والمواد" } },
-    { "id": "adhesion-grip", "name": { "he": "היצמדות ואחיזה", "ar": "الالتصاق والإمساك" } }
+    {
+      "id": "pressure-flow",
+      "name": {
+        "he": "לחץ וזרימה",
+        "ar": "الضغط والجريان"
+      }
+    },
+    {
+      "id": "structures-materials",
+      "name": {
+        "he": "מבנים וחומרים",
+        "ar": "البنى والمواد"
+      }
+    },
+    {
+      "id": "adhesion-grip",
+      "name": {
+        "he": "היצמדות ואחיזה",
+        "ar": "الالتصاق والإمساك"
+      }
+    },
+    {
+      "id": "energy-electricity",
+      "name": {
+        "he": "אנרגיה וחשמל",
+        "ar": "الطاقة والكهرباء"
+      }
+    },
+    {
+      "id": "protection-defense",
+      "name": {
+        "he": "הגנה ומיגון",
+        "ar": "الحماية والدفاع"
+      }
+    },
+    {
+      "id": "flight-aerodynamics",
+      "name": {
+        "he": "תעופה ואווירודינמיקה",
+        "ar": "الطيران والديناميكا الهوائية"
+      }
+    },
+    {
+      "id": "camouflage-color",
+      "name": {
+        "he": "הסוואה ושינוי צבע",
+        "ar": "التمويه وتغيير اللون"
+      }
+    },
+    {
+      "id": "water-harvesting",
+      "name": {
+        "he": "איסוף ושימור מים",
+        "ar": "جمع الماء وحفظه"
+      }
+    },
+    {
+      "id": "sensing-vision",
+      "name": {
+        "he": "חישה וראייה",
+        "ar": "الاستشعار والرؤية"
+      }
+    },
+    {
+      "id": "survival-adaptation",
+      "name": {
+        "he": "הישרדות והסתגלות",
+        "ar": "البقاء والتكيّف"
+      }
+    },
+    {
+      "id": "heating-cooling",
+      "name": {
+        "he": "חימום וקירור",
+        "ar": "التدفئة والتبريد"
+      }
+    },
+    {
+      "id": "movement-mobility",
+      "name": {
+        "he": "תנועה וניידות",
+        "ar": "الحركة والتنقّل"
+      }
+    },
+    {
+      "id": "navigation-orientation",
+      "name": {
+        "he": "ניווט והתמצאות",
+        "ar": "الملاحة والاهتداء"
+      }
+    },
+    {
+      "id": "communication-cooperation",
+      "name": {
+        "he": "תקשורת ושיתוף פעולה",
+        "ar": "التواصل والتعاون"
+      }
+    }
   ]
 }

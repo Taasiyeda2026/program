@@ -12,8 +12,8 @@ Biomimicry/
 ├── js/components/    אזורי הגילוי, איך זה עובד, מילון החוקר, בדקו את עצמכם, מחברת, זום
 ├── js/pages/         לוגיקה לכל אחת משלוש התבניות
 ├── data/             כל התוכן (JSON). ראו data/README.md
-├── images/           חמשת כרטיסי בתי הגידול
-├── assets/images/    לוגו, רקעים ותמונות האורגניזמים. ראו assets/images/README.md
+├── images/           חמשת כרטיסי בתי הגידול + images/<habitat>/ לתמונות האורגניזמים
+├── assets/images/    לוגו ורקעים. הנחיות התמונות: assets/images/README.md
 ├── videos/           סרטונים מקומיים. ראו videos/README.md
 ├── fonts/            Rubik (עברית) ו-Noto Kufi Arabic (ערבית), מאוחסנים מקומית (OFL)
 └── tools/            validate.mjs (בדיקת תקינות) · import-sheet.mjs + sheet-mapping.json (המרה מגוגל שיטס)

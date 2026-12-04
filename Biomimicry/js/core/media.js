@@ -8,7 +8,7 @@ import { pick, t } from './i18n.js';
 import { icon } from './icons.js';
 
 export const MAX_SERIES = 12;
-const ORG = 'assets/images/organisms';
+const ORG = 'images';
 
 export const habitatCard = h => `images/${h.id}.webp`;
 export const habitatBackground = h => `assets/images/habitats/${h.id}-bg.webp`;

@@ -66,6 +66,17 @@
     --catalog-companion: var(--sci-yellow-100);
   }
 
+  /* Club making detail: a restrained slate-blue palette, not the orange event theme. */
+  .sci-program-detail[data-theme="making"][data-program-type="club"],
+  .sci-app:has(.sci-program-detail[data-theme="making"][data-program-type="club"]) {
+    --catalog-tint: var(--sci-navy-50);
+    --catalog-surface: var(--sci-navy-100);
+    --catalog-edge: var(--sci-navy-200);
+    --catalog-glow: var(--sci-navy-300);
+    --catalog-accent: var(--sci-navy-600);
+    --catalog-deep: var(--sci-navy-700);
+    --catalog-companion: var(--sci-navy-100);
+  }
   :is(.sci-app,[data-theme]) {
     --catalog-depth: 0 6px 18px color-mix(in srgb,var(--catalog-deep) 13%,transparent);
     --catalog-hero: radial-gradient(ellipse at 4% 100%,color-mix(in srgb,var(--catalog-glow) 22%,transparent),transparent 57%),

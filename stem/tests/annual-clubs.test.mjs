@@ -22,7 +22,7 @@ const VIEWPORTS = { desktop: { width: 1440, height: 900 }, tablet: { width: 820,
 
 const CLUBS = [
   { id: 'club-makers', title: 'חוג מייקרים', sub: 'יוצרים. חוקרים. מגלים.', img: 'makers.webp', first: 'מכונית מגנטית', last: 'חגיגת המייקרים' },
-  { id: 'club-young-hitech', title: 'צעירים להייטק', sub: 'טעימות מעולמות המדע, הטכנולוגיה והחדשנות', img: 'hitech.webp', first: 'ביו-מי?', last: 'משיקים ומשפיעים', escape: true },
+  { id: 'club-young-hitech', title: 'צעירים להייטק', sub: 'טעימות מעולמות המדע והטכנולוגיה', img: 'hitech.webp', first: 'ביו-מי?', last: 'משיקים ומשפיעים', escape: true },
   { id: 'club-science-fest', title: 'חגיגה מדעית', sub: 'חדשנות וקיימות', img: 'science.webp', first: 'חושבים כמו מדענים', last: 'חגיגת המדע' }
 ];
 

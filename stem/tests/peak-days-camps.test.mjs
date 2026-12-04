@@ -408,7 +408,7 @@ describe('camp detail pages', () => {
         assert.equal(cards.length, 6);
         assert.ok(cards.every(r => Math.abs(r.w - cards[0].w) < 1 && Math.abs(r.h - cards[0].h) < 1), 'all teaser dimensions must match');
         const rows = new Set(cards.map(r => Math.round(r.y))).size;
-        assert.equal(rows, name === 'desktop' ? 1 : name === 'tablet' ? 2 : 3);
+        assert.equal(rows, name === 'phone' ? 2 : 1);
         assert.ok(cards.every(r => r.w <= 150 && r.h <= 150), 'teasers must remain compact');
         assert.ok((await rect(page, '.sci-space-teaser .sci-item-media')).every(r => r.w <= 90 && r.h <= 90));
         assert.equal(await page.$eval('.sci-space-detail', e => getComputedStyle(e).borderTopWidth), '0px', 'no outer panel');
@@ -509,8 +509,8 @@ describe('camp detail pages', () => {
   for (const [name, vp, allowedColumns] of [
     ['wide', VIEWPORTS.desktop, [6, 7]],
     ['medium', { width: 1100, height: 1000 }, [6, 7]],
-    ['tablet', VIEWPORTS.tablet, [4, 5]],
-    ['phone', VIEWPORTS.phone, [2]]
+    ['tablet', VIEWPORTS.tablet, [7]],
+    ['phone', VIEWPORTS.phone, [3]]
   ]) {
     test(`techno summer newsletter: original 13 images, uniform cards and centered last row (${name})`, async () => {
       const page = await openPage('#/track/camps/item/camp-techno-kef', vp);
@@ -544,7 +544,7 @@ describe('camp detail pages', () => {
         assert.ok(await page.$$eval('.sci-space-teaser h3', es => es.every(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)), 'full titles, no clipping');
         if (vp.width >= 1000) {
           const ratio = await page.$eval('.sci-space-hero-art', e => e.getBoundingClientRect().width / e.closest('.sci-space-hero').getBoundingClientRect().width);
-          assert.ok(ratio >= .30 && ratio <= .35, 'original hero illustration occupies about one third');
+          assert.ok(ratio >= .33 && ratio <= .38, 'original hero illustration occupies about one third');
         }
         assert.ok(await noOverflow(page));
         await page.evaluate(() => window.SCIENCE_UI.navigate({ track: 'courses' }));

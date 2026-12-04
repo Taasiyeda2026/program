@@ -53,12 +53,19 @@ boot(async data => {
   const pool = organismsFor(data, lang, habitat ? habitat.id : null);
   const index = new Map(pool.map(o => [o.id, searchText(o, data, lang)]));
 
+  /* One template for all six organism pages: a compact title row, a side panel
+     with search and multi-select filters (a drawer on small screens) and the grid.
+     Habitat pages differ only in theme colour, photo, title and which filters apply:
+     the habitat filter exists only on the all-organisms page (habitats are switched
+     from the header menu). */
+  const title = habitat ? pick(habitat.name) : t('allTitle');
+  const tagline = habitat ? pick(habitat.tagline) : '';
   const head = `
-    <header class="hab-head">
-      <div class="hab-head-panel">
-        <h1 class="hab-title">${esc(habitat ? pick(habitat.name) : t('allTitle'))}</h1>
-        <p class="hab-tagline">${esc(habitat ? pick(habitat.tagline) : t('allTagline'))}</p>
-      </div>
+    <header class="list-head">
+      <h1 class="hab-title">${esc(title)}</h1>
+      ${tagline ? `<p class="hab-tagline">${esc(tagline)}</p>` : ''}
+      ${pool.length ? `<span class="list-count results" aria-live="polite"></span>
+      <button type="button" class="btn btn-sm fx-open" aria-controls="fx" aria-expanded="false">${icon('filter')}<span>${esc(t('filtersOpen'))}</span><b class="fx-open-n" hidden></b></button>` : ''}
     </header>`;
 
   if (!pool.length) {
@@ -78,39 +85,47 @@ boot(async data => {
   state.tags = state.tags.filter(id => usedTags.some(tg => tg.id === id));
   state.habs = state.habs.filter(id => usedHabs.some(h => h.id === id));
 
-  const chip = (group, id, label, on, style = '') =>
-    `<button type="button" class="chip chip--btn${on ? ' is-on' : ''}" data-group="${group}" data-id="${esc(id)}" aria-pressed="${on}" ${style ? `style="${style}"` : ''}>${label}</button>`;
-
-  /* Free-text search only on the all-organisms page; inside a habitat the
-     ten organisms are filtered by natural principle only. */
-  const withSearch = !habitat;
-  if (!withSearch) state.q = '';
+  const count = n => esc(t(n === 1 ? 'countOne' : 'countMany', { n: '{n}' })).replace('{n}', `<b>${n}</b>`);
+  const fxItem = (group, id, label, n, on, style = '') =>
+    `<button type="button" class="fx-item" data-group="${group}" data-id="${esc(id)}" aria-pressed="${on}"${style ? ` style="${style}"` : ''}>
+      <i class="fx-check" aria-hidden="true">${icon('check')}</i><span class="fx-label">${label}</span><span class="fx-n">${n}</span></button>`;
+  const fxSection = (label, body) =>
+    `<details class="fx-sec" open><summary>${esc(label)}<span class="fx-caret" aria-hidden="true">${icon('next')}</span></summary><div class="fx-list">${body}</div></details>`;
 
   $('#app').innerHTML = `${head}
-    <section class="toolbar${withSearch ? '' : ' toolbar--compact'}" ${withSearch ? 'role="search"' : `aria-label="${esc(t('filterPrinciples'))}"`}>
-      ${withSearch ? `<label class="search">
-        ${icon('search')}
-        <span class="sr-only">${esc(t('searchLabel'))}</span>
-        <input type="search" id="q" value="${esc(state.q)}" placeholder="${esc(t('searchPlaceholder'))}" autocomplete="off">
-      </label>` : ''}
-      ${usedHabs.length > 1 ? `<div class="filter-row" aria-label="${esc(t('filterHabitats'))}">
-        <span class="filter-label">${esc(t('filterHabitats'))}</span>
-        ${usedHabs.map(h => chip('habs', h.id, `<i class="dot"></i>${esc(pick(h.name))}`, state.habs.includes(h.id), themeVars(h))).join('')}
-      </div>` : ''}
-      ${usedTags.length ? `<div class="filter-row" aria-label="${esc(t('filterPrinciples'))}">
-        <span class="filter-label">${esc(t('filterPrinciples'))}</span>
-        ${usedTags.map(tg => chip('tags', tg.id, esc(pick(tg.name)), state.tags.includes(tg.id))).join('')}
-      </div>` : ''}
-      <div class="toolbar-meta">
-        <span class="results" aria-live="polite"></span>
-        <button type="button" class="btn btn-sm btn-clear" hidden>${icon('close')}${esc(t('clear'))}</button>
-      </div>
-    </section>
-    <section class="org-grid" id="grid"></section>`;
+    <div class="explorer">
+      <aside class="fx" id="fx" aria-label="${esc(t('filtersTitle'))}">
+        <div class="fx-head">
+          <h2 class="fx-title">${esc(t('filtersTitle'))}</h2>
+          <button type="button" class="btn btn-icon btn-sm fx-close" aria-label="${esc(t('close'))}">${icon('close')}</button>
+        </div>
+        <div class="fx-body">
+          <div role="search">
+            <label class="search">
+              ${icon('search')}
+              <span class="sr-only">${esc(t('searchLabel'))}</span>
+              <input type="search" id="q" value="${esc(state.q)}" placeholder="${esc(t('searchPlaceholder'))}" autocomplete="off">
+            </label>
+          </div>
+          ${usedHabs.length > 1 ? fxSection(t('filterHabitats'), usedHabs.map(h =>
+            fxItem('habs', h.id, esc(pick(h.name)), pool.filter(o => o.habitat === h.id).length, state.habs.includes(h.id), themeVars(h))).join('')) : ''}
+          ${usedTags.length ? fxSection(t('filterPrinciples'), usedTags.map(tg =>
+            fxItem('tags', tg.id, esc(pick(tg.name)), pool.filter(o => o.tags.includes(tg.id)).length, state.tags.includes(tg.id))).join('')) : ''}
+        </div>
+        <div class="fx-foot">
+          <span class="results" aria-live="polite"></span>
+          <button type="button" class="btn btn-sm btn-clear" hidden>${icon('close')}${esc(t('clear'))}</button>
+          <button type="button" class="btn btn-sm btn-accent fx-done">${esc(t('filtersShow'))}</button>
+        </div>
+      </aside>
+      <section class="org-grid org-grid--list" id="grid"></section>
+    </div>
+    <div class="fx-backdrop" hidden></div>`;
 
   const grid = $('#grid');
-  const results = $('.results');
+  const resultsEls = $$('.results');
   const clearBtn = $('.btn-clear');
+  const openN = $('.fx-open-n');
 
   const update = () => {
     const q = norm(state.q.trim());
@@ -120,29 +135,48 @@ boot(async data => {
       (!state.habs.length || state.habs.includes(o.habitat)) &&
       terms.every(term => index.get(o.id).includes(term)));
     grid.innerHTML = list.length
-      ? list.map(o => organismCard(o, data, { showHabitat: !habitat, lang })).join('')
+      ? list.map(o => organismCard(o, data, { showHabitat: !habitat })).join('')
       : `<div class="panel panel--msg">${icon('lens')}<p>${esc(t('noResults'))}</p></div>`;
     wirePlaceholders(grid, data.byId, true);
-    results.innerHTML = esc(t(list.length === 1 ? 'countOne' : 'countMany', { n: '{n}' })).replace('{n}', `<b>${list.length}</b>`);
-    clearBtn.hidden = !(state.q.trim() || state.tags.length || state.habs.length);
+    resultsEls.forEach(el => { el.innerHTML = count(list.length); });
+    const active = state.tags.length + state.habs.length + (state.q.trim() ? 1 : 0);
+    clearBtn.hidden = !active;
+    openN.hidden = !active;
+    openN.textContent = active;
     writeState(state);
   };
 
-  if (withSearch) $('#q').addEventListener('input', debounce(e => { state.q = e.target.value; update(); }));
-  $$('.chip--btn').forEach(b => b.addEventListener('click', () => {
+  $('#q').addEventListener('input', debounce(e => { state.q = e.target.value; update(); }));
+  $$('.fx-item').forEach(b => b.addEventListener('click', () => {
     const arr = state[b.dataset.group];
     const i = arr.indexOf(b.dataset.id);
     i >= 0 ? arr.splice(i, 1) : arr.push(b.dataset.id);
-    b.classList.toggle('is-on', i < 0);
     b.setAttribute('aria-pressed', String(i < 0));
     update();
   }));
   clearBtn.addEventListener('click', () => {
     state.q = ''; state.tags = []; state.habs = [];
-    if (withSearch) $('#q').value = '';
-    $$('.chip--btn').forEach(b => { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); });
+    $('#q').value = '';
+    $$('.fx-item').forEach(b => b.setAttribute('aria-pressed', 'false'));
     update();
   });
+
+  /* small screens: the side panel becomes a drawer */
+  const fx = $('#fx');
+  const openBtn = $('.fx-open');
+  const backdrop = $('.fx-backdrop');
+  const setDrawer = open => {
+    fx.classList.toggle('is-open', open);
+    backdrop.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('fx-locked', open);
+    (open ? fx.querySelector('.fx-close') : openBtn).focus({ preventScroll: true });
+  };
+  openBtn.addEventListener('click', () => setDrawer(true));
+  $('.fx-close').addEventListener('click', () => setDrawer(false));
+  $('.fx-done').addEventListener('click', () => setDrawer(false));
+  backdrop.addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && fx.classList.contains('is-open')) setDrawer(false); });
 
   update();
   if (firstRender) { firstRender = false; restoreScroll(); }

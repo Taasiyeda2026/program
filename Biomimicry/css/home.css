@@ -138,10 +138,12 @@
     padding-bottom: clamp(10px, 2.4vh, 26px);
   }
   .page-home .hdr { max-width: min(100vw, 1560px); }
-  .mag { flex: 0 1 auto; min-height: 0; }
-  .home-habitats { flex: none; }
-  /* card height follows the free viewport height, never taller than its width allows */
-  .portal { aspect-ratio: auto; height: clamp(118px, 27vh, 300px); }
+  .mag { flex: none; max-width: min(780px, 60vw); }
+  /* the strip takes only the height left under the article (the article and its
+     button are never pushed off screen); cards shrink, down to a minimum */
+  .home-habitats { flex: 1 1 0; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .portals { flex: 0 1 clamp(118px, 27vh, 300px); min-height: 92px; grid-template-rows: minmax(0, 1fr); }
+  .portal { aspect-ratio: auto; min-height: 0; }
   .page-home .site-footer { display: none; }
 }
 @media (min-width: 1101px) and (min-height: 420px) and (max-height: 700px) {
@@ -152,7 +154,7 @@
 @media (min-width: 1101px) and (min-height: 420px) and (max-height: 560px) {
   .mag-deck { font-size: 1rem; }
   .mag-q, .mag-body { font-size: .88rem; }
-  .portal { height: clamp(104px, 25vh, 140px); }
+  .portals { flex-basis: clamp(96px, 25vh, 140px); }
 }
 
 /* ---------- tablet ---------- */

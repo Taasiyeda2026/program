@@ -159,7 +159,7 @@
     max-width: none;
     padding: var(--sci-gutter);
     border-color: var(--catalog-edge);
-    background: linear-gradient(var(--program-wash),var(--program-paper) 28rem);
+    background: #fcfdfc;
     box-shadow: var(--catalog-depth);
   }
   .sci-program-detail[data-theme="nature"] { --program-companion: var(--sci-cyan-700); }
@@ -289,11 +289,12 @@
   }
 
   .sci-program-detail .sci-skills-grid {
-    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-template-columns: repeat(8,minmax(0,1fr));
     grid-auto-rows: 1fr;
     gap: 5px;
   }
   .sci-program-detail .sci-skill {
+    grid-column: span 2;
     grid-template-columns: auto minmax(0,1fr);
     overflow-wrap: anywhere;
     min-height: 31px;
@@ -305,6 +306,9 @@
     color: var(--sci-navy-900);
     font-size: 12.5px;
   }
+  .sci-program-detail .sci-skill:nth-child(4n+1):nth-last-child(1) { grid-column: 4 / span 2; }
+  .sci-program-detail .sci-skill:nth-child(4n+1):nth-last-child(2) { grid-column: 3 / span 2; }
+  .sci-program-detail .sci-skill:nth-child(4n+1):nth-last-child(3) { grid-column: 2 / span 2; }
   .sci-program-detail .sci-skill-icon {
     width: 15px;
     height: 15px;
@@ -363,7 +367,47 @@
     background: var(--catalog-edge);
     color: var(--sci-navy-900);
   }
-  .sci-program-detail .sci-syllabus-entry:nth-child(even) { background: var(--program-wash); }
+  .sci-program-detail .sci-syllabus-entry > :is(th,td) { background: white; vertical-align: middle; }
+  .sci-program-detail .sci-syllabus-table thead th:first-child { width: 8%; }
+  .sci-program-detail .sci-syllabus-table thead th:nth-child(2) { width: 25%; }
+  /* Four compact RTL columns, each read from top to bottom. */
+  .sci-program-detail .sci-syllabus-columns {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    align-items: start;
+    gap: 8px;
+    margin-block-start: 8px;
+  }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-table {
+    display: block;
+    margin: 0;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .sci-program-detail .sci-syllabus-columns :is(thead,tbody) { display: block; }
+  .sci-program-detail .sci-syllabus-columns tr {
+    display: grid;
+    grid-template-columns: minmax(32px,auto) minmax(0,1fr);
+    align-content: stretch;
+  }
+  .sci-program-detail .sci-syllabus-columns :is(th,td) {
+    min-width: 0;
+    width: auto;
+    padding: 4px 5px;
+    border: 0;
+    border-block-end: 1px solid var(--sci-navy-200);
+    border-inline-end: 1px solid var(--sci-navy-200);
+  }
+  .sci-program-detail .sci-syllabus-columns tr > :first-child,
+  .sci-program-detail .sci-syllabus-columns tr > :last-child { border-inline-start: 1px solid var(--sci-navy-200); }
+  .sci-program-detail .sci-syllabus-columns tr > :first-child { text-align: center; }
+  .sci-program-detail .sci-syllabus-columns tr > :nth-child(2) { text-align: start; }
+  .sci-program-detail .sci-syllabus-columns tr > :last-child { grid-column: 1 / -1; }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-unit th { text-align: start; }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-entry > :is(th,td) { display: flex; align-items: center; }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-number { justify-content: center; }
+  .sci-program-detail .sci-syllabus-columns thead th { width: auto !important; }
+
 
   .sci-peak-head {
     display: flex;
@@ -706,4 +750,13 @@
     padding: 5px 3px;
     text-align: center;
   }
+}
+
+@media screen and (max-width: 899px) {
+  .sci-program-detail .sci-syllabus-columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media screen and (max-width: 480px) {
+  .sci-program-detail .sci-syllabus-columns { grid-template-columns: minmax(0,1fr); }
+  .sci-program-detail .sci-syllabus-table thead th:first-child { width: 14%; }
+  .sci-program-detail .sci-syllabus-table thead th:nth-child(2) { width: 30%; }
 }

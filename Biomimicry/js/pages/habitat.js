@@ -82,13 +82,18 @@ boot(async data => {
   const chip = (group, id, label, on, style = '') =>
     `<button type="button" class="chip chip--btn${on ? ' is-on' : ''}" data-group="${group}" data-id="${esc(id)}" aria-pressed="${on}" ${style ? `style="${style}"` : ''}>${label}</button>`;
 
+  /* Free-text search only on the all-organisms page; inside a habitat the
+     ten organisms are filtered by natural principle only. */
+  const withSearch = !habitat;
+  if (!withSearch) state.q = '';
+
   $('#app').innerHTML = `${head}
-    <section class="toolbar" role="search">
-      <label class="search">
+    <section class="toolbar${withSearch ? '' : ' toolbar--compact'}" ${withSearch ? 'role="search"' : `aria-label="${esc(t('filterPrinciples'))}"`}>
+      ${withSearch ? `<label class="search">
         ${icon('search')}
         <span class="sr-only">${esc(t('searchLabel'))}</span>
         <input type="search" id="q" value="${esc(state.q)}" placeholder="${esc(t('searchPlaceholder'))}" autocomplete="off">
-      </label>
+      </label>` : ''}
       ${usedHabs.length > 1 ? `<div class="filter-row" aria-label="${esc(t('filterHabitats'))}">
         <span class="filter-label">${esc(t('filterHabitats'))}</span>
         ${usedHabs.map(h => chip('habs', h.id, `<i class="dot"></i>${esc(pick(h.name))}`, state.habs.includes(h.id), themeVars(h))).join('')}
@@ -124,7 +129,7 @@ boot(async data => {
     writeState(state);
   };
 
-  $('#q').addEventListener('input', debounce(e => { state.q = e.target.value; update(); }));
+  if (withSearch) $('#q').addEventListener('input', debounce(e => { state.q = e.target.value; update(); }));
   $$('.chip--btn').forEach(b => b.addEventListener('click', () => {
     const arr = state[b.dataset.group];
     const i = arr.indexOf(b.dataset.id);
@@ -135,7 +140,7 @@ boot(async data => {
   }));
   clearBtn.addEventListener('click', () => {
     state.q = ''; state.tags = []; state.habs = [];
-    $('#q').value = '';
+    if (withSearch) $('#q').value = '';
     $$('.chip--btn').forEach(b => { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); });
     update();
   });

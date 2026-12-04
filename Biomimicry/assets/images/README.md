@@ -9,26 +9,27 @@
 ## כללים
 
 - פורמט **WebP** בלבד.
-- שם התמונה הוא **השם באנגלית** של האורגניזם, באותיות קטנות ועם מקפים במקום רווחים (Requiem shark ← `requiem-shark`).
-  השם נשמר בשדה `image` במאגר הנתונים, וכך הוא נשאר קבוע גם אם השם המוצג משתנה.
+- שם הקובץ נשמר בשדה `image` במאגר הנתונים (ללא הסיומת), וכך הוא נשאר קבוע גם אם השם המוצג משתנה.
+  לרוב זה השם באנגלית באותיות קטנות ועם מקפים (Camel ← `camel`). כשהקובץ שהועלה נקרא אחרת, השדה מצביע עליו (למשל הכריש: `shark`).
 - מספור סדרות מתחיל ב-1 ורציף. האתר עוצר במספר החסר הראשון.
 
 ## מבנה
 
 ```
-images/                                ← 5 כרטיסי עמוד הבית (קיימים, לא להזיז)
-assets/images/
-├── brand/taasiyeda-logo.webp
-├── habitats/<habitat>-bg.webp         ← רקע פנורמי לעמוד בית גידול (לא חובה)
-└── organisms/<habitat>/
+images/
+├── <habitat>.webp                     ← 5 כרטיסי עמוד הבית (קיימים, לא להזיז)
+└── <habitat>/                         ← תמונות האורגניזמים
     ├── <name>.webp                    ← תמונה ראשית
     ├── <name>-zoom-1.webp …           ← תקריבים: "זום אל תוך הטבע"
     └── <name>-step-1.webp …           ← איור לכל שלב ב"איך זה עובד?" (לפי מספר השלב)
+assets/images/
+├── brand/taasiyeda-logo.webp
+└── habitats/<habitat>-bg.webp         ← רקע פנורמי לעמוד בית גידול (לא חובה)
 ```
 
 תיקיות בתי הגידול: `sea` · `forest` · `savanna` · `desert` · `near-home`
 
-דוגמה לכריש: `assets/images/organisms/sea/requiem-shark.webp`, `requiem-shark-zoom-1.webp`, `requiem-shark-step-2.webp`.
+דוגמה לכריש: `images/sea/shark.webp`, `shark-zoom-1.webp`, `shark-step-2.webp`.
 
 ## מידות ומסגור
 
@@ -52,5 +53,5 @@ assets/images/
 כיתוב וקרדיט (לא חובה) נוספים ב-`data/organisms.json`, בשדה `media.captions`, לפי שם הקובץ:
 
 ```json
-"captions": { "requiem-shark-zoom-1.webp": { "text": { "he": "…", "ar": "…" }, "credit": "צילום: … · CC BY 4.0" } }
+"captions": { "shark-zoom-1.webp": { "text": { "he": "…", "ar": "…" }, "credit": "צילום: … · CC BY 4.0" } }
 ```

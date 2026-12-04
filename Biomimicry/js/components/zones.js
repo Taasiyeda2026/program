@@ -71,8 +71,8 @@ export function renderZones(host, o, structure, lang, initial) {
       </header>
       <div class="zone-text${z.key === 'think' ? ' zone-text--think' : ''}">${zoneBody(pick(o.zones[z.key], lang), o, lang)}</div>
       <footer class="zone-reader-foot">
-        <button type="button" class="btn btn-sm" data-step="-1">${icon('back')}${esc(t('prevZone'))}</button>
-        <button type="button" class="btn btn-sm btn-zone" data-step="1">${esc(t('nextZone'))}${icon('next')}</button>
+        <button type="button" class="btn btn-sm btn-icon" data-step="-1" aria-label="${esc(t('prevZone'))}" title="${esc(t('prevZone'))}">${icon('back')}</button>
+        <button type="button" class="btn btn-sm btn-icon btn-zone" data-step="1" aria-label="${esc(t('nextZone'))}" title="${esc(t('nextZone'))}">${icon('next')}</button>
       </footer>`;
     markExplored(o.id, z.key);
     paintProgress();

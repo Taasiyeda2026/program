@@ -103,8 +103,8 @@ boot(async data => {
     </section>` : ''}
 
     ${prev || next ? `<nav class="pager" aria-label="${esc(pick(h.name))}">
-      ${prev ? `<a class="pager-link" href="organism.html?id=${prev.id}">${icon('back')}<span><small>${esc(t('prev'))}</small>${esc(pick(prev.names))}</span></a>` : '<span></span>'}
-      ${next ? `<a class="pager-link pager-link--next" href="organism.html?id=${next.id}"><span><small>${esc(t('next'))}</small>${esc(pick(next.names))}</span>${icon('next')}</a>` : ''}
+      ${prev ? `<a class="pager-link" href="organism.html?id=${prev.id}" aria-label="${esc(t('prev'))}: ${esc(pick(prev.names))}" title="${esc(t('prev'))}: ${esc(pick(prev.names))}">${icon('back')}</a>` : '<span></span>'}
+      ${next ? `<a class="pager-link pager-link--next" href="organism.html?id=${next.id}" aria-label="${esc(t('next'))}: ${esc(pick(next.names))}" title="${esc(t('next'))}: ${esc(pick(next.names))}">${icon('next')}</a>` : ''}
     </nav>` : ''}
   </article>
   <dialog class="lightbox"><button type="button" class="btn btn-icon lightbox-close" aria-label="${esc(t('close'))}">${icon('close')}</button><img alt=""><p class="lightbox-cap"></p></dialog>`;

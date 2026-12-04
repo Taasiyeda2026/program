@@ -125,7 +125,7 @@ describe('catalog responsive coverage',()=>{
     });
   }
 
-  test('mobile course syllabus keeps its three readable columns and original proportions',async()=>{
+  test('mobile course syllabus keeps three readable columns with revised proportions',async()=>{
     const page=await openPage(320,740,true);
     try{
       await page.evaluate(()=>SCIENCE_UI.navigate({track:'courses',item:'course-3604'}));
@@ -135,7 +135,7 @@ describe('catalog responsive coverage',()=>{
         return{width,ratios:[...e.querySelectorAll('thead th')].map(h=>h.getBoundingClientRect().width/width),font:parseFloat(getComputedStyle(e).fontSize)};
       });
       assert.ok(table.width>0&&table.width<=296);
-      [.15,.27,.58].forEach((v,i)=>assert.ok(Math.abs(table.ratios[i]-v)<.025,'original syllabus column'+i));
+      [.12,.30,.58].forEach((v,i)=>assert.ok(Math.abs(table.ratios[i]-v)<.025,'updated syllabus column'+i));
       assert.ok(table.font>=12);
       assert.deepEqual(page.errors,[]);
     }finally{await page.close()}

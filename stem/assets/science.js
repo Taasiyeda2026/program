@@ -1266,7 +1266,8 @@ const SKILL_ICON_PATHS={
   'problem':'M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 3h7v4h-7v-4z',
   'team':'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 20v-1a4 4 0 0 1 4-4h0a4 4 0 0 1 4 4v1H4zm8 0v-1a4 4 0 0 1 4-4h0a4 4 0 0 1 4 4v1h-8z',
   'feedback':'M4 4h16v10H8l-4 4V4z',
-  'present':'M3 4h18v12H3V4zm2 2v8h14V6H5zm5 14h4v2h-4v-2z'
+  'present':'M3 4h18v12H3V4zm2 2v8h14V6H5zm5 14h4v2h-4v-2z',
+  'artifact':'M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3L18 7.7l-6 3.4L6 7.7l6-3.4zM5 9.5l6 3.4v6.2l-6-3.3V9.5zm8 9.6v-6.2l6-3.4v6.3l-6 3.3z'
 };
 function skillIconKey(label){
   const t=String(label||'');
@@ -1281,8 +1282,8 @@ function skillIconKey(label){
   if(/משוב|רפלק|שיפור/.test(t))return 'feedback';
   return 'default';
 }
-function skillIcon(label){
-  const d=SKILL_ICON_PATHS[skillIconKey(label)]||SKILL_ICON_PATHS.default;
+function skillIcon(key){
+  const d=SKILL_ICON_PATHS[key]||SKILL_ICON_PATHS.default;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');
   svg.setAttribute('aria-hidden','true');
@@ -1307,18 +1308,25 @@ function renderLearningProcess(steps){
 function renderSkillsGrid(skills,limit=9){
   const list=Array.isArray(skills)?skills.filter(Boolean).slice(0,limit):[];
   if(!list.length)return null;
-  return el('div',{class:'sci-skills-grid'},...list.map(s=>el('div',{class:'sci-skill'},
-    skillIcon(s),
-    el('span',{},s)
-  )));
+  return el('div',{class:'sci-skills-grid'},...list.map(skill=>{
+    const key=skillIconKey(skill);
+    return el('div',{class:'sci-skill',dataset:{skill:key}},skillIcon(key),el('span',{},skill));
+  }));
 }
 
-function renderOutcomes(outcomes,emphasize=false){
+function renderOutcomes(outcomes,emphasize,print){
   let list=[];
   if(Array.isArray(outcomes))list=outcomes.map(o=>typeof o==='string'?o:(o.title||o.name||'')).filter(Boolean);
   else if(typeof outcomes==='string')list=outcomes.split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
   if(!list.length)return null;
-  return el('div',{class:'sci-outcomes'},...list.map(o=>el('div',{class:'sci-outcome'},emphasize?el('strong',{},o):o)));
+  return el('div',{class:'sci-outcomes'},...list.map(outcome=>{
+    const text=emphasize?el('strong',{},outcome):outcome;
+    if(print)return el('div',{class:'sci-outcome'},text);
+    const key=skillIconKey(outcome);
+    const type=/דגם|אב־טיפוס|אב-טיפוס|תוצר|מוצר/.test(outcome)||key==='default'?'artifact':key;
+    return el('div',{class:'sci-outcome'+(outcome.length>55?' sci-outcome-long':'')},
+      skillIcon(type),el('span',{},text));
+  }));
 }
 
 function renderProgramDetail(item,options={}){
@@ -1341,23 +1349,23 @@ function renderProgramDetail(item,options={}){
   const tools=Array.isArray(meta.tools)?meta.tools:null;
 
   return el('article',{class:'sci-detail sci-program-detail',dataset:{theme:programTheme(item)}},
+    media,
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),
       item.display_subtitle?el('p',{class:'lead'},item.display_subtitle):null,
       facts
     ),
-    media,
     el('div',{class:'sci-blocks'},
       block('תקציר',textOrList(short),'sci-program-intro'),
       block(item.item_type==='club'?'תיאור התוכנית':'תיאור הקורס',textOrList(fullText&&fullText!==short?fullText:null),'sci-program-intro'),
-      block(approvedCopy?'מטרת-על':'מטרת־על',textOrList(goals)),
-      block('תהליך הלמידה',renderLearningProcess(process)),
-      block('כלים ומיומנויות',renderSkillsGrid(skills,approvedCopy||options.print?Infinity:9)||(tools?el('ul',{},...tools.map(t=>el('li',{},t))):null)),
-      block(approvedCopy?'תוצרי הפעילות':'תוצרי סיום',renderOutcomes(outcomes,!!approvedCopy)),
+      block(approvedCopy?'מטרת-על':'מטרת־על',textOrList(goals),'sci-program-goal'),
+      block('תהליך הלמידה',renderLearningProcess(process),'sci-program-journey'),
+      block('כלים ומיומנויות',renderSkillsGrid(skills,approvedCopy||options.print?Infinity:9)||(tools?el('ul',{},...tools.map(t=>el('li',{},t))):null),'sci-program-skills'),
+      block(approvedCopy?'תוצרי הפעילות':'תוצרי סיום',renderOutcomes(outcomes,!!approvedCopy,options.print),'sci-program-outcomes'),
       approvedCopy?el('p',{},el('strong',{},meta.closing_line)):null,
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
       meta.escape_room_note&&!syllabus.some(s=>/חדר בריחה/.test(s.title+' '+s.description))?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
-      block('סילבוס התוכנית',renderSyllabusNode(syllabus,item))
+      block('סילבוס התוכנית',renderSyllabusNode(syllabus,item),'sci-program-syllabus')
     )
   );
 }

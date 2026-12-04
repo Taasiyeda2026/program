@@ -35,7 +35,7 @@ test('all public catalog entrypoints load the same central palette before their 
     const html=fs.readFileSync(path.join(root,entry),'utf8');
     assert.equal((html.match(/science-brand\.css/g)||[]).length,1,entry);
     assert.ok(html.indexOf('science-brand.css')<html.indexOf('science.css'),entry);
-    assert.match(html,/science-brand\.css\?v=1/);
+    assert.match(html,/science-brand\.css\?v=\d+/);
     assert.match(html,/science-print\.css\?v=\d+/);
   }
 });

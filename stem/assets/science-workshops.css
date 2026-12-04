@@ -355,8 +355,8 @@
 
 /* Brand-color bridge into the existing workshop catalog's Shadow DOM. */
 .ws-embed.catalog-app:not(.space-theme) .workshop-card{
-  background:var(--sci-surface);
-  border-color:var(--sci-line);
+  background:linear-gradient(155deg,var(--sci-surface) 55%,var(--catalog-tint,var(--sci-magenta-50)));
+  border-color:var(--catalog-edge,var(--sci-magenta-200));
   box-shadow:var(--sci-shadow-card);
 }
 .ws-embed.catalog-app:not(.space-theme) .workshop-card::before{

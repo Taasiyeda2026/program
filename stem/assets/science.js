@@ -1164,9 +1164,9 @@ function textOrList(value){
   return null;
 }
 
-function block(title,content){
+function block(title,content,extraClass=''){
   if(!content)return null;
-  return el('section',{class:'sci-block'},el('h3',{},title),content);
+  return el('section',{class:extraClass?'sci-block '+extraClass:'sci-block'},el('h3',{},title),content);
 }
 
 function syllabusEntryMeaningful(s){
@@ -1328,7 +1328,7 @@ function renderProgramDetail(item,options={}){
   const media=el('div',{class:'sci-detail-media'});
   setImg(media,courseImage(item),item.display_title);
   const facts=el('div',{class:'sci-meta'},
-    ...programFacts(item).map(fact=>el('span',{class:'sci-chip'},fact))
+    ...programFacts(item).map(fact=>el('span',{class:'sci-chip',dataset:{fact:fact.endsWith(' מפגשים')?'meetings':fact.endsWith(' שעות')?'hours':'grades'}},fact))
   );
   const syllabus=buildPublicSyllabus(item);
   const short=meta.marketing_short||program.short_description||item.description;
@@ -1341,15 +1341,15 @@ function renderProgramDetail(item,options={}){
   const tools=Array.isArray(meta.tools)?meta.tools:null;
 
   return el('article',{class:'sci-detail sci-program-detail',dataset:{theme:programTheme(item)}},
-    media,
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),
       item.display_subtitle?el('p',{class:'lead'},item.display_subtitle):null,
       facts
     ),
+    media,
     el('div',{class:'sci-blocks'},
-      block('תקציר',textOrList(short)),
-      block(item.item_type==='club'?'תיאור התוכנית':'תיאור הקורס',textOrList(fullText&&fullText!==short?fullText:null)),
+      block('תקציר',textOrList(short),'sci-program-intro'),
+      block(item.item_type==='club'?'תיאור התוכנית':'תיאור הקורס',textOrList(fullText&&fullText!==short?fullText:null),'sci-program-intro'),
       block(approvedCopy?'מטרת-על':'מטרת־על',textOrList(goals)),
       block('תהליך הלמידה',renderLearningProcess(process)),
       block('כלים ומיומנויות',renderSkillsGrid(skills,approvedCopy||options.print?Infinity:9)||(tools?el('ul',{},...tools.map(t=>el('li',{},t))):null)),

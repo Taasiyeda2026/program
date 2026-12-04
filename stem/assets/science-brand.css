@@ -7,6 +7,79 @@
   --sci-logo-mint: #4cddc1;
   --sci-logo-yellow: #fdf58d;
 
+  /* The anchor in each ramp is an opaque pixel in pictures/logo.png. */
+  --sci-navy-50: #f3f7fa;
+  --sci-navy-100: #e3edf4;
+  --sci-navy-200: #c5d7e5;
+  --sci-navy-300: #9bb5cb;
+  --sci-navy-400: #6e91ad;
+  --sci-navy-500: #4b708f;
+  --sci-navy-600: #355673;
+  --sci-navy-700: #254159;
+  --sci-navy-800: #162c42;
+  --sci-navy-900: var(--sci-logo-navy);
+  --sci-navy-950: #040c17;
+
+  --sci-magenta-50: #fff3f9;
+  --sci-magenta-100: #ffe4f1;
+  --sci-magenta-200: #ffc5e0;
+  --sci-magenta-300: #ff99c7;
+  --sci-magenta-400: #fe5da4;
+  --sci-magenta-500: var(--sci-logo-magenta);
+  --sci-magenta-600: #d01267;
+  --sci-magenta-700: #aa104f;
+  --sci-magenta-800: #850e3f;
+  --sci-magenta-900: #650f32;
+  --sci-magenta-950: #3c071c;
+
+  --sci-orange-50: #fff8ee;
+  --sci-orange-100: #ffeed4;
+  --sci-orange-200: #ffdda6;
+  --sci-orange-300: #ffc875;
+  --sci-orange-400: var(--sci-logo-orange);
+  --sci-orange-500: #e7992c;
+  --sci-orange-600: #bf7414;
+  --sci-orange-700: #96560c;
+  --sci-orange-800: #75420d;
+  --sci-orange-900: #58320e;
+  --sci-orange-950: #341b05;
+
+  --sci-cyan-50: #f1fcff;
+  --sci-cyan-100: #def7fd;
+  --sci-cyan-200: var(--sci-logo-cyan);
+  --sci-cyan-300: #81d9ef;
+  --sci-cyan-400: #4fbdd8;
+  --sci-cyan-500: #2798b4;
+  --sci-cyan-600: #167891;
+  --sci-cyan-700: #0e5d72;
+  --sci-cyan-800: #0b4658;
+  --sci-cyan-900: #092f3e;
+  --sci-cyan-950: #051b25;
+
+  --sci-mint-50: #effcf8;
+  --sci-mint-100: #dbf8ef;
+  --sci-mint-200: #b9efdf;
+  --sci-mint-300: #8ce7d2;
+  --sci-mint-400: var(--sci-logo-mint);
+  --sci-mint-500: #2abfa4;
+  --sci-mint-600: #1a9a83;
+  --sci-mint-700: #137862;
+  --sci-mint-800: #105c4a;
+  --sci-mint-900: #103f35;
+  --sci-mint-950: #071f1a;
+
+  --sci-yellow-50: #fffdee;
+  --sci-yellow-100: #fffad1;
+  --sci-yellow-200: var(--sci-logo-yellow);
+  --sci-yellow-300: #f5df60;
+  --sci-yellow-400: #e6c63d;
+  --sci-yellow-500: #c2a32c;
+  --sci-yellow-600: #987c17;
+  --sci-yellow-700: #77600e;
+  --sci-yellow-800: #5d4b13;
+  --sci-yellow-900: #43360f;
+  --sci-yellow-950: #281f07;
+
   /* Deep logo-derived accents retain WCAG AA contrast on white surfaces. */
   --sci-navy: var(--sci-logo-navy);
   --sci-magenta: #a20e55;

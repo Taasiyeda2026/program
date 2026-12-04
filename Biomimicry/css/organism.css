@@ -24,10 +24,10 @@
 .chip--hab { font-weight: 600; }
 .status {
   display: inline-flex; align-items: center; gap: 6px;
-  height: 26px; padding: 0 10px; border-radius: 999px; font-size: .74rem; font-weight: 600;
+  height: 26px; padding: 0 9px; border-radius: var(--r-xs); font-size: .74rem; font-weight: 600;
   color: #ffd79a; background: rgba(252, 174, 62, .12); border: 1px solid rgba(252, 174, 62, .4); cursor: help;
 }
-.status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-orange); box-shadow: 0 0 8px var(--brand-orange); }
+.status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-orange); }
 .org-titles { display: grid; gap: 2px; }
 .org-name {
   font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 800;
@@ -89,7 +89,7 @@
 .zone-tab {
   --zc: var(--accent);
   position: relative; display: flex; align-items: center; gap: 9px; min-height: 52px;
-  padding: 8px 10px; border-radius: 14px; cursor: pointer; text-align: start;
+  padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; text-align: start;
   color: var(--ink-2); font-size: .88rem; font-weight: 600; line-height: 1.25;
   background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)), rgba(0, 0, 0, .2);
   border: 1px solid rgba(255, 255, 255, .12);
@@ -98,14 +98,14 @@
 }
 .zone-tab:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--zc) 55%, transparent); color: var(--ink); }
 .zone-ico {
-  flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 17px;
+  flex: none; width: 32px; height: 32px; border-radius: var(--r-sm); display: grid; place-items: center; font-size: 17px;
   color: var(--zc); background: color-mix(in srgb, var(--zc) 15%, transparent); border: 1px solid color-mix(in srgb, var(--zc) 35%, transparent);
 }
 .zone-tab[aria-selected="true"] {
   color: var(--ink);
   border-color: color-mix(in srgb, var(--zc) 70%, white);
   background: linear-gradient(180deg, color-mix(in srgb, var(--zc) 26%, transparent), color-mix(in srgb, var(--zc) 8%, transparent)), rgba(0, 0, 0, .2);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .15) inset, 0 10px 24px -12px var(--zc);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 4px 12px -8px rgba(0, 0, 0, .7);
 }
 .zone-tab[aria-selected="true"] .zone-ico { color: #07111c; background: linear-gradient(180deg, color-mix(in srgb, var(--zc) 65%, white), var(--zc)); border-color: transparent; }
 .zone-check {
@@ -166,9 +166,9 @@ html[lang="ar"] .zone-text { line-height: 2; }
 
 /* ---------- toolkit ---------- */
 .tools .block-title { margin-bottom: 12px; }
-.tool-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); margin-bottom: 14px; width: fit-content; max-width: 100%; }
+.tool-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: var(--r); background: rgba(0, 0, 0, .28); border: 1px solid var(--line); margin-bottom: 14px; width: fit-content; max-width: 100%; }
 .tool-tab {
-  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 10px;
+  display: inline-flex; align-items: center; gap: 7px; height: var(--ctl-h); padding: 0 13px; border-radius: var(--r-sm);
   border: 1px solid transparent; background: none; cursor: pointer; color: var(--ink-2); font-size: .88rem; font-weight: 600;
   transition: background .18s, color .18s;
 }
@@ -176,7 +176,7 @@ html[lang="ar"] .zone-text { line-height: 2; }
 .tool-tab[aria-selected="true"] {
   color: #07111c; border-color: color-mix(in srgb, var(--accent) 60%, white);
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, white), var(--accent));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 6px 14px -8px var(--accent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 1px 3px rgba(0, 0, 0, .35);
 }
 
 /* steps */

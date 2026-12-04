@@ -1,45 +1,39 @@
 /* Habitat page and all-organisms explorer */
 
-.hab-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-bottom: 10px;
+.hab-head { position: relative; padding: 2px 2px 12px; }
+/* title sits straight on the photo; a soft local shade keeps it readable */
+.hab-head::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: -18px; bottom: -6px; inset-inline-start: -40px; width: min(760px, 100%);
+  background: radial-gradient(closest-side, rgba(4, 7, 14, .5), transparent);
+  filter: blur(4px);
 }
-.hab-head-panel {
-  display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; min-width: 0;
-  padding: 8px 18px 9px; border-radius: var(--r);
-  background: linear-gradient(90deg, rgba(6, 10, 20, .62), rgba(6, 10, 20, .28));
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-inline-start: 3px solid var(--accent);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-1);
+.hab-head-panel { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
+.hab-title {
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem); line-height: 1.2; font-weight: 800; letter-spacing: -.02em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .5), 0 4px 22px rgba(0, 0, 0, .55);
 }
-.hab-title { font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.25; font-weight: 800; text-shadow: 0 4px 24px rgba(0, 0, 0, .55); }
-.hab-tagline { color: var(--ink-2); font-size: clamp(.86rem, 1.2vw, .98rem); }
-.count-badge {
-  display: inline-flex; align-items: center; gap: 8px; flex: none;
-  padding: 4px 12px 4px 5px; border-radius: 999px; font-size: .82rem; color: var(--ink-2);
-  background: rgba(6, 10, 20, .6); border: 1px solid var(--line-2); backdrop-filter: blur(8px);
-}
-.count-badge b {
-  min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; display: grid; place-items: center;
-  color: #07111c; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent));
+html[lang="ar"] .hab-title { letter-spacing: 0; }
+.hab-tagline {
+  color: rgba(240, 245, 252, .86); font-size: clamp(.9rem, 1.15vw, 1rem); font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7), 0 2px 14px rgba(0, 0, 0, .5);
 }
 
 /* toolbar */
 .toolbar {
   position: sticky; top: calc(var(--hdr-h) + 8px); z-index: 10;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
-  padding: 8px 12px; margin-bottom: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 6px 8px; padding-inline-start: 12px; margin-bottom: 12px;
   border-radius: var(--r);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)), rgba(7, 12, 23, .78);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-2);
-  backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  background: var(--surface-bar);
+  border: 1px solid rgba(255, 255, 255, .09);
+  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .search {
   flex: 1 1 260px; max-width: 380px;
   display: flex; align-items: center; gap: 8px;
-  height: 38px; padding: 0 12px; border-radius: 11px;
+  height: var(--ctl-h); padding: 0 12px; border-radius: var(--r-sm);
   background: rgba(0, 0, 0, .35); border: 1px solid var(--line-2);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .35) inset;
   transition: border-color .18s, box-shadow .18s;
@@ -49,15 +43,21 @@
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: .92rem; }
 .search input::placeholder { color: var(--ink-3); }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.filter-label { white-space: nowrap; font-size: .76rem; font-weight: 600; color: var(--ink-3); margin-inline-end: 2px; }
-.toolbar-meta { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; font-size: .84rem; color: var(--ink-3); }
-.toolbar-meta b { color: var(--ink); }
+.filter-label { white-space: nowrap; font-size: .8rem; font-weight: 600; color: var(--ink-3); margin-inline-end: 4px; }
+/* habitat pages: the principle buttons take the row and wrap inside it,
+   so the counter stays beside them instead of dropping to an empty line */
+.toolbar--compact { flex-wrap: nowrap; align-items: flex-start; }
+.toolbar--compact .filter-row { flex: 1 1 0; min-width: 0; }
+.toolbar--compact .toolbar-meta { min-height: var(--chip-h); }
+.toolbar-meta { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; font-size: .84rem; color: var(--ink-3); white-space: nowrap; padding-inline-end: 4px; }
+.toolbar-meta b { color: var(--ink); font-weight: 700; }
 
 @media (max-width: 680px) {
   .toolbar { position: static; }
+  .toolbar--compact { flex-wrap: wrap; }
+  .toolbar--compact .filter-row { flex-basis: 100%; }
   .search { max-width: none; flex-basis: 100%; }
   .filter-row { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
-  .count-badge { display: none; }
 }
 
 /* grid */

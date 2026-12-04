@@ -15,7 +15,8 @@
   position: absolute; inset: 0;
   background:
     linear-gradient(180deg, rgba(5, 8, 16, .62) 0, rgba(5, 8, 16, .1) 18%, transparent 45%, rgba(5, 8, 16, .35) 62%, rgba(5, 8, 16, .92) 100%),
-    linear-gradient(to left, rgba(5, 8, 16, .86) 0, rgba(5, 8, 16, .66) 28%, rgba(5, 8, 16, .22) 52%, transparent 70%);
+    linear-gradient(to left, rgba(4, 7, 14, .93) 0, rgba(4, 7, 14, .84) 26%, rgba(4, 7, 14, .55) 46%, rgba(4, 7, 14, .16) 64%, transparent 78%),
+    radial-gradient(60% 70% at 85% 35%, rgba(4, 7, 14, .45), transparent 70%);
 }
 [dir="ltr"] .home-shade { transform: scaleX(-1); }
 
@@ -48,18 +49,30 @@
   color: #ffd79c;
 }
 .mag-q {
+  display: grid; gap: 2px;
   font-size: clamp(.95rem, min(1.2vw, 2.1vh), 1.08rem);
-  font-weight: 600; line-height: 1.55; color: #fff;
-  text-wrap: pretty;
+  font-weight: 600; line-height: 1.5; color: #fff;
 }
+.mag-q span { text-wrap: balance; }
 .mag-body {
   font-size: clamp(.9rem, min(1.1vw, 2vh), 1.02rem);
   line-height: 1.7; color: rgba(236, 242, 250, .86);
-  max-width: 58ch; text-wrap: pretty;
+  max-width: 54ch; text-wrap: balance;
 }
+.mag-cta { margin-top: clamp(4px, 1vh, 10px); }
+.mag-btn { height: 44px; padding: 0 20px; font-size: 1rem; gap: 10px; text-shadow: none; }
+.mag-btn-ico { display: inline-grid; transition: transform .3s; }
+.mag-btn-ico { transform: rotate(-90deg); }
+.mag-btn[aria-expanded="true"] .mag-btn-ico { transform: rotate(90deg); }
+[dir="ltr"] .mag-btn-ico { transform: rotate(90deg); }
+[dir="ltr"] .mag-btn[aria-expanded="true"] .mag-btn-ico { transform: rotate(-90deg); }
+.mag-btn[aria-expanded="false"] { animation: ctaPulse 2.8s ease-in-out 1.4s infinite; }
+@keyframes ctaPulse { 50% { box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent), 0 8px 26px -8px var(--accent); } }
+.page-home { --accent: #fcae3e; }
 
 /* ---------- habitat strip ---------- */
 .home-habitats { display: grid; gap: clamp(8px, 1.4vh, 14px); }
+.home-habitats[hidden] { display: none; }
 .home-explore {
   display: flex; align-items: center; gap: 12px;
   font-size: .82rem; font-weight: 700; letter-spacing: .04em; color: rgba(255, 255, 255, .82);

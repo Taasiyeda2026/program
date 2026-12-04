@@ -33,15 +33,36 @@ boot(data => {
   scene.className = 'scene scene--home';
   scene.innerHTML = `<img class="home-bg" src="images/background.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async"><div class="home-shade"></div>`;
 
+  /* one question per line: split after "?" (Hebrew) or "؟" (Arabic) */
+  const questions = t('homeQuestions').split(/(?<=[?؟])\s+/).map(q => `<span>${esc(q)}</span>`).join('');
+  const OPEN_KEY = 'bio-home-open';
+  let open = false;
+  try { open = sessionStorage.getItem(OPEN_KEY) === '1'; } catch { /* ignore */ }
+
   $('#app').innerHTML = `
     <article class="mag">
       <h1 class="mag-title">${esc(t('homeTitle'))}</h1>
       <p class="mag-deck">${esc(t('homeDeck'))}</p>
-      <p class="mag-q">${esc(t('homeQuestions'))}</p>
+      <p class="mag-q">${questions}</p>
       <p class="mag-body">${esc(t('homeBody'))}</p>
+      <p class="mag-cta"><button class="btn btn-accent mag-btn" type="button" aria-expanded="${open}" aria-controls="home-habitats">${esc(t('homeCta'))}<span class="mag-btn-ico">${icon('next')}</span></button></p>
     </article>
-    <section class="home-habitats" aria-labelledby="home-explore">
-      <h2 class="home-explore" id="home-explore">${esc(t('homeExplore'))}</h2>
+    <section class="home-habitats" id="home-habitats" aria-label="${esc(t('homeExplore'))}"${open ? '' : ' hidden'}>
       <div class="portals">${cards}</div>
     </section>`;
+
+  const btn = $('.mag-btn');
+  const strip = $('#home-habitats');
+  document.body.classList.toggle('home-open', open);
+  btn.addEventListener('click', () => {
+    open = !open;
+    strip.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('home-open', open);
+    try { sessionStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch { /* ignore */ }
+    if (open) {
+      strip.querySelectorAll('.portal').forEach(p => { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; });
+      if (innerWidth <= 1100) strip.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 });

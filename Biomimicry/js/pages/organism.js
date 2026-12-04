@@ -17,6 +17,16 @@ import { glossaryPanel, wireTermPopover } from '../components/glossary.js';
 
 let stopSteps = () => {};
 
+/* the researcher's toolbox, drawn closed; the lid swings open with the box */
+const TOOLBOX_ART = `<svg viewBox="0 0 120 92" class="toolbox-svg">
+  <path class="tb-handle" d="M44 22V13a5 5 0 015-5h22a5 5 0 015 5v9" fill="none" stroke-width="6" stroke-linecap="round"/>
+  <g class="tb-tools"><rect x="30" y="20" width="7" height="20" rx="2"/><rect x="52" y="16" width="5" height="24" rx="2"/><path d="M76 40V22l6-6 6 6v18z"/></g>
+  <rect class="tb-body" x="10" y="40" width="100" height="46" rx="7"/>
+  <rect class="tb-band" x="10" y="52" width="100" height="5"/>
+  <g class="tb-lid"><rect x="6" y="24" width="108" height="20" rx="6"/><rect class="tb-lid-shine" x="12" y="28" width="96" height="3" rx="1.5"/></g>
+  <rect class="tb-latch" x="27" y="40" width="12" height="12" rx="2.5"/><rect class="tb-latch" x="81" y="40" width="12" height="12" rx="2.5"/>
+</svg>`;
+
 boot(async data => {
   stopSteps();
   const lang = getLang();
@@ -76,12 +86,6 @@ boot(async data => {
 
     <section class="block discover" id="discover"></section>
 
-    <section class="block tools" id="tools">
-      <h2 class="block-title">${icon('lens')}${esc(t('toolsTitle'))}</h2>
-      <div class="tool-tabs" role="tablist"></div>
-      <div class="tool-panels"></div>
-    </section>
-
     ${videos.length ? `<section class="block">
       <h2 class="block-title">${icon('film')}${esc(t('videos'))}</h2>
       <div class="videos">${videos.map((v, i) => {
@@ -101,6 +105,24 @@ boot(async data => {
         ${[s.publisher, s.year].filter(Boolean).length ? `<small dir="auto">${esc([s.publisher, s.year].filter(Boolean).join(', '))}</small>` : ''}
       </li>`).join('')}</ol>
     </section>` : ''}
+
+    <section class="block toolbox" id="tools">
+      <h2 class="toolbox-head">
+        <button type="button" class="toolbox-lid" aria-expanded="false" aria-controls="toolbox-inside">
+          <span class="toolbox-art" aria-hidden="true">${TOOLBOX_ART}</span>
+          <span class="toolbox-text">
+            <span class="toolbox-title">${esc(t('toolsTitle'))}</span>
+            <span class="toolbox-hint" data-open="${esc(t('toolsClose'))}" data-closed="${esc(t('toolsOpen'))}">${esc(t('toolsOpen'))}</span>
+            <span class="toolbox-list"></span>
+          </span>
+          <span class="toolbox-caret" aria-hidden="true">${icon('next')}</span>
+        </button>
+      </h2>
+      <div class="toolbox-inside" id="toolbox-inside" hidden>
+        <div class="tool-tabs" role="tablist"></div>
+        <div class="tool-panels"></div>
+      </div>
+    </section>
 
     ${prev || next ? `<nav class="pager" aria-label="${esc(pick(h.name))}">
       ${prev ? `<a class="pager-link" href="organism.html?id=${prev.id}" aria-label="${esc(t('prev'))}: ${esc(pick(prev.names))}" title="${esc(t('prev'))}: ${esc(pick(prev.names))}">${icon('back')}</a>` : '<span></span>'}
@@ -128,6 +150,7 @@ boot(async data => {
     tabsEl.innerHTML = tools.map((tl, i) => `<button type="button" class="tool-tab" role="tab" id="tt-${tl.key}" aria-controls="tp-${tl.key}" data-i="${i}">${icon(tl.ico)}<span>${esc(t(tl.key))}</span></button>`).join('');
     panelsEl.innerHTML = tools.map(tl => `<div class="tool-panel" role="tabpanel" id="tp-${tl.key}" aria-labelledby="tt-${tl.key}" hidden></div>`).join('');
     tools.forEach(tl => tl.render(panelsEl.querySelector(`#tp-${tl.key}`)));
+    $('.toolbox-list').innerHTML = tools.map(tl => `<span>${icon(tl.ico)}${esc(t(tl.key))}</span>`).join('');
   };
   const openTool = i => {
     [...tabsEl.children].forEach((b, j) => b.setAttribute('aria-selected', String(j === i)));
@@ -137,6 +160,17 @@ boot(async data => {
   tabsEl.addEventListener('click', e => { const b = e.target.closest('.tool-tab'); if (b) openTool(Number(b.dataset.i)); });
   drawTabs();
   openTool(0);
+
+  /* the box opens and closes; closing it stops a playing sequence */
+  const box = $('.toolbox'), lid = $('.toolbox-lid'), inside = $('#toolbox-inside'), hint = $('.toolbox-hint');
+  lid.addEventListener('click', () => {
+    const open = lid.getAttribute('aria-expanded') !== 'true';
+    lid.setAttribute('aria-expanded', String(open));
+    box.classList.toggle('is-open', open);
+    inside.hidden = !open;
+    hint.textContent = open ? hint.dataset.open : hint.dataset.closed;
+    if (!open) stopSteps();
+  });
 
   /* videos load only when asked */
   $('#app').querySelectorAll('.video-facade').forEach(btn => btn.addEventListener('click', () => {

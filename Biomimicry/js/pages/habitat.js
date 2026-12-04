@@ -59,7 +59,6 @@ boot(async data => {
         <h1 class="hab-title">${esc(habitat ? pick(habitat.name) : t('allTitle'))}</h1>
         <p class="hab-tagline">${esc(habitat ? pick(habitat.tagline) : t('allTagline'))}</p>
       </div>
-      ${pool.length ? `<span class="count-badge"><b>${pool.length}</b>${esc(t('organisms'))}</span>` : ''}
     </header>`;
 
   if (!pool.length) {
@@ -124,7 +123,7 @@ boot(async data => {
       ? list.map(o => organismCard(o, data, { showHabitat: !habitat, lang })).join('')
       : `<div class="panel panel--msg">${icon('lens')}<p>${esc(t('noResults'))}</p></div>`;
     wirePlaceholders(grid, data.byId, true);
-    results.innerHTML = `<b>${list.length}</b> ${esc(t('results'))}`;
+    results.innerHTML = esc(t(list.length === 1 ? 'countOne' : 'countMany', { n: '{n}' })).replace('{n}', `<b>${list.length}</b>`);
     clearBtn.hidden = !(state.q.trim() || state.tags.length || state.habs.length);
     writeState(state);
   };

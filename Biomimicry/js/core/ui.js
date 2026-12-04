@@ -4,7 +4,6 @@ import { esc, $ } from './dom.js';
 import { otherLang, setLang, t, pick } from './i18n.js';
 import { icon } from './icons.js';
 import { mainImage, resolveBackground, habitatCard } from './media.js';
-import { explored, zoneKeys } from './store.js';
 
 /* ---------- theme ---------- */
 export function themeVars(h) {
@@ -132,29 +131,26 @@ export async function renderScene(h, { dim = false } = {}) {
 }
 
 /* ---------- organism card ---------- */
-export function organismCard(o, data, { showHabitat = false, lang } = {}) {
+/* Cards in a grid share row lines (CSS subgrid), so name, scientific name,
+   question and footer line up across a row; every card therefore always renders
+   the same five parts, even when one is empty. */
+export function organismCard(o, data, { showHabitat = false } = {}) {
   const h = data.habitatById.get(o.habitat);
   const teaser = pick(o.teaser);
+  const name = pick(o.names);
   const tags = o.tags.slice(0, 2).map(id => `<span class="chip chip--xs">${esc(pick(data.tagById.get(id).name))}</span>`).join('');
-  const keys = zoneKeys(o, data.structure, lang);
-  const done = keys.filter(k => explored(o.id).has(k)).length;
-  const progress = done
-    ? `<span class="org-card-progress${done === keys.length ? ' is-done' : ''}" title="${esc(t('progress', { n: done, total: keys.length }))}">
-        ${done === keys.length ? icon('check') : ''}<b>${done}/${keys.length}</b></span>`
-    : '';
   return `
     <a class="org-card" href="organism.html?id=${encodeURIComponent(o.id)}" style="${themeVars(h)}">
       <div class="org-card-media">
         ${mainImage(o)}
         ${showHabitat ? `<span class="org-card-hab"><i class="dot"></i>${esc(pick(h.name))}</span>` : ''}
-        ${progress}
       </div>
       <div class="org-card-body">
         <div class="org-card-names">
-          <h3 class="org-card-name">${esc(pick(o.names))}</h3>
-          ${o.names.scientific ? `<p class="sci">${esc(o.names.scientific)}</p>` : ''}
+          <h3 class="org-card-name${name.length > 18 ? ' is-long' : ''}">${esc(name)}</h3>
+          <p class="sci">${esc(o.names.scientific || '')}</p>
         </div>
-        ${teaser ? `<p class="org-card-teaser">${esc(teaser)}</p>` : ''}
+        <p class="org-card-teaser">${esc(teaser)}</p>
         <div class="org-card-foot">
           <div class="chips">${tags}</div>
           <span class="org-card-go" aria-hidden="true">${icon('next')}</span>

@@ -927,7 +927,7 @@ function renderCampItem(itemId){
 
 /* ---------- Original workshops catalog (/workshops/) mounted as-is ---------- */
 const WS_BASE='/workshops/';
-const WS_STEM_CSS='/stem/assets/science-workshops.css?v=9';
+const WS_STEM_CSS='/stem/assets/science-workshops.css?v=10';
 let wsLibPromise=null;
 
 function loadScriptOnce(src){

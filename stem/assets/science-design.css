@@ -400,10 +400,21 @@
     min-width: 0;
     font-size: 12px;
   }
-  .sci-program-detail .sci-syllabus-columns :is(thead,tbody) { display: block; }
+  .sci-program-detail .sci-syllabus-columns tbody { display: block; }
+  /* Keep the semantic table header for assistive technology, not the visual layout. */
+  .sci-program-detail .sci-syllabus-columns thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .sci-program-detail .sci-syllabus-columns tr {
     display: grid;
-    grid-template-columns: minmax(32px,auto) minmax(0,1fr);
+    grid-template-columns: 32px minmax(0,1fr);
     align-content: stretch;
   }
   .sci-program-detail .sci-syllabus-columns :is(th,td) {
@@ -419,9 +430,36 @@
   .sci-program-detail .sci-syllabus-columns tr > :first-child { text-align: center; }
   .sci-program-detail .sci-syllabus-columns tr > :nth-child(2) { text-align: start; }
   .sci-program-detail .sci-syllabus-columns tr > :last-child { grid-column: 1 / -1; }
-  .sci-program-detail .sci-syllabus-columns .sci-syllabus-unit th { text-align: start; }
-  .sci-program-detail .sci-syllabus-columns .sci-syllabus-entry > :is(th,td) { display: flex; align-items: center; }
-  .sci-program-detail .sci-syllabus-columns .sci-syllabus-number { justify-content: center; }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-unit th {
+    text-align: start;
+    border-block-start: 1px solid var(--sci-navy-200);
+    padding: 5px 7px;
+    line-height: 1.35;
+  }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-entry {
+    grid-template-rows: auto minmax(0,1fr);
+    background: white;
+  }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-entry > :is(th,td) {
+    display: flex;
+    align-items: center;
+    line-height: 1.35;
+  }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-entry > :nth-child(-n+2) {
+    border-block-end: 0;
+    padding-block: 5px 1px;
+  }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-entry > th {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-entry > td:last-child {
+    align-items: flex-start;
+    padding: 2px 6px 5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sci-program-detail .sci-syllabus-columns .sci-syllabus-number { justify-content: center; font-weight: 700; }
   .sci-program-detail .sci-syllabus-columns thead th { width: auto !important; }
 
 

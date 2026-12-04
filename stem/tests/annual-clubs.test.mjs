@@ -235,6 +235,20 @@ describe('club program pages', () => {
               positions: headers.map(h => h.getBoundingClientRect().x),
               tables: tables.map(t => t.querySelectorAll('.sci-syllabus-entry').length),
               columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
+              compactHeaders: tables.every(t => {
+                const style = getComputedStyle(t.tHead);
+                const b = t.tHead.getBoundingClientRect();
+                return style.position === 'absolute' && style.clipPath !== 'none' && b.height <= 1;
+              }),
+              visibleUnits: tables.every(t => {
+                const unit = t.querySelector('.sci-syllabus-unit');
+                return unit && unit.getBoundingClientRect().height > 0 && unit.getBoundingClientRect().top >= t.getBoundingClientRect().top;
+              }),
+              compactEntries: rows.every(r => {
+                const [num, topic, description] = [...r.cells].map(c => c.getBoundingClientRect());
+                return Math.abs(num.top-topic.top) < 1 && description.top >= topic.bottom-1 &&
+                  Math.abs(description.width-r.getBoundingClientRect().width) < 1.5;
+              }),
               white: rows.every(r=>[...r.cells].every(c=>getComputedStyle(c).backgroundColor==='rgb(255, 255, 255)')),
               surface: getComputedStyle(detail).backgroundColor,
               gradient: getComputedStyle(detail).backgroundImage,
@@ -253,7 +267,11 @@ describe('club program pages', () => {
           if (id.startsWith('club-')) {
             assert.deepEqual(result.tables,[8,8,7,7],id + ': all 30 meetings in four ordered batches');
             assert.equal(result.columns,viewport.width<=480?1:viewport.width<=899?2:4);
+            assert.ok(result.compactHeaders,id + ': redundant table headings visually hidden');
+            assert.ok(result.visibleUnits,id + ': unit titles remain visible');
+            assert.ok(result.compactEntries,id + ': number and topic followed by full-width description');
           } else {
+            assert.ok(!result.compactHeaders,id + ': regular course headings remain visible');
             const phone = viewport.width <= 480;
             const expected = phone ? [.12,.30,.58] : [.08,.25,.67];
             expected.forEach((v,i)=>assert.ok(Math.abs(result.ratios[i]-v)<.025,id+': updated column '+i));

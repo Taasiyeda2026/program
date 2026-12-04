@@ -1,6 +1,6 @@
 /* Habitat page and all-organisms explorer */
 
-.hab-head { position: relative; padding: 2px 2px 12px; }
+.hab-head { position: relative; padding: 0 2px 10px; }
 /* title sits straight on the photo; a soft local shade keeps it readable */
 .hab-head::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
@@ -10,20 +10,20 @@
 }
 .hab-head-panel { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
 .hab-title {
-  font-size: clamp(1.5rem, 2.4vw, 1.95rem); line-height: 1.2; font-weight: 800; letter-spacing: -.02em;
+  font-size: clamp(1.7rem, calc(2.8vw * var(--fs-k)), 2.3rem); line-height: 1.15; font-weight: var(--fw-heavy); letter-spacing: -.02em;
   text-shadow: 0 2px 4px rgba(0, 0, 0, .5), 0 4px 22px rgba(0, 0, 0, .55);
 }
 html[lang="ar"] .hab-title { letter-spacing: 0; }
 .hab-tagline {
-  color: rgba(240, 245, 252, .86); font-size: clamp(.9rem, 1.15vw, 1rem); font-weight: 500;
+  color: rgba(240, 245, 252, .84); font-size: clamp(.9rem, calc(1.15vw * var(--fs-k)), 1rem); font-weight: 400;
   text-shadow: 0 1px 3px rgba(0, 0, 0, .7), 0 2px 14px rgba(0, 0, 0, .5);
 }
 
 /* toolbar */
 .toolbar {
   position: sticky; top: calc(var(--hdr-h) + 8px); z-index: 10;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
-  padding: 6px 8px; padding-inline-start: 12px; margin-bottom: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;
+  padding: 5px 6px; padding-inline-start: 11px; margin-bottom: 12px;
   border-radius: var(--r);
   background: var(--surface-bar);
   border: 1px solid rgba(255, 255, 255, .09);
@@ -42,15 +42,15 @@ html[lang="ar"] .hab-title { letter-spacing: 0; }
 .search .ico { color: var(--ink-3); }
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: .92rem; }
 .search input::placeholder { color: var(--ink-3); }
-.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.filter-label { white-space: nowrap; font-size: .8rem; font-weight: 600; color: var(--ink-3); margin-inline-end: 4px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.filter-label { white-space: nowrap; font-size: .78rem; font-weight: var(--fw-semi); color: rgba(226, 234, 245, .7); margin-inline-end: 4px; }
 /* habitat pages: the principle buttons take the row and wrap inside it,
    so the counter stays beside them instead of dropping to an empty line */
 .toolbar--compact { flex-wrap: nowrap; align-items: flex-start; }
 .toolbar--compact .filter-row { flex: 1 1 0; min-width: 0; }
 .toolbar--compact .toolbar-meta { min-height: var(--chip-h); }
-.toolbar-meta { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; font-size: .84rem; color: var(--ink-3); white-space: nowrap; padding-inline-end: 4px; }
-.toolbar-meta b { color: var(--ink); font-weight: 700; }
+.toolbar-meta { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; font-size: .8rem; color: rgba(226, 234, 245, .72); white-space: nowrap; padding-inline-end: 4px; }
+.toolbar-meta b { color: var(--ink); font-weight: var(--fw-bold); }
 
 @media (max-width: 680px) {
   .toolbar { position: static; }
@@ -62,6 +62,17 @@ html[lang="ar"] .hab-title { letter-spacing: 0; }
 
 /* grid */
 .org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: clamp(10px, 1.1vw, 14px); }
+/* every card in a row shares the same row lines: photo, name, scientific name,
+   question, footer. Long names and questions stretch the row, not one card. */
+@supports (grid-template-rows: subgrid) {
+  .org-grid .org-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+  .org-grid .org-card-body, .org-grid .org-card-names { display: contents; }
+  .org-grid .org-card-name { padding: 8px 10px 0; }
+  .org-grid .org-card-body .sci { padding: 1px 10px 0; }
+  .org-grid .org-card-body .sci:empty, .org-grid .org-card-teaser:empty { display: block; padding: 0; }
+  .org-grid .org-card-teaser { padding: 5px 10px 0; }
+  .org-grid .org-card-foot { padding: 8px 10px 9px; margin-top: 0; align-self: end; }
+}
 .org-grid .org-card { animation: cardIn .5s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
 @media (max-width: 520px) { .org-grid { grid-template-columns: 1fr 1fr; gap: 9px; } }

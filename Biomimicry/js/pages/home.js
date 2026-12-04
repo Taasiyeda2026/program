@@ -33,18 +33,22 @@ boot(data => {
   scene.className = 'scene scene--home';
   scene.innerHTML = `<img class="home-bg" src="images/background.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async"><div class="home-shade"></div>`;
 
-  /* one question per line: split after "?" (Hebrew) or "؟" (Arabic) */
-  const questions = t('homeQuestions').split(/(?<=[?؟])\s+/).map(q => `<span>${esc(q)}</span>`).join('');
   const OPEN_KEY = 'bio-home-open';
   let open = false;
   try { open = sessionStorage.getItem(OPEN_KEY) === '1'; } catch { /* ignore */ }
 
   $('#app').innerHTML = `
     <article class="mag">
-      <h1 class="mag-title">${esc(t('homeTitle'))}</h1>
-      <p class="mag-deck">${esc(t('homeDeck'))}</p>
-      <p class="mag-q">${questions}</p>
-      <p class="mag-body">${esc(t('homeBody'))}</p>
+      <header class="mag-head">
+        <p class="mag-kicker">${esc(t('homeKicker'))}</p>
+        <h1 class="mag-title">${esc(t('homeTitle'))}</h1>
+        <p class="mag-deck">${esc(t('homeDeck'))}</p>
+      </header>
+      <div class="mag-text">
+        <p class="mag-q">${esc(t('homeQuestions'))}</p>
+        <p>${esc(t('homeBody'))}</p>
+        <p>${esc(t('homeOutro'))}</p>
+      </div>
       <p class="mag-cta"><button class="btn btn-accent mag-btn" type="button" aria-expanded="${open}" aria-controls="home-habitats">${esc(t('homeCta'))}<span class="mag-btn-ico">${icon('next')}</span></button></p>
     </article>
     <section class="home-habitats" id="home-habitats" aria-label="${esc(t('homeExplore'))}"${open ? '' : ' hidden'}>

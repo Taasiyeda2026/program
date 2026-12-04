@@ -78,6 +78,10 @@
     background: radial-gradient(ellipse at 100% 0%,var(--catalog-surface),transparent 44rem),
       linear-gradient(160deg,var(--catalog-tint),white 68%);
   }
+  /* Neutral pearl canvas for the colourful workshop cards only. */
+  .sci-app:has(.sci-workshops-meta) .sci-main {
+    background: #faf9f6;
+  }
   .sci-is-home .sci-main > .sci-wrap {
     align-content: start;
     padding-block-start: clamp(22px,6vh,62px);

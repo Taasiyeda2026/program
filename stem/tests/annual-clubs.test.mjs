@@ -234,6 +234,8 @@ describe('club program pages', () => {
               ratios: headers.map(h => h.getBoundingClientRect().width / width),
               positions: headers.map(h => h.getBoundingClientRect().x),
               tables: tables.map(t => t.querySelectorAll('.sci-syllabus-entry').length),
+              units: tables.flatMap(t=>[...t.querySelectorAll('.sci-syllabus-unit')].map(u=>({title:u.textContent.trim(),start:Number(u.nextElementSibling.cells[0].textContent.trim())}))),
+              startsWithUnit: tables.every(t=>t.tBodies[0].rows[0].classList.contains('sci-syllabus-unit')),
               columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
               compactHeaders: tables.every(t => {
                 const style = getComputedStyle(t.tHead);
@@ -265,7 +267,13 @@ describe('club program pages', () => {
           assert.equal(result.gradient,'none');
           assert.ok(result.centred, id + ': centered final skills row');
           if (id.startsWith('club-')) {
-            assert.deepEqual(result.tables,[8,8,7,7],id + ': all 30 meetings in four ordered batches');
+            const expectedCounts={"club-makers":[6,7,8,9],"club-young-hitech":[5,9,9,7],"club-science-fest":[6,6,6,12]};
+            const expectedStarts={"club-makers":[1,7,14,17,22,29],"club-young-hitech":[1,6,11,15,21,24],"club-science-fest":[1,7,13,19,25]};
+            assert.deepEqual(result.tables,expectedCounts[id],id + ': balanced whole-unit columns');
+            assert.equal(result.tables.reduce((a,b)=>a+b,0),30);
+            assert.ok(result.startsWithUnit,id + ': each column starts with a whole unit');
+            assert.deepEqual(result.units.map(u=>u.start),expectedStarts[id],id + ': each unit begins at its original meeting exactly once');
+            assert.equal(new Set(result.units.map(u=>u.title)).size,result.units.length,id + ': no repeated unit headings');
             assert.equal(result.columns,viewport.width<=480?1:viewport.width<=899?2:4);
             assert.ok(result.compactHeaders,id + ': redundant table headings visually hidden');
             assert.ok(result.visibleUnits,id + ': unit titles remain visible');

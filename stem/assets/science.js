@@ -1237,13 +1237,39 @@ function syncSyllabusRowHeights(details){
   if(height)rows.forEach(row=>{row.style.height=height+'px';});
 }
 
+// Partition consecutive whole teaching units into up to four balanced columns.
+function partitionSyllabusUnits(entries,columnCount=4){
+  const units=[];
+  for(const entry of entries){
+    if(!units.length||entry.section)units.push([]);
+    units.at(-1).push(entry);
+  }
+  // Ungrouped programs have no semantic boundaries; individual entries are safe to split.
+  const blocks=units.length===1&&!entries.some(e=>e.section)?entries.map(e=>[e]):units;
+  const count=Math.min(columnCount,blocks.length);
+  const target=entries.length/count;
+  let best=null,bestScore=Infinity;
+  function visit(start,left,batches,score){
+    if(left===0){
+      if(start===blocks.length&&score<bestScore){bestScore=score;best=batches;}
+      return;
+    }
+    for(let end=start+1;end<=blocks.length-left+1;end++){
+      const batch=blocks.slice(start,end).flat();
+      visit(end,left-1,[...batches,batch],score+(batch.length-target)**2);
+    }
+  }
+  visit(0,count,[],0);
+  return best||[entries];
+}
+
 function renderSyllabusNode(syllabus,item=null,options={}){
 
   if(!syllabus.length)return null;
   const meetings=syllabusMeetingCount(syllabus);
   const summary=el('summary',{},'לפתיחת הסילבוס ('+meetings+' מפגשים)');
   const groups={
-    'club-makers':[[1,'כוחות, מגנטיות ותנועה'],[7,'תעופה והנדסה'],[14,'גוף האדם והחומר'],[17,'קול ואופטיקה'],[22,'חלל ויצירה'],[29,'אתגר וסיכום']],
+    'club-makers':[[1,'כוחות, מגנטיות ותנועה'],[7,'אוויר, אנרגיה והנדסה'],[14,'גוף האדם והחומר'],[17,'קול ואופטיקה'],[22,'חלל ויצירה טכנולוגית'],[29,'אתגר וסיכום']],
     'club-young-hitech':[[1,'ביומימיקרי'],[6,'טכנולוגיות החלל'],[11,'הנדסה ומייקרים'],[15,'יישומי בינה מלאכותית'],[21,'פיתוח משחקים'],[24,'יזמות ופיתוח מוצר']],
     'club-science-fest':[[1,'חוקרים את העולם'],[7,'מדעי החיים והחומר'],[13,'הטבע כבר המציא'],[19,'מדע למען הסביבה'],[25,'מפתחים פתרון מקיים']]
   };
@@ -1254,10 +1280,10 @@ function renderSyllabusNode(syllabus,item=null,options={}){
     const section=sections.get(Number(s.meeting_label));
     return {s,section};
   });
-  function makeTable(batch,index=0,carriedSection=null){
+  function makeTable(batch,index=0){
     const body=el('tbody',{});
-    for(const [i,{s,section}] of batch.entries()){
-      const heading=section||(i===0?carriedSection:null);
+    for(const {s,section} of batch){
+      const heading=section;
       if(heading)body.append(el('tr',{class:'sci-syllabus-unit'},el('th',{colspan:3},heading)));
       body.append(el('tr',{class:'sci-syllabus-entry'},
         el('td',{class:'sci-syllabus-number'},ltrSpan(s.meeting_label)),
@@ -1270,16 +1296,7 @@ function renderSyllabusNode(syllabus,item=null,options={}){
   }
   let content;
   if(fourColumns){
-    const tables=[];
-    const base=Math.floor(entries.length/4);
-    const extra=entries.length%4;
-    let offset=0,activeSection=null;
-    for(let i=0;i<4;i++){
-      const batch=entries.slice(offset,offset+base+(i<extra?1:0));
-      tables.push(makeTable(batch,i,activeSection));
-      for(const entry of batch)if(entry.section)activeSection=entry.section;
-      offset+=batch.length;
-    }
+    const tables=partitionSyllabusUnits(entries).map((batch,i)=>makeTable(batch,i));
     content=el('div',{class:'sci-syllabus-columns'},...tables);
   }else content=makeTable(entries);
   const details=el('details',{class:'sci-syllabus-details'},summary,content);

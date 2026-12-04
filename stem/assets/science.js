@@ -1228,7 +1228,17 @@ function buildPublicSyllabus(item){
     }));
 }
 
-function renderSyllabusNode(syllabus,item=null){
+// Equalise only meeting rows, never the coloured section headings.
+function syncSyllabusRowHeights(details){
+  if(!details.open||!details.isConnected)return;
+  const rows=[...details.querySelectorAll('.sci-syllabus-entry')];
+  rows.forEach(row=>{row.style.height='';});
+  const height=Math.ceil(Math.max(0,...rows.map(row=>row.getBoundingClientRect().height)));
+  if(height)rows.forEach(row=>{row.style.height=height+'px';});
+}
+
+function renderSyllabusNode(syllabus,item=null,options={}){
+
   if(!syllabus.length)return null;
   const meetings=syllabusMeetingCount(syllabus);
   const summary=el('summary',{},'לפתיחת הסילבוס ('+meetings+' מפגשים)');
@@ -1238,20 +1248,63 @@ function renderSyllabusNode(syllabus,item=null){
     'club-science-fest':[[1,'חוקרים את העולם'],[7,'מדעי החיים והחומר'],[13,'הטבע כבר המציא'],[19,'מדע למען הסביבה'],[25,'מפתחים פתרון מקיים']]
   };
   const sections=new Map(groups[item?.id]||[]);
-  const body=el('tbody',{});
-  for(const s of syllabus){
-    if(sections.has(Number(s.meeting_label)))body.append(el('tr',{class:'sci-syllabus-unit'},el('th',{colspan:3},sections.get(Number(s.meeting_label)))));
-    body.append(el('tr',{class:'sci-syllabus-entry'},
-      el('td',{class:'sci-syllabus-number'},ltrSpan(s.meeting_label)),
-      el('th',{scope:'row'},el('bdi',{},s.title)),
-      el('td',{},s.description)
-    ));
+  const isProgram=item?.item_type==='course'||item?.item_type==='club';
+  const fourColumns=!options.print&&item?.item_type==='club'&&meetings===30&&syllabus.length>=4;
+  const entries=syllabus.map(s=>{
+    const section=sections.get(Number(s.meeting_label));
+    return {s,section};
+  });
+  function makeTable(batch,index=0,carriedSection=null){
+    const body=el('tbody',{});
+    for(const [i,{s,section}] of batch.entries()){
+      const heading=section||(i===0?carriedSection:null);
+      if(heading)body.append(el('tr',{class:'sci-syllabus-unit'},el('th',{colspan:3},heading)));
+      body.append(el('tr',{class:'sci-syllabus-entry'},
+        el('td',{class:'sci-syllabus-number'},ltrSpan(s.meeting_label)),
+        el('th',{scope:'row'},el('bdi',{},s.title)),
+        el('td',{},s.description)
+      ));
+    }
+    return el('table',{class:'sci-syllabus-table'+(item?.track_id==='courses'?' sci-syllabus-table-courses':''),'aria-label':fourColumns?'סילבוס התוכנית - חלק '+(index+1):'סילבוס התוכנית',dir:'rtl'},
+      el('thead',{},el('tr',{},...['מפגש','נושא','תוכן הפעילות'].map(t=>el('th',{scope:'col'},t)))),body);
   }
-  const table=el('table',{class:'sci-syllabus-table'+(item?.track_id==='courses'?' sci-syllabus-table-courses':''),'aria-label':'סילבוס התוכנית',dir:'rtl'},
-    el('thead',{},el('tr',{},...['מפגש','נושא','תוכן הפעילות'].map(t=>el('th',{scope:'col'},t)))),body);
-  const details=el('details',{class:'sci-syllabus-details'},summary,table);
+  let content;
+  if(fourColumns){
+    const tables=[];
+    const base=Math.floor(entries.length/4);
+    const extra=entries.length%4;
+    let offset=0,activeSection=null;
+    for(let i=0;i<4;i++){
+      const batch=entries.slice(offset,offset+base+(i<extra?1:0));
+      tables.push(makeTable(batch,i,activeSection));
+      for(const entry of batch)if(entry.section)activeSection=entry.section;
+      offset+=batch.length;
+    }
+    content=el('div',{class:'sci-syllabus-columns'},...tables);
+  }else content=makeTable(entries);
+  const details=el('details',{class:'sci-syllabus-details'},summary,content);
+  let observer=null,lastWidth=0;
+  const refresh=()=>requestAnimationFrame(()=>syncSyllabusRowHeights(details));
   details.addEventListener('toggle',()=>{
     summary.textContent=(details.open?'סגירת':'לפתיחת')+' הסילבוס ('+meetings+' מפגשים)';
+    if(!isProgram||options.print)return;
+    if(details.open){
+      refresh();
+      if(typeof ResizeObserver==='function'){
+        observer?.disconnect();
+        observer=new ResizeObserver(records=>{
+          if(!details.isConnected){observer.disconnect();return;}
+          const width=records[0].contentRect.width;
+          if(width!==lastWidth){lastWidth=width;refresh();}
+        });
+        observer.observe(details);
+      }
+      if(document.fonts?.ready)document.fonts.ready.then(refresh);
+    }else{
+      observer?.disconnect();
+      observer=null;
+      lastWidth=0;
+    }
   });
   return details;
 }
@@ -1365,7 +1418,7 @@ function renderProgramDetail(item,options={}){
       approvedCopy?el('p',{},el('strong',{},meta.closing_line)):null,
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
       meta.escape_room_note&&!syllabus.some(s=>/חדר בריחה/.test(s.title+' '+s.description))?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
-      block('סילבוס התוכנית',renderSyllabusNode(syllabus,item),'sci-program-syllabus')
+      block('סילבוס התוכנית',renderSyllabusNode(syllabus,item,options),'sci-program-syllabus')
     )
   );
 }

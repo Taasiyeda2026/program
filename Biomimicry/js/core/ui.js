@@ -122,6 +122,7 @@ export async function renderScene(h, { dim = false } = {}) {
   scene.innerHTML = `
     <div class="scene-img" style="background-position:${esc(th.focus || 'center')}"></div>
     ${th.rays ? '<div class="scene-rays"></div>' : ''}
+    <div class="scene-glass"></div>
     <div class="scene-ambient amb-${esc(th.ambient || 'none')}">${particles}</div>
     <div class="scene-shade"></div>`;
   const url = await resolveBackground(h);

@@ -326,8 +326,40 @@ a.chip:hover { border-color: var(--accent); }
   opacity: 0; transform: scale(1.06);
   transition: opacity 1.1s ease, transform 2.4s cubic-bezier(.2, .7, .2, 1);
 }
-.scene-img.is-ready { opacity: 1; transform: scale(1.02); }
-.scene--dim .scene-img { filter: blur(3px) saturate(1.1); }
+.scene-img.is-ready { opacity: 1; transform: scale(1.03); }
+/* glass: the photo sits slightly frosted behind the content (static: animating a
+   blurred full-screen image is expensive, so the motion comes from the glows and sheen) */
+.scene-img { filter: blur(1.5px) saturate(1.08) brightness(.9); }
+.scene--dim .scene-img { filter: blur(4px) saturate(1.1) brightness(.85); }
+/* dark tint + soft habitat-coloured glows that drift slowly (transform/opacity only) */
+.scene::before, .scene::after {
+  content: ''; position: absolute; z-index: 1; pointer-events: none;
+  width: 46vmax; height: 46vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #4ddec2) 26%, transparent), transparent);
+  opacity: .5; will-change: transform;
+}
+.scene::before { top: -18vmax; inset-inline-start: -12vmax; animation: glowA 26s ease-in-out infinite alternate; }
+.scene::after {
+  bottom: -20vmax; inset-inline-end: -14vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent2, #fc1781) 22%, transparent), transparent);
+  animation: glowB 32s ease-in-out infinite alternate;
+}
+@keyframes glowA { to { transform: translate3d(18vw, 14vh, 0) scale(1.15); opacity: .75; } }
+@keyframes glowB { to { transform: translate3d(-16vw, -12vh, 0) scale(1.1); opacity: .7; } }
+.scene-glass {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 18, .34), rgba(5, 9, 18, .22) 45%, rgba(5, 9, 18, .42)),
+    linear-gradient(135deg, rgba(255, 255, 255, .05), transparent 40%, rgba(255, 255, 255, .03) 70%, transparent);
+}
+.scene-glass::after { /* slow light sheen crossing the glass */
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .055) 45%, rgba(255, 255, 255, .02) 55%, transparent);
+  transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  animation: sheen 22s ease-in-out 3s infinite;
+}
+@keyframes sheen { 0%, 55% { transform: translate3d(-120%, 0, 0) skewX(-12deg); } 100% { transform: translate3d(330%, 0, 0) skewX(-12deg); } }
+.scene-rays, .scene-ambient, .scene-shade { z-index: 3; }
 .scene-shade {
   position: absolute; inset: 0;
   background:

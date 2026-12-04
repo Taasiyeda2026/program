@@ -28,11 +28,20 @@ boot(data => {
       </a>`;
   }).join('');
 
+  /* Magazine cover: the shared landscape photo behind the article (HTML text, not baked into the image). */
+  const scene = $('#scene');
+  scene.className = 'scene scene--home';
+  scene.innerHTML = `<img class="home-bg" src="images/background.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async"><div class="home-shade"></div>`;
+
   $('#app').innerHTML = `
-    <section class="home-hero">
-      <p class="eyebrow">${esc(t('heroEyebrow'))}</p>
-      <h1 class="home-title">${esc(t('heroTitle'))}</h1>
-      <p class="home-lead">${esc(t('heroText'))}</p>
-    </section>
-    <section class="portals" aria-label="${esc(t('filterHabitats'))}">${cards}</section>`;
+    <article class="mag">
+      <h1 class="mag-title">${esc(t('homeTitle'))}</h1>
+      <p class="mag-deck">${esc(t('homeDeck'))}</p>
+      <p class="mag-q">${esc(t('homeQuestions'))}</p>
+      <p class="mag-body">${esc(t('homeBody'))}</p>
+    </article>
+    <section class="home-habitats" aria-labelledby="home-explore">
+      <h2 class="home-explore" id="home-explore">${esc(t('homeExplore'))}</h2>
+      <div class="portals">${cards}</div>
+    </section>`;
 });

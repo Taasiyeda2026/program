@@ -1401,7 +1401,7 @@ function renderProgramDetail(item,options={}){
   const outcomes=meta.outcomes||program.final_outcome||program.participants_receive;
   const tools=Array.isArray(meta.tools)?meta.tools:null;
 
-  return el('article',{class:'sci-detail sci-program-detail',dataset:{theme:programTheme(item)}},
+  return el('article',{class:'sci-detail sci-program-detail',dataset:{theme:programTheme(item),programType:item.item_type}},
     media,
     el('div',{class:'sci-detail-top'},
       el('h2',{},item.display_title),

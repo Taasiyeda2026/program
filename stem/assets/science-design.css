@@ -369,7 +369,8 @@
   }
   .sci-program-detail .sci-syllabus-entry > :is(th,td) { background: white; vertical-align: middle; }
   .sci-program-detail .sci-syllabus-table thead th:first-child { width: 8%; }
-  .sci-program-detail .sci-syllabus-table thead th:nth-child(2) { width: 25%; }
+  .sci-program-detail .sci-syllabus-table thead th:nth-child(2) { width: 33%; }
+  .sci-program-detail .sci-syllabus-table-courses thead th:nth-child(2) { width: 25%; }
   /* Four compact RTL columns, each read from top to bottom. */
   .sci-program-detail .sci-syllabus-columns {
     display: grid;
@@ -757,6 +758,7 @@
 }
 @media screen and (max-width: 480px) {
   .sci-program-detail .sci-syllabus-columns { grid-template-columns: minmax(0,1fr); }
-  .sci-program-detail .sci-syllabus-table thead th:first-child { width: 14%; }
-  .sci-program-detail .sci-syllabus-table thead th:nth-child(2) { width: 30%; }
+  .sci-program-detail .sci-syllabus-table thead th:first-child { width: 12%; }
+  .sci-program-detail .sci-syllabus-table thead th:nth-child(2) { width: 35%; }
+  .sci-program-detail .sci-syllabus-table-courses thead th:nth-child(2) { width: 30%; }
 }

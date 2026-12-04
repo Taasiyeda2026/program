@@ -188,7 +188,7 @@ describe('club program pages', () => {
         assert.equal(entries[i].p, s.description);
       });
       assert.ok(entries[0].h.includes(c.first) && entries[29].h.includes(c.last));
-      const syl = await page.$eval(`${d} .sci-syllabus-table`, e => e.innerText);
+      const syl = await page.$eval(`${d} .sci-syllabus-details`, e => e.innerText);
       assert.ok(!/מפגשי חובה|מפגשי השלמה|מפגשי העשרה|חובה|השלמה/.test(syl), 'no mandatory/supplement/enrichment grouping');
       assert.ok(!/מפגשים 1–30|1–30/.test(syl), 'no placeholder range entry');
       assert.ok(await noOverflow(page));
@@ -206,32 +206,59 @@ describe('club program pages', () => {
   });
 
   for (const [name, viewport] of Object.entries(VIEWPORTS)) {
-    test(`course and club syllabus columns keep numbering, expand descriptions and show separators (${name})`, async () => {
+    test(`course and club syllabus layout, white rows and equal heights (${name})`, async () => {
       for (const id of ['course-3604', ...CLUBS.map(c => c.id)]) {
         const page = await openPage(`#/track/courses/item/${id}`, viewport);
         try {
           await page.waitForSelector('.sci-syllabus-details');
           await page.click('.sci-syllabus-details summary');
-          const result = await page.$eval('.sci-syllabus-table', table => {
+          await page.waitForFunction(() => {
+            const rows = [...document.querySelectorAll('.sci-syllabus-entry')];
+            const heights = rows.map(r => r.getBoundingClientRect().height);
+            return rows.length && rows.every(r => r.style.height) && Math.max(...heights)-Math.min(...heights) <= 1.5;
+          });
+          const result = await page.$eval('.sci-program-detail', detail => {
+            const tables = [...detail.querySelectorAll('.sci-syllabus-table')];
+            const table = tables[0];
             const headers = [...table.tHead.rows[0].cells];
             const width = table.getBoundingClientRect().width;
-            const rows = [table.tHead.rows[0], ...table.querySelectorAll('.sci-syllabus-entry')];
+            const rows = [...detail.querySelectorAll('.sci-syllabus-entry')];
+            const grid = detail.querySelector('.sci-syllabus-columns');
+            const skills = [...detail.querySelectorAll('.sci-skill')];
+            const skillGrid = detail.querySelector('.sci-skills-grid');
+            const lastRow = skills.filter(s => Math.abs(s.offsetTop-skills.at(-1).offsetTop)<1);
+            const skillBox = skillGrid?.getBoundingClientRect();
+            const boxes = lastRow.map(s=>s.getBoundingClientRect());
             return {
               scoped: table.classList.contains('sci-syllabus-table-courses'),
               ratios: headers.map(h => h.getBoundingClientRect().width / width),
               positions: headers.map(h => h.getBoundingClientRect().x),
-              separators: rows.flatMap(row => [...row.cells].slice(0, 2).map(cell => {
+              tables: tables.map(t => t.querySelectorAll('.sci-syllabus-entry').length),
+              columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
+              white: rows.every(r=>[...r.cells].every(c=>getComputedStyle(c).backgroundColor==='rgb(255, 255, 255)')),
+              surface: getComputedStyle(detail).backgroundColor,
+              gradient: getComputedStyle(detail).backgroundImage,
+              centred: !boxes.length || Math.abs((Math.min(...boxes.map(b=>b.left))+Math.max(...boxes.map(b=>b.right)))/2-(skillBox.left+skillBox.right)/2)<2,
+              separators: [...table.querySelectorAll('.sci-syllabus-entry')].flatMap(row => [...row.cells].slice(0, 2).map(cell => {
                 const style = getComputedStyle(cell);
                 return [style.borderInlineEndWidth, style.borderInlineEndStyle];
               }))
             };
           });
           assert.ok(result.scoped, id + ': track 1 only');
-          const phone = viewport.width <= 480;
-          assert.ok(Math.abs(result.ratios[0] - (phone ? 0.15 : 0.11)) < 0.01, id + ': meeting column unchanged');
-          assert.ok(result.ratios[1] < (phone ? 0.32 : 0.30) - 0.01, id + ': topic column narrower');
-          assert.ok(result.ratios[2] > (phone ? 0.53 : 0.59), id + ': more room for descriptions');
-          assert.ok(result.positions[0] > result.positions[1] && result.positions[1] > result.positions[2], id + ': RTL column order');
+          assert.ok(result.white, id + ': white data cells');
+          assert.equal(result.surface,'rgb(252, 253, 252)');
+          assert.equal(result.gradient,'none');
+          assert.ok(result.centred, id + ': centered final skills row');
+          if (id.startsWith('club-')) {
+            assert.deepEqual(result.tables,[8,8,7,7],id + ': all 30 meetings in four ordered batches');
+            assert.equal(result.columns,viewport.width<=480?1:viewport.width<=899?2:4);
+          } else {
+            const phone = viewport.width <= 480;
+            const expected = phone ? [.12,.30,.58] : [.08,.25,.67];
+            expected.forEach((v,i)=>assert.ok(Math.abs(result.ratios[i]-v)<.025,id+': updated column '+i));
+            assert.ok(result.positions[0] > result.positions[1] && result.positions[1] > result.positions[2], id + ': RTL column order');
+          }
           assert.ok(result.separators.every(([width, style]) => width === '1px' && style === 'solid'), id + ': permanent subtle separators');
           assert.ok(await noOverflow(page), id + ': no horizontal overflow');
           assert.deepEqual(page.errors, []);

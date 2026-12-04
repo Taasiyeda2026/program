@@ -378,6 +378,25 @@
   background:color-mix(in srgb,var(--cat,var(--sci-cyan)) 13%,white);
   color:color-mix(in srgb,var(--cat,var(--sci-cyan)) 38%,var(--sci-navy));
 }
+@media screen {
+  .ws-embed.catalog-app:not(.ws-dialog-only) .workshop-card .category-line .category-tag {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    width:fit-content;
+    max-width:100%;
+    min-height:18px;
+    padding:2px 8px;
+    border-radius:999px;
+    box-sizing:border-box;
+    line-height:1.35;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .ws-embed.catalog-app:not(.ws-dialog-only) .workshop-card .category-tag::before {
+    flex:0 0 8px;
+  }
+}
 .ws-embed.catalog-app:not(.space-theme) .card-title{color:var(--sci-ink)}
 .ws-embed.catalog-app:not(.space-theme) .card-subtitle,
 .ws-embed.catalog-app:not(.space-theme) .card-meta,

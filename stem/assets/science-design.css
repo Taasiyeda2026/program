@@ -151,15 +151,21 @@
   }
 
   .sci-program-detail {
+    --program-paper: color-mix(in srgb,white 94%,var(--catalog-surface));
+    --program-wash: color-mix(in srgb,white 64%,var(--catalog-surface));
+    --program-companion: var(--sci-mint-700);
     display: flow-root;
     width: min(860px,100%);
     max-width: none;
     padding: var(--sci-gutter);
     border-color: var(--catalog-edge);
-    background: radial-gradient(ellipse 30rem 21rem at 0 0,var(--catalog-companion),transparent),
-      linear-gradient(160deg,var(--catalog-edge),var(--catalog-tint) 25rem,white 45rem);
+    background: linear-gradient(var(--program-wash),var(--program-paper) 28rem);
     box-shadow: var(--catalog-depth);
   }
+  .sci-program-detail[data-theme="nature"] { --program-companion: var(--sci-cyan-700); }
+  .sci-program-detail[data-theme="making"] { --program-companion: var(--sci-navy-600); }
+  .sci-program-detail[data-theme="enterprise"] { --program-companion: var(--sci-orange-700); }
+  .sci-program-detail[data-theme="orbit"] { --program-companion: var(--sci-cyan-700); }
   /* One reading surface: the introduction wraps around the original photograph. */
   .sci-program-detail > .sci-detail-media {
     float: inline-end;
@@ -242,15 +248,14 @@
   .sci-program-detail .sci-prose { gap: 6px; }
 
   .sci-program-detail .sci-program-goal {
-    --section-mark: var(--sci-cyan-700);
+    --section-mark: var(--program-companion);
     padding: 12px 13px;
     border-radius: 10px;
-    background: linear-gradient(112deg,var(--sci-cyan-200),var(--sci-mint-100) 80%);
-    box-shadow: inset 0 1px var(--sci-cyan-300);
+    background: var(--catalog-surface);
+    box-shadow: inset 0 1px var(--catalog-edge);
   }
   .sci-program-detail .sci-program-goal p { color: var(--sci-navy-800); }
 
-  .sci-program-detail .sci-program-journey { --section-mark: var(--sci-orange-700); }
   .sci-program-detail .sci-process {
     flex-wrap: nowrap;
     justify-content: stretch;
@@ -258,8 +263,7 @@
     gap: 4px;
   }
   .sci-program-detail .sci-process-step {
-    --step-tint: var(--sci-cyan-100);
-    --step-mark: var(--sci-cyan-500);
+    --step-depth: 100%;
     flex: 1 1 0;
     text-align: center;
     text-wrap: balance;
@@ -268,79 +272,58 @@
     min-height: 0;
     padding: 8px 6px 6px;
     border: 0;
-    border-block-start: 3px solid var(--step-mark);
+    border-block-start: 3px solid color-mix(in srgb,var(--catalog-accent) var(--step-depth),var(--catalog-edge));
     border-radius: 5px;
-    background: linear-gradient(var(--step-tint),white);
+    background: color-mix(in srgb,var(--catalog-edge) var(--step-depth),var(--program-paper));
     color: var(--sci-navy-800);
     font-size: 13px;
   }
-  .sci-program-detail .sci-process-step:nth-child(8n + 3) {
-    --step-tint: var(--sci-mint-100);
-    --step-mark: var(--sci-mint-500);
-  }
-  .sci-program-detail .sci-process-step:nth-child(8n + 5) {
-    --step-tint: var(--sci-orange-100);
-    --step-mark: var(--sci-orange-600);
-  }
-  .sci-program-detail .sci-process-step:nth-child(8n + 7) {
-    --step-tint: var(--sci-magenta-100);
-    --step-mark: var(--sci-magenta-500);
-  }
+  .sci-program-detail .sci-process-step:nth-child(1 of .sci-process-step) { --step-depth: 18%; }
+  .sci-program-detail .sci-process-step:nth-child(2 of .sci-process-step) { --step-depth: 36%; }
+  .sci-program-detail .sci-process-step:nth-child(3 of .sci-process-step) { --step-depth: 56%; }
+  .sci-program-detail .sci-process-step:nth-child(4 of .sci-process-step) { --step-depth: 78%; }
   .sci-program-detail .sci-process-arrow {
     align-self: center;
     color: var(--sci-navy-600);
     transform: none;
   }
 
-  .sci-program-detail .sci-program-skills { --section-mark: var(--sci-magenta-700); }
-  .sci-program-detail .sci-skills-grid { grid-auto-rows: 1fr; gap: 5px; }
+  .sci-program-detail .sci-skills-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-auto-rows: 1fr;
+    gap: 5px;
+  }
   .sci-program-detail .sci-skill {
-    --skill-tint: var(--sci-navy-100);
-    --skill-ink: var(--sci-navy-700);
+    grid-template-columns: auto minmax(0,1fr);
+    overflow-wrap: anywhere;
     min-height: 31px;
     padding: 4px 7px;
     border: 0;
     border-radius: 7px;
-    background: var(--skill-tint);
-    box-shadow: 0 1px 3px color-mix(in srgb,var(--skill-ink) 13%,transparent);
+    background: var(--program-wash);
+    box-shadow: inset 0 0 0 1px var(--catalog-edge);
     color: var(--sci-navy-900);
     font-size: 12.5px;
-  }
-  .sci-program-detail .sci-skill:is([data-skill="critical"],[data-skill="problem"],[data-skill="creative"]) {
-    --skill-tint: var(--sci-orange-100);
-    --skill-ink: var(--sci-orange-800);
-  }
-  .sci-program-detail .sci-skill[data-skill="digital"] {
-    --skill-tint: var(--sci-cyan-100);
-    --skill-ink: var(--sci-cyan-800);
-  }
-  .sci-program-detail .sci-skill:is([data-skill="science"],[data-skill="info"]) {
-    --skill-tint: var(--sci-mint-100);
-    --skill-ink: var(--sci-mint-800);
-  }
-  .sci-program-detail .sci-skill:is([data-skill="team"],[data-skill="feedback"],[data-skill="present"]) {
-    --skill-tint: var(--sci-magenta-100);
-    --skill-ink: var(--sci-magenta-800);
   }
   .sci-program-detail .sci-skill-icon {
     width: 15px;
     height: 15px;
-    color: var(--skill-ink,var(--section-mark));
+    color: var(--section-mark);
   }
 
   .sci-program-detail .sci-program-outcomes {
-    --section-mark: var(--sci-orange-800);
+    --section-mark: var(--program-companion);
     padding: 10px 12px;
     border-radius: 10px;
-    background: linear-gradient(119deg,var(--sci-yellow-100),var(--sci-orange-200));
+    background: var(--program-wash);
   }
   .sci-program-detail .sci-outcomes { gap: 4px 7px; }
   .sci-program-detail .sci-outcome {
     gap: 6px;
     border: 0;
     border-radius: 5px;
-    background: var(--sci-orange-50);
-    color: var(--sci-orange-950);
+    background: var(--program-paper);
+    color: var(--sci-navy-900);
     padding: 4px 7px;
     font-size: 13px;
     line-height: 1.4;
@@ -350,21 +333,20 @@
     flex: 1 0 100%;
     align-items: baseline;
     border-radius: 0;
-    border-block-start: 1px solid var(--sci-orange-300);
+    border-block-start: 1px solid var(--catalog-edge);
     background: transparent;
     padding: 5px 1px 2px;
     font-weight: 600;
   }
 
-  .sci-program-detail .sci-program-syllabus { --section-mark: var(--sci-navy-600); }
   .sci-program-detail .sci-syllabus-details > summary {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 5px 10px;
-    border: 1px solid var(--sci-navy-700);
+    border: 1px solid var(--catalog-deep);
     border-radius: 7px;
-    background: linear-gradient(135deg,var(--sci-navy-700),var(--sci-navy-900));
+    background: var(--catalog-deep);
     color: white;
     font-size: 13px;
   }
@@ -375,14 +357,14 @@
     border: 1px solid var(--sci-navy-200);
   }
   .sci-program-detail .sci-syllabus-table thead th {
-    background: var(--sci-navy-800);
+    background: var(--catalog-accent);
     color: white;
   }
   .sci-program-detail .sci-syllabus-table .sci-syllabus-unit th {
-    background: var(--sci-cyan-200);
+    background: var(--catalog-edge);
     color: var(--sci-navy-900);
   }
-  .sci-program-detail .sci-syllabus-entry:nth-child(even) { background: var(--sci-navy-50); }
+  .sci-program-detail .sci-syllabus-entry:nth-child(even) { background: var(--program-wash); }
 
   .sci-peak-head {
     display: flex;
@@ -715,6 +697,14 @@
   .sci-techno-detail .sci-space-stations .sci-item-body h3 { min-height: 2.8em; }
 }
 
-@media screen and (min-width: 360px) and (max-width: 559px) {
-  .sci-program-detail .sci-skills-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media screen and (max-width: 559px) {
+  .sci-program-detail .sci-skill {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    align-items: start;
+    gap: 3px;
+    padding: 5px 3px;
+    text-align: center;
+  }
 }

@@ -21,8 +21,8 @@
 
 | אורגניזם | תמונה ראשית | תקריבים לזום `-zoom-N` | איורי שלבים `-step-N` |
 |---|---|---|---|
-| כריש (`shark`) | ✅ `shark.webp` | 0 | 0/4 |
-| תמנון (`octopus`) | ✅ `octopus.webp` | 0 | 0/4 |
+| כריש (`shark`) | ✅ `shark.webp` | 0 | 0/3 |
+| תמנון (`octopus`) | ✅ `octopus.webp` | 0 | 0/3 |
 | צדפה (`marine-mussel`) | ✅ `mussel.webp` | 0 | – |
 | חסילון מנטיס (גמל שלמה) (`mantis-shrimp`) | ✅ `mantis-shrimp.webp` | 0 | – |
 | דיונון (`squid`) | ✅ `squid.webp` | 0 | – |

@@ -134,7 +134,7 @@ describe('dedicated A4 catalog',()=>{
   test('track scope exports both workshop age variants, not the visible tab only',async()=>{
     await prepare({scope:'track',trackId:'workshops'});
     const expected=await page.evaluate(async()=>{const d=await STEM_API.publicData();return d.workshops.filter(w=>w.catalogs.includes('stem')&&w.variants.some(v=>['א׳–ג׳','ד׳–ו׳'].includes(v.age_group))).map(w=>({id:String(w.id),ages:[...new Set(w.variants.filter(v=>['א׳–ג׳','ד׳–ו׳'].includes(v.age_group)).map(v=>v.age_group))]}))});
-    const cards=await page.$eval('#printRoot .sp-workshop-card',es=>es.map(e=>({id:e.dataset.workshopId,facts:e.querySelector('.facts').textContent,bg:getComputedStyle(e).backgroundColor})));
+    const cards=await page.$$eval('#printRoot .sp-workshop-card',es=>es.map(e=>({id:e.dataset.workshopId,facts:e.querySelector('.facts').textContent,bg:getComputedStyle(e).backgroundColor})));
     assert.equal(cards.length,expected.length);
     assert.equal(new Set(cards.map(c=>c.id)).size,expected.length);
     for(const w of expected){const card=cards.find(c=>c.id===w.id);assert.ok(card&&w.ages.every(age=>card.facts.includes(age)));assert.ok(['rgba(0, 0, 0, 0)','rgb(255, 255, 255)'].includes(card.bg));}
@@ -146,7 +146,7 @@ describe('dedicated A4 catalog',()=>{
   test('single-club export retains all main topics but not the detailed meeting rows',async()=>{
     await page.emulateMedia({media:'screen'});
     await page.evaluate(()=>SCIENCE_UI.navigate({track:'courses',item:'club-makers'}));
-    const expected=await page.$eval('#sciMainWrap table tbody tr.sci-syllabus-unit',es=>es.map(e=>e.textContent.trim()));
+    const expected=await page.$$eval('#sciMainWrap table tbody tr.sci-syllabus-unit',es=>es.map(e=>e.textContent.trim()));
     await prepare({scope:'item',itemId:'club-makers'});
     const text=(await page.textContent('#printRoot')).replace(/\s+/g,'');
     assert.ok(expected.length>=5);

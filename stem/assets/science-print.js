@@ -187,7 +187,7 @@
     const footerContact = make('div', 'sp-footer-contact');
     const contact = model.contact && typeof model.contact === 'object' ? model.contact : {};
     const contactText = [contact.name, contact.phone, contact.email].filter(Boolean).join(' · ');
-    if (contactText) footerContact.append(make('span', '', contactText));
+    if (contactText) footerContact.append(make('span', '', 'לפרטים נוספים · '+contactText));
     const qrValue = contact.qr || contact.qrImage || model.qrImage || '';
     const qrSource = resolveSourceImage(qrValue);
     if (qrSource) {

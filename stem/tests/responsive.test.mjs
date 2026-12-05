@@ -130,6 +130,32 @@ describe('catalog responsive coverage',()=>{
     });
   }
 
+  test('desktop, tablet, mobile and landscape reflow on the same open route and dialog',async()=>{
+    const page=await openPage(1440,900,true);
+    try{
+      await page.evaluate(()=>SCIENCE_UI.navigate({track:'peak_days',age:'peak-grp-c-d',item:'pk-cd-explorers'}));
+      await page.locator('.sci-station-card').first().click();
+      await page.locator('#sciDialog[open]').waitFor();
+      for(const [width,height] of [[1440,900],[820,1100],[390,844],[320,568],[844,390],[1440,900]]){
+        await page.setViewportSize({width,height});
+        const result=await page.evaluate(()=>{
+          const d=document.getElementById('sciDialog'),body=d.querySelector('.sci-dialog-body');
+          body.scrollTop=body.scrollHeight;
+          const r=d.getBoundingClientRect(),c=d.querySelector('.sci-dialog-close').getBoundingClientRect();
+          return {dialog:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,
+            close:c.width>=44&&c.height>=44&&c.top>=r.top-1&&c.bottom<=r.bottom+1,
+            width:document.documentElement.scrollWidth,bodyWidth:body.scrollWidth,bodyClient:body.clientWidth};
+        });
+        assert.ok(result.dialog&&result.close, width+'x'+height+' dialog and close fit');
+        assert.ok(result.width<=width+1&&result.bodyWidth<=result.bodyClient+1,'no horizontal overflow after resize');
+      }
+      await page.locator('#sciDialog .sci-dialog-close').click();
+      assert.equal(await page.locator('#sciDialog[open]').count(),0);
+      assert.ok((await page.locator('.sci-station-card').count())>0);
+      assert.deepEqual(page.errors,[]);
+    }finally{await page.close()}
+  });
+
   test('mobile course syllabus keeps three readable columns with revised proportions',async()=>{
     const page=await openPage(320,740,true);
     try{

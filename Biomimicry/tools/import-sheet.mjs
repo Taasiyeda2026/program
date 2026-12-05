@@ -128,7 +128,12 @@ function toRecord(row, idx) {
   for (const f of Object.keys(map.columns).filter(f => f.startsWith('zones.') && f.endsWith('.he'))) {
     const key = f.split('.')[1];
     const v = both(get(f), get(`zones.${key}.ar`));
-    if (Object.keys(v).length) zones[key] = v;
+    if (['didYouKnow', 'think'].includes(key) && Object.keys(v).length) {
+      const items = s => String(s || '').split(/\n+/).map(x => x.replace(/^\s*(?:[0-9٠-٩]+[.)]|[-•])\s*/u, '').trim()).filter(Boolean);
+      const he = items(v.he), ar = items(v.ar);
+      if (he.length !== ar.length || he.length < 2 || (key === 'think' && he.length !== 3)) problems.push(`${id}: ${key} requires aligned bilingual item lists (one per line)`);
+      zones[key] = { he, ar };
+    } else if (Object.keys(v).length) zones[key] = v;
   }
   const idCard = {};
   for (const f of Object.keys(map.columns).filter(f => f.startsWith('idCard.') && f.endsWith('.he'))) {

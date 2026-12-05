@@ -8,7 +8,7 @@ import { icon } from '../core/icons.js';
 import { organismsFor, isAvailable } from '../core/data.js?v=independent-1';
 import { renderHeader, renderScene, applyTheme } from '../core/ui.js';
 import { mainImage, wirePlaceholders, probeSeries, organismZoomPrefix, videoEmbed, videoThumb } from '../core/media.js';
-import { renderZones } from '../components/zones.js';
+import { renderZones } from '../components/zones.js?v=discovery-1';
 import { renderSteps } from '../components/steps.js';
 import { renderQuiz } from '../components/quiz.js';
 import { renderNotebook } from '../components/notebook.js';

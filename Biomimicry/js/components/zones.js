@@ -15,7 +15,7 @@ export function zoneBody(text, o, lang, key) {
     const used = new Set();
     return `<${tag} class="zone-items zone-items--${key}">${items.map(item => `<li>${linkTerms(item, o.glossary, lang, used)}</li>`).join('')}</${tag}>`;
   }
-  const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+  const lines = (key === 'mechanismId' ? text.replace(/([.!؟。])\s+(?=[^.!?؟:\n：]{1,32}[:：]\s*)/gu, '$1\n') : text).split('\n').map(s => s.trim()).filter(Boolean);
   const used = new Set();
   const isList = lines.length > 1 && lines.every(l => /^[^:：]{1,32}[:：]\s*\S/.test(l));
   if (isList) {

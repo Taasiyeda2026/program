@@ -148,7 +148,6 @@ export function organismCard(o, data, { showHabitat = false } = {}) {
       <div class="org-card-body">
         <div class="org-card-names">
           <h3 class="org-card-name${name.length > 18 ? ' is-long' : ''}">${esc(name)}</h3>
-          <p class="sci">${esc(o.names.scientific || '')}</p>
         </div>
         <p class="org-card-teaser">${esc(teaser)}</p>
         <div class="org-card-foot">

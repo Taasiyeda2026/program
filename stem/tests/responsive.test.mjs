@@ -56,12 +56,26 @@ describe('catalog responsive coverage',()=>{
       const page=await openPage(width,height,touch);
       try{
         assert.equal(await page.locator('.sci-home-copy > p').count(),3);
-        assert.equal(await page.locator('.sci-hero').evaluate(e=>getComputedStyle(e).textAlign),'right');
+        assert.equal(await page.locator('.sci-hero').evaluate(e=>getComputedStyle(e).textAlign),width<=900?'center':'right');
         assert.equal(await page.locator('.sci-home-copy').evaluate(e=>getComputedStyle(e).textAlign),'right');
+        if(width>=901){
         const introLayout=await page.locator('.sci-home-intro').evaluate(e=>{const r=e.getBoundingClientRect(),copy=e.querySelector('.sci-home-copy').getBoundingClientRect(),core=e.querySelector('.sci-home-core').getBoundingClientRect(),tracks=document.querySelector('.sci-home-tracks').getBoundingClientRect();return {width:r.width,center:(r.left+r.right)/2,viewport:innerWidth,line:getComputedStyle(e,'::before').display,coreGap:core.top-copy.bottom,trackGap:tracks.top-core.bottom}});
         assert.ok(introLayout.width<=901&&Math.abs(introLayout.center-introLayout.viewport/2)<12,'centered readable introduction');
         assert.equal(introLayout.line,'none','no decorative slogan underline');
         assert.ok(introLayout.coreGap>=13&&introLayout.trackGap>=15,'clear separation between introduction, icons and tracks');
+        }else{
+          assert.equal(await page.locator('.sci-home-mobile-more').count(),1);
+          assert.equal(await page.locator('.sci-home-mobile-more').getAttribute('open'),null);
+          assert.ok(await page.locator('.sci-home-mobile-label').isVisible());
+          const mobileGrid=await page.locator('.sci-track-card').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width}}));
+          assert.equal(new Set(mobileGrid.map(e=>Math.round(e.top))).size,2,'two rows on mobile');
+          assert.ok(Math.abs(mobileGrid[0].top-mobileGrid[1].top)<1,'two cards in first row');
+          assert.ok(mobileGrid[0].top<height,'track selection begins in first viewport');
+          if(height>=700)assert.ok(mobileGrid[1].bottom<=height,'first two cards fully visible on portrait phone');
+          await page.locator('.sci-home-mobile-more > summary').click();
+          assert.ok(await page.locator('.sci-home-copy').isVisible());
+          await page.locator('.sci-home-mobile-more > summary').click();
+        }
         assert.ok(await page.locator('.sci-track-cta').evaluateAll(es=>es.every(e=>getComputedStyle(e).backgroundImage==='none'&&getComputedStyle(e).boxShadow==='none')),'flat track buttons');
         assert.deepEqual(await page.locator('.sci-home-copy strong').allTextContents(),['ידע מדעי, תיכון הנדסי והתפתחויות טכנולוגיות','למידה בין-תחומית בגישת STEM, חקר מדעי, פתרון בעיות, התנסות מעשית ופיתוח תוצרים.','אוריינות מדעית וטכנולוגית']);
         const cards=await page.locator('.sci-track-card').evaluateAll(cards=>cards.map(c=>{const b=c.getBoundingClientRect(),cta=c.querySelector('.sci-track-cta').getBoundingClientRect();return {h:b.height,w:b.width,cta:cta.width,top:cta.top}}));
@@ -78,7 +92,7 @@ describe('catalog responsive coverage',()=>{
           assert.ok(layout.cardWidths.every(w=>Math.abs(w-layout.cardWidths[0])<1),'equal card widths');
           assert.ok(layout.rows.every(y=>Math.abs(y-layout.rows[0])<1),'four tracks stay on one row');
         }
-        assert.ok(await page.evaluate(()=>document.querySelector('.sci-home-intro').getBoundingClientRect().bottom<=document.querySelector('.sci-home-tracks').getBoundingClientRect().top));
+        if(width>=901)assert.ok(await page.evaluate(()=>document.querySelector('.sci-home-intro').getBoundingClientRect().bottom<=document.querySelector('.sci-home-tracks').getBoundingClientRect().top));
         const courses=await page.evaluate(async()=>{const d=await SCIENCE_API.publicData();return d.items.filter(i=>['course','club'].includes(i.item_type)).map(i=>({track:'courses',age:i.parent_id,item:i.id}))});
         const routes=[{}, {track:'courses'},{track:'courses',age:'age-courses-middle'},...courses,
           ...['a-c','d-f'].map(age=>({track:'workshops',age})),

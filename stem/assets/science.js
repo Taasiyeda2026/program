@@ -538,10 +538,11 @@ function renderHome(){
   setHomeMode(true);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
+  const intro=renderHomeIntro();
   const hero=el('section',{class:'sci-hero','aria-labelledby':'sci-title'},
     el('h1',{id:'sci-title'},'תעשיידע – מדע וטכנולוגיה'),
     el('p',{class:'subtitle'},CATALOG_SUBTITLE),
-    renderHomeIntro()
+    el('p',{class:'sci-home-mobile-lead'},'תוכניות חינוכיות וחוויות למידה בתחומי המדע, הטכנולוגיה והחדשנות.')
   );
   const grid=el('div',{class:'sci-track-grid','aria-label':'מסלולים'});
   for(const track of state.tracks){
@@ -566,7 +567,28 @@ function renderHome(){
     );
     grid.append(card);
   }
-  wrap.replaceChildren(hero,el('section',{class:'sci-home-tracks','aria-labelledby':'sci-home-tracks-title'},el('h2',{id:'sci-home-tracks-title',class:'sci-home-tracks-title'},'מסלולי הפעילות שלנו'),grid));
+  const tracks=el('section',{class:'sci-home-tracks','aria-labelledby':'sci-home-tracks-title'},
+    el('h2',{id:'sci-home-tracks-title',class:'sci-home-tracks-title'},
+      el('span',{class:'sci-home-desktop-label'},'מסלולי הפעילות שלנו'),
+      el('span',{class:'sci-home-mobile-label'},'בחרו את מסלול הפעילות המתאים לכם')),
+    grid);
+  const more=el('details',{class:'sci-home-mobile-more'},
+    el('summary',{},'על תוכניות המדע והטכנולוגיה שלנו'));
+  const mobile=window.matchMedia('(max-width:900px)');
+  const syncIntro=()=>{
+    if(mobile.matches){more.append(intro);wrap.replaceChildren(hero,tracks,more);}
+    else{hero.append(intro);wrap.replaceChildren(hero,tracks);}
+  };
+  syncIntro();
+  if(window.sciHomeLayoutCleanup)window.sciHomeLayoutCleanup();
+  const onResize=()=>{
+    if(!wrap.contains(hero)||!document.querySelector('.sci-is-home .sci-hero')){
+      mobile.removeEventListener('change',onResize);return;
+    }
+    syncIntro();
+  };
+  mobile.addEventListener('change',onResize);
+  window.sciHomeLayoutCleanup=()=>mobile.removeEventListener('change',onResize);
 }
 
 function renderTrack(trackId){

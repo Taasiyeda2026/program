@@ -729,7 +729,7 @@ describe('home, print and other tracks', () => {
       const rows = new Set(r.map(c => Math.round(c.y)));
       if (name === 'desktop') assert.equal(rows.size, 1, 'four cards in one row on desktop');
       if (name === 'tablet') assert.equal(rows.size, 2, 'two by two on tablet');
-      if (name === 'phone') assert.equal(rows.size, 4, 'single column on phone');
+      if (name === 'phone') assert.equal(rows.size, 2, 'two by two on phone');
       assert.ok(await noOverflow(page));
       await closePage(page);
     });

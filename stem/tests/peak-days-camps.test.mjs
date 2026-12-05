@@ -425,12 +425,12 @@ describe('camp detail pages', () => {
         assert.ok(cards.every(r => r.w <= 150 && r.h <= 150), 'teasers must remain compact');
         assert.ok((await rect(page, '.sci-space-teaser .sci-item-media')).every(r => r.w <= 90 && r.h <= 90));
         assert.equal(await page.$eval('.sci-space-detail', e => getComputedStyle(e).borderTopWidth), '0px', 'no outer panel');
-        assert.deepEqual(await page.$$eval('.sci-space-teaser img', es => es.map(e => new URL(e.src).pathname)), [
+        assert.deepEqual(await page.$$eval('#sciMainWrap .sci-space-teaser img', es => es.map(e => new URL(e.src).pathname)), [
           '/space-workshops/images/1020.webp', '/space-workshops/images/1009.webp',
           '/space-workshops/images/1010.webp', '/space-workshops/images/1018.webp',
           '/space-workshops/images/1037.webp', '/space-workshops/images/1015.webp'
         ]);
-        assert.ok(await page.$$eval('.sci-space-teaser img', es => es.every(e => getComputedStyle(e).objectFit === 'contain')));
+        assert.ok(await page.$$eval('#sciMainWrap .sci-space-teaser img', es => es.every(e => getComputedStyle(e).objectFit === 'contain')));
         if (name === 'desktop') {
           const ratio = await page.$eval('.sci-space-hero-art', e => e.getBoundingClientRect().width / e.closest('.sci-space-hero').getBoundingClientRect().width);
           assert.ok(ratio >= .3 && ratio <= .36, 'hero illustration must occupy approximately one third');
@@ -539,8 +539,8 @@ describe('camp detail pages', () => {
         assert.equal(await page.$eval('.sci-space-hero-prompt', e => e.textContent), 'קיץ של מדע, יצירה והנאה!');
         assert.ok((await page.textContent('.sci-techno-detail')).includes('בונים, יוצרים, מגלים ולוקחים הביתה תוצרים אישיים!'));
         assert.equal(await page.textContent('.sci-space-closing p'), 'בכל יום מגלים עולם חדש, בונים במו ידינו ולוקחים הביתה את הכיף שבמדע!');
-        assert.deepEqual(await page.$$eval('.sci-space-teaser img', es => es.map(e => new URL(e.src).pathname)), technoImages.map(n => `/space-workshops/images/${n}.webp`));
-        assert.ok(await page.$$eval('.sci-space-teaser img', es => es.every(e => getComputedStyle(e).objectFit === 'contain')));
+        assert.deepEqual(await page.$$eval('#sciMainWrap .sci-space-teaser img', es => es.map(e => new URL(e.src).pathname)), technoImages.map(n => `/space-workshops/images/${n}.webp`));
+        assert.ok(await page.$$eval('#sciMainWrap .sci-space-teaser img', es => es.every(e => getComputedStyle(e).objectFit === 'contain')));
         assert.equal(await page.locator('.sci-space-topic svg').count(), 7);
         const cards = await rect(page, '.sci-space-teaser');
         assert.equal(cards.length, 13);
@@ -552,7 +552,7 @@ describe('camp detail pages', () => {
         const grid = (await rect(page, '.sci-space-stations'))[0];
         const center = (Math.min(...lastRow.map(c => c.x)) + Math.max(...lastRow.map(c => c.x + c.w))) / 2;
         assert.ok(Math.abs(center - grid.cx) < 1.5, 'last row centered within original container');
-        assert.ok(await page.$$eval('.sci-space-teaser h3', es => es.every(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)), 'full titles, no clipping');
+        assert.ok(await page.$$eval('#sciMainWrap .sci-space-teaser h3', es => es.every(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)), 'full titles, no clipping');
         if (vp.width >= 1000) {
           const ratio = await page.$eval('.sci-space-hero-art', e => e.getBoundingClientRect().width / e.closest('.sci-space-hero').getBoundingClientRect().width);
           assert.ok(ratio >= .33 && ratio <= .38, 'original hero illustration occupies about one third');

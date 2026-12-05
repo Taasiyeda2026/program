@@ -902,3 +902,8 @@
   .sci-is-home .sci-track-media { height:60px; }
   .sci-is-home .sci-home-tracks-title { margin-bottom:5px; }
 }
+
+@media screen {
+  .sci-app .sci-footer-inner { justify-content:center; }
+  .sci-app .sci-footer:has(.sci-footer-inner:empty) { display:none; }
+}

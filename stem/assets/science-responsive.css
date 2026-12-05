@@ -273,3 +273,75 @@
     animation: none;
   }
 }
+
+
+/* Screen-only: allow the same routes to reflow after rotation, zoom and resize.
+   Do not apply layout overrides to the A4 measuring tree. */
+@media screen {
+  #scienceRoot > .sci-main,
+  #sciMainWrap,
+  #sciMainWrap .sci-item-body,
+  #sciMainWrap .sci-detail-top,
+  #sciMainWrap .sci-block,
+  #sciMainWrap .sci-tab-panel { min-width: 0; }
+  #sciMainWrap :is(h1,h2,h3,h4,p,li,.sci-chip,.sci-course-facts),
+  #sciDialog :is(h1,h2,h3,h4,p,li,.sci-chip) {
+    overflow-wrap: anywhere;
+  }
+  #scienceRoot .sci-brand { flex-shrink: 0; }
+  #scienceRoot .sci-header-actions { min-width: 0; flex-wrap: wrap; }
+  #scienceRoot .sci-header-actions .sci-btn { max-width: 100%; }
+  #sciDialog {
+    box-sizing: border-box;
+    width: min(720px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+    padding: 0;
+  }
+  #sciDialog > .sci-dialog-body {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    min-width: 0;
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 16px 16px;
+  }
+  #sciDialog .sci-dialog-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--card);
+    padding: 8px 0;
+    margin-bottom: 8px;
+    justify-content: flex-end;
+  }
+  #sciDialog .sci-dialog-close {
+    min-width: 44px;
+    min-height: 44px;
+    flex: 0 0 auto;
+  }
+  #sciDialog .sci-detail { max-width: 100%; min-width: 0; }
+  #scienceRoot :is(.sci-header-actions .sci-btn,.sci-track-card,.sci-item-card,.sci-age-card,.sci-tab):focus-visible,
+  #sciDialog .sci-dialog-close:focus-visible {
+    outline: 3px solid var(--sci-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media screen and (pointer: coarse), screen and (max-width: 760px) {
+  #scienceRoot .sci-header-inner { height: auto; min-height: 52px; }
+  #scienceRoot .sci-header-actions .sci-btn { min-height: 44px; white-space: normal; }
+  #sciMainWrap .sci-syllabus-details > summary { min-height: 44px; }
+  #sciDialog > .sci-dialog-body { padding-inline: 12px; }
+}
+@media screen and (max-width: 359px) {
+  #scienceRoot .sci-header-inner { flex-wrap: wrap; }
+  #scienceRoot .sci-header-actions { flex: 1 1 100%; justify-content: flex-start; }
+  #sciMainWrap .sci-home-copy { font-size: 15px; line-height: 1.5; }
+}
+@media screen and (max-height: 520px) and (pointer: coarse) {
+  #scienceRoot > .sci-header { position: relative; }
+}

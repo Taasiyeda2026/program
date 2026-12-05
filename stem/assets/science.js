@@ -1584,25 +1584,33 @@ async function printCatalogModel(options={}){
     model.qrImage=qrDataUrl(link.href);
   }
   const needsWorkshops=scope==='full'||
+    (scope==='item'&&!selected)||
     (scope==='track'&&['workshops','camps','peak_days'].includes(trackId))||
     (scope==='item'&&(!selected||selected.item_type==='camp'||isPeakDay(selected)));
   const lib=needsWorkshops?await loadOriginalCatalog():null;
   const originals=new Map((lib?originalWorkshops(lib):[]).map(w=>[w.id,w]));
   async function workshopCard(w,age){
     const variant=w.variants.find(v=>v.age_group===age)||w.variants[0];
+    const variants=age?[variant]:w.variants.filter(v=>Object.values(WORKSHOP_AGE_KEYS).some(a=>a.label===v.age_group));
+    const shown=variants.length?variants:[variant];
     const product=variant.models?.find(m=>m.is_default)||variant.models?.find(m=>m.id===w.default_product_id)||variant.models?.[0];
     const images=(product?.images||[]).filter(i=>i.storage_path);
     const image=images.find(i=>i.is_primary)||images.find(i=>i.stage==='finished')||images[0];
     if(!image?.storage_path)throw new Error('חסרה תמונה מקורית לסדנה '+w.title);
     const src=await window.STEM_API.imageUrl(image.storage_path);
     if(!src)throw new Error('לא ניתן לטעון את תמונת הסדנה '+w.title);
-    const summary=variant.summary||w.summary||'';
+    const summaries=new Map();
+    for(const v of shown){const value=v.summary||w.summary||'';if(value){if(!summaries.has(value))summaries.set(value,[]);summaries.get(value).push(v.age_group)}}
+    const ageText=[...new Set(shown.map(v=>v.age_group))].join(', ');
+    const durations=new Map();
+    for(const v of shown){if(v.duration_minutes){if(!durations.has(v.duration_minutes))durations.set(v.duration_minutes,[]);durations.get(v.duration_minutes).push(v.age_group)}}
+    const durationText=[...durations].map(([minutes,ages])=>minutes+' דקות'+(durations.size>1?' ('+ages.join(', ')+')':'')).join(' · ');
     return el('article',{class:'sci-pdf-workshop',dataset:{workshopId:w.id}},
       el('img',{src,alt:w.title,loading:'eager'}),
       el('h3',{},w.title),
       w.subtitle?el('p',{class:'subtitle'},w.subtitle):null,
-      summary?el('p',{class:'description'},summary):null,
-      el('p',{class:'facts'},'כיתות '+variant.age_group+(variant.duration_minutes?' · '+variant.duration_minutes+' דקות':''))
+      ...[...summaries].map(([summary,ages])=>el('p',{class:'description'},(summaries.size>1?'כיתות '+ages.join(', ')+': ':'')+summary)),
+      el('p',{class:'facts'},'כיתות '+ageText+(durationText?' · '+durationText:''))
     );
   }
   async function appendItem(item){
@@ -1611,24 +1619,16 @@ async function printCatalogModel(options={}){
     let node,kind;
     if(['course','club'].includes(item.item_type)){
       kind='program';node=renderProgramDetail(item,{print:true});
+      node.querySelectorAll('.sci-detail-media,img,picture').forEach(n=>n.remove());
     }else if(item.item_type==='camp'){
       kind='camp';
-      const imageJobs=[];
-      const printStation=(station,view,opts)=>{
-        const card=stationCard(station,view,opts);
-        imageJobs.push(resolveImg(stationImage(station)).then(src=>{
-          if(!src)throw new Error('חסרה תמונת פעילות בקייטנה '+item.display_title);
-          setImg(card.querySelector('.sci-item-media'),src,station.workshop.title);
-        }));
-        return card;
-      };
+      const printStation=(station,view,opts)=>stationCard(station,view,opts);
       node=SCIENCE_CAMP_NEWSLETTER.render({camp:item,stations:peakStations(item).filter(s=>s.kind==='workshop'),
-        view:{},el,setImg,stationCard:printStation,ageSpan,campImage});
-      await Promise.all(imageJobs);
+        view:{},el,setImg:()=>{},stationCard:printStation,ageSpan,campImage});
+      node.querySelectorAll('.sci-space-hero-art,.sci-item-media,.sci-detail-media,img,picture').forEach(n=>n.remove());
     }else{
       kind='peak';node=renderGenericDetail(item);
-      const media=el('div',{class:'sci-detail-media'});
-      setImg(media,peakIcon(item),item.display_title);node.prepend(media);
+      node.querySelectorAll('.sci-detail-media').forEach(n=>n.remove());
       const group=itemById(item.parent_id);
       node.querySelector('.sci-meta')?.append(el('span',{},gradeChip(group?.age_label||item.age_label||'')),
         ...peakFacts(item).map(f=>el('span',{},f)));
@@ -1642,24 +1642,24 @@ async function printCatalogModel(options={}){
       }
       node.querySelector('.sci-blocks').append(block('סדנאות ופעילויות ביום השיא',cards));
     }
-    model.entries.push({id:item.id,kind,trackId:item.track_id,trackTitle:track?.title||item.track_id,
+    model.entries.push({id:item.id,kind,programType:item.item_type,trackId:item.track_id,trackTitle:track?.title||item.track_id,
       title:item.display_title,subtitle:item.display_subtitle,age:item.age_label,node});
   }
   if(scope==='item'&&selected)await appendItem(selected);
   else if(scope==='item'){
     const w=originals.get(itemId);
     if(!w)throw new Error('הפעילות המבוקשת אינה זמינה להדפסה.');
-    const age=WORKSHOP_AGE_KEYS[state.route.age]?.label||w.variants[0].age_group;
-    const node=el('section',{},el('h2',{},w.title),el('div',{class:'sci-pdf-workshop-grid'},await workshopCard(w,age)));
+    const node=el('section',{},el('h2',{},w.title),el('div',{class:'sci-pdf-workshop-grid'},await workshopCard(w)));
     model.entries.push({id:w.id,kind:'workshops',trackId:'workshops',trackTitle:TRACK_META.workshops.short,title:w.title,node});
   }else for(const track of tracks.filter(t=>scope==='full'||t.id===trackId)){
     if(track.id==='workshops'){
+      const unique=new Map();
       for(const age of Object.values(WORKSHOP_AGE_KEYS)){
-        const cards=await Promise.all(originalWorkshopsForAge(lib,age.label).map(w=>workshopCard(w,age.label)));
-        const node=el('section',{},el('h2',{},track.title),el('p',{class:'sci-pdf-age'},age.title),
-          el('div',{class:'sci-pdf-workshop-grid'},...cards));
-        model.entries.push({id:'workshops-'+age.id,kind:'workshops',trackId:track.id,trackTitle:track.title,title:track.title,age:age.title,node});
+        for(const w of originalWorkshopsForAge(lib,age.label))unique.set(w.id,w);
       }
+      const cards=await Promise.all([...unique.values()].map(w=>workshopCard(w)));
+      const node=el('section',{},el('h2',{},track.title),el('div',{class:'sci-pdf-workshop-grid'},...cards));
+      model.entries.push({id:'workshops-all',kind:'workshops',trackId:track.id,trackTitle:track.title,title:track.title,node});
     }else if(track.id==='peak_days'){
       for(const group of peakGroups())for(const day of peakDaysOf(group.id))await appendItem(day);
     }else for(const item of itemsOf(track.id).filter(i=>['course','club','camp'].includes(i.item_type)))await appendItem(item);

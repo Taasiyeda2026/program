@@ -51,22 +51,11 @@ async function prepare(options){
 }
 
 describe('dedicated A4 catalog',()=>{
-  test('camp print accents remain legible on their distinct dark and summer backgrounds',async()=>{
+  test('camp print has white or transparent backgrounds, legible text and no activity images',async()=>{
     await prepare({scope:'full'});
-    const values=await page.evaluate(()=>{
-      const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);
-      const luminance=value=>rgb(value).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
-      const ratio=(fg,bg)=>{const a=luminance(fg),b=luminance(bg);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
-      const day=document.querySelector('#printRoot .sp-camp-page.summer .sp-camp-day');
-      const hero=document.querySelector('#printRoot .sp-camp-page.space .sp-camp-hero');
-      return{
-        summer:ratio(getComputedStyle(day.querySelector('h4')).color,getComputedStyle(day).backgroundColor),
-        space:ratio(getComputedStyle(hero.querySelector('h1')).color,getComputedStyle(hero).backgroundColor),
-        spaceDark:luminance(getComputedStyle(hero).backgroundColor)<.1
-      };
-    });
-    assert.ok(values.summer>=4.5,'summer day labels must retain AA text contrast');
-    assert.ok(values.space>=4.5&&values.spaceDark,'Space retains a dark, readable hero');
+    const values=await page.$$eval('#printRoot .sp-camp-hero, #printRoot .sp-camp-day, #printRoot .sp-camp-workshop-card',es=>es.map(e=>({bg:getComputedStyle(e).backgroundColor,images:e.querySelectorAll('img').length,color:getComputedStyle(e.querySelector('h1,h3,h4')||e).color})));
+    assert.ok(values.length>=31);
+    assert.ok(values.every(v=>['rgba(0, 0, 0, 0)','rgb(255, 255, 255)'].includes(v.bg)&&v.images===0&&v.color==='rgb(34, 34, 34)'));
   });
 
   test('full export includes all tracks, age groups, programs and camp products',async()=>{
@@ -144,21 +133,25 @@ describe('dedicated A4 catalog',()=>{
 
   test('track scope exports both workshop age variants, not the visible tab only',async()=>{
     await prepare({scope:'track',trackId:'workshops'});
-    const expected=await page.evaluate(async()=>{const d=await STEM_API.publicData();return d.workshops.filter(w=>w.catalogs.includes('stem')).reduce((n,w)=>n+w.variants.filter(v=>['א׳–ג׳','ד׳–ו׳'].includes(v.age_group)).length,0)});
-    assert.equal(await page.locator('#printRoot .sp-workshop-card').count(),expected);
+    const expected=await page.evaluate(async()=>{const d=await STEM_API.publicData();return d.workshops.filter(w=>w.catalogs.includes('stem')&&w.variants.some(v=>['א׳–ג׳','ד׳–ו׳'].includes(v.age_group))).map(w=>({id:String(w.id),ages:[...new Set(w.variants.filter(v=>['א׳–ג׳','ד׳–ו׳'].includes(v.age_group)).map(v=>v.age_group))]}))});
+    const cards=await page.$$eval('#printRoot .sp-workshop-card',es=>es.map(e=>({id:e.dataset.workshopId,facts:e.querySelector('.facts').textContent,bg:getComputedStyle(e).backgroundColor})));
+    assert.equal(cards.length,expected.length);
+    assert.equal(new Set(cards.map(c=>c.id)).size,expected.length);
+    for(const w of expected){const card=cards.find(c=>c.id===w.id);assert.ok(card&&w.ages.every(age=>card.facts.includes(age)));assert.ok(['rgba(0, 0, 0, 0)','rgb(255, 255, 255)'].includes(card.bg));}
     const text=await page.textContent('#printRoot');
     assert.ok(text.includes('כיתות א׳–ג׳')&&text.includes('כיתות ד׳–ו׳'));
     assert.equal(await page.locator('#printRoot .sp-camp-workshop-card').count(),0);
   });
 
-  test('single-program export preserves every syllabus row from the website',async()=>{
+  test('single-club export retains all main topics but not the detailed meeting rows',async()=>{
     await page.emulateMedia({media:'screen'});
     await page.evaluate(()=>SCIENCE_UI.navigate({track:'courses',item:'club-makers'}));
-    const expected=await page.$$eval('#sciMainWrap table tbody tr',es=>es.map(e=>e.textContent.replace(/\s+/g,'')));
+    const expected=await page.$$eval('#sciMainWrap table tbody tr.sci-syllabus-unit',es=>es.map(e=>e.textContent.trim()));
     await prepare({scope:'item',itemId:'club-makers'});
     const text=(await page.textContent('#printRoot')).replace(/\s+/g,'');
-    assert.ok(expected.length>=20);
-    expected.forEach(row=>assert.ok(text.includes(row),'unabridged syllabus row'));
+    assert.ok(expected.length>=5);
+    assert.deepEqual(await page.locator('#printRoot .sp-club-topic').allTextContents(),expected);
+    assert.equal(await page.locator('#printRoot .sp-syllabus-table, #printRoot .sp-detail-hero img').count(),0);
     assert.equal(await page.locator('#printRoot .sp-camp-workshop-card').count(),0);
     assert.deepEqual(page.errors,[]);
   });

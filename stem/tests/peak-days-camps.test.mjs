@@ -505,13 +505,14 @@ describe('camp detail pages', () => {
     } finally { await page.close(); }
   });
 
-  test('space automatic print entry waits for all six original workshop images', async () => {
+  test('space automatic print retains all six workshops without images', async () => {
     const page = await openPage('#/track/camps');
     try {
       await page.addInitScript(() => { window.__autoPrint = 0; window.print = () => window.__autoPrint++; });
       await page.goto(`${base}/stem/?print=1#/track/camps/item/camp-space`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.__autoPrint === 1, null, { timeout: 30000 });
-      assert.equal(await page.locator('#printRoot .sci-space-teaser img').count(), 6);
+      assert.equal(await page.locator('#printRoot .sci-space-teaser').count(), 6);
+      assert.equal(await page.locator('#printRoot .sp-page-body img').count(), 0);
       assert.ok(await page.$$eval('#printRoot img', images => images.every(image => image.complete && image.naturalWidth > 0)));
       assert.deepEqual(page.errors, []);
     } finally { await page.close(); }
@@ -593,7 +594,8 @@ describe('camp detail pages', () => {
       assert.equal(await page.locator('#printRoot .sci-camp-activity-day').count(), 5);
       assert.deepEqual(await page.locator('#printRoot .sci-camp-activity-day li').allTextContents(),
         CAMPS['camp-techno-kef'].days.flatMap(([, text]) => text.split(', ')));
-      assert.equal(await page.locator('#printRoot .sci-space-teaser img').count(), 13);
+      assert.equal(await page.locator('#printRoot .sci-space-teaser').count(), 13);
+      assert.equal(await page.locator('#printRoot .sp-page-body img').count(), 0);
       assert.ok(await page.$$eval('#printRoot img', images => images.every(i => i.loading === 'eager' && i.complete && i.naturalWidth > 0)));
       await page.evaluate(() => { document.getElementById('printRoot').replaceChildren(); window.dispatchEvent(new Event('beforeprint')); });
       assert.ok(await page.locator('#printRoot .sp-camp-page.summer').count() >= 1);
@@ -612,7 +614,8 @@ describe('camp detail pages', () => {
       await page.addInitScript(() => { window.__summerPrinted = 0; window.print = () => window.__summerPrinted++; });
       await page.goto(`${base}/stem/?print=1#/track/camps/item/camp-techno-kef`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.__summerPrinted === 1, null, { timeout: 30000 });
-      assert.equal(await page.locator('#printRoot .sci-space-teaser img').count(), 13);
+      assert.equal(await page.locator('#printRoot .sci-space-teaser').count(), 13);
+      assert.equal(await page.locator('#printRoot .sp-page-body img').count(), 0);
       assert.ok(await page.$$eval('#printRoot img', images => images.every(i => i.complete && i.naturalWidth > 0)));
       assert.deepEqual(page.errors, []);
     } finally { await page.close(); }
@@ -732,7 +735,8 @@ describe('home, print and other tracks', () => {
     assert.ok(!/חדר בריחה:/.test(text));
     assert.ok(!/חשיפה לעולם התעשייה|מסלול 5/.test(text), 'no industry track or track 5 in print');
     assert.equal(await page.$eval('#printRoot .sp-print-document', e => e.dataset.trackId), 'peak_days');
-    assert.equal(await page.$$eval('#printRoot [data-entry-id]', es => new Set(es.map(e => e.dataset.entryId)).size), 9);
+    assert.equal(await page.locator('#printRoot .sp-detail-hero .sp-entry-title').count(), 9);
+    assert.equal(await page.locator('#printRoot .sp-detail-hero img').count(), 0);
     assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0, 'selected track does not export camps');
     assert.equal(await page.evaluate(() => window.__printed), true);
     await page.close();

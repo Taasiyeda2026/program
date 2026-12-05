@@ -300,3 +300,46 @@
   .sci-is-home .sci-home-core svg{width:44px;height:44px;padding:9px}
   .sci-is-home .sci-home-tracks-title{gap:9px}
 }
+
+/* Home-only refreshed track cards; retain the compact four-column desktop grid. */
+@media screen {
+  .sci-is-home .sci-home-copy strong{font-weight:750;color:inherit}
+  .sci-is-home .sci-track-card{
+    border-color:color-mix(in srgb,var(--track-color) 19%,var(--sci-line));
+    box-shadow:0 4px 14px color-mix(in srgb,var(--track-color) 9%,transparent);
+    border-radius:16px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  }
+  .sci-is-home .sci-track-media{background:var(--sci-surface);padding:0 5px}
+  .sci-is-home .sci-track-media::before{
+    background:linear-gradient(150deg,color-mix(in srgb,var(--track-tint) 85%,white),white 60%,color-mix(in srgb,var(--track-wave) 58%,white));
+  }
+  .sci-is-home .sci-track-body h2{font-weight:800}
+  .sci-is-home .sci-track-cta{width:100%;max-width:210px;min-height:29px;border-radius:9px;font-size:12px;padding:5px 12px}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .sci-is-home .sci-track-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px color-mix(in srgb,var(--track-color) 16%,transparent);
+    border-color:color-mix(in srgb,var(--track-color) 38%,var(--sci-line));
+  }
+}
+@media screen and (min-width:901px){
+  .sci-is-home .sci-track-media{height:clamp(83px,15dvh,143px)}
+  .sci-is-home .sci-track-body{padding:3px 12px 9px;gap:5px}
+  .sci-is-home .sci-track-body h2{font-size:15px;min-height:2.6em}
+  .sci-is-home .sci-track-body > p{min-height:2.6em}
+  .sci-is-home.sci-app .sci-main > .sci-wrap{padding-block:clamp(14px,2.5vh,28px) 10px}
+}
+@media screen and (min-width:901px) and (max-height:720px){
+  .sci-is-home .sci-track-media{height:clamp(73px,13.5dvh,98px)}
+  .sci-is-home .sci-track-body{padding:3px 10px 7px;gap:4px}
+  .sci-is-home .sci-track-body h2{font-size:14px}
+  .sci-is-home.sci-app .sci-main > .sci-wrap{padding-block:12px 8px}
+}
+@media screen and (max-width:900px){
+  .sci-is-home .sci-track-media{padding:3px 6px}
+  .sci-is-home .sci-track-cta{min-height:38px}
+}
+@media screen and (prefers-reduced-motion:reduce){
+  .sci-is-home .sci-track-card{transition:none;transform:none}
+}

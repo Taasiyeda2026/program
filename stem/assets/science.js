@@ -542,7 +542,7 @@ function renderHome(){
   const hero=el('section',{class:'sci-hero','aria-labelledby':'sci-title'},
     el('h1',{id:'sci-title'},'תעשיידע – מדע וטכנולוגיה'),
     el('p',{class:'subtitle'},CATALOG_SUBTITLE),
-    el('p',{class:'sci-home-mobile-lead'},'תוכניות חינוכיות וחוויות למידה בתחומי המדע, הטכנולוגיה והחדשנות.')
+    el('p',{class:'sci-home-mobile-lead'},'תוכניות חינוכיות וחוויות למידה בתחומי המדע והטכנולוגיה.')
   );
   const grid=el('div',{class:'sci-track-grid','aria-label':'מסלולים'});
   for(const track of state.tracks){

@@ -74,6 +74,12 @@ function studentTexts(o, l) {
   return out;
 }
 
+function checkHebrewPunctuation(obj, path, he = false) {
+  if (typeof obj === 'string') { if (he && obj.includes(';')) err(path + ': semicolon in Hebrew content'); return; }
+  if (!obj || typeof obj !== 'object') return;
+  for (const [k, v] of Object.entries(obj)) checkHebrewPunctuation(v, path + '.' + k, he || k === 'he');
+}
+for (const [name, obj] of Object.entries({ habitatsFile, tagsFile, structure, uiFile, orgFile })) checkHebrewPunctuation(obj, name);
 const ids = new Map(), names = new Map(), images = new Map();
 const isUrl = u => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
 const orgs = orgFile.organisms || [];

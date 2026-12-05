@@ -1478,3 +1478,117 @@
 /* Separate a new catalog entry from the previous one on a shared sheet. */
 .sp-page-body > :not(:first-child).sp-workshop-intro-group,
 .sp-syllabus-table + * { margin-block-start: 4mm; }
+
+
+/* Compact print layout: also applied to the offscreen A4 measuring stage. */
+.sp-print-document .sp-detail-hero,
+.sp-print-document .sp-camp-hero,
+.sp-print-document .sp-track-intro {
+  display: block;
+  padding: 0 0 2mm;
+  margin: 0 0 2mm;
+  border: 0;
+  border-bottom: .25mm solid var(--sci-print-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sp-print-document .sp-detail-hero-copy,
+.sp-print-document .sp-camp-hero-copy,
+.sp-print-document .sp-track-intro { text-align: center; }
+.sp-print-document .sp-detail-hero-copy h1,
+.sp-print-document .sp-detail-hero-copy h2,
+.sp-print-document .sp-camp-hero-copy h1,
+.sp-print-document .sp-track-intro h1 { font-size: 18pt; line-height: 1.18; color: #17202a; }
+.sp-print-document .sp-detail-hero-copy .lead,
+.sp-print-document .sp-camp-hero-copy .lead,
+.sp-print-document .sp-camp-hero-copy .sci-space-hero-prompt {
+  font-size: 10.5pt; margin: 1mm 0 0; color: #333;
+}
+.sp-print-document .sp-detail-hero-copy .sci-meta,
+.sp-print-document .sp-detail-facts,
+.sp-print-document .sp-camp-hero-copy .sci-space-facts {
+  justify-content: center; margin-top: 1.5mm; gap: 1mm 3mm;
+}
+.sp-print-document .sp-detail-hero-copy .sci-chip,
+.sp-print-document .sp-detail-facts > *,
+.sp-print-document .sp-camp-hero-copy .sci-space-fact {
+  padding: .6mm 1mm; border: 0; background: transparent; color: #333;
+}
+.sp-print-document .sp-detail-hero-media,
+.sp-print-document .sp-camp-hero-media { display: none !important; }
+.sp-print-document .sp-page-body > .sp-detail-hero:not(:first-child),
+.sp-print-document .sp-page-body > .sp-camp-hero:not(:first-child) { margin-top: 3mm; }
+.sp-print-document .sp-section-unit,
+.sp-print-document .sp-section-start { margin-bottom: .8mm; }
+.sp-print-document .sp-section-start h3,
+.sp-print-document .sp-section-heading { font-size: 11.5pt; margin-bottom: .7mm; }
+.sp-print-document .sp-flow-unit,
+.sp-print-document .sp-section-unit p,
+.sp-print-document .sp-section-start p,
+.sp-print-document .sp-section-start li,
+.sp-print-document .sp-section-unit li {
+  font-size: 10pt; line-height: 1.32; margin-bottom: .8mm;
+}
+.sp-print-document .sp-club-topic-group { margin: 0 0 .6mm; }
+.sp-print-document .sp-club-topic {
+  margin: 0; padding: .6mm 1.5mm; font-size: 10pt; line-height: 1.25;
+  border-bottom: .2mm solid #ddd;
+}
+.sp-print-document .sp-workshop-card,
+.sp-print-document .sp-workshop-card *,
+.sp-print-document .sp-track-card {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.sp-print-document .sp-maker-print-row .sp-workshop-card > img { height: 21mm; }
+.sp-print-document .sp-workshop-card .facts { color: #333; font-weight: 700; }
+.sp-print-document .sp-camp-hero *,
+.sp-print-document .sp-camp-section *,
+.sp-print-document .sp-day-row *,
+.sp-print-document .sp-camp-station-row *,
+.sp-print-document .sp-camp-closing {
+  background: transparent !important;
+  background-image: none !important;
+  color: #222 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.sp-print-document .sp-camp-hero-copy .sci-space-description { text-align: right; margin: 1mm 0 0; font-size: 10pt; line-height: 1.3; }
+.sp-print-document .sp-camp-hero-copy .sci-space-fact { border: 0; }
+.sp-print-document .sp-camp-section-heading { margin-bottom: 1mm; }
+.sp-print-document .sp-camp-section-heading h2 { font-size: 11.5pt; color: #222; }
+.sp-print-document .sp-camp-topic { padding: .5mm 1mm; border: 0; border-radius: 0; font-size: 9pt; }
+.sp-print-document .sp-day-row {
+  display: block; margin: 0; break-inside: avoid;
+}
+.sp-print-document .sp-camp-day {
+  padding: 1mm 0; margin: 0;
+  border: 0; border-bottom: .2mm solid #ddd; border-radius: 0;
+  background: transparent;
+}
+.sp-print-document .sp-camp-day .sci-day-num { display: inline; margin-inline-end: 2mm; }
+.sp-print-document .sp-camp-day h4 { display: inline; }
+.sp-print-document .sp-camp-day p { margin: .5mm 0 0; font-size: 9.5pt; line-height: 1.3; }
+.sp-print-document .sp-camp-station-row,
+.sp-print-document .sp-camp-station-row.compact { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1mm; margin-bottom: 1mm; }
+.sp-print-document .sp-camp-workshop-card {
+  padding: 1mm; background: transparent !important; border: .2mm solid #ddd; border-radius: 0;
+}
+.sp-print-document .sp-camp-workshop-card h3 { font-size: 9pt; color: #222 !important; }
+.sp-print-document .sp-camp-note,
+.sp-print-document .sp-camp-closing { padding: 1mm 0; margin: 1mm 0 0; background: transparent; }
+.sp-print-document .sp-camp-hero img,
+.sp-print-document .sp-camp-section img,
+.sp-print-document .sp-camp-station-row img,
+.sp-print-document .sp-day-row img,
+.sp-print-document .sp-camp-section svg { display: none !important; }
+.sp-print-document .sp-cover-body { justify-content: start; }
+.sp-print-document .sp-track-grid { margin-top: 1mm; gap: 2mm; }
+.sp-print-document .sp-track-intro p { margin: 1mm 0 0; font-size: 10pt; }
+@media print {
+  /* Hidden application content must not reserve physical sheets. */
+  #scienceRoot > :not(#printRoot) { display: none !important; }
+  #scienceRoot { display: block !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+}

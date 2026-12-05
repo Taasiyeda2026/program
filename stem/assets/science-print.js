@@ -179,8 +179,13 @@
     const footer = make('footer', 'sp-page-footer');
     const footerContact = make('div', 'sp-footer-contact');
     const contact = model.contact && typeof model.contact === 'object' ? model.contact : {};
-    const contactText = [contact.name, contact.phone, contact.email].filter(Boolean).join(' · ');
-    if (contactText) footerContact.append(make('span', '', 'לפרטים נוספים · '+contactText));
+    if (contact.name) {
+      const details = make('div', 'sp-marketing-details');
+      details.style.cssText='display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700';
+      details.append(make('strong', '', 'לפרטים נוספים: '+contact.name));
+      const links = make('span', '', [contact.phone,contact.email].filter(Boolean).join(' | '));
+      links.dir='ltr'; details.append(links); footerContact.append(details);
+    }
     const qrValue = contact.qr || contact.qrImage || model.qrImage || '';
     const qrSource = resolveSourceImage(qrValue);
     if (qrSource) {

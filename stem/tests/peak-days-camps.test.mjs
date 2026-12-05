@@ -423,7 +423,7 @@ describe('camp detail pages', () => {
     await page.click('.sci-station-card >> nth=1');
     await page.waitForFunction(() => document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog[open]'));
     assert.match(await page.$eval('.sci-ws-host', h => h.shadowRoot.querySelector('dialog[open]').innerText), /חללית בראשית/);
-    assert.ok(await page.$eval('.sci-ws-host', h => !!h.shadowRoot.querySelector('dialog[open] .detail-pricing')), 'camp station retains its existing price');
+    assert.ok(await page.$eval('.sci-ws-host', h => !h.shadowRoot.querySelector('dialog[open] .detail-pricing')), 'camp station hides standalone price');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog[open]'));
     await closePage(page);

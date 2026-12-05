@@ -807,7 +807,7 @@ function ensureStationUi(view){
     shadow.append(el('style',{},lib.css));
     const root=el('div',{class:'ws-embed ws-dialog-only'});
     shadow.append(root);
-    view.ui=window.STEM_UI.mount(root,lib.data,{mode:'public',catalog:'stem',age:view.variantAge||'',ids:view.workshopIds});
+    view.ui=window.STEM_UI.mount(root,lib.data,{mode:'public',catalog:'stem',age:view.variantAge||'',ids:view.workshopIds,hideDetailPrice:!!view.hideDetailPrice});
     return view.ui;
   })();
   view.ready.catch(()=>{view.ready=null});
@@ -843,7 +843,7 @@ function renderPeakDay(itemId){
   const group=itemById(day.parent_id);
   const stations=peakStations(day);
   const host=el('div',{class:'sci-ws-host sci-ws-dialog-only'});
-  const view={host,ready:null,ui:null,variantAge:group.meta?.variant_age||'',workshopIds:stations.filter(s=>s.kind==='workshop').map(s=>s.id)};
+  const view={host,ready:null,ui:null,variantAge:group.meta?.variant_age||'',hideDetailPrice:true,workshopIds:stations.filter(s=>s.kind==='workshop').map(s=>s.id)};
   state.peakView=view;
 
   const icon=el('div',{class:'sci-peak-hero-icon'});
@@ -965,7 +965,7 @@ function loadScriptOnce(src){
 
 /** Resolves asset URLs from the original catalog page itself, so STEM always uses the same versions as /workshops/. */
 async function originalAssetUrls(){
-  const fallback={css:WS_BASE+'assets/catalog.css',api:WS_BASE+'assets/api.js',catalog:WS_BASE+'assets/catalog.js'};
+  const fallback={css:WS_BASE+'assets/catalog.css',api:WS_BASE+'assets/api.js',catalog:WS_BASE+'assets/catalog.js?v=36'};
   try{
     const res=await fetch(WS_BASE,{cache:'no-cache'});
     if(!res.ok)return fallback;

@@ -318,16 +318,16 @@
           "ar": "رخويات، رأسيات الأرجل"
         },
         "size": {
-          "he": "מכמה סנטימטרים ועד כמה מטרים, לפי המין",
-          "ar": "من بضعة سنتيمترات حتى عدة أمتار، بحسب النوع"
+          "he": "תמנון מצוי: 30–90 ס״מ כולל הזרועות",
+          "ar": "الأخطبوط الشائع: 30–90 سم مع الأذرع"
         },
         "diet": {
           "he": "סרטנים, צדפות ודגים קטנים",
           "ar": "قشريات وصدفيات وأسماك صغيرة"
         },
         "lifespan": {
-          "he": "לרוב שנה עד שנתיים",
-          "ar": "في الغالب من سنة إلى سنتين"
+          "he": "תמנון מצוי: לרוב 1–2 שנים",
+          "ar": "الأخطبوط الشائع: عادةً سنة إلى سنتين"
         }
       },
       "zones": {
@@ -567,6 +567,16 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/24284894/",
           "publisher": "Journal of the Royal Society Interface",
           "year": 2013
+        },
+        {
+          "title": "Common octopus",
+          "url": "https://animaldiversity.org/accounts/Octopus_vulgaris/",
+          "publisher": "Animal Diversity Web"
+        },
+        {
+          "title": "Common octopus",
+          "url": "https://www.mcsuk.org/ocean-learning/wildlife-a-z/common-octopus/",
+          "publisher": "Marine Conservation Society"
         }
       ]
     },
@@ -3494,8 +3504,8 @@
           "ar": "نباتات زهرية لاحمة"
         },
         "size": {
-          "he": "מלכודות באורך סנטימטרים אחדים; הצמח נמוך ובעל שושנת עלים.",
-          "ar": "يبلغ طول المصائد بضعة سنتيمترات؛ والنبات منخفض وله أوراق مرتبة في وردة."
+          "he": "גובה 5–15 ס״מ; מלכודות באורך 1–3 ס״מ",
+          "ar": "ارتفاع 5–15 سم؛ طول المصائد 1–3 سم"
         },
         "diet": {
           "he": "חרקים ועכבישים להשלמת חומרי הזנה; אור השמש לייצור סוכרים",
@@ -3777,6 +3787,11 @@
           "title": "Venus flytrap",
           "url": "https://www.fws.gov/species/venus-fly-trap-dionaea-muscipula",
           "publisher": "U.S. Fish & Wildlife Service"
+        },
+        {
+          "title": "Venus flytrap",
+          "url": "https://nwlfd.org/species/venus-flytrap",
+          "publisher": "National Wildlife Federation"
         }
       ]
     },
@@ -3806,16 +3821,16 @@
           "ar": "حشرات من الخنافس"
         },
         "size": {
-          "he": "גודל משתנה לפי מין",
-          "ar": "يختلف الحجم بحسب النوع"
+          "he": "גחלילית Photinus pyralis: 10–14 מ״מ",
+          "ar": "يراعة Photinus pyralis: 10–14 ملم"
         },
         "diet": {
           "he": "הזחלים לרוב טורפים; תזונת הבוגרים משתנה",
           "ar": "اليرقات غالبا مفترسة، وغذاء البالغات متنوع"
         },
         "lifespan": {
-          "he": "גחלילית Photinus pyralis: 5–30 יום כבוגרת",
-          "ar": "يراعة Photinus pyralis: من 5 إلى 30 يومًا في طور البلوغ"
+          "he": "במין Photinus pyralis: שנה עד שנתיים כזחל ו-5–30 יום כבוגר",
+          "ar": "في النوع Photinus pyralis: سنة إلى سنتين كيرقة و5–30 يومًا كحشرة بالغة"
         }
       },
       "zones": {
@@ -4106,8 +4121,8 @@
           "ar": "طيور"
         },
         "size": {
-          "he": "גודל משתנה לפי מין",
-          "ar": "يختلف الحجم بحسب النوع"
+          "he": "קוליברי אדום-גרון: 8–9.5 ס״מ",
+          "ar": "طنان ياقوتي الحلق: 8–9.5 سم"
         },
         "diet": {
           "he": "צוף ופרוקי רגליים קטנים",
@@ -4377,6 +4392,11 @@
           "title": "Ruby-throated hummingbird",
           "url": "https://animaldiversity.org/accounts/Archilochus_colubris/",
           "publisher": "Animal Diversity Web"
+        },
+        {
+          "title": "Ruby-throated hummingbird",
+          "url": "https://linnet.geog.ubc.ca/efauna/Atlas/Atlas.aspx?noTransfer=1&sciname=Archilochus+colubris",
+          "publisher": "University of British Columbia"
         }
       ]
     },
@@ -4407,16 +4427,16 @@
           "ar": "نباتات زهرية بقولية"
         },
         "size": {
-          "he": "גודל משתנה לפי תנאי הצמיחה",
-          "ar": "يختلف الحجم بحسب النوع"
+          "he": "גובה עד מטר אחד",
+          "ar": "ارتفاع يصل إلى متر واحد"
         },
         "diet": {
           "he": "פוטוסינתזה",
           "ar": "بناء ضوئي"
         },
         "lifespan": {
-          "he": "צמח רב-שנתי בתנאים מתאימים, אך משך החיים מושפע מהאקלים ומתנאי הגידול.",
-          "ar": "نبات معمر في الظروف المناسبة، لكن مدة حياته تتأثر بالمناخ وظروف النمو."
+          "he": "חד-שנתי או רב-שנתי, בהתאם לתנאי הגידול",
+          "ar": "نبات حولي أو معمر بحسب ظروف النمو"
         }
       },
       "zones": {
@@ -4673,6 +4693,11 @@
           "url": "https://www.nature.com/articles/s41467-022-34106-x",
           "publisher": "Nature Communications",
           "year": 2022
+        },
+        {
+          "title": "Mimosa pudica",
+          "url": "https://powo.science.kew.org/taxon/313242-2",
+          "publisher": "Kew Science"
         }
       ]
     },
@@ -5303,8 +5328,8 @@
           "ar": "حشرات من الخنافس"
         },
         "size": {
-          "he": "אורך גוף של סנטימטרים אחדים.",
-          "ar": "يبلغ طول الجسم بضعة سنتيمترات."
+          "he": "15–25 מ״מ",
+          "ar": "15–25 ملم"
         },
         "diet": {
           "he": "חומר אורגני ופטריות הקשורות לעץ מת",
@@ -5569,6 +5594,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/33087910/",
           "publisher": "Nature",
           "year": 2020
+        },
+        {
+          "title": "Phloeodes diabolicus",
+          "url": "https://www.bugguide.net/node/view/5781",
+          "publisher": "BugGuide – Iowa State University"
         }
       ]
     },
@@ -10838,8 +10868,8 @@
           "ar": "بناء ضوئي"
         },
         "size": {
-          "he": "עלים רחבים בעשרות סנטימטרים ויותר בתנאים מתאימים.",
-          "ar": "أوراق عريضة تبلغ عشرات السنتيمترات أو أكثر في ظروف ملائمة."
+          "he": "גובה עד 50 ס״מ; עלים עד 52×83 ס״מ",
+          "ar": "ارتفاع حتى 50 سم؛ أوراق حتى 52×83 سم"
         },
         "lifespan": {
           "he": "צמח רב-שנתי; אין כאן אומדן מספרי מאומת.",
@@ -11064,6 +11094,11 @@
           "title": "Self-irrigation in the desert rhubarb Rheum palaestinum — a response to Khammash",
           "url": "https://cris.haifa.ac.il/en/publications/self-irrigation-in-the-desert-rhubarb-rheum-palaestinum-a-respons/",
           "publisher": "University of Haifa research portal"
+        },
+        {
+          "title": "Rheum palaestinum",
+          "url": "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A696771-1/general-information",
+          "publisher": "Kew Science"
         }
       ]
     },
@@ -11614,8 +11649,8 @@
           "ar": "عادة بضعة مليمترات بحسب النوع."
         },
         "lifespan": {
-          "he": "משתנה בין המינים ובתנאי הלחות והטמפרטורה.",
-          "ar": "يختلف بين الأنواع وبحسب الرطوبة والحرارة."
+          "he": "במין Pseudosinella impediens: עד 5–7 חודשים בתנאי מחקר",
+          "ar": "في النوع Pseudosinella impediens: حتى 5–7 أشهر في ظروف البحث"
         }
       },
       "zones": {
@@ -11837,6 +11872,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/39211894/",
           "publisher": "Integrative Organismal Biology",
           "year": 2024
+        },
+        {
+          "title": "Soil organisms risk assessment",
+          "url": "https://efsa.onlinelibrary.wiley.com/doi/full/10.2903/j.efsa.2017.4690",
+          "publisher": "EFSA Journal"
         }
       ]
     },
@@ -11874,8 +11914,8 @@
           "ar": "يبلغ طول معظم الأنواع أقل من مليمتر، بحسب النوع ومرحلة الحياة."
         },
         "lifespan": {
-          "he": "משתנה מאוד בין מינים ומצבי פעילות; תקופת יובש אינה שקולה לזמן פעילות רגיל.",
-          "ar": "يختلف كثيرًا بين الأنواع وحالات النشاط؛ ولا تعادل فترة الجفاف مدة النشاط العادي."
+          "he": "3–30 חודשי חיים פעילים, ללא תקופות תרדמה",
+          "ar": "3–30 شهرًا من الحياة النشطة، دون فترات السكون"
         }
       },
       "zones": {
@@ -12091,6 +12131,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/28306513/",
           "publisher": "Molecular Cell",
           "year": 2017
+        },
+        {
+          "title": "Tardigrada",
+          "url": "https://animaldiversity.org/accounts/Tardigrada/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -12903,8 +12948,8 @@
           "ar": "مواد نباتية وحيوانات صغيرة بحسب النوع"
         },
         "size": {
-          "he": "בדרך כלל סנטימטרים אחדים לכל היותר, לפי המין.",
-          "ar": "عادة بضعة سنتيمترات على الأكثر بحسب النوع."
+          "he": "צבתן אירופי: 12–15 מ״מ",
+          "ar": "أبو مقص الأوروبي: 12–15 ملم"
         },
         "lifespan": {
           "he": "צבתן אירופי: כשנה בטבע",
@@ -13164,12 +13209,12 @@
           "ar": "حشرات"
         },
         "diet": {
-          "he": "חומר אורגני מגוון לפי המין",
-          "ar": "مواد عضوية متنوعة بحسب النوع"
+          "he": "תיקן אמריקני: שאריות מזון, פירות וחרקים מתים",
+          "ar": "الصرصور الأمريكي: بقايا الطعام والفواكه والحشرات الميتة"
         },
         "size": {
-          "he": "משתנה בין המינים, ממילימטרים אחדים ועד כמה סנטימטרים",
-          "ar": "يتفاوت بين الأنواع، من بضعة مليمترات إلى عدة سنتيمترات"
+          "he": "תיקן אמריקני: כ-4 ס״מ בממוצע",
+          "ar": "الصرصور الأمريكي: نحو 4 سم في المتوسط"
         },
         "lifespan": {
           "he": "תלוי במין ובתנאי הסביבה, אין אומדן אחיד לכל התיקנים",
@@ -13389,6 +13434,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/26858443/",
           "publisher": "PNAS",
           "year": 2016
+        },
+        {
+          "title": "American cockroach",
+          "url": "https://ask.ifas.ufl.edu/publication/IN298",
+          "publisher": "University of Florida"
         }
       ]
     },
@@ -13422,8 +13472,8 @@
           "ar": "نباتات أو مواد عضوية أو غذاء آخر بحسب النوع"
         },
         "size": {
-          "he": "משתנה מאוד בין מיני חלזונות היבשה, ממילימטרים ועד סנטימטרים רבים",
-          "ar": "يختلف كثيرًا بين أنواع الحلزونات البرية، من مليمترات إلى سنتيمترات عديدة"
+          "he": "חילזון גינה (Cornu aspersum): קוטר קונכייה 32–38 מ״מ",
+          "ar": "حلزون الحديقة (Cornu aspersum): قطر الصدفة 32–38 ملم"
         },
         "lifespan": {
           "he": "תלוי במין ובתנאי החיים; אין אומדן יחיד לכל הקבוצה",
@@ -13649,6 +13699,11 @@
           "url": "https://academic.oup.com/icb/article-abstract/24/1/23/104365",
           "publisher": "American Zoologist",
           "year": 1984
+        },
+        {
+          "title": "European brown garden snail",
+          "url": "https://inspection.canada.ca/en/plant-health/invasive-species/nematodes-snails-and-others/european-brown-garden-snail/fact-sheet",
+          "publisher": "Canadian Food Inspection Agency"
         }
       ]
     }

@@ -1,0 +1,21 @@
+name: Biomimicry data regression
+on:
+  pull_request:
+    paths:
+      - 'Biomimicry/**'
+      - '.github/workflows/biomimicry-data-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Validate data and main images
+        run: node Biomimicry/tools/validate.mjs
+      - name: Test safe imports and publication readiness gate
+        run: node Biomimicry/tools/test-import.mjs

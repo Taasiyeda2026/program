@@ -1335,12 +1335,25 @@ function renderSyllabusNode(syllabus,item=null,options={}){
       if(!units.length||entry.section)units.push({title:entry.section||'מפגשים',entries:[]});
       units.at(-1).entries.push(entry);
     }
-    content=el('div',{class:'sci-syllabus-topics'},...units.map(unit=>{
+    const cards=el('div',{class:'sci-syllabus-topics'});
+    const panels=el('div',{class:'sci-syllabus-panels'});
+    units.forEach((unit,index)=>{
       const count=syllabusMeetingCount(unit.entries.map(e=>e.s));
-      return el('details',{class:'sci-syllabus-topic'},
-        el('summary',{},el('strong',{},unit.title),el('span',{class:'sci-topic-count'},count+' מפגשים')),
+      const id='sci-topic-'+item.id+'-'+index;
+      const button=el('button',{type:'button',class:'sci-syllabus-topic','aria-expanded':'false','aria-controls':id,id:id+'-button'},
+        el('strong',{},unit.title),el('span',{class:'sci-topic-count'},count+' מפגשים'));
+      const panel=el('section',{class:'sci-syllabus-panel',id,'aria-labelledby':id+'-button'},
+        el('h4',{class:'sci-syllabus-panel-title'},unit.title),
         makeTable(unit.entries.map(e=>({...e,section:null}))));
-    }));
+      panel.hidden=true;
+      button.addEventListener('click',()=>{
+        const open=button.getAttribute('aria-expanded')==='true';
+        button.setAttribute('aria-expanded',String(!open));
+        panel.hidden=open;
+      });
+      cards.append(button);panels.append(panel);
+    });
+    content=el('div',{class:'sci-syllabus-layout'},cards,panels);
     return content;
   }else content=makeTable(entries);
   const details=el('details',{class:'sci-syllabus-details'},summary,content);

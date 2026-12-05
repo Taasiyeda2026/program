@@ -180,9 +180,9 @@ describe('club program pages', () => {
 
       const cards=page.locator('.sci-syllabus-topic');
       assert.equal(await cards.count(),6);
-      assert.equal(await page.locator('.sci-syllabus-topic[open]').count(),0);
-      for(const card of await cards.all()) await card.locator('summary').click();
-      assert.equal(await page.locator('.sci-syllabus-topic[open]').count(),6);
+      assert.equal(await page.locator('.sci-syllabus-topic[aria-expanded="true"]').count(),0);
+      for(const card of await cards.all()) await card.click();
+      assert.equal(await page.locator('.sci-syllabus-topic[aria-expanded="true"]').count(),6);
       const entries = await page.$$eval(`${d} .sci-syllabus-entry`, e => e.map(a => ({ h: 'מפגש '+a.cells[0].textContent.trim()+': '+a.cells[1].textContent.trim(), p: a.cells[2].textContent.trim() })));
       assert.equal(entries.length, 30, 'one continuous 30-meeting syllabus');
       fx.meta.expanded_syllabus.forEach((s, i) => {
@@ -190,7 +190,7 @@ describe('club program pages', () => {
         assert.equal(entries[i].p, s.description);
       });
       assert.ok(entries[0].h.includes(c.first) && entries[29].h.includes(c.last));
-      const syl = await page.$eval(`${d} .sci-syllabus-topics`, e => e.innerText);
+      const syl = await page.$eval(`${d} .sci-syllabus-layout`, e => e.innerText);
       assert.ok(!/מפגשי חובה|מפגשי השלמה|מפגשי העשרה|חובה|השלמה/.test(syl), 'no mandatory/supplement/enrichment grouping');
       assert.ok(!/מפגשים 1–30|1–30/.test(syl), 'no placeholder range entry');
       assert.ok(await noOverflow(page));
@@ -202,7 +202,7 @@ describe('club program pages', () => {
   test('club page is readable on phone without horizontal scrolling', async () => {
     const page = await openPage('#/track/courses/age/age-courses-primary/item/club-makers', VIEWPORTS.phone);
     await page.waitForSelector('.sci-syllabus-topics');
-    await page.locator('.sci-syllabus-topic summary').first().click();
+    await page.locator('.sci-syllabus-topic').first().click();
     assert.ok(await noOverflow(page));
     await page.close();
   });
@@ -305,18 +305,21 @@ describe('club program pages', () => {
           await page.waitForSelector('.sci-syllabus-topic');
           const cards=page.locator('.sci-syllabus-topic');
           assert.equal(await cards.count(),6);
-          assert.equal(await page.locator('.sci-syllabus-topic[open]').count(),0);
+          assert.equal(await page.locator('.sci-syllabus-topic[aria-expanded="true"]').count(),0);
           const grid=await page.locator('.sci-syllabus-topics').evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,width:innerWidth,rows:[...e.children].map(c=>Math.round(c.getBoundingClientRect().top))}));
           const expectedColumns=grid.width>760?3:grid.width>480?2:1;
           assert.equal(grid.columns,expectedColumns,'responsive syllabus columns');
           assert.equal(new Set(grid.rows).size,6/expectedColumns,'six topics in evenly arranged rows');
-          const counts=await cards.evaluateAll(cs=>cs.map(c=>c.querySelectorAll('.sci-syllabus-entry').length));
+          const counts=await page.locator('.sci-syllabus-panel').evaluateAll(cs=>cs.map(c=>c.querySelectorAll('.sci-syllabus-entry').length));
           assert.equal(counts.reduce((a,b)=>a+b,0),30);
-          for(const card of await cards.all()) await card.locator('summary').click();
+          for(const card of await cards.all()) await card.click();
+          assert.equal(await page.locator('.sci-syllabus-panel:not([hidden])').count(),6);
+          assert.ok(await page.locator('.sci-syllabus-layout').evaluate(e=>{const g=e.querySelector('.sci-syllabus-topics').getBoundingClientRect();return [...e.querySelectorAll('.sci-syllabus-panel')].every(p=>{const r=p.getBoundingClientRect();return r.top>=g.bottom&&Math.abs(r.width-g.width)<2})}),'open panels below the entire grid at full width');
+          assert.deepEqual(await cards.evaluateAll(cs=>{const top=cs[0].getBoundingClientRect().top;return cs.map(c=>Math.round(c.getBoundingClientRect().top-top))}),grid.rows.map(y=>y-grid.rows[0]),'opening topics preserves relative grid positions regardless of scroll');
           assert.ok(await noOverflow(page));
           assert.ok(await page.locator('.sci-outcome').evaluateAll(rs=>rs.every((r,i)=>Math.abs(r.getBoundingClientRect().width-rs[0].getBoundingClientRect().width)<1 && (i===0||getComputedStyle(r).borderBlockStartWidth==='1px'))));
-          await cards.first().locator('summary').click();
-          assert.equal(await page.locator('.sci-syllabus-topic[open]').count(),5);
+          await cards.first().click();
+          assert.equal(await page.locator('.sci-syllabus-topic[aria-expanded="true"]').count(),5);
           assert.deepEqual(page.errors,[]);
         }finally{await page.close()}
       }

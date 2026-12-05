@@ -293,11 +293,15 @@
       name.textContent = info.footerName;
       footer.append(name);
     }
-    const details = [contact.name, contact.phone, contact.email].filter(Boolean);
-    if (details.length) {
-      const line = document.createElement('span');
-      line.textContent = 'לפרטים נוספים · '+details.join(' · ');
-      footer.append(line);
+    if (contact.name) {
+      const details = document.createElement('div');
+      details.style.cssText='display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700';
+      const name = document.createElement('strong');
+      name.textContent = 'לפרטים נוספים: '+contact.name;
+      const links = document.createElement('span');
+      links.dir='ltr';
+      links.textContent = [contact.phone,contact.email].filter(Boolean).join(' | ');
+      details.append(name,links); footer.append(details);
     }
     return footer;
   }

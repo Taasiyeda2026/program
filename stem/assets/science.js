@@ -34,7 +34,6 @@ const TRACK_META={
   }
 };
 
-const ORG_FOOTER_NAME='תעשיידע – תעשייה למען חינוך מתקדם ע"ר';
 
 function isDedicatedTrackImage(path){
   return typeof path==='string'&&/\/stem\/assets\/images\/track-[a-z0-9_-]+\.(webp|jpg|jpeg|png)(?:\?|$)/i.test(path);
@@ -431,10 +430,7 @@ function shell(){
   const header=el('header',{class:'sci-header'},el('div',{class:'sci-wrap sci-header-inner'},brand,actions));
   main=el('main',{class:'sci-main'},el('div',{class:'sci-wrap',id:'sciMainWrap'}));
   const footer=el('footer',{class:'sci-footer'},
-    el('div',{class:'sci-wrap sci-footer-inner',id:'sciFooterInner'},
-      el('span',{class:'sci-footer-org'},ORG_FOOTER_NAME),
-      el('span',{dir:'ltr'},'taasiyeda.work')
-    )
+    el('div',{class:'sci-wrap sci-footer-inner',id:'sciFooterInner'})
   );
   printRoot=el('div',{id:'printRoot','aria-hidden':'true'});
   dialog=el('dialog',{class:'sci-dialog',id:'sciDialog'});
@@ -445,31 +441,20 @@ function shell(){
 function updateFooterMarketing(){
   const box=document.getElementById('sciFooterInner');
   if(!box)return;
-  const brand=el('span',{class:'sci-footer-org'},ORG_FOOTER_NAME);
-  const site=el('span',{dir:'ltr'},'taasiyeda.work');
   const p=state.marketing;
   if(p?.name){
-    const contactIcon=(path)=>{
-      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 24 24');
-      svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
-      svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
-      svg.setAttribute('aria-hidden','true');svg.classList.add('sci-contact-icon');
-      const shape=document.createElementNS('http://www.w3.org/2000/svg','path');
-      shape.setAttribute('d',path);svg.append(shape);return svg;
-    };
     const contact=el('span',{class:'sci-footer-marketing'},
-      el('span',{class:'sci-marketing-label'},'לפרטים נוספים'),
-      el('strong',{class:'sci-marketing-name'},p.name),
-      el('span',{class:'sci-marketing-links'},
-        p.phone?el('a',{href:'tel:'+String(p.phone).replace(/[^+0-9]/g,'')},contactIcon('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11 18.7a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.9 4a2 2 0 0 1 2-2.2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L7.7 9.7a16 16 0 0 0 6.6 6.6l1.3-1.3a2 2 0 0 1 2.1-.5l2.8.6a2 2 0 0 1 1.5 1.8Z'),el('bdi',{dir:'ltr'},p.phone)):null,
-        p.email?el('a',{href:'mailto:'+p.email},contactIcon('M3 5h18v14H3z M3 6l9 7 9-7'),el('bdi',{dir:'ltr'},p.email)):null
+      el('strong',{class:'sci-marketing-name'},'לפרטים נוספים: '+p.name),
+      el('span',{class:'sci-marketing-links',dir:'ltr'},
+        p.phone?el('a',{href:'tel:'+String(p.phone).replace(/[^+0-9]/g,''),dir:'ltr'},p.phone):null,
+        p.phone&&p.email?el('span',{class:'sci-marketing-separator','aria-hidden':'true'},' | '):null,
+        p.email?el('a',{href:'mailto:'+p.email,dir:'ltr'},p.email):null
       )
     );
-    box.replaceChildren(brand,contact,site);
+    box.replaceChildren(contact);
   }else{
     // No empty contact region when a marketer was not selected for this catalog.
-    box.replaceChildren(brand,site);
+    box.replaceChildren();
   }
 }
 
@@ -1655,8 +1640,8 @@ async function printCatalogModel(options={}){
     const d=trackDisplay(t);
     return {id:t.id,title:d.short,subtitle:d.blurb,image:d.image};
   });
-  const model={title:'קטלוג מדע וטכנולוגיה',intro:CATALOG_SUBTITLE,logo:'/pictures/logo.png',website:'taasiyeda.work',
-    footerName:ORG_FOOTER_NAME,contact:state.marketing,tracks,entries:[]};
+  const model={title:'קטלוג מדע וטכנולוגיה',intro:CATALOG_SUBTITLE,logo:'/pictures/logo.png',
+    contact:state.marketing,tracks,entries:[]};
   if(scope==='full')model.entries.push({id:'catalog-cover',kind:'cover',title:model.title});
   const selected=scope==='item'&&(!state.shareIds||state.shareIds.has(itemId))?itemById(itemId):null;
   const canonical=document.querySelector('link[rel="canonical"]')?.href;

@@ -68,6 +68,19 @@ describe('dedicated A4 catalog',()=>{
     assert.equal(await page.locator('#printRoot .sp-camp-day').count(),10);
   });
 
+  test('each program, peak day and camp starts on its own A4 page',async()=>{
+    const pages=await page.$$eval('#printRoot .sp-page',es=>es.map(e=>{
+      const body=e.querySelector('.sp-page-body');
+      return {id:e.dataset.entryId||'',starts:[...body.children].filter(n=>n.matches('.sp-detail-hero,.sp-camp-hero')).map(n=>({first:n===body.firstElementChild,title:n.querySelector('h1,h2')?.textContent||''})),
+        workshopStarts:body.querySelectorAll('.sp-workshop-intro-group').length};
+    }));
+    const starts=pages.filter(p=>p.starts.length);
+    assert.ok(starts.length>=23,'all programs, peak days and camps retain distinct starts');
+    assert.ok(starts.every(p=>p.id&&p.starts.length===1&&p.starts[0].first&&p.starts[0].title),'one program title at top of its own page');
+    assert.equal(new Set(starts.map(p=>p.id)).size,starts.length);
+    assert.ok(pages.filter(p=>p.workshopStarts).every(p=>!p.starts.length),'workshops never share a program page');
+  });
+
   test('every page has a logo, live text, organization, website and reliable numbering',async()=>{
     const pages=await page.$$eval('#printRoot .sp-page',es=>es.map(e=>({
       logo:e.querySelector('.sp-running-header img')?.complete,

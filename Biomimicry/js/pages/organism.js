@@ -56,7 +56,7 @@ boot(async data => {
   const teaser = pick(o.teaser);
   const idFields = data.structure.idCard.filter(f => pick(o.idCard[f.key]));
   const videos = (o.media.videos || []).filter(v => videoEmbed(v) || (v.type === 'file' && v.src));
-  const sources = o.sources.filter(s => s && (s.title || s.url) && (!s.lang || s.lang === lang || s.lang === 'en'));
+  const sources = o.sources.filter(s => s && /^https?:\/\//i.test(s.url || '') && (!s.lang || s.lang === lang || s.lang === 'en'));
   const all = organismsFor(data, lang, h.id);
   const pos = all.findIndex(x => x.id === o.id);
   const prev = all[pos - 1], next = all[pos + 1];
@@ -64,23 +64,18 @@ boot(async data => {
   $('#app').innerHTML = `
   <article class="org">
     <section class="org-hero">
+      <header class="org-hero-heading">
+        <h1 class="org-name">${esc(pick(o.names))}</h1>
+        ${teaser ? `<p class="org-teaser">${esc(teaser)}</p>` : ''}
+      </header>
       <figure class="org-hero-media frame">${mainImage(o, { eager: true })}</figure>
       <div class="org-hero-info panel">
-        <div class="meta-row">
-          <a class="chip chip--hab" href="habitat.html?h=${h.id}"><i class="dot"></i>${esc(pick(h.name))}</a>
-          ${o.status !== 'verified' ? `<span class="status" title="${esc(t('statusReviewHint'))}">${esc(t('statusReview'))}</span>` : ''}
-        </div>
-        <div class="org-titles">
-          <h1 class="org-name">${esc(pick(o.names))}</h1>
-          <p class="org-sub">${o.names.en ? `<span lang="en" dir="ltr">${esc(o.names.en)}</span>` : ''}${o.names.en && o.names.scientific ? '<i aria-hidden="true">·</i>' : ''}${o.names.scientific ? `<span class="sci" lang="la">${esc(o.names.scientific)}</span>` : ''}</p>
-        </div>
-        ${teaser ? `<p class="org-teaser">${esc(teaser)}</p>` : ''}
-        ${o.tags.length ? `<div class="chips">${o.tags.map(id => `<a class="chip" href="habitat.html?h=${h.id}&t=${id}">${esc(pick(data.tagById.get(id).name))}</a>`).join('')}</div>` : ''}
         ${idFields.length ? `<section class="idcard" aria-label="${esc(t('idCardTitle'))}">
           <h2 class="idcard-title">${icon('idcard')}${esc(t('idCardTitle'))}</h2>
           <dl class="idcard-grid">${idFields.map(f => `<div class="idcard-item">
             <span class="idcard-ico">${icon(f.icon)}</span><dt>${esc(pick(f.label))}</dt><dd>${esc(pick(o.idCard[f.key]))}</dd></div>`).join('')}</dl>
         </section>` : ''}
+        ${o.tags.length ? `<div class="chips">${o.tags.map(id => `<a class="chip" href="habitat.html?h=${h.id}&t=${id}">${esc(pick(data.tagById.get(id).name))}</a>`).join('')}</div>` : ''}
       </div>
     </section>
 
@@ -100,10 +95,10 @@ boot(async data => {
 
     ${sources.length ? `<section class="block block--sources">
       <h2 class="block-title">${icon('book')}${esc(t('sources'))}</h2>
-      <ol class="sources">${sources.map(s => `<li>
-        ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" dir="auto">${esc(s.title || s.url)}${icon('ext')}</a>` : `<span dir="auto">${esc(s.title)}</span>`}
-        ${[s.publisher, s.year].filter(Boolean).length ? `<small dir="auto">${esc([s.publisher, s.year].filter(Boolean).join(', '))}</small>` : ''}
-      </li>`).join('')}</ol>
+      <div class="sources">${sources.filter(s => /^https?:\/\//i.test(s.url || '')).map(s => {
+        const label = [s.publisher || (() => { try { return new URL(s.url).hostname; } catch { return ''; } })(), s.year].filter(Boolean).join(', ');
+        return `<a class="source-icon" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}" aria-label="${esc(label)}">${icon('book')}</a>`;
+      }).join('')}</div>
     </section>` : ''}
 
     <section class="block toolbox" id="tools">

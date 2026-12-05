@@ -443,21 +443,12 @@ function updateFooterMarketing(){
   if(!box)return;
   const p=state.marketing;
   if(p?.name){
-    const contactIcon=(path)=>{
-      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 24 24');
-      svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
-      svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
-      svg.setAttribute('aria-hidden','true');svg.classList.add('sci-contact-icon');
-      const shape=document.createElementNS('http://www.w3.org/2000/svg','path');
-      shape.setAttribute('d',path);svg.append(shape);return svg;
-    };
     const contact=el('span',{class:'sci-footer-marketing'},
-      el('span',{class:'sci-marketing-label'},'לפרטים נוספים'),
-      el('strong',{class:'sci-marketing-name'},p.name),
-      el('span',{class:'sci-marketing-links'},
-        p.phone?el('a',{href:'tel:'+String(p.phone).replace(/[^+0-9]/g,'')},contactIcon('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11 18.7a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.9 4a2 2 0 0 1 2-2.2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L7.7 9.7a16 16 0 0 0 6.6 6.6l1.3-1.3a2 2 0 0 1 2.1-.5l2.8.6a2 2 0 0 1 1.5 1.8Z'),el('bdi',{dir:'ltr'},p.phone)):null,
-        p.email?el('a',{href:'mailto:'+p.email},contactIcon('M3 5h18v14H3z M3 6l9 7 9-7'),el('bdi',{dir:'ltr'},p.email)):null
+      el('strong',{class:'sci-marketing-name'},'לפרטים נוספים: '+p.name),
+      el('span',{class:'sci-marketing-links',dir:'ltr'},
+        p.phone?el('a',{href:'tel:'+String(p.phone).replace(/[^+0-9]/g,''),dir:'ltr'},p.phone):null,
+        p.phone&&p.email?el('span',{class:'sci-marketing-separator','aria-hidden':'true'},' | '):null,
+        p.email?el('a',{href:'mailto:'+p.email,dir:'ltr'},p.email):null
       )
     );
     box.replaceChildren(contact);

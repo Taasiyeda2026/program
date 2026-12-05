@@ -20,7 +20,6 @@ function normalizeOrganism(raw, habitatById, tagById) {
     image: String(raw.image || raw.id || '').trim(),
     focus: raw.focus || '',
     habitat: raw.habitat,
-    stage: raw.stage ?? null,
     status: raw.status || 'review',
     names: raw.names || {},
     tags: arr(raw.tags),
@@ -78,6 +77,5 @@ export function isAvailable(o, lang) {
 export function organismsFor(data, lang, habitatId = null) {
   return data.organisms
     .filter(o => isAvailable(o, lang))
-    .filter(o => !habitatId || o.habitat === habitatId)
-    .sort((a, b) => (a.stage ?? 9) - (b.stage ?? 9));
+    .filter(o => !habitatId || o.habitat === habitatId);
 }

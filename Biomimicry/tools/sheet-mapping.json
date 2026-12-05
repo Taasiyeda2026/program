@@ -1,9 +1,5 @@
 {
-  "_readme": "Canonical private sheet tab 70122004. Export CSV locally; only the explicitly mapped public fields are read. Staff notes, candidate sources and product ideas must never be exported to public JSON.",
-  "sheetId": "143-vDS61pyl018ynh-WKWxH7hS5YVLHJvniRIYUG3EE",
-  "gids": [
-    "70122004"
-  ],
+  "_readme": "Optional local CSV import. GitHub JSON is the independent authoritative data store. Only explicitly mapped public fields are read; private notes and candidate sources must not be published.",
   "columns": {
     "id": [
       "מזהה",
@@ -24,9 +20,6 @@
     ],
     "habitat": [
       "בית גידול"
-    ],
-    "stage": [
-      "שלב"
     ],
     "status": [
       "סטטוס בקרה",
@@ -186,17 +179,6 @@
       "savanna": "savanna",
       "desert": "desert",
       "near-home": "near-home"
-    },
-    "stage": {
-      "1": 1,
-      "2": 2,
-      "3": 3,
-      "ראשון": 1,
-      "שני": 2,
-      "שלב ראשון": 1,
-      "שלב שני": 2,
-      "שלישי": 3,
-      "שלב שלישי": 3
     },
     "approved": [
       "מאושר",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* Google Sheets → data/organisms.json
+/* Optional local CSV → data/organisms.json
    Usage (from the Biomimicry folder):
-     node tools/import-sheet.mjs --file export.csv   preview a private CSV export of the canonical tab
+     node tools/import-sheet.mjs --file export.csv   preview a private CSV export of the source CSV
      node tools/import-sheet.mjs --file export.csv   read a CSV downloaded from the sheet (keep it OUTSIDE the repo)
      add --write to save; without it nothing is changed (dry run).
    Only the columns named in tools/sheet-mapping.json are read. Everything else stays in the sheet.
@@ -47,7 +47,7 @@ function parseCSV(src) {
 
 async function readSources() {
   if (!fileArgs.length || fileArgs.some(f => !f || f.startsWith('--'))) {
-    console.error('Export the private canonical sheet as CSV and pass --file <path>. Never make the workbook public.');
+    console.error('Export the private source spreadsheet as CSV and pass --file <path>. Never make the workbook public.');
     process.exit(1);
   }
   return fileArgs.map(f => ({ name: f, csv: readFileSync(f, 'utf8') }));
@@ -114,8 +114,6 @@ function toRecord(row, idx) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) { problems.push(`${he}: missing or invalid permanent id`); return null; }
   const habitat = map.values.habitat[get('habitat')];
   if (get('habitat') && !habitat) problems.push(`${id}: unknown habitat "${get('habitat')}"`);
-  const stage = map.values.stage[get('stage')] ?? null;
-  if (get('stage') && !stage) problems.push(`${id}: unknown stage "${get('stage')}"`);
   const rawStatus = get('status');
   const status = map.values.approved.includes(rawStatus) ? 'verified' : rawStatus === 'review' ? 'review' : undefined;
   if (rawStatus && !status) problems.push(`${id}: invalid status "${rawStatus}"; use review or verified`);
@@ -175,7 +173,7 @@ function toRecord(row, idx) {
 
   return {
     id, image: get('image').replace(/\.webp$/i, ''),
-    habitat, stage, status,
+    habitat, status,
     names: { he, ar: get('names.ar'), en: get('names.en'), scientific: get('names.scientific') },
     tags, teaser: both(get('teaser.he'), get('teaser.ar')), idCard, zones, steps, glossary, quiz,
     media: { captions: {}, videos }, sources,
@@ -196,7 +194,7 @@ function mergeNonEmpty(old, patch) {
 function merge(old, rec) {
   const has = f => rec._has.some(h => h === f || h.startsWith(`${f}.`));
   const out = { ...(old || {}), id: rec.id };
-  for (const k of ['image', 'habitat', 'stage', 'status'])
+  for (const k of ['image', 'habitat', 'status'])
     if (has(k) && rec[k] !== undefined && rec[k] !== null && rec[k] !== '') out[k] = rec[k];
   for (const k of ['names', 'teaser', 'idCard', 'zones'])
     if (has(k) || !old) out[k] = mergeNonEmpty(old?.[k], rec[k]);
@@ -212,8 +210,8 @@ function merge(old, rec) {
       problems.push(`${rec.id}: videos would shrink`);
     out.media.videos = rec.media.videos;
   }
-  if (!old && (!out.image || !out.habitat || !out.stage || !out.status || !out.names?.he || !out.names?.ar))
-    problems.push(`${rec.id}: new records require explicit id, image, habitat, stage, status and bilingual names`);
+  if (!old && (!out.image || !out.habitat || !out.status || !out.names?.he || !out.names?.ar))
+    problems.push(`${rec.id}: new records require explicit id, image, habitat, status and bilingual names`);
   return out;
 }
 
@@ -224,7 +222,7 @@ let added = 0, updated = 0;
 for (const { name, csv } of sources) {
   const rows = parseCSV(csv);
   const { idx, ignored } = headerIndex(rows[0] || []);
-  if (!('names.he' in idx) || !('id' in idx)) { console.error(`✗ ${name}: required permanent ID or Hebrew name column missing – export the canonical tab`); process.exit(1); }
+  if (!('names.he' in idx) || !('id' in idx)) { console.error(`✗ ${name}: required permanent ID or Hebrew name column missing – export the source CSV`); process.exit(1); }
   notes.push(`${name}: ${rows.length - 1} rows · ${Object.keys(idx).length} mapped columns · ${ignored.length} columns not exported`);
   if (ignored.length) notes.push(`  not exported: ${ignored.join(' · ')}`);
   for (const row of rows.slice(1)) {

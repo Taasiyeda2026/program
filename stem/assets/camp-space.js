@@ -296,7 +296,7 @@
     const details = [contact.name, contact.phone, contact.email].filter(Boolean);
     if (details.length) {
       const line = document.createElement('span');
-      line.textContent = details.join(' · ');
+      line.textContent = 'לפרטים נוספים · '+details.join(' · ');
       footer.append(line);
     }
     return footer;

@@ -826,3 +826,31 @@
   .sci-peak-stations + .sci-catalog-price {width:fit-content;margin:8px auto 0;text-align:center;}
   .sci-program-detail .sci-catalog-price + .sci-program-syllabus {margin-block-start:2px;}
 }
+
+@media screen {
+  .sci-program-detail[data-program-type="club"] .sci-outcomes { display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:0; }
+  .sci-program-detail[data-program-type="club"] .sci-outcome { display:flex; flex:none; width:100%; align-items:flex-start; border:0; border-radius:0; padding:8px 0; font-weight:400; }
+  .sci-program-detail[data-program-type="club"] .sci-outcome + .sci-outcome { border-block-start:1px solid var(--sci-navy-200); }
+  .sci-program-detail[data-program-type="club"] .sci-outcome .sci-skill-icon { flex:none; margin-top:2px; }
+  .sci-syllabus-topics { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .sci-syllabus-topic { min-width:0; border:1px solid var(--catalog-edge); border-radius:8px; background:white; overflow:hidden; }
+  .sci-syllabus-topic > summary { display:flex; align-items:center; gap:10px; padding:10px 12px; cursor:pointer; list-style:none; background:var(--catalog-tint); color:var(--catalog-deep); }
+  .sci-syllabus-topic > summary::-webkit-details-marker { display:none; }
+  .sci-syllabus-topic > summary::after { content:""; width:8px; height:8px; border-inline-end:2px solid currentColor; border-block-end:2px solid currentColor; transform:rotate(45deg); margin-inline-start:4px; flex:none; }
+  .sci-syllabus-topic[open] > summary::after { transform:rotate(225deg); }
+  .sci-topic-count { margin-inline-start:auto; font-size:12px; white-space:nowrap; }
+  .sci-syllabus-topic .sci-syllabus-table { width:100%; table-layout:fixed; margin:0; }
+  .sci-syllabus-topic .sci-syllabus-table :is(th,td) { overflow-wrap:anywhere; }
+  .sci-footer-marketing .sci-marketing-label { white-space:nowrap; }
+  .sci-is-home .sci-track-cta { width:55%; max-width:180px; min-width:105px; justify-self:center; align-self:center; margin-inline:auto; }
+}
+@media screen and (min-width:901px) {
+  .sci-is-home .sci-main { padding-block:2px 0; }
+  .sci-is-home.sci-app .sci-main > .sci-wrap { align-content:center; gap:clamp(8px,1.5vh,16px); padding-block:8px; }
+  .sci-is-home .sci-home-intro { margin-top:8px; }
+  .sci-is-home .sci-home-core { margin-top:8px; }
+  .sci-is-home .sci-home-tracks { margin-top:0; }
+  .sci-is-home .sci-home-tracks-title { margin-block:0 8px; }
+  .sci-is-home .sci-track-media { height:clamp(68px,12vh,110px); }
+  .sci-is-home .sci-track-body h2, .sci-is-home .sci-track-body > p { min-height:0; }
+}

@@ -165,7 +165,7 @@ describe('dedicated A4 catalog',()=>{
   test('single-club export retains all main topics but not the detailed meeting rows',async()=>{
     await page.emulateMedia({media:'screen'});
     await page.evaluate(()=>SCIENCE_UI.navigate({track:'courses',item:'club-makers'}));
-    const expected=await page.$$eval('#sciMainWrap table tbody tr.sci-syllabus-unit',es=>es.map(e=>e.textContent.trim()));
+    const expected=await page.$$eval('#sciMainWrap .sci-syllabus-topic > summary > strong',es=>es.map(e=>e.textContent.trim()));
     await prepare({scope:'item',itemId:'club-makers'});
     const text=(await page.textContent('#printRoot')).replace(/\s+/g,'');
     assert.ok(expected.length>=5);

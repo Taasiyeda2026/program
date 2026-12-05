@@ -450,6 +450,7 @@ function updateFooterMarketing(){
   const p=state.marketing;
   if(p?.name){
     const contact=el('span',{class:'sci-footer-marketing'},
+      el('strong',{class:'sci-marketing-label'},'לפרטים נוספים'),
       el('strong',{},p.name),
       p.phone?el('a',{href:'tel:'+String(p.phone).replace(/[^+0-9]/g,''),dir:'ltr'},p.phone):null,
       p.email?el('a',{href:'mailto:'+p.email,dir:'ltr'},p.email):null
@@ -909,7 +910,7 @@ function renderCampItem(itemId){
   const topics=Array.isArray(meta.topics)?meta.topics:[];
   const stations=peakStations(camp).filter(s=>s.kind==='workshop');
   const host=el('div',{class:'sci-ws-host sci-ws-dialog-only'});
-  const view={host,ready:null,ui:null,variantAge:'',workshopIds:stations.map(s=>s.id)};
+  const view={host,ready:null,ui:null,variantAge:'',hideDetailPrice:true,workshopIds:stations.map(s=>s.id)};
   state.peakView=view;
 
   if(camp.id==='camp-space'||camp.id==='camp-techno-kef'){
@@ -1308,11 +1309,11 @@ function renderSyllabusNode(syllabus,item=null,options={}){
   const groups={
     'club-makers':[[1,'כוחות, מגנטיות ותנועה'],[7,'אוויר, אנרגיה והנדסה'],[14,'גוף האדם והחומר'],[17,'קול ואופטיקה'],[22,'חלל ויצירה טכנולוגית'],[29,'אתגר וסיכום']],
     'club-young-hitech':[[1,'ביומימיקרי'],[6,'טכנולוגיות החלל'],[11,'הנדסה ומייקרים'],[15,'יישומי בינה מלאכותית'],[21,'פיתוח משחקים'],[24,'יזמות ופיתוח מוצר']],
-    'club-science-fest':[[1,'חוקרים את העולם'],[7,'מדעי החיים והחומר'],[13,'הטבע כבר המציא'],[19,'מדע למען הסביבה'],[25,'מפתחים פתרון מקיים']]
+    'club-science-fest':[[1,'חוקרים את העולם'],[7,'מדעי החיים והחומר'],[13,'הטבע כבר המציא'],[19,'מדע למען הסביבה'],[25,'מפתחים פתרון מקיים'],[29,'הצגת תוצרים וסיכום']]
   };
   const sections=new Map(groups[item?.id]||[]);
   const isProgram=item?.item_type==='course'||item?.item_type==='club';
-  const fourColumns=!options.print&&item?.item_type==='club'&&meetings===30&&syllabus.length>=4;
+  const topicCards=!options.print&&item?.item_type==='club'&&sections.size>0;
   const entries=syllabus.map(s=>{
     const section=sections.get(Number(s.meeting_label));
     return {s,section};
@@ -1328,13 +1329,23 @@ function renderSyllabusNode(syllabus,item=null,options={}){
         el('td',{},s.description)
       ));
     }
-    return el('table',{class:'sci-syllabus-table'+(item?.track_id==='courses'?' sci-syllabus-table-courses':''),'aria-label':fourColumns?'סילבוס התוכנית - חלק '+(index+1):'סילבוס התוכנית',dir:'rtl'},
+    return el('table',{class:'sci-syllabus-table'+(item?.track_id==='courses'?' sci-syllabus-table-courses':''),'aria-label':'סילבוס התוכנית',dir:'rtl'},
       el('thead',{},el('tr',{},...['מפגש','נושא','תוכן הפעילות'].map(t=>el('th',{scope:'col'},t)))),body);
   }
   let content;
-  if(fourColumns){
-    const tables=partitionSyllabusUnits(entries).map((batch,i)=>makeTable(batch,i));
-    content=el('div',{class:'sci-syllabus-columns'},...tables);
+  if(topicCards){
+    const units=[];
+    for(const entry of entries){
+      if(!units.length||entry.section)units.push({title:entry.section||'מפגשים',entries:[]});
+      units.at(-1).entries.push(entry);
+    }
+    content=el('div',{class:'sci-syllabus-topics'},...units.map(unit=>{
+      const count=syllabusMeetingCount(unit.entries.map(e=>e.s));
+      return el('details',{class:'sci-syllabus-topic'},
+        el('summary',{},el('strong',{},unit.title),el('span',{class:'sci-topic-count'},count+' מפגשים')),
+        makeTable(unit.entries.map(e=>({...e,section:null}))));
+    }));
+    return content;
   }else content=makeTable(entries);
   const details=el('details',{class:'sci-syllabus-details'},summary,content);
   let observer=null,lastWidth=0;
@@ -1432,7 +1443,7 @@ function renderOutcomes(outcomes,emphasize,print){
     const key=skillIconKey(outcome);
     const type=/דגם|אב־טיפוס|אב-טיפוס|תוצר|מוצר/.test(outcome)||key==='default'?'artifact':key;
     return el('div',{class:'sci-outcome'+(outcome.length>55?' sci-outcome-long':'')},
-      skillIcon(type),el('span',{},text));
+      skillIcon(type),el('span',{},...((emphasize&&outcome.includes(' - '))?[el('strong',{},outcome.split(' - ')[0]),' - '+outcome.split(' - ').slice(1).join(' - ')]:[text])));
   }));
 }
 

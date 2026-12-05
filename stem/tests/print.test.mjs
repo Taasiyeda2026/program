@@ -167,9 +167,13 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(await page.evaluate(()=>window.__printed>=1));
   });
 
-  test('existing print button exposes full, track and item choices',async()=>{
+  test('public catalog has no print button; internal print chooser retains all scopes',async()=>{
     await page.emulateMedia({media:'screen'});
-    await page.getByRole('button',{name:'הדפסת קטלוג A4',exact:true}).click();
+    for(const route of [{},{track:'courses'},{track:'courses',item:'club-makers'}]){
+      await page.evaluate(route=>SCIENCE_UI.navigate(route),route);
+      assert.equal(await page.getByRole('button',{name:'הדפסת קטלוג A4',exact:true}).count(),0);
+    }
+    await page.evaluate(()=>SCIENCE_PRINT.choose());
     const dialog=page.getByRole('dialog').last();
     await dialog.waitFor({state:'visible'});
     assert.deepEqual(await dialog.locator('input[type="radio"]').evaluateAll(es=>es.map(e=>e.value).sort()),['full','item','track']);

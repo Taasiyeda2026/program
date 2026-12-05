@@ -58,6 +58,10 @@ describe('catalog responsive coverage',()=>{
         assert.equal(await page.locator('.sci-home-copy > p').count(),3);
         assert.equal(await page.locator('.sci-hero').evaluate(e=>getComputedStyle(e).textAlign),'right');
         assert.equal(await page.locator('.sci-home-copy').evaluate(e=>getComputedStyle(e).textAlign),'right');
+        const introLayout=await page.locator('.sci-home-intro').evaluate(e=>{const r=e.getBoundingClientRect(),copy=e.querySelector('.sci-home-copy').getBoundingClientRect(),core=e.querySelector('.sci-home-core').getBoundingClientRect(),tracks=document.querySelector('.sci-home-tracks').getBoundingClientRect();return {width:r.width,center:(r.left+r.right)/2,viewport:innerWidth,line:getComputedStyle(e,'::before').display,coreGap:core.top-copy.bottom,trackGap:tracks.top-core.bottom}});
+        assert.ok(introLayout.width<=901&&Math.abs(introLayout.center-introLayout.viewport/2)<12,'centered readable introduction');
+        assert.equal(introLayout.line,'none','no decorative slogan underline');
+        assert.ok(introLayout.coreGap>=13&&introLayout.trackGap>=15,'clear separation between introduction, icons and tracks');
         assert.ok(await page.locator('.sci-track-cta').evaluateAll(es=>es.every(e=>getComputedStyle(e).backgroundImage==='none'&&getComputedStyle(e).boxShadow==='none')),'flat track buttons');
         assert.deepEqual(await page.locator('.sci-home-copy strong').allTextContents(),['ידע מדעי, תיכון הנדסי והתפתחויות טכנולוגיות','למידה בין-תחומית בגישת STEM, חקר מדעי, פתרון בעיות, התנסות מעשית ופיתוח תוצרים.','אוריינות מדעית וטכנולוגית']);
         const cards=await page.locator('.sci-track-card').evaluateAll(cards=>cards.map(c=>{const b=c.getBoundingClientRect(),cta=c.querySelector('.sci-track-cta').getBoundingClientRect();return {h:b.height,w:b.width,cta:cta.width,top:cta.top}}));

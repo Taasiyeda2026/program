@@ -61,7 +61,7 @@ describe('dedicated A4 catalog',()=>{
   test('full export includes all tracks, age groups, programs and camp products',async()=>{
     await prepare({scope:'full'});
     const text=await page.textContent('#printRoot');
-    for(const name of ['קורסים ותוכניות העשרה','סדנאות מייקרים','ימי שיא','קייטנות','כיתות א׳–ג׳','כיתות ד׳–ו׳','חוג מייקרים','צעירים להייטק','חגיגה מדעית','על חלל','טכנו-כיף'])assert.ok(text.includes(name),name);
+    for(const name of ['תוכניות חינוכיות','סדנאות מייקרים','ימי שיא','קייטנות','כיתות א׳–ג׳','כיתות ד׳–ו׳','חוג מייקרים','צעירים להייטק','חגיגה מדעית','על חלל','טכנו-כיף'])assert.ok(text.includes(name),name);
     assert.ok(await page.locator('#printRoot .sp-page').count()>10,'full content, not the old one-page overview');
     assert.equal(await page.locator('#printRoot .sp-track-card').count(),4);
     assert.equal(await page.locator('#printRoot .sp-camp-workshop-card').count(),19);

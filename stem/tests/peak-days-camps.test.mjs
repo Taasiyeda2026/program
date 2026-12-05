@@ -138,7 +138,7 @@ describe('peak days', () => {
   test('direct view: heading, compact tabs, 3 cards per group, default א׳–ב׳', async () => {
     const page = await openPage('#/track/peak_days');
     await page.waitForSelector('.sci-peak-card');
-    assert.equal(await page.textContent('.sci-courses-head h2'), 'ימי שיא במדע וטכנולוגיה');
+    assert.equal(await page.textContent('.sci-courses-head h2'), 'ימי שיא');
     assert.equal(await page.textContent('.sci-courses-head p'), 'חוויות מדעיות המשלבות חקר, גילוי והתנסות.');
     assert.deepEqual(await page.$$eval('.sci-tab', e => e.map(x => x.textContent.trim())), Object.values(GROUPS).map(g => g.tab));
     assert.equal(await page.$eval('.sci-tab.is-active', e => e.textContent.trim()), 'כיתות א׳–ב׳');
@@ -302,7 +302,7 @@ describe('camps', () => {
   test('two equal cards shown immediately, no intermediate step, detail view', async () => {
     const page = await openPage('#/track/camps');
     await page.waitForSelector('.sci-course-card');
-    assert.equal(await page.textContent('.sci-courses-head h2'), 'קייטנות מדע וטכנולוגיה');
+    assert.equal(await page.textContent('.sci-courses-head h2'), 'קייטנות');
     assert.equal(await page.textContent('.sci-courses-head p'), 'חוויות חקר ויצירה בחופשות הלימודים ובקיץ.');
     assert.equal(await page.$('.sci-tabs'), null, 'no age selector');
     assert.equal(await page.$('.sci-age-card'), null);
@@ -699,10 +699,10 @@ describe('camp detail pages', () => {
 
 describe('home, print and other tracks', () => {
   const TRACKS = [
-    ['courses', 'מסלול 1', 'קורסים ותוכניות העשרה', 'למידה מתמשכת בתחומי המדע והטכנולוגיה.', 'track-courses.webp'],
-    ['workshops', 'מסלול 2', 'סדנאות מייקרים STEM', 'התנסות מעשית ויצירת תוצרים אישיים.', 'track-makers.webp'],
-    ['peak_days', 'מסלול 3', 'ימי שיא במדע וטכנולוגיה', 'חוויות מדעיות המשלבות חקר, גילוי והתנסות.', 'track-peak-days.webp'],
-    ['camps', 'מסלול 4', 'קייטנות מדע וטכנולוגיה', 'חוויות חקר ויצירה בחופשות הלימודים ובקיץ.', 'track-camps.webp']
+    ['courses', 'מסלול 1', 'תוכניות חינוכיות', 'למידה מתמשכת בתחומי המדע והטכנולוגיה.', 'track-courses.webp'],
+    ['workshops', 'מסלול 2', 'סדנאות STEM', 'התנסות מעשית ויצירת תוצרים אישיים.', 'track-makers.webp'],
+    ['peak_days', 'מסלול 3', 'ימי שיא', 'חוויות מדעיות המשלבות חקר, גילוי והתנסות.', 'track-peak-days.webp'],
+    ['camps', 'מסלול 4', 'קייטנות', 'חוויות חקר ויצירה בחופשות הלימודים ובקיץ.', 'track-camps.webp']
   ];
 
   test('home lists exactly four tracks with the approved names, order, texts and images', async () => {
@@ -745,7 +745,7 @@ describe('home, print and other tracks', () => {
     }
     const page = await openPage('#/track/camps');
     await page.waitForSelector('.sci-course-card');
-    assert.match(await page.textContent('.sci-crumbs'), /מסלול 4 · קייטנות מדע וטכנולוגיה/);
+    assert.match(await page.textContent('.sci-crumbs'), /מסלול 4 · קייטנות/);
     await closePage(page);
   });
 

@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  const NOTE = 'תוכנית הפעילות ניתנת להתאמה לקהל היעד, למספר ימי הפעילות ולצורכי הגוף המזמין.';
   const CLOSING = 'חוקרים את החלל, בונים במו ידינו ולוקחים הביתה את חוויית הגילוי!';
   const ICON_PATHS = {
     grade: '<path d="M3 5.5 12 2l9 3.5-9 3.6-9-3.6Z"/><path d="M6 7.2v5.1c3.8 2.8 8.2 2.8 12 0V7.2M21 6v7"/>',
@@ -191,10 +190,7 @@
     );
     return el('div', { class: 'sci-camp-activity-program', dir: 'rtl', lang: arabic ? 'ar' : 'he' },
       el('div', { class: 'sci-camp-activity-screen' }, topics, drawer),
-      printDays,
-      el('p', { class: 'sci-camp-note sci-space-note' }, arabic
-        ? 'يمكن تكييف البرنامج مع الفئة المستهدفة وعدد أيام النشاط واحتياجات الجهة الطالبة.'
-        : NOTE)
+      printDays
     );
   }
 

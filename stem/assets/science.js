@@ -864,8 +864,6 @@ function renderCamps(){
   );
 }
 
-const CAMP_NOTE='תוכנית הפעילות ניתנת להתאמה לקהל היעד, למספר ימי הפעילות ולצורכי הגוף המזמין.';
-
 function renderCampItem(itemId){
   destroyPeakView();
   setHomeMode(false);
@@ -883,7 +881,7 @@ function renderCampItem(itemId){
   if(camp.id==='camp-space'||camp.id==='camp-techno-kef'){
     wrap.replaceChildren(
       navRow({track:'camps',item:camp.id}),
-      SCIENCE_CAMP_NEWSLETTER.render({camp,stations,view,el,setImg,stationCard,ageSpan,campImage,note:CAMP_NOTE}),
+      SCIENCE_CAMP_NEWSLETTER.render({camp,stations,view,el,setImg,stationCard,ageSpan,campImage}),
       host
     );
     return;
@@ -1625,7 +1623,7 @@ async function printCatalogModel(options={}){
         return card;
       };
       node=SCIENCE_CAMP_NEWSLETTER.render({camp:item,stations:peakStations(item).filter(s=>s.kind==='workshop'),
-        view:{},el,setImg,stationCard:printStation,ageSpan,campImage,note:CAMP_NOTE});
+        view:{},el,setImg,stationCard:printStation,ageSpan,campImage});
       await Promise.all(imageJobs);
     }else{
       kind='peak';node=renderGenericDetail(item);

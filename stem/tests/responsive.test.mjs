@@ -84,6 +84,12 @@ describe('catalog responsive coverage',()=>{
             return{width:document.documentElement.scrollWidth,bad,buttons:[...document.querySelectorAll('.sci-header-actions .sci-btn')].map(e=>e.getBoundingClientRect().height)};
           });
           assert.ok(metrics.width<=width+1,JSON.stringify(route)+': document overflow');
+          const course=route.item&&route.track==='courses'?await page.evaluate(()=>{const detail=document.querySelector('.sci-program-detail');const label=detail?.querySelector('.sci-catalog-price');return {type:detail?.dataset.programType,price:label?.textContent||'',before:label?.nextElementSibling?.classList.contains('sci-program-syllabus'),size:label?parseFloat(getComputedStyle(label).fontSize):0}}):null;
+          if(course?.type==='course'){
+            assert.equal(course.price,route.age==='age-courses-primary'?'מחיר לכיתה / קבוצה: 12,000 ש"ח':'מחיר לכיתה / קבוצה: 12,700 ש"ח');
+            assert.equal(course.before,true);
+            assert.equal(course.size,12);
+          }else if(course?.type==='club')assert.equal(course.price,'');
           assert.deepEqual(metrics.bad,[],JSON.stringify(route)+': clipped heading/navigation');
           if(touch)assert.ok(metrics.buttons.every(h=>h>=44),JSON.stringify(route)+': comfortable touch navigation');
         }

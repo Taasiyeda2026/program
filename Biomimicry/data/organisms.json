@@ -2883,8 +2883,8 @@
           "ar": "قوارض وحشرات وحيوانات صغيرة بحسب النوع"
         },
         "lifespan": {
-          "he": "משתנה בין המינים ובין פרטים בטבע ובשבי; לא נקבע אומדן אחיד.",
-          "ar": "تختلف مدة الحياة بين الأنواع وبين الأفراد في البرية والأسر؛ لا يوجد تقدير موحد."
+          "he": "ינשוף עצים: עד 27 שנים ו-9 חודשים בטבע (שיא מתועד)",
+          "ar": "البومة طويلة الأذنين: حتى 27 سنة و9 أشهر في البرية (رقم قياسي موثق)"
         }
       },
       "zones": {
@@ -3153,6 +3153,11 @@
           "url": "https://doi.org/10.1002/jmor.21669",
           "publisher": "Journal of Morphology",
           "year": 2024
+        },
+        {
+          "title": "Animal Diversity Web – Long-eared owl",
+          "url": "https://animaldiversity.org/accounts/Asio_otus/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -5882,8 +5887,8 @@
           "ar": "يختلف ارتفاع الكتف بحسب العمر والجنس؛ وقد يبلغ نحو 3–4 أمتار لدى الذكور الكبيرة."
         },
         "lifespan": {
-          "he": "עשרות שנים; משך החיים משתנה בין פרטים ותנאי סביבה.",
-          "ar": "عدة عقود؛ وتختلف مدة الحياة بحسب الفرد والظروف البيئية."
+          "he": "60–70 שנה בטבע",
+          "ar": "60–70 سنة في البرية"
         }
       },
       "zones": {
@@ -6105,6 +6110,11 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8969868/",
           "publisher": "PLOS ONE",
           "year": 2022
+        },
+        {
+          "title": "Animal Diversity Web – African bush elephant",
+          "url": "https://animaldiversity.org/accounts/Loxodonta_africana/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -6142,8 +6152,8 @@
           "ar": "يبلغ ارتفاع البالغ عادة نحو 4–6 أمتار بحسب العمر والجنس والتجمع."
         },
         "lifespan": {
-          "he": "לעיתים כשני עשורים ויותר; משתנה בין פרטים.",
-          "ar": "قد تبلغ نحو عقدين أو أكثر؛ وتختلف بين الأفراد."
+          "he": "10–15 שנה בטבע (ג'ירף צפוני); עד 25 שנה",
+          "ar": "10–15 سنة في البرية (الزرافة الشمالية)، وقد تصل إلى 25 سنة"
         }
       },
       "zones": {
@@ -6365,6 +6375,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/19657096/",
           "publisher": "American Journal of Physiology",
           "year": 2009
+        },
+        {
+          "title": "Animal Diversity Web – Giraffe",
+          "url": "https://animaldiversity.org/accounts/Giraffa_camelopardalis/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -6402,8 +6417,8 @@
           "ar": "ارتفاع الكتف عادة نحو 1.2–1.4 متر؛ ويختلف بين التجمعات."
         },
         "lifespan": {
-          "he": "לעיתים כשני עשורים בטבע; תלוי בתנאים ובפרט.",
-          "ar": "قد تبلغ نحو عقدين في الطبيعة؛ وتتأثر بالظروف والفرد."
+          "he": "כ-20 שנה בטבע",
+          "ar": "نحو 20 سنة في البرية"
         }
       },
       "zones": {
@@ -6619,6 +6634,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/36700395/",
           "publisher": "Journal of Experimental Biology",
           "year": 2023
+        },
+        {
+          "title": "Animal Diversity Web – Equus",
+          "url": "https://animaldiversity.org/accounts/Equus/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -6648,16 +6668,16 @@
           "ar": "ثدييات من السنوريات"
         },
         "diet": {
-          "he": "בעלי חיים קטנים ובינוניים",
-          "ar": "حيوانات عاشبة صغيرة ومتوسطة غالبا"
+          "he": "צבאים, אנטילופות קטנות, ארנבות ועופות",
+          "ar": "غزلان وظباء صغيرة وأرانب وطيور"
         },
         "size": {
-          "he": "אורך גוף בוגר סביב מטר עד מטר וחצי, נוסף על הזנב.",
-          "ar": "طول جسم البالغ نحو متر إلى متر ونصف، إضافة إلى الذيل."
+          "he": "אורך גוף 112–142 ס״מ (ללא הזנב)",
+          "ar": "طول الجسم 112–142 سم (دون الذيل)"
         },
         "lifespan": {
-          "he": "בטבע בדרך כלל פחות משני עשורים; משתנה בין פרטים.",
-          "ar": "عادة أقل من عقدين في البرية؛ ويختلف بين الأفراد."
+          "he": "8–10 שנים בטבע",
+          "ar": "8–10 سنوات في البرية"
         }
       },
       "zones": {
@@ -6873,6 +6893,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/27412267/",
           "publisher": "Biology Open",
           "year": 2016
+        },
+        {
+          "title": "Smithsonian National Zoo – Cheetah",
+          "url": "https://nationalzoo.si.edu/animals/cheetah",
+          "publisher": "Smithsonian National Zoo"
         }
       ]
     },
@@ -7678,8 +7703,8 @@
           "ar": "قد يبلغ ارتفاع البالغ نحو 2–2.7 متر."
         },
         "lifespan": {
-          "he": "עשרות שנים; משתנה בין תנאים ופרטים.",
-          "ar": "عدة عقود؛ ويختلف بحسب الظروف والأفراد."
+          "he": "כ-40 שנה בטבע",
+          "ar": "نحو 40 سنة في البرية"
         }
       },
       "zones": {
@@ -7901,6 +7926,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/23155079/",
           "publisher": "PLOS ONE",
           "year": 2012
+        },
+        {
+          "title": "Muséum national d’Histoire naturelle – Ostrich",
+          "url": "https://www.mnhn.fr/en/ostrich",
+          "publisher": "Muséum national d’Histoire naturelle"
         }
       ]
     },
@@ -8446,8 +8476,8 @@
           "ar": "ارتفاع الكتف نحو 1.8–2 متر عند البالغ؛ يختلف بين الأفراد."
         },
         "lifespan": {
-          "he": "כמה עשרות שנים, בתלות בתנאי החיים.",
-          "ar": "عدة عقود، بحسب ظروف الحياة."
+          "he": "40–50 שנה",
+          "ar": "40–50 سنة"
         }
       },
       "zones": {
@@ -8663,6 +8693,11 @@
           "url": "https://doi.org/10.1152/ajplegacy.1956.188.1.103",
           "publisher": "American Journal of Physiology",
           "year": 1956
+        },
+        {
+          "title": "Animal Diversity Web – Dromedary",
+          "url": "https://animaldiversity.org/accounts/Camelus_dromedarius/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -8700,8 +8735,8 @@
           "ar": "طول الجسم نحو 25–40 سم إضافة إلى الذيل؛ ويختلف بين الأفراد."
         },
         "lifespan": {
-          "he": "משך החיים בטבע אינו אחיד; לא נקבע כאן אומדן מדויק.",
-          "ar": "تختلف مدة الحياة في البرية؛ لا نحدد تقديرًا دقيقًا هنا."
+          "he": "עד 10 שנים בטבע",
+          "ar": "حتى 10 سنوات في البرية"
         }
       },
       "zones": {
@@ -9219,8 +9254,8 @@
           "ar": "الطول الكلي حتى نحو 20 سم بحسب الفرد."
         },
         "lifespan": {
-          "he": "לא נקבע כאן אומדן מאומת לאורך החיים בטבע.",
-          "ar": "لا نحدد هنا تقديرًا موثقًا لمدة الحياة في البرية."
+          "he": "6–20 שנה בטבע",
+          "ar": "6–20 سنة في البرية"
         }
       },
       "zones": {
@@ -9442,6 +9477,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/28989762/",
           "publisher": "Royal Society Open Science",
           "year": 2017
+        },
+        {
+          "title": "Animal Diversity Web – Thorny devil",
+          "url": "https://animaldiversity.org/accounts/Moloch_horridus/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -11026,8 +11066,8 @@
           "ar": "طول كلي يصل إلى نحو 15 سم مع الذيل."
         },
         "lifespan": {
-          "he": "משתנה בין פרטים ובין תנאי החיים; אין כאן אומדן מאומת.",
-          "ar": "يختلف بين الأفراد وظروف الحياة؛ لا يوجد تقدير موثق هنا."
+          "he": "בטבע תועדו בוגרים בני 4–9 שנים",
+          "ar": "وُثّقت في البرية أفراد بالغة بعمر 4–9 سنوات"
         }
       },
       "zones": {
@@ -11243,6 +11283,11 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC129431/",
           "publisher": "PNAS",
           "year": 2002
+        },
+        {
+          "title": "Animal Diversity Web – Mediterranean house gecko",
+          "url": "https://animaldiversity.org/accounts/Hemidactylus_turcicus/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },

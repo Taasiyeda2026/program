@@ -40,7 +40,8 @@ export function t(key, vars = {}) {
 export function pick(value, lang = getLang()) {
   if (value == null) return '';
   if (typeof value === 'string') return value;
-  return String(value[lang] ?? '').trim();
+  const localized = value[lang];
+  return Array.isArray(localized) ? localized.join('\n').trim() : String(localized ?? '').trim();
 }
 
 export const hasText = (value, lang = getLang()) => pick(value, lang) !== '';

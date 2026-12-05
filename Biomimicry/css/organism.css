@@ -426,3 +426,11 @@ html[lang="ar"] .zone-text { line-height: 2; }
   .glossary { grid-template-columns: minmax(0, 1fr); }
   .toolbox-art { width: 64px; }
 }
+
+/* Discovery facts and inquiry questions are semantic lists, not merged paragraphs. */
+.zone-items { margin: 0; padding-inline-start: 1.65em; display: grid; gap: .55em; }
+.zone-items li { padding-inline-start: .25em; }
+.zone-items li::marker { color: var(--zc); font-weight: var(--fw-bold); }
+.zone-items--think { gap: .8em; }
+.zone-items--think li:last-child { color: var(--ink); background: color-mix(in srgb, var(--zc) 10%, transparent); border-radius: var(--r-sm); padding: .45em .65em; font-weight: var(--fw-semi); }
+@media (max-width: 640px) { .zone-items { padding-inline-start: 1.35em; } }

@@ -29,7 +29,7 @@ function load(name) {
   catch (e) { err(`data/${name}.json: ${e.message}`); return null; }
 }
 const wordCount = s => String(s || '').replace(/[:：|]/g, ' ').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
-const text = (v, l) => (v && typeof v === 'object' ? String(v[l] || '').trim() : '');
+const text = (v, l) => (v && typeof v === 'object' ? (Array.isArray(v[l]) ? v[l].join(' ') : String(v[l] || '')).trim() : '');
 
 const habitatsFile = load('habitats'), tagsFile = load('tags'), structure = load('structure'), uiFile = load('ui'), orgFile = load('organisms');
 if (errors.length) finish();
@@ -81,6 +81,15 @@ const orgs = orgFile.organisms || [];
 orgs.forEach((o, i) => {
   const where = `organisms[${i}]${o.id ? ` (${o.id})` : ''}`;
   scanForbidden(o, where);
+  for (const k of ['didYouKnow', 'think']) {
+    const v = o.zones?.[k];
+    if (!v && o.status !== 'verified' && !READY) continue;
+    for (const l of LANGS) {
+      const a = v?.[l];
+      if (!Array.isArray(a) || a.length < 2 || a.some(x => typeof x !== 'string' || !x.trim() || /[\r\n]/.test(x)) || (k === 'think' && (a.length !== 3 || a.some(x => /^\s*[0-9٠-٩]+[.)]/u.test(x))))) err(`${where}: zones.${k} [${l}] must contain separate nonempty items${k === 'think' ? ' (exactly three, unnumbered)' : ''}`);
+    }
+    if (v?.he?.length !== v?.ar?.length) err(`${where}: zones.${k} bilingual item count mismatch`);
+  }
   if (!o.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) err(`${where}: id must be lowercase English letters, digits and hyphens`);
   if (ids.has(o.id)) err(`${where}: duplicate id "${o.id}"`); else ids.set(o.id, i);
   if (!o.image || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.image)) err(`${where}: image must be the English name in lowercase with hyphens (e.g. "requiem-shark")`);

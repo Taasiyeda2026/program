@@ -9,9 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['he', 'ar'];
-const STAGES = [1, 2, 3];
 const READY = process.argv.includes('--ready');
-const PER_HABITAT = 20, PER_STAGE = {1: 10, 2: 5, 3: 5}, MAX_SERIES = 12;
+const MAX_SERIES = 12;
 const ORG_IMG = 'images';
 
 /* Staff-only content must never reach the public data files. */
@@ -111,7 +110,6 @@ orgs.forEach((o, i) => {
     if ((o.quiz || []).length < 3) err(`${where}: at least 3 quiz questions required`);
     if (!(o.sources || []).length || !(o.sources || []).every(s => s.title && isUrl(s.url))) err(`${where}: at least one valid titled scientific source required`);
   }
-  if (!STAGES.includes(o.stage)) err(`${where}: stage must be 1, 2 or 3`);
   if (!['review', 'verified'].includes(o.status)) err(`${where}: status must be "review" or "verified"`);
   if (!o.names?.he) err(`${where}: names.he is required`);
   for (const key of ['he', 'ar', 'en', 'scientific']) {
@@ -155,14 +153,7 @@ orgs.forEach((o, i) => {
   if (!o.names?.ar) info.push(`${o.id}: no Arabic name – hidden in the Arabic interface`);
 });
 
-for (const h of habitats) {
-  const list = orgs.filter(o => o.habitat === h.id);
-  if (list.length > PER_HABITAT) warn(`habitat "${h.id}" has ${list.length} organisms (planned: ${PER_HABITAT})`);
-  for (const s of STAGES) {
-    const n = list.filter(o => o.stage === s).length;
-    if (n > PER_STAGE[s]) warn(`habitat "${h.id}" stage ${s} has ${n} organisms (planned: ${PER_STAGE[s]})`);
-  }
-}
+
 
 /* ---------- image map ---------- */
 const has = p => existsSync(join(ROOT, p));

@@ -5,7 +5,7 @@ import { boot, setTitle } from '../core/boot.js';
 import { $, esc, params } from '../core/dom.js';
 import { getLang, pick, t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
-import { organismsFor, isAvailable } from '../core/data.js';
+import { organismsFor, isAvailable } from '../core/data.js?v=independent-1';
 import { renderHeader, renderScene, applyTheme } from '../core/ui.js';
 import { mainImage, wirePlaceholders, probeSeries, organismZoomPrefix, videoEmbed, videoThumb } from '../core/media.js';
 import { renderZones } from '../components/zones.js';

@@ -47,7 +47,14 @@ try {
     expectStatus(run('import-sheet.mjs',['--file',csv,'--write']),1);
     assert.equal(readFileSync(file,'utf8'),stable);
   }
+  // Legacy stage metadata is optional and must not constrain the independent database.
+  const noStages = JSON.parse(readFileSync(file,'utf8'));
+  noStages.organisms.forEach(record => delete record.stage);
+  writeFileSync(file, JSON.stringify(noStages, null, 2));
   expectStatus(run('validate.mjs'),0);
+  fixture([header,[o.id,o.names.he,'בדיקה ללא שלב','','','']]);
+  expectStatus(run('import-sheet.mjs',['--file',csv,'--write']),0);
+  assert.ok(!('stage' in JSON.parse(readFileSync(file,'utf8')).organisms.find(x=>x.id===o.id)));
   const ready = run('validate.mjs',['--ready']);
   expectStatus(ready,1);
   assert.match(ready.stdout,/not scientifically approved/);

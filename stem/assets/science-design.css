@@ -828,7 +828,7 @@
 }
 
 @media screen {
-  .sci-program-detail[data-program-type="club"] .sci-outcomes { display:flex; flex-direction:column; gap:0; }
+  .sci-program-detail[data-program-type="club"] .sci-outcomes { display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:0; }
   .sci-program-detail[data-program-type="club"] .sci-outcome { display:flex; flex:none; width:100%; align-items:flex-start; border:0; border-radius:0; padding:8px 0; font-weight:400; }
   .sci-program-detail[data-program-type="club"] .sci-outcome + .sci-outcome { border-block-start:1px solid var(--sci-navy-200); }
   .sci-program-detail[data-program-type="club"] .sci-outcome .sci-skill-icon { flex:none; margin-top:2px; }

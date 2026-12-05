@@ -973,3 +973,8 @@
 @media screen and (max-width:900px) {
   .sci-is-home .sci-home-tracks { margin-block-start:24px; }
 }
+
+@media screen {
+  .sci-program-detail[data-program-type="club"] .sci-outcomes { display:grid; grid-template-columns:minmax(0,1fr); }
+  .sci-program-detail[data-program-type="club"] .sci-outcomes > .sci-outcome { box-sizing:border-box; min-width:0; width:100%; }
+}

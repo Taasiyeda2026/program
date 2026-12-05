@@ -815,3 +815,14 @@
   .sci-program-detail .sci-syllabus-table thead th:nth-child(2) { width: 35%; }
   .sci-program-detail .sci-syllabus-table-courses thead th:nth-child(2) { width: 30%; }
 }
+
+/* Public prices are deliberately quiet, after activity information. */
+@media screen {
+  .sci-catalog-price,
+  .sci-program-detail .sci-blocks > .sci-catalog-price {
+    color:#596779;font-size:12px;font-weight:400;line-height:1.5;
+    margin:9px 0 2px;padding:0;text-align:start;
+  }
+  .sci-peak-stations + .sci-catalog-price {width:fit-content;margin:8px auto 0;text-align:center;}
+  .sci-program-detail .sci-catalog-price + .sci-program-syllabus {margin-block-start:2px;}
+}

@@ -56,6 +56,9 @@ describe('catalog responsive coverage',()=>{
       const page=await openPage(width,height,touch);
       try{
         assert.equal(await page.locator('.sci-home-copy > p').count(),3);
+        assert.equal(await page.locator('.sci-hero').evaluate(e=>getComputedStyle(e).textAlign),'right');
+        assert.equal(await page.locator('.sci-home-copy').evaluate(e=>getComputedStyle(e).textAlign),'right');
+        assert.ok(await page.locator('.sci-track-cta').evaluateAll(es=>es.every(e=>getComputedStyle(e).backgroundImage==='none'&&getComputedStyle(e).boxShadow==='none')),'flat track buttons');
         assert.deepEqual(await page.locator('.sci-home-copy strong').allTextContents(),['ידע מדעי, תיכון הנדסי והתפתחויות טכנולוגיות','למידה בין-תחומית בגישת STEM, חקר מדעי, פתרון בעיות, התנסות מעשית ופיתוח תוצרים.','אוריינות מדעית וטכנולוגית']);
         const cards=await page.locator('.sci-track-card').evaluateAll(cards=>cards.map(c=>{const b=c.getBoundingClientRect(),cta=c.querySelector('.sci-track-cta').getBoundingClientRect();return {h:b.height,w:b.width,cta:cta.width,top:cta.top}}));
         assert.ok(cards.every(c=>c.cta>=Math.min(105,c.w-32)-2 && c.cta<c.w-10),'compact action buttons');

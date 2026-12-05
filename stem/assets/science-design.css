@@ -832,9 +832,9 @@
   .sci-program-detail[data-program-type="club"] .sci-outcome { display:flex; flex:none; width:100%; align-items:flex-start; border:0; border-radius:0; padding:8px 0; font-weight:400; }
   .sci-program-detail[data-program-type="club"] .sci-outcome + .sci-outcome { border-block-start:1px solid var(--sci-navy-200); }
   .sci-program-detail[data-program-type="club"] .sci-outcome .sci-skill-icon { flex:none; margin-top:2px; }
-  .sci-syllabus-topics { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .sci-syllabus-topics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:start; }
   .sci-syllabus-topic { min-width:0; border:1px solid var(--catalog-edge); border-radius:8px; background:white; overflow:hidden; }
-  .sci-syllabus-topic > summary { display:flex; align-items:center; gap:10px; padding:10px 12px; cursor:pointer; list-style:none; background:var(--catalog-tint); color:var(--catalog-deep); }
+  .sci-syllabus-topic > summary { display:flex; align-items:center; gap:6px; padding:8px 10px; min-height:52px; box-sizing:border-box; cursor:pointer; list-style:none; background:var(--catalog-tint); color:var(--catalog-deep); }
   .sci-syllabus-topic > summary::-webkit-details-marker { display:none; }
   .sci-syllabus-topic > summary::after { content:""; width:8px; height:8px; border-inline-end:2px solid currentColor; border-block-end:2px solid currentColor; transform:rotate(45deg); margin-inline-start:4px; flex:none; }
   .sci-syllabus-topic[open] > summary::after { transform:rotate(225deg); }
@@ -907,4 +907,16 @@
 @media screen {
   .sci-app .sci-footer-inner { justify-content:center; }
   .sci-app .sci-footer:has(.sci-footer-inner:empty) { display:none; }
+}
+
+@media screen {
+  .sci-syllabus-topic > summary > strong { min-width:0; overflow-wrap:break-word; line-height:1.3; }
+  .sci-syllabus-topic .sci-syllabus-table { font-size:12px; }
+  .sci-syllabus-topic .sci-syllabus-table :is(th,td) { padding:5px 4px; }
+}
+@media screen and (max-width:760px) {
+  .sci-syllabus-topics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media screen and (max-width:480px) {
+  .sci-syllabus-topics { grid-template-columns:minmax(0,1fr); }
 }

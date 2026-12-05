@@ -306,6 +306,10 @@ describe('club program pages', () => {
           const cards=page.locator('.sci-syllabus-topic');
           assert.equal(await cards.count(),6);
           assert.equal(await page.locator('.sci-syllabus-topic[open]').count(),0);
+          const grid=await page.locator('.sci-syllabus-topics').evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,width:innerWidth,rows:[...e.children].map(c=>Math.round(c.getBoundingClientRect().top))}));
+          const expectedColumns=grid.width>760?3:grid.width>480?2:1;
+          assert.equal(grid.columns,expectedColumns,'responsive syllabus columns');
+          assert.equal(new Set(grid.rows).size,6/expectedColumns,'six topics in evenly arranged rows');
           const counts=await cards.evaluateAll(cs=>cs.map(c=>c.querySelectorAll('.sci-syllabus-entry').length));
           assert.equal(counts.reduce((a,b)=>a+b,0),30);
           for(const card of await cards.all()) await card.locator('summary').click();

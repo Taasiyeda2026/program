@@ -375,7 +375,7 @@ describe('camp detail pages', () => {
       await buttons.last().press('Enter');
       await page.waitForFunction(() => document.querySelector('.sci-camp-activity-drawer').offsetHeight === 0);
       assert.equal(await drawer.evaluate(node => node.inert), true);
-      assert.match(await page.textContent('.sci-camp-note'), /ניתנת להתאמה לקהל היעד, למספר ימי הפעילות ולצורכי הגוף המזמין/);
+      assert.equal(await program.locator('.sci-camp-note').count(), 0);
       assert.ok(!/לוח זמנים|שעה \d|\d\d:\d\d/.test(await page.$eval(detail, e => e.innerText)), 'no detailed timetable');
       assert.ok(!/(?<!חופשות שנת הלימודים ו)קיץ בלבד/.test(await page.$eval(detail, e => e.innerText)));
       const titles = await page.$$eval(`${detail} .sci-station-card h3`, e => e.map(x => x.textContent.trim()));

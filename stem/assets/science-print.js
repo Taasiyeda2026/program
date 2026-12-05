@@ -886,14 +886,6 @@
         group.append(heading);
         await paginator.appendGroup(group, false);
       }
-      const note = programSection.querySelector('.sci-space-note');
-      if (note) {
-        const noteClone = cleanClone(note);
-        if (noteClone) {
-          noteClone.className = 'sp-camp-note';
-          await paginator.appendGroup(noteClone);
-        }
-      }
     }
 
     const stationSection = sections.find(section => section.querySelector('.sci-space-stations'));

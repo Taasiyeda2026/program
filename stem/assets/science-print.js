@@ -787,6 +787,7 @@
 
   function makeCampSectionHeading(source) {
     const heading = make('div', 'sp-camp-section-heading');
+    if (source?.lang) heading.lang = source.lang;
     const eyebrow = source && source.querySelector('.sci-space-eyebrow');
     const title = source && source.querySelector('h2');
     if (eyebrow && eyebrow.textContent.trim()) heading.append(make('span', 'sci-space-eyebrow', eyebrow.textContent.trim()));
@@ -868,10 +869,10 @@
       await paginator.appendGroup(group, false);
     }
 
-    const programSection = sections.find(section => section.querySelector('.sci-space-day'));
+    const programSection = sections.find(section => section.querySelector('.sci-camp-activity-program'));
     if (programSection) {
       const heading = makeCampSectionHeading(programSection);
-      const days = [...programSection.querySelectorAll('.sci-space-day')];
+      const days = [...programSection.querySelectorAll('.sci-camp-activity-day')];
       const rows = dayRows(days);
       if (rows.length) {
         const sectionLabel = makeCampSectionHeading(programSection).textContent.trim();
@@ -899,10 +900,10 @@
     if (stationSection) {
       const stationGrid = stationSection.querySelector('.sci-space-stations');
       const cards = [...stationGrid.querySelectorAll('.sci-space-teaser')];
-    const expectedCards = summer ? 13 : 6;
-    if (cards.length !== expectedCards) {
-      throw new Error('נתוני הקייטנה כוללים ' + cards.length + ' סדנאות במקום ' + expectedCards + '. לא ניתן להפיק מסמך חלקי.');
-    }
+      const expectedCards = { 'camp-techno-kef': 13, 'camp-space': 6 }[entry.id];
+      if (expectedCards && cards.length !== expectedCards) {
+        throw new Error('נתוני הקייטנה כוללים ' + cards.length + ' סדנאות במקום ' + expectedCards + '. לא ניתן להפיק מסמך חלקי.');
+      }
       const rows = campCardRows(cards, summer ? 5 : 3, !summer);
       if (rows.length) {
         const first = make('div', 'sp-camp-section');

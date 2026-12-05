@@ -866,14 +866,6 @@ function renderCamps(){
 
 const CAMP_NOTE='תוכנית הפעילות ניתנת להתאמה לקהל היעד, למספר ימי הפעילות ולצורכי הגוף המזמין.';
 
-function campDayCard(day,idx){
-  return el('article',{class:'sci-day-card'},
-    el('span',{class:'sci-day-num'},'יום '+(day.day||idx+1)),
-    el('h4',{},day.title||''),
-    el('p',{},day.text||'')
-  );
-}
-
 function renderCampItem(itemId){
   destroyPeakView();
   setHomeMode(false);
@@ -882,7 +874,6 @@ function renderCampItem(itemId){
   const camp=itemById(itemId);
   if(!camp||camp.track_id!=='camps'||camp.item_type!=='camp'){navigate({track:'camps'},{replace:true});return}
   const meta=camp.meta||{};
-  const program=Array.isArray(meta.program)?meta.program:[];
   const topics=Array.isArray(meta.topics)?meta.topics:[];
   const stations=peakStations(camp).filter(s=>s.kind==='workshop');
   const host=el('div',{class:'sci-ws-host sci-ws-dialog-only'});
@@ -901,7 +892,7 @@ function renderCampItem(itemId){
   const media=el('div',{class:'sci-detail-media sci-detail-media-contain sci-camp-media'});
   setImg(media,campImage(camp),camp.display_title);
   const infoTile=(label,value)=>value?el('div',{class:'sci-camp-fact'},el('span',{},label),el('strong',{},value)):null;
-  const days=program.length?el('div',{class:'sci-item-grid sci-day-grid'},...program.map(campDayCard)):null;
+  const days=SCIENCE_CAMP_NEWSLETTER.makeProgram(el,camp);
   const ws=stations.length?el('div',{class:'sci-item-grid sci-grid-compact'},...stations.map(st=>stationCard(st,view,{camp:true}))):null;
 
   wrap.replaceChildren(
@@ -916,7 +907,7 @@ function renderCampItem(itemId){
         block('תיאור הקייטנה',textOrList(camp.description)),
         (meta.audience||meta.format)?block('קהל היעד ומתכונת הפעילות',el('div',{class:'sci-camp-facts'},infoTile('קהל יעד',meta.audience),infoTile('מתכונת מוצעת',meta.format))):null,
         topics.length?block('תחומי התוכן',el('div',{class:'sci-camp-topics'},...topics.map(t=>el('span',{class:'sci-chip'},t)))):null,
-        days?block('תוכנית פעילות לדוגמה',el('div',{},days,el('p',{class:'sci-camp-note'},CAMP_NOTE))):null,
+        days?block('תוכנית פעילות לדוגמה',days):null,
         ws?block('סדנאות מייקרים מתוך המאגר',el('div',{},
           el('p',{class:'sci-camp-note'},'הסדנאות מוצגות מתוך מאגר הסדנאות המרכזי, בהתאמה לשכבות הגיל. פעילויות ההעשרה והמשחקים בתוכנית הם תוכן משלים.'),ws)):null
       )

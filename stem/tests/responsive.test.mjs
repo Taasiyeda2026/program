@@ -56,6 +56,10 @@ describe('catalog responsive coverage',()=>{
       const page=await openPage(width,height,touch);
       try{
         assert.equal(await page.locator('.sci-home-copy > p').count(),3);
+        assert.deepEqual(await page.locator('.sci-home-copy strong').allTextContents(),['ידע מדעי, תיכון הנדסי והתפתחויות טכנולוגיות','למידה בין-תחומית בגישת STEM, חקר מדעי, פתרון בעיות, התנסות מעשית ופיתוח תוצרים.','אוריינות מדעית וטכנולוגית']);
+        const cards=await page.locator('.sci-track-card').evaluateAll(cards=>cards.map(c=>{const b=c.getBoundingClientRect(),cta=c.querySelector('.sci-track-cta').getBoundingClientRect();return {h:b.height,w:b.width,cta:cta.width,top:cta.top}}));
+        assert.ok(cards.every(c=>c.cta>=Math.min(210,c.w-32)-2),'wide action buttons');
+        if(width>=901){assert.ok(cards.every(c=>Math.abs(c.h-cards[0].h)<1),'equal card heights');assert.ok(cards.every(c=>Math.abs(c.top-cards[0].top)<1),'aligned action buttons');}
         assert.equal(await page.locator('.sci-home-core > li').count(),5);
         assert.deepEqual(await page.locator('.sci-home-core > li').allTextContents(),['חקר מדעי','תיכון הנדסי','אוריינות טכנולוגית','פתרון בעיות','למידה התנסותית']);
         assert.equal(await page.locator('.sci-track-card').count(),4);

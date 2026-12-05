@@ -181,6 +181,8 @@ describe('peak days', () => {
         const dayId = await page.evaluate(() => location.hash.split('/item/')[1]);
         assert.ok(STATIONS[dayId], `unexpected day id ${dayId}`);
         assert.equal(await page.textContent('.sci-peak-head h2'), g.days[i]);
+        assert.equal(await page.textContent('.sci-catalog-price'),'מחיר ליום שיא (4 שעות), לכיתה / קבוצה עד 30 תלמידים: 3,000 ש"ח');
+        assert.equal(await page.locator('.sci-peak-stations + .sci-catalog-price').count(),1);
         const titles = await page.$$eval('.sci-station-card h3', e => e.map(x => x.textContent.trim()));
         assert.equal(titles.length, 4, `${g.days[i]} must show 4 stations`);
         STATIONS[dayId].forEach((expected, k) => assert.ok(titles[k].startsWith(expected), `${dayId} station ${k + 1}: "${titles[k]}" vs "${expected}"`));
@@ -213,12 +215,17 @@ describe('peak days', () => {
       const visible = e => !!e && e.checkVisibility();
       return {
         text: dlg.innerText,
+        priceCount: dlg.querySelectorAll('.detail-pricing,.dialog-price').length,
         choose: [...dlg.querySelectorAll('.dialog-actions, .dialog-actions *')].some(visible),
         grid: visible(document.querySelector('.sci-ws-host').shadowRoot.querySelector('.cards-grid')),
         age: [...dlg.querySelectorAll('.detail-age-switch button, .age-switch button')].length
       };
     });
     assert.ok(d.text.includes(first.split(' – ')[0]), 'dialog shows the same workshop');
+    assert.equal(d.priceCount, 0, 'peak-day stations must not show individual prices');
+    assert.doesNotMatch(d.text, /\b(?:null|undefined)\b/i, 'omitted price and optional sections must not render placeholder text');
+    const literalNodes = await page.$eval('.sci-ws-host', h => [...h.shadowRoot.querySelector('dialog[open] .dialog-grid').querySelectorAll('*')].flatMap(e => [...e.childNodes]).filter(n => n.nodeType === Node.TEXT_NODE && /^(null|undefined)$/i.test(n.textContent.trim())).length);
+    assert.equal(literalNodes, 0, 'no literal null text nodes in workshop detail');
     assert.equal(d.choose, false);
     assert.equal(d.grid, false, 'the embedded card grid must stay hidden');
     assert.ok(await noOverflow(page));
@@ -400,6 +407,7 @@ describe('camp detail pages', () => {
     await page.click('.sci-station-card >> nth=1');
     await page.waitForFunction(() => document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog[open]'));
     assert.match(await page.$eval('.sci-ws-host', h => h.shadowRoot.querySelector('dialog[open]').innerText), /חללית בראשית/);
+    assert.ok(await page.$eval('.sci-ws-host', h => !!h.shadowRoot.querySelector('dialog[open] .detail-pricing')), 'camp station retains its existing price');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog[open]'));
     await page.close();

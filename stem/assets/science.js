@@ -456,11 +456,7 @@ function updateFooterMarketing(){
 function headerActions(extra=[]){
   const box=document.getElementById('sciHeaderActions');
   if(!box)return;
-  const printBtn=button('הדפסת קטלוג A4',()=>{
-    if(!window.SCIENCE_PRINT){openInfoDialog(el('p',{class:'sci-error'},'מנגנון ההדפסה לא נטען. יש לרענן את העמוד.'));return}
-    SCIENCE_PRINT.choose();
-  },'sci-btn sci-btn-primary');
-  box.replaceChildren(...extra,printBtn);
+  box.replaceChildren(...extra);
   updateFooterMarketing();
 }
 

@@ -7,7 +7,14 @@ import { explored, markExplored } from '../core/store.js';
 import { linkTerms } from './glossary.js';
 
 /* "Label: value" lines (e.g. the mechanism ID card) become a definition list. */
-function zoneBody(text, o, lang) {
+export function zoneBody(text, o, lang, key) {
+  if (key === 'didYouKnow' || key === 'think') {
+    const stored = o.zones[key]?.[lang];
+    const items = Array.isArray(stored) ? stored : String(text).split(/\n+/).filter(Boolean);
+    const tag = key === 'think' ? 'ol' : 'ul';
+    const used = new Set();
+    return `<${tag} class="zone-items zone-items--${key}">${items.map(item => `<li>${linkTerms(item, o.glossary, lang, used)}</li>`).join('')}</${tag}>`;
+  }
   const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
   const used = new Set();
   const isList = lines.length > 1 && lines.every(l => /^[^:：]{1,32}[:：]\s*\S/.test(l));
@@ -69,7 +76,7 @@ export function renderZones(host, o, structure, lang, initial) {
         <h3>${esc(pick(z.label))}</h3>
         <span class="zone-count">${current + 1}/${zones.length}</span>
       </header>
-      <div class="zone-text${z.key === 'think' ? ' zone-text--think' : ''}">${zoneBody(pick(o.zones[z.key], lang), o, lang)}</div>
+      <div class="zone-text${z.key === 'think' ? ' zone-text--think' : ''}">${zoneBody(pick(o.zones[z.key], lang), o, lang, z.key)}</div>
       <footer class="zone-reader-foot">
         <button type="button" class="btn btn-sm btn-icon" data-step="-1" aria-label="${esc(t('prevZone'))}" title="${esc(t('prevZone'))}">${icon('back')}</button>
         <button type="button" class="btn btn-sm btn-icon btn-zone" data-step="1" aria-label="${esc(t('nextZone'))}" title="${esc(t('nextZone'))}">${icon('next')}</button>

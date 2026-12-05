@@ -1,10 +1,10 @@
 name: STEM workshops integration regression
 on:
   pull_request:
-    paths: ['stem/**', 'workshops/assets/**', 'workshops/index.html']
+    paths: ['c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
   push:
     branches: [main]
-    paths: ['stem/**', 'workshops/assets/**', 'workshops/index.html']
+    paths: ['c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
   schedule:
     - cron: '0 5 * * *'
   workflow_dispatch:

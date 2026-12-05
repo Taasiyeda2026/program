@@ -181,6 +181,8 @@ describe('peak days', () => {
         const dayId = await page.evaluate(() => location.hash.split('/item/')[1]);
         assert.ok(STATIONS[dayId], `unexpected day id ${dayId}`);
         assert.equal(await page.textContent('.sci-peak-head h2'), g.days[i]);
+        assert.equal(await page.textContent('.sci-catalog-price'),'מחיר ליום שיא (4 שעות), לכיתה / קבוצה עד 30 תלמידים: 3,000 ש"ח');
+        assert.equal(await page.locator('.sci-peak-stations + .sci-catalog-price').count(),1);
         const titles = await page.$$eval('.sci-station-card h3', e => e.map(x => x.textContent.trim()));
         assert.equal(titles.length, 4, `${g.days[i]} must show 4 stations`);
         STATIONS[dayId].forEach((expected, k) => assert.ok(titles[k].startsWith(expected), `${dayId} station ${k + 1}: "${titles[k]}" vs "${expected}"`));

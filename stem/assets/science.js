@@ -867,6 +867,7 @@ function renderPeakDay(itemId){
     ageTabs('peak_days',peakGroups(),group.id),
     head,
     stations.length?grid:el('p',{class:'sci-empty'},'סדנאות היום יוצגו כאן לאחר פרסום.'),
+    catalogPriceLabel(day),
     host
   );
 }
@@ -1435,6 +1436,18 @@ function renderOutcomes(outcomes,emphasize,print){
   }));
 }
 
+// Public catalog rates apply only to the explicitly approved activity types.
+function catalogPriceLabel(item){
+  let text='';
+  if(item.track_id==='courses'&&item.item_type==='course'){
+    if(item.parent_id==='age-courses-primary')text='מחיר לכיתה / קבוצה: 12,000 ש"ח';
+    else if(item.parent_id==='age-courses-middle')text='מחיר לכיתה / קבוצה: 12,700 ש"ח';
+  }else if(isPeakDay(item)){
+    text='מחיר ליום שיא (4 שעות), לכיתה / קבוצה עד 30 תלמידים: 3,000 ש"ח';
+  }
+  return text?el('p',{class:'sci-catalog-price'},text):null;
+}
+
 function renderProgramDetail(item,options={}){
   const approvedCopy=Object.hasOwn(CLUB_PUBLIC_COPY,item.id)&&CLUB_PUBLIC_COPY[item.id];
   const program=item.program||{};
@@ -1471,6 +1484,7 @@ function renderProgramDetail(item,options={}){
       approvedCopy?el('p',{},el('strong',{},meta.closing_line)):null,
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
       meta.escape_room_note&&!syllabus.some(s=>/חדר בריחה/.test(s.title+' '+s.description))?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
+      catalogPriceLabel(item),
       block('סילבוס התוכנית',renderSyllabusNode(syllabus,item,options),'sci-program-syllabus')
     )
   );
@@ -1690,6 +1704,8 @@ async function printCatalogModel(options={}){
         }else cards.append(renderGenericDetail(station.item));
       }
       node.querySelector('.sci-blocks').append(block('סדנאות ופעילויות ביום השיא',cards));
+      const price=catalogPriceLabel(item);
+      if(price)node.querySelector('.sci-blocks').append(price);
     }
     model.entries.push({id:item.id,kind,programType:item.item_type,trackId:item.track_id,trackTitle:track?.title||item.track_id,
       title:item.display_title,subtitle:item.display_subtitle,age:item.age_label,node});

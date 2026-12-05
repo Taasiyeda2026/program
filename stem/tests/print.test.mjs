@@ -66,6 +66,12 @@ describe('dedicated A4 catalog',()=>{
     assert.equal(await page.locator('#printRoot .sp-track-card').count(),4);
     assert.equal(await page.locator('#printRoot .sp-camp-workshop-card').count(),19);
     assert.equal(await page.locator('#printRoot .sp-camp-day').count(),10);
+    const prices=await page.locator('#printRoot .sci-catalog-price').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,id:n.closest('.sp-page').dataset.entryId,size:getComputedStyle(n).fontSize})));
+    assert.equal(prices.filter(p=>p.text.includes('12,000')).length,4);
+    assert.equal(prices.filter(p=>p.text.includes('12,700')).length,5);
+    assert.equal(prices.filter(p=>p.text.includes('3,000')).length,9);
+    assert.ok(prices.every(p=>p.text.startsWith('מחיר')&&parseFloat(p.size)<12));
+    assert.equal(new Set(prices.map(p=>p.id)).size,prices.length);
   });
 
   test('each program, peak day and camp starts on its own A4 page',async()=>{

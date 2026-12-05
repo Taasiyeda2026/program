@@ -1601,3 +1601,6 @@
   background-image: none !important;
   color: #222 !important;
 }
+
+/* Keep the approved price readable but subordinate in the A4 catalog. */
+#printRoot .sci-catalog-price {font-size:8.5pt;line-height:1.4;color:#555;font-weight:400;}

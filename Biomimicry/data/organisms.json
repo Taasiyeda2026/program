@@ -2875,8 +2875,8 @@
           "ar": "طيور جارحة"
         },
         "size": {
-          "he": "משתנה בין מיני הסוג Asio; אין גודל יחיד המתאים לכולם.",
-          "ar": "يختلف الحجم بين أنواع جنس Asio، ولا يوجد قياس واحد يناسبها جميعًا."
+          "he": "ינשוף עצים: 27–40 ס״מ",
+          "ar": "البومة طويلة الأذنين: 27–40 سم"
         },
         "diet": {
           "he": "מכרסמים וחרקים",
@@ -3498,12 +3498,12 @@
           "ar": "يبلغ طول المصائد بضعة سنتيمترات؛ والنبات منخفض وله أوراق مرتبة في وردة."
         },
         "diet": {
-          "he": "פוטוסינתזה והשלמת חומרי הזנה מטרף",
-          "ar": "بناء ضوئي وعناصر غذائية من الفرائس"
+          "he": "חרקים ועכבישים להשלמת חומרי הזנה; אור השמש לייצור סוכרים",
+          "ar": "حشرات وعناكب لاستكمال العناصر الغذائية؛ وضوء الشمس لإنتاج السكريات"
         },
         "lifespan": {
-          "he": "צמח רב-שנתי; לא נקבע אומדן אחיד לאורך חייו בתנאים שונים.",
-          "ar": "نبات معمر؛ لم يحدد تقدير موحد لمدة حياته في الظروف المختلفة."
+          "he": "בגידול תועדו לפחות 25 שנה; בטבע לא ידוע",
+          "ar": "في الزراعة وُثّق عمر لا يقل عن 25 سنة؛ في البرية غير معروف"
         }
       },
       "zones": {
@@ -3772,6 +3772,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/32649659/",
           "publisher": "PLOS Biology",
           "year": 2020
+        },
+        {
+          "title": "Venus flytrap",
+          "url": "https://www.fws.gov/species/venus-fly-trap-dionaea-muscipula",
+          "publisher": "U.S. Fish & Wildlife Service"
         }
       ]
     },
@@ -3809,8 +3814,8 @@
           "ar": "اليرقات غالبا مفترسة، وغذاء البالغات متنوع"
         },
         "lifespan": {
-          "he": "משך החיים משתנה לפי מין ושלב ההתפתחות; אין אומדן אחיד לכל המשפחה.",
-          "ar": "تختلف مدة الحياة بحسب النوع ومرحلة النمو؛ لا يوجد تقدير موحد للفصيلة كلها."
+          "he": "גחלילית Photinus pyralis: 5–30 יום כבוגרת",
+          "ar": "يراعة Photinus pyralis: من 5 إلى 30 يومًا في طور البلوغ"
         }
       },
       "zones": {
@@ -4067,6 +4072,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/11431567/",
           "publisher": "Science",
           "year": 2001
+        },
+        {
+          "title": "Photinus pyralis",
+          "url": "https://animaldiversity.org/accounts/Photinus_pyralis/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -4104,8 +4114,8 @@
           "ar": "رحيق ومفصليات صغيرة"
         },
         "lifespan": {
-          "he": "משתנה בין מינים ופרטים; אין אומדן אחיד לכל המשפחה.",
-          "ar": "تختلف مدة الحياة بين الأنواع والأفراد؛ لا يوجد تقدير موحد للفصيلة كلها."
+          "he": "קוליברי אדום-גרון: תועדו בטבע פרטים בני 9 שנים",
+          "ar": "طنان ياقوتي الحلق: وُثّقت أفراد في البرية بعمر 9 سنوات"
         }
       },
       "zones": {
@@ -4362,6 +4372,11 @@
           "url": "https://www.nature.com/articles/nature03647",
           "publisher": "Nature",
           "year": 2005
+        },
+        {
+          "title": "Ruby-throated hummingbird",
+          "url": "https://animaldiversity.org/accounts/Archilochus_colubris/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -4687,8 +4702,8 @@
           "ar": "حشرات حرشفية الأجنحة"
         },
         "size": {
-          "he": "מוטת כנפיים של כמה סנטימטרים.",
-          "ar": "يبلغ امتداد الجناحين بضعة سنتيمترات."
+          "he": "מוטת כנפיים כ-4–5 ס״מ",
+          "ar": "امتداد الجناحين نحو 4–5 سم"
         },
         "diet": {
           "he": "הבוגרים ניזונים בעיקר מנוזלים וצוף",
@@ -4959,6 +4974,11 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8340268/",
           "publisher": "Journal of Experimental Biology",
           "year": 2021
+        },
+        {
+          "title": "Glasswing",
+          "url": "https://www.floridamuseum.ufl.edu/exhibits/butterflies/glasswing/",
+          "publisher": "Florida Museum"
         }
       ]
     },
@@ -5578,8 +5598,8 @@
           "ar": "زواحف"
         },
         "size": {
-          "he": "אורך משתנה לפי מין",
-          "ar": "يختلف الحجم بحسب النوع"
+          "he": "נחש מעופף מהמין Chrysopelea paradisi: עד 1.3 מטר",
+          "ar": "الثعبان الطائر Chrysopelea paradisi: حتى 1.3 متر"
         },
         "diet": {
           "he": "בעלי חיים קטנים ובהם לטאות, בהתאם למין",
@@ -5850,6 +5870,11 @@
           "url": "https://www.nature.com/articles/s41567-020-0959-9",
           "publisher": "Nature Physics",
           "year": 2020
+        },
+        {
+          "title": "Paradise tree snake",
+          "url": "https://www.nparks.gov.sg/florafaunaweb/fauna/8/3/832",
+          "publisher": "Singapore NParks"
         }
       ]
     },
@@ -7968,8 +7993,8 @@
           "ar": "طول الجسم عادة نحو متر إلى متر ونصف، إضافة إلى الذيل."
         },
         "lifespan": {
-          "he": "אורך החיים משתנה; נתונים בטבע מוגבלים.",
-          "ar": "تختلف مدة الحياة؛ والبيانات في البرية محدودة."
+          "he": "עד 18 שנה בטבע",
+          "ar": "حتى 18 سنة في البرية"
         }
       },
       "zones": {
@@ -8185,6 +8210,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/3789409/",
           "publisher": "Anatomy and Embryology",
           "year": 1986
+        },
+        {
+          "title": "Aardvark",
+          "url": "https://animaldiversity.org/accounts/Orycteropus_afer/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -10287,8 +10317,8 @@
           "ar": "يختلف طول الجسم بين الأنواع؛ يبلغ في أنواع كثيرة نحو 10–20 سم إضافة إلى الذيل."
         },
         "lifespan": {
-          "he": "תלוי במין ובתנאי החיים.",
-          "ar": "يعتمد على النوع وظروف الحياة."
+          "he": "חולדת קנגורו ענקית: כ-2 שנים, לעיתים עד 6",
+          "ar": "جرذ الكنغر العملاق: نحو سنتين، وأحيانًا حتى 6 سنوات"
         }
       },
       "zones": {
@@ -10510,6 +10540,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/5445187/",
           "publisher": "Respiration Physiology",
           "year": 1970
+        },
+        {
+          "title": "Giant kangaroo rat",
+          "url": "https://animaldiversity.org/accounts/Dipodomys_ingens/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -12347,8 +12382,8 @@
           "ar": "طول الجسم نحو سنتيمتر إلى سنتيمترين بحسب الفرد والجنس."
         },
         "lifespan": {
-          "he": "לא נקבע כאן אומדן מאומת לאורך החיים בטבע.",
-          "ar": "لا يوجد هنا تقدير موثق للعمر في البرية."
+          "he": "תועדו שנתיים בשבי; בטבע לא ידוע",
+          "ar": "وُثّق عمر سنتين في الأسر؛ في البرية غير معروف"
         }
       },
       "zones": {
@@ -12570,6 +12605,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/23255190/",
           "publisher": "Journal of Experimental Biology",
           "year": 2013
+        },
+        {
+          "title": "Water spider",
+          "url": "https://animaldiversity.org/accounts/Argyroneta_aquatica/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },
@@ -12867,8 +12907,8 @@
           "ar": "عادة بضعة سنتيمترات على الأكثر بحسب النوع."
         },
         "lifespan": {
-          "he": "משתנה לפי המין ותנאי החיים.",
-          "ar": "يختلف بحسب النوع وظروف الحياة."
+          "he": "צבתן אירופי: כשנה בטבע",
+          "ar": "أبو مقص الأوروبي: نحو سنة في البرية"
         }
       },
       "zones": {
@@ -13090,6 +13130,11 @@
           "url": "https://pubmed.ncbi.nlm.nih.gov/29567709/",
           "publisher": "Science",
           "year": 2018
+        },
+        {
+          "title": "European earwig",
+          "url": "https://animaldiversity.org/accounts/Forficula_auricularia/",
+          "publisher": "Animal Diversity Web"
         }
       ]
     },

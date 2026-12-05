@@ -965,7 +965,7 @@ function loadScriptOnce(src){
 
 /** Resolves asset URLs from the original catalog page itself, so STEM always uses the same versions as /workshops/. */
 async function originalAssetUrls(){
-  const fallback={css:WS_BASE+'assets/catalog.css',api:WS_BASE+'assets/api.js',catalog:WS_BASE+'assets/catalog.js?v=36'};
+  const fallback={css:WS_BASE+'assets/catalog.css',api:WS_BASE+'assets/api.js',catalog:WS_BASE+'assets/catalog.js?v=37'};
   try{
     const res=await fetch(WS_BASE,{cache:'no-cache'});
     if(!res.ok)return fallback;

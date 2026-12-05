@@ -1017,3 +1017,11 @@
   .sci-is-home .sci-home-mobile-more > summary { cursor:pointer; padding:12px 0; font-weight:700; font-size:14px; color:var(--sci-ink); }
   .sci-is-home .sci-home-mobile-more .sci-home-intro { margin:0 auto 14px; }
 }
+
+@media screen and (max-width:900px) {
+  .sci-is-home .sci-home-tracks .sci-track-grid { grid-auto-rows:1fr; grid-template-rows:none; }
+  .sci-is-home .sci-home-tracks .sci-track-card { box-sizing:border-box; margin:0; }
+}
+@media screen {
+  .sci-program-detail[data-program-type="club"] .sci-outcomes > .sci-outcome { grid-column:1 / -1; max-width:none; }
+}

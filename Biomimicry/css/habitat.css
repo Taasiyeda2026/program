@@ -119,14 +119,13 @@ html[lang="ar"] .hab-title { letter-spacing: 0; }
 
 /* ---------- card grid: five per row on a wide desktop ---------- */
 .org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
-/* every card has the same size: rows share one height, names have a fixed
-   two-line block, the question a fixed three-line block, tags and button at the bottom */
-.org-grid--list { grid-auto-rows: 1fr; }
+/* every card has the same size: rows share one height, names and questions use their natural height, with tags and button at the bottom */
+.org-grid--list { grid-auto-rows: auto; }
 .org-grid--list .org-card:hover { transform: none; }
-.org-grid--list .org-card-names { min-height: calc(.98rem * 1.25 * 2 + .7rem / var(--fs-k) * 1.6); align-content: start; }
-.org-grid--list .org-card-teaser { min-height: calc(1.45em * 3); }
-.org-grid--list .org-card-teaser:empty { display: block; }
-.org-grid--list .org-card-foot { padding-top: 6px; }
+.org-grid--list .org-card-names { min-height: 0; align-content: start; }
+.org-grid--list .org-card-teaser { min-height: 0; }
+.org-grid--list .org-card-teaser:empty { display: none; }
+.org-grid--list .org-card-foot { padding-top: 2px; }
 .org-grid .org-card { animation: cardIn .45s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes cardIn { from { opacity: 0; } }
 .org-grid > .panel--msg { grid-column: 1 / -1; }

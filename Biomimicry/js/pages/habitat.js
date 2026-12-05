@@ -6,7 +6,7 @@ import { $, $$, esc, norm, params, debounce, rememberScroll, restoreScroll } fro
 import { getLang, pick, t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { organismsFor } from '../core/data.js';
-import { renderHeader, renderScene, applyTheme, organismCard, themeVars } from '../core/ui.js';
+import { renderHeader, renderScene, applyTheme, organismCard, themeVars } from '../core/ui.js?v=compact-cards-1';
 import { wirePlaceholders } from '../core/media.js';
 
 rememberScroll();

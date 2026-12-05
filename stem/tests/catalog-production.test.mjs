@@ -144,7 +144,7 @@ test('unified dashboard production, public selection, print and profile manageme
       await create.click();
       const link = await url.inputValue();
       assert.equal(link, site + full + (p ? p.route + '/' : ''));
-      await client.goto(link);
+      await client.goto(link, { waitUntil: 'domcontentloaded' });
       const footer = client.locator(type === 'science' ? '.sci-footer-marketing' : '.marketing-footer-line:visible');
       if (p) {
         await footer.getByRole('link', { name: p.email }).waitFor();
@@ -177,7 +177,7 @@ test('unified dashboard production, public selection, print and profile manageme
     assert.equal(new URL(await admin.getByRole('link', { name: 'שליחה בוואטסאפ' }).getAttribute('href')).searchParams.get('text'), link);
     await admin.getByRole('button', { name: 'העתקת קישור' }).click();
     await admin.getByText('הקישור הועתק', { exact: true }).waitFor();
-    await client.goto(link + '&marketing=untrusted');
+    await client.goto(link + '&marketing=untrusted', { waitUntil: 'domcontentloaded' });
     assert.equal(new URL(client.url()).searchParams.get('s'), code);
     if (type === 'science') {
       await client.locator('.sci-track-card[data-track="courses"]').click();
@@ -238,7 +238,9 @@ test('unified dashboard production, public selection, print and profile manageme
     await page.screenshot({ path: resolve(screenshotDir, 'production-mobile.png'), fullPage: true });
     await page.setViewportSize({ width: 1440, height: 920 });
   }
-  await admin.getByText('ניהול פרופילי שיווק', { exact: true }).click();
+  const profilePanel = admin.locator('details.production-profiles');
+  await profilePanel.locator('summary').press('Enter');
+  await admin.locator('details.production-profiles[open]').waitFor();
   await admin.getByRole('button', { name: 'הוספת איש קשר' }).click();
   const dialog = admin.getByRole('dialog');
   await dialog.getByLabel('שם', { exact: true }).fill('פרופיל בדיקה');

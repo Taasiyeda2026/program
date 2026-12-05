@@ -1127,14 +1127,14 @@
       )
       .map(record => record.entry);
 
-    let previousPage = null;
-    let previousTrack = null;
     if (scope.scope === 'full') buildCover(documentNode, model);
+    let workshopCover = null;
     if (scope.scope === 'track') {
       const track = tracks.find(item => String(item.id) === String(scope.trackId));
       if (!track) throw new Error('המסלול שנבחר אינו זמין במקור הנתונים להדפסה.');
-      previousPage = buildTrackCover(documentNode, model, track);
-      previousTrack = track.id;
+      // The running header already identifies the track. Avoid an extra cover
+      // sheet for programs; the consolidated workshop grid may use its intro.
+      if (String(track.id) === 'workshops') workshopCover = buildTrackCover(documentNode, model, track);
     }
     for (const entry of entries) {
       if (!entry.node || entry.node.nodeType !== 1) {
@@ -1143,22 +1143,17 @@
       const track = trackFor(entry, tracks);
       const runningTitle = entry.trackTitle || (track && track.title) || model.title;
       const kind = String(entry.kind || '').toLowerCase();
-      const sharedPage = previousTrack === entry.trackId ? previousPage : null;
+      // Start every program, peak day and camp on a fresh measured A4 page.
+      // The paginator may still use any remaining space within that same entry.
       if (kind === 'camp') {
-        previousPage = await buildCampEntry(documentNode, model, entry, runningTitle, sharedPage);
+        await buildCampEntry(documentNode, model, entry, runningTitle, null);
       } else if (kind === 'workshops') {
-        // In a full catalog, a short final syllabus can share a sheet with the
-        // first workshop group, whose track and age headings stay with its cards.
-        const followsCourses = scope.scope === 'full' && previousTrack === 'courses';
-        previousPage = await buildWorkshopEntry(documentNode, model, entry, runningTitle,
-          followsCourses ? previousPage : sharedPage, followsCourses ? model.title : runningTitle);
+        await buildWorkshopEntry(documentNode, model, entry, runningTitle, workshopCover, runningTitle);
+        workshopCover = null;
       } else {
-        const peak = kind === 'peak';
-        const page = await startEntryFlow(documentNode, model, entry, runningTitle,
-          peak ? 'peak' : 'program', sharedPage);
-        previousPage = page;
+        await startEntryFlow(documentNode, model, entry, runningTitle,
+          kind === 'peak' ? 'peak' : 'program', null);
       }
-      previousTrack = entry.trackId;
     }
     if (!documentNode.querySelector('.sp-page')) {
       throw new Error('לא נמצאו עמודים להדפסה בהיקף שנבחר.');

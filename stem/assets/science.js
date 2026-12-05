@@ -10,25 +10,25 @@ const AGE_BOTH='א׳–ו׳';
 const TRACK_META={
   courses:{
     number:1,
-    short:'קורסים ותוכניות העשרה',
+    short:'תוכניות חינוכיות',
     blurb:'למידה מתמשכת בתחומי המדע והטכנולוגיה.',
     image:'/stem/assets/images/track-courses.webp'
   },
   workshops:{
     number:2,
-    short:'סדנאות מייקרים STEM',
+    short:'סדנאות STEM',
     blurb:'התנסות מעשית ויצירת תוצרים אישיים.',
     image:'/stem/assets/images/track-makers.webp'
   },
   peak_days:{
     number:3,
-    short:'ימי שיא במדע וטכנולוגיה',
+    short:'ימי שיא',
     blurb:'חוויות מדעיות המשלבות חקר, גילוי והתנסות.',
     image:'/stem/assets/images/track-peak-days.webp'
   },
   camps:{
     number:4,
-    short:'קייטנות מדע וטכנולוגיה',
+    short:'קייטנות',
     blurb:'חוויות חקר ויצירה בחופשות הלימודים ובקיץ.',
     image:'/stem/assets/images/track-camps.webp'
   }

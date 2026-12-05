@@ -87,7 +87,7 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(pages.filter(p=>p.workshopStarts).every(p=>!p.starts.length),'workshops never share a program page');
   });
 
-  test('every page has a logo, live text, organization, website and reliable numbering',async()=>{
+  test('every page has a logo, live text, clean footer and reliable numbering',async()=>{
     const pages=await page.$$eval('#printRoot .sp-page',es=>es.map(e=>({
       logo:e.querySelector('.sp-running-header img')?.complete,
       body:e.querySelector('.sp-page-body')?.textContent.trim(),
@@ -96,7 +96,7 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(pages.length>0);
     pages.forEach((p,i)=>{
       assert.ok(p.logo&&p.body,'nonempty page with logo');
-      assert.ok(p.footer.includes('תעשיידע')&&p.footer.includes('taasiyeda.work'));
+      assert.ok(!p.footer.includes('תעשייה למען חינוך מתקדם')&&!p.footer.includes('taasiyeda.work'));
       assert.ok(p.footer.includes(String(i+1))&&p.footer.includes(String(pages.length)),'explicit page numbering');
     });
   });

@@ -969,3 +969,7 @@
   .sci-is-home.sci-app .sci-main > .sci-wrap { gap:16px; }
   .sci-is-home .sci-home-tracks-title { margin-bottom:10px; }
 }
+
+@media screen and (max-width:900px) {
+  .sci-is-home .sci-home-tracks { margin-block-start:24px; }
+}

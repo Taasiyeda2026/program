@@ -223,6 +223,9 @@ describe('peak days', () => {
     });
     assert.ok(d.text.includes(first.split(' – ')[0]), 'dialog shows the same workshop');
     assert.equal(d.priceCount, 0, 'peak-day stations must not show individual prices');
+    assert.doesNotMatch(d.text, /\b(?:null|undefined)\b/i, 'omitted price and optional sections must not render placeholder text');
+    const literalNodes = await page.$eval('.sci-ws-host', h => [...h.shadowRoot.querySelector('dialog[open] .dialog-grid').querySelectorAll('*')].flatMap(e => [...e.childNodes]).filter(n => n.nodeType === Node.TEXT_NODE && /^(null|undefined)$/i.test(n.textContent.trim())).length);
+    assert.equal(literalNodes, 0, 'no literal null text nodes in workshop detail');
     assert.equal(d.choose, false);
     assert.equal(d.grid, false, 'the embedded card grid must stay hidden');
     assert.ok(await noOverflow(page));

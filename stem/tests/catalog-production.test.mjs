@@ -20,7 +20,7 @@ const originalProfiles = [
 const workshops = ['מעבדת אור', 'משימת ירח', 'כוחות ותנועה'].map((title, index) => ({
   id: 'workshop-' + index, title, sort_order: index, category_id: 'physics',
   catalogs: index === 2 ? ['stem'] : ['stem', 'space'],
-  variants: ages.map(age_group => ({
+  variants: (index === 2 ? [ages[1]] : ages).map(age_group => ({
     age_group, duration_minutes: 45, summary: 'התנסות מעשית',
     models: [{ id: 'demo-model', is_default: true, images: [{ storage_path: '/space-workshops/images/1000.webp', is_primary: true }] }]
   }))
@@ -38,7 +38,7 @@ const science = {
     makeItem('course-draft', 'טיוטת בדיקה', { status: 'draft', item_type: 'course', parent_id: 'age-courses-primary' })
   ],
   links: [],
-  workshops_snapshot: workshops.map(w => ({ id: w.id, ages }))
+  workshops_snapshot: workshops.map(w => ({ id: w.id, ages: w.variants.map(v => v.age_group) }))
 };
 
 test('unified dashboard production, public selection, print and profile management', { timeout: 120000 }, async t => {
@@ -210,6 +210,14 @@ test('unified dashboard production, public selection, print and profile manageme
     await mode.selectOption('full');
   }
 
+  const olderWorkshop = '000000000000a001';
+  records.set(olderWorkshop, { catalog: 'science', ids: ['workshop-2'] });
+  await client.goto(site + '/c/s/?s=' + olderWorkshop, { waitUntil: 'domcontentloaded' });
+  await client.locator('.sci-track-card[data-track="workshops"]').click();
+  await client.locator('.sci-ws-host').getByRole('button', { name: 'פרטי כוחות ותנועה' }).waitFor();
+  assert.equal(await client.locator('.sci-ws-host .workshop-card').count(), 1);
+  assert.equal(await client.getByRole('tab', { name: 'כיתות ד׳–ו׳' }).getAttribute('aria-selected'), 'true');
+
   await catalog.selectOption('science');
   await mode.selectOption('custom');
   await admin.getByRole('checkbox', { name: 'קורסים ותוכניות העשרה' }).check();
@@ -234,9 +242,6 @@ test('unified dashboard production, public selection, print and profile manageme
   if (screenshotDir) {
     await mkdir(screenshotDir, { recursive: true });
     await page.screenshot({ path: resolve(screenshotDir, 'production-desktop.png') });
-    await page.setViewportSize({ width: 390, height: 940 });
-    await page.screenshot({ path: resolve(screenshotDir, 'production-mobile.png'), fullPage: true });
-    await page.setViewportSize({ width: 1440, height: 920 });
   }
   const profilePanel = admin.locator('details.production-profiles');
   await profilePanel.locator('summary').press('Enter');
@@ -263,7 +268,20 @@ test('unified dashboard production, public selection, print and profile manageme
   assert.equal(profiles[3].name, 'פרופיל מעודכן');
   assert.equal(profiles[3].active, false);
   assert.doesNotMatch(await contact.innerText(), /פרופיל מעודכן/);
-  if (screenshotDir) await page.screenshot({ path: resolve(screenshotDir, 'marketing-profiles.png') });
+  if (screenshotDir) {
+    await page.screenshot({ path: resolve(screenshotDir, 'marketing-profiles.png') });
+    const mobile = await context.newPage();
+    await mobile.setViewportSize({ width: 390, height: 1050 });
+    await mobile.goto(host + '/catalog-production-test/');
+    const screen = mobile.frameLocator('iframe');
+    await screen.getByLabel('תכולת הקטלוג').selectOption('custom');
+    await screen.getByRole('checkbox', { name: 'קורסים ותוכניות העשרה' }).check();
+    await screen.getByLabel('איש קשר שיווקי').selectOption(profiles[0].token);
+    await screen.getByRole('button', { name: 'יצירת קישור' }).click();
+    await screen.getByRole('textbox', { name: 'קישור ללקוח' }).waitFor();
+    await mobile.screenshot({ path: resolve(screenshotDir, 'production-mobile.png'), fullPage: true });
+    await mobile.close();
+  }
   allowMarketing = false;
   await page.reload();
   await contact.waitFor();

@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {el,button,sortRows,STAGES,AGES,previewData,shareURL,copyText,mainImage,modelFor,money,setPhoto}=STEM_UI;
+const {el,button,sortRows,STAGES,AGES,previewData,mainImage,modelFor,money,setPhoto}=STEM_UI;
 const A=STEM_API, root=document.getElementById('adminRoot'), logout=document.getElementById('logout');
 const statusLabels={draft:'טיוטה',published:'מאושר לפרסום',archived:'בארכיון',pending:'טרם אומתה',available:'זמין',unavailable:'לא זמין',blank:'עמוד ריק',pending_approval:'ממתין לאישור',missing:'טרם הועלה',approved:'מאושר',true:'כן',false:'לא'};
 const ENTITY_NAMES={categories:'תחום STEM',workshops:'סדנה',workshop_variants:'התאמה פדגוגית',products:'דגם תוצר',variant_products:'שיוך דגם לגיל',product_images:'תמונה',internal_product_costs:'עלות פנימית',catalogs:'קטלוג',catalog_workshops:'שיוך לקטלוג'};

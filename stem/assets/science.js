@@ -1050,12 +1050,20 @@ function syncWorkshopModal(view,itemId){
   }
 }
 
+function workshopAges(){
+  const available=Object.values(WORKSHOP_AGE_KEYS);
+  if(!state.shareIds)return available;
+  const ages=new Set([...state.shareIds].flatMap(id=>state.snapshot.get(id)?.ages||[]));
+  return available.filter(a=>ages.has(a.label)&&(!state.shareAge||state.shareAge===a.label));
+}
+
 async function renderWorkshops(ageKey,itemId){
   setHomeMode(false);
-  const ages=Object.values(WORKSHOP_AGE_KEYS).filter(a=>!state.shareAge||a.label===state.shareAge);
-  if(!ages.some(a=>a.id===ageKey))ageKey=ages[0].id;
-  const conf=WORKSHOP_AGE_KEYS[ageKey];
-  if(!conf){navigate({track:'workshops'},{replace:true});return}
+  const ages=workshopAges();
+  if(!state.shareIds&&ageKey&&!WORKSHOP_AGE_KEYS[ageKey]){navigate({track:'workshops'},{replace:true});return}
+  const conf=ages.find(a=>a.id===ageKey)||ages[0];
+  if(!conf){navigate({},{replace:true});return}
+  ageKey=conf.id;
 
   const existing=state.wsView;
   if(existing&&existing.age===ageKey&&existing.host.isConnected){
@@ -1542,8 +1550,10 @@ function render(){
   root.classList.toggle('sci-space-page',campId==='camp-space');
   root.classList.toggle('sci-techno-page',campId==='camp-techno-kef');
   if(state.peakView&&!(state.route.view==='item'&&(state.route.track==='peak_days'||state.route.track==='camps')))destroyPeakView();
-  if(state.wsView&&!(state.route.track==='workshops'&&(state.route.age||'a-c')===state.wsView.age&&state.wsView.host.isConnected)){
-    destroyWorkshopsView();
+  if(state.wsView){
+    const ages=workshopAges();
+    const next=ages.find(a=>a.id===state.route.age)||ages[0];
+    if(state.route.track!=='workshops'||next?.id!==state.wsView.age||!state.wsView.host.isConnected)destroyWorkshopsView();
   }
   if(state.error){
     setHomeMode(false);

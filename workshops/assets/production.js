@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { el, button, copyText, sortRows, AGES } = STEM_UI;
+  const { el, button, sortRows, AGES } = STEM_UI;
   const { tracks, isExcluded, isPublishedActivity } = SCIENCE_SELECTION;
   const api = STEM_API;
   const site = 'https://taasiyeda.work';
@@ -16,6 +16,32 @@
   }
   const option = (value, label) => el('option', { value }, label);
   const external = (label, url) => el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, label);
+
+  // Clipboard permission can be blocked or left pending in the cross-origin dashboard.
+  // Keep the visible field selectable and never leave the user waiting indefinitely.
+  function selectLink(input) {
+    input.focus({ preventScroll: true });
+    input.select();
+    input.setSelectionRange(0, input.value.length);
+  }
+
+  async function copyLink(input) {
+    const value = input.value;
+    if (!value || !input.isConnected) return false;
+    selectLink(input);
+    try {
+      if (document.execCommand('copy')) return true;
+    } catch {}
+    if (!navigator.clipboard || !window.isSecureContext) return false;
+    let timer;
+    try {
+      return await Promise.race([
+        navigator.clipboard.writeText(value).then(() => true, () => false),
+        new Promise(resolve => { timer = setTimeout(() => resolve(false), 1200); })
+      ]);
+    } catch { return false; }
+    finally { clearTimeout(timer); }
+  }
 
   async function shareLink(catalog, ids, age, profile) {
     const paths = catalogs[catalog];
@@ -83,10 +109,17 @@
 
     const create = action('יצירת קישור', createLink, true);
     const print = action('הפקת PDF', producePdf);
+    const copyStatus = el('p', { class: 'production-copy-status', role: 'status', 'aria-live': 'polite' });
     const copy = action('העתקת קישור', async () => {
-      const copied = await copyText(output.value);
-      if (!copied && output.isConnected) output.select();
-      flash(copied ? 'הקישור הועתק' : 'העתיקו את הקישור מהתיבה');
+      const current = revision;
+      const value = output.value;
+      if (!value) return;
+      copyStatus.textContent = 'מעתיק קישור…';
+      const copied = await copyLink(output);
+      if (current !== revision || !output.isConnected || output.value !== value) return;
+      if (!copied) selectLink(output);
+      copyStatus.textContent = copied ? 'הקישור הועתק' : 'הקישור מסומן להעתקה - לחצו Ctrl+C או העתקה בתפריט.';
+      copyStatus.classList.toggle('manual', !copied);
     });
 
     panel.append(el('h1', {}, 'הפקה ושיווק'),
@@ -134,6 +167,8 @@
       revision++;
       creating = false;
       output.value = '';
+      copyStatus.textContent = '';
+      copyStatus.classList.remove('manual');
       result.replaceChildren();
       flash('');
       updateActions();
@@ -225,7 +260,9 @@
         const url = await shareLink(catalog.value, ids, age, p);
         if (current !== revision || !result.isConnected) return;
         output.value = url;
-        result.replaceChildren(field('קישור ללקוח', output));
+        copyStatus.textContent = '';
+        copyStatus.classList.remove('manual');
+        result.replaceChildren(field('קישור ללקוח', output), copyStatus);
       } catch {
         if (current !== revision || !result.isConnected) return;
         result.textContent = 'לא ניתן להפיק קישור. נסו שוב.';
@@ -310,13 +347,13 @@
           try {
             const url = await shareLink(id, null, '', p);
             if (!links.isConnected) return;
-            const copied = await copyText(url);
+            manualLink.value = url;
+            manualLink.hidden = false;
+            const copied = await copyLink(manualLink);
+            if (!links.isConnected) return;
             manualLink.hidden = copied;
-            if (!copied) {
-              manualLink.value = url;
-              manualLink.select();
-            }
-            flash(copied ? 'הקישור הועתק' : 'העתיקו את הקישור מהתיבה');
+            if (!copied) selectLink(manualLink);
+            flash(copied ? 'הקישור הועתק' : 'הקישור מסומן להעתקה - לחצו Ctrl+C או העתקה בתפריט.');
           } catch { flash('לא ניתן להפיק קישור לאיש הקשר', true); }
           finally { copy.disabled = false; }
         });

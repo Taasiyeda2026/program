@@ -195,3 +195,50 @@
   .sci-is-home .sci-track-body > p{font-size:11px}
   .sci-is-home .sci-track-grid{gap:6px}
 }
+
+/* Home introduction: editorial copy and five STEM learning pillars. */
+.sci-is-home .sci-home-intro{
+  max-width:940px;margin:clamp(12px,2vh,22px) auto 0;padding-inline:12px;
+  text-align:center;
+}
+.sci-is-home .sci-home-copy{
+  display:grid;gap:7px;color:var(--sci-ink);
+  font-size:clamp(15px,1.25vw,18px);line-height:1.55;font-weight:500;
+  text-wrap:pretty;
+}
+.sci-is-home .sci-home-core{
+  list-style:none;padding:0;margin:clamp(15px,2.5vh,26px) auto 0;
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;
+  gap:12px clamp(18px,4vw,58px);
+}
+.sci-is-home .sci-home-core li{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:14px;font-weight:700;color:var(--sci-navy);line-height:1.35;
+}
+.sci-is-home .sci-home-core svg{width:30px;height:30px;color:var(--sci-cyan);flex:none}
+.sci-is-home .sci-home-tracks{width:100%;min-width:0}
+.sci-is-home .sci-home-tracks-title{
+  text-align:center;color:var(--sci-navy);font-size:clamp(18px,1.7vw,23px);
+  font-weight:800;line-height:1.35;margin:0 0 10px;
+}
+.sci-is-home .sci-home-tracks .sci-track-grid{margin-inline:auto}
+@media screen and (min-width:901px){
+  .sci-is-home .sci-main > .sci-wrap{gap:clamp(16px,3vh,30px);padding-block:18px}
+}
+@media screen and (max-width:900px){
+  .sci-is-home .sci-home-intro{padding-inline:4px}
+  .sci-is-home .sci-home-tracks{margin-top:12px}
+}
+@media screen and (max-width:559px){
+  .sci-is-home .sci-home-copy{font-size:15px}
+  .sci-is-home .sci-home-core{gap:12px 14px}
+  .sci-is-home .sci-home-core li{flex:0 1 28%;font-size:13px}
+  .sci-is-home .sci-home-core svg{width:27px;height:27px}
+}
+@media screen and (min-width:901px) and (max-height:620px){
+  .sci-is-home .sci-main > .sci-wrap{gap:12px;padding-block:10px}
+  .sci-is-home .sci-home-intro{margin-top:9px}
+  .sci-is-home .sci-home-copy{font-size:15px;gap:4px;line-height:1.4}
+  .sci-is-home .sci-home-core{margin-top:10px}
+  .sci-is-home .sci-home-core svg{width:25px;height:25px}
+}

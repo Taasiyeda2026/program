@@ -55,6 +55,11 @@ describe('catalog responsive coverage',()=>{
     test(`${name}: all32 public views fit and remain usable`,async()=>{
       const page=await openPage(width,height,touch);
       try{
+        assert.equal(await page.locator('.sci-home-copy > p').count(),3);
+        assert.equal(await page.locator('.sci-home-core > li').count(),5);
+        assert.deepEqual(await page.locator('.sci-home-core > li').allTextContents(),['חקר מדעי','תיכון הנדסי','אוריינות טכנולוגית','פתרון בעיות','למידה התנסותית']);
+        assert.equal(await page.locator('.sci-track-card').count(),4);
+        assert.ok(await page.evaluate(()=>document.querySelector('.sci-home-intro').getBoundingClientRect().bottom<=document.querySelector('.sci-home-tracks').getBoundingClientRect().top));
         const courses=await page.evaluate(async()=>{const d=await SCIENCE_API.publicData();return d.items.filter(i=>['course','club'].includes(i.item_type)).map(i=>({track:'courses',age:i.parent_id,item:i.id}))});
         const routes=[{}, {track:'courses'},{track:'courses',age:'age-courses-middle'},...courses,
           ...['a-c','d-f'].map(age=>({track:'workshops',age})),

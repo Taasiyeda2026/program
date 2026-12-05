@@ -57,10 +57,10 @@ describe('dedicated A4 catalog',()=>{
       const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);
       const luminance=value=>rgb(value).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
       const ratio=(fg,bg)=>{const a=luminance(fg),b=luminance(bg);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
-      const day=document.querySelector('#printRoot .sp-camp-page.summer .sci-day-num');
+      const day=document.querySelector('#printRoot .sp-camp-page.summer .sp-camp-day');
       const hero=document.querySelector('#printRoot .sp-camp-page.space .sp-camp-hero');
       return{
-        summer:ratio(getComputedStyle(day).color,getComputedStyle(day).backgroundColor),
+        summer:ratio(getComputedStyle(day.querySelector('h4')).color,getComputedStyle(day).backgroundColor),
         space:ratio(getComputedStyle(hero.querySelector('h1')).color,getComputedStyle(hero).backgroundColor),
         spaceDark:luminance(getComputedStyle(hero).backgroundColor)<.1
       };

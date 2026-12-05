@@ -942,3 +942,11 @@
   .sci-syllabus-panel .sci-syllabus-table :is(th,td) { padding:5px 4px; }
   .sci-syllabus-panel .sci-syllabus-table thead th:first-child { width:44px; }
 }
+
+/* Club syllabus: white meeting rows only; retain colored headings and existing borders. */
+@media screen {
+  .sci-program-detail[data-program-type="club"] .sci-syllabus-panel .sci-syllabus-table tbody > tr.sci-syllabus-entry,
+  .sci-program-detail[data-program-type="club"] .sci-syllabus-panel .sci-syllabus-table tbody > tr.sci-syllabus-entry > :is(th,td) {
+    background: #fff;
+  }
+}

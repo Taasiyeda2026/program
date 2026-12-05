@@ -315,7 +315,7 @@ describe('club program pages', () => {
           for(const card of await cards.all()) await card.click();
           assert.equal(await page.locator('.sci-syllabus-panel:not([hidden])').count(),6);
           assert.ok(await page.locator('.sci-syllabus-layout').evaluate(e=>{const g=e.querySelector('.sci-syllabus-topics').getBoundingClientRect();return [...e.querySelectorAll('.sci-syllabus-panel')].every(p=>{const r=p.getBoundingClientRect();return r.top>=g.bottom&&Math.abs(r.width-g.width)<2})}),'open panels below the entire grid at full width');
-          assert.deepEqual(await cards.evaluateAll(cs=>cs.map(c=>Math.round(c.getBoundingClientRect().top))),grid.rows,'opening topics leaves grid in place');
+          assert.deepEqual(await cards.evaluateAll(cs=>{const top=cs[0].getBoundingClientRect().top;return cs.map(c=>Math.round(c.getBoundingClientRect().top-top))}),grid.rows.map(y=>y-grid.rows[0]),'opening topics preserves relative grid positions regardless of scroll');
           assert.ok(await noOverflow(page));
           assert.ok(await page.locator('.sci-outcome').evaluateAll(rs=>rs.every((r,i)=>Math.abs(r.getBoundingClientRect().width-rs[0].getBoundingClientRect().width)<1 && (i===0||getComputedStyle(r).borderBlockStartWidth==='1px'))));
           await cards.first().click();

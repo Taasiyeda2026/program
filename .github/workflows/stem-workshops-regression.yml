@@ -1,10 +1,10 @@
 name: STEM workshops integration regression
 on:
   pull_request:
-    paths: ['c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
+    paths: ['.github/workflows/stem-workshops-regression.yml', 'c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
   push:
     branches: [main]
-    paths: ['c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
+    paths: ['.github/workflows/stem-workshops-regression.yml', 'c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
   schedule:
     - cron: '0 5 * * *'
   workflow_dispatch:
@@ -15,10 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
+          package-manager-cache: false
       - run: node --check stem/assets/science.js && node --check stem/assets/science-api.js
       - run: npm install --no-save --no-package-lock playwright-core
       - name: Run STEM <-> workshops integration tests

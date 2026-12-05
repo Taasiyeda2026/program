@@ -72,7 +72,8 @@ describe('catalog responsive coverage',()=>{
         assert.equal(await page.locator('.sci-track-card').count(),4);
         if(width>=901){
           const layout=await page.locator('.sci-home-tracks .sci-track-grid').evaluate(grid=>{const r=grid.getBoundingClientRect(),cards=[...grid.children].map(c=>c.getBoundingClientRect());return {width:r.width,center:(r.left+r.right)/2,viewport:innerWidth,cardWidths:cards.map(c=>c.width),rows:cards.map(c=>c.top)}});
-          assert.ok(layout.width<=1041,'desktop track row is compact');
+          assert.ok(layout.width<=901,'desktop track row aligns with the 900px introduction');
+          assert.ok(Math.abs(layout.cardWidths.reduce((a,b)=>a+b,0)+42-layout.width)<2,'14px gaps between four cards');
           assert.ok(Math.abs(layout.center-layout.viewport/2)<10,'desktop tracks are centered');
           assert.ok(layout.cardWidths.every(w=>Math.abs(w-layout.cardWidths[0])<1),'equal card widths');
           assert.ok(layout.rows.every(y=>Math.abs(y-layout.rows[0])<1),'four tracks stay on one row');

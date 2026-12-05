@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['he', 'ar'];
-const STAGES = [1, 2];
-const PER_HABITAT = 20, PER_STAGE = 10, MAX_SERIES = 12;
+const STAGES = [1, 2, 3];
+const READY = process.argv.includes('--ready');
+const PER_HABITAT = 20, PER_STAGE = {1: 10, 2: 5, 3: 5}, MAX_SERIES = 12;
 const ORG_IMG = 'images';
 
 /* Staff-only content must never reach the public data files. */
@@ -91,7 +92,26 @@ orgs.forEach((o, i) => {
     if (slug && slug !== o.image) warn(`${where}: image "${o.image}" differs from English name slug "${slug}"`);
   }
   if (!habitatIds.has(o.habitat)) err(`${where}: unknown habitat "${o.habitat}"`);
-  if (!STAGES.includes(o.stage)) err(`${where}: stage must be 1 or 2`);
+  if (o.image && !existsSync(join(ROOT, ORG_IMG, o.habitat || '', `${o.image}.webp`)))
+    err(`${where}: missing main image images/${o.habitat}/${o.image}.webp`);
+  const strict = READY || o.status === 'verified';
+  if (strict) {
+    if (o.status !== 'verified') err(`${where}: not scientifically approved (status review)`);
+    for (const k of ['he', 'ar', 'en', 'scientific']) if (!String(o.names?.[k] || '').trim()) err(`${where}: missing names.${k}`);
+    for (const l of LANGS) {
+      if (!text(o.teaser, l)) err(`${where}: missing teaser [${l}]`);
+      for (const k of idKeys) if (!text(o.idCard?.[k], l)) err(`${where}: missing idCard.${k} [${l}]`);
+      for (const k of zoneKeys) if (!text(o.zones?.[k], l)) err(`${where}: missing zones.${k} [${l}]`);
+      for (const [i, step] of (o.steps || []).entries()) if (!text(step.title,l) || !text(step.text,l)) err(`${where}: incomplete step ${i+1} [${l}]`);
+      for (const [i, g] of (o.glossary || []).entries()) if (!text(g.term,l) || !text(g.def,l)) err(`${where}: incomplete glossary ${i+1} [${l}]`);
+      for (const [i, q] of (o.quiz || []).entries()) if (!text(q.q,l) || !text(q.explain,l) || !(q.options || []).every(op => text(op,l))) err(`${where}: incomplete quiz ${i+1} [${l}]`);
+    }
+    if ((o.steps || []).length < 3) err(`${where}: at least 3 mechanism steps required`);
+    if ((o.glossary || []).length < 5) err(`${where}: at least 5 glossary entries required`);
+    if ((o.quiz || []).length < 3) err(`${where}: at least 3 quiz questions required`);
+    if (!(o.sources || []).length || !(o.sources || []).every(s => s.title && isUrl(s.url))) err(`${where}: at least one valid titled scientific source required`);
+  }
+  if (!STAGES.includes(o.stage)) err(`${where}: stage must be 1, 2 or 3`);
   if (!['review', 'verified'].includes(o.status)) err(`${where}: status must be "review" or "verified"`);
   if (!o.names?.he) err(`${where}: names.he is required`);
   for (const key of ['he', 'ar', 'en', 'scientific']) {
@@ -119,6 +139,7 @@ orgs.forEach((o, i) => {
     const counts = zoneDefs.map(z => [z, wordCount(text(o.zones?.[z.key], l))]);
     const total = counts.reduce((a, [, n]) => a + n, 0);
     const missing = counts.filter(([, n]) => !n).map(([z]) => z.label.he);
+    if (strict && (total < WMIN || total > WMAX || missing.length)) err(`${where}: [${l}] ${total} words, expected ${WMIN}–${WMAX} and all zones`);
     if (total) {
       const off = counts.filter(([z, n]) => n && Math.abs(n - z.words) > Math.max(8, z.words * 0.3)).map(([z, n]) => `${z.label.he} ${n}/${z.words}`);
       const line = `${o.id} [${l}]: ${total} words${total < WMIN || total > WMAX ? ` – outside ${WMIN}–${WMAX}` : ''}${missing.length ? ` · empty: ${missing.join(', ')}` : ''}${off.length ? ` · far from target: ${off.join(', ')}` : ''}`;
@@ -139,7 +160,7 @@ for (const h of habitats) {
   if (list.length > PER_HABITAT) warn(`habitat "${h.id}" has ${list.length} organisms (planned: ${PER_HABITAT})`);
   for (const s of STAGES) {
     const n = list.filter(o => o.stage === s).length;
-    if (n > PER_STAGE) warn(`habitat "${h.id}" stage ${s} has ${n} organisms (planned: ${PER_STAGE})`);
+    if (n > PER_STAGE[s]) warn(`habitat "${h.id}" stage ${s} has ${n} organisms (planned: ${PER_STAGE[s]})`);
   }
 }
 
@@ -173,7 +194,7 @@ for (const h of habitats) {
     md += `| ${o.names.he} (\`${o.id}\`) | ${mark(has(`${base}.webp`))} \`${o.image}.webp\` | ${series(`${base}-zoom`)} | ${steps ? `${stepFiles}/${steps}` : '–'} |\n`;
   }
 }
-if (!errors.length) writeFileSync(join(ROOT, 'assets', 'images', 'IMAGE-MAP.md'), md);
+if (!errors.length && !READY) writeFileSync(join(ROOT, 'assets', 'images', 'IMAGE-MAP.md'), md);
 
 finish();
 
@@ -185,6 +206,6 @@ function finish() {
   print('WORD COUNT', words);
   print('TRANSLATION', info);
   console.log(`\n${errors.length ? '✗' : '✓'} ${orgs?.length ?? 0} organisms checked · ${errors.length} errors · ${warnings.length} warnings · ${pedagogy.length} pedagogy flags`);
-  if (!errors.length) console.log('  assets/images/IMAGE-MAP.md updated');
+  if (!errors.length && !READY) console.log('  assets/images/IMAGE-MAP.md updated');
   process.exit(errors.length ? 1 : 0);
 }

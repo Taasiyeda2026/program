@@ -1,8 +1,8 @@
 {
-  "_readme": "Explicit mapping from Google Sheets column headers to the public JSON fields. ONLY the columns listed here are read; every other column (instructor notes, human applications, product ideas, application domains, student challenges…) is ignored and never exported. Each field lists accepted header names; the first one found in the sheet is used.",
+  "_readme": "Canonical private sheet tab 70122004. Export CSV locally; only the explicitly mapped public fields are read. Staff notes, candidate sources and product ideas must never be exported to public JSON.",
   "sheetId": "143-vDS61pyl018ynh-WKWxH7hS5YVLHJvniRIYUG3EE",
   "gids": [
-    "70122001"
+    "70122004"
   ],
   "columns": {
     "id": [
@@ -188,12 +188,15 @@
       "near-home": "near-home"
     },
     "stage": {
-      "ראשון": 1,
-      "שני": 2,
       "1": 1,
       "2": 2,
+      "3": 3,
+      "ראשון": 1,
+      "שני": 2,
       "שלב ראשון": 1,
-      "שלב שני": 2
+      "שלב שני": 2,
+      "שלישי": 3,
+      "שלב שלישי": 3
     },
     "approved": [
       "מאושר",

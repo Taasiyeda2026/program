@@ -133,7 +133,7 @@ describe('STEM track 2 embed', () => {
     assert.equal(await page.textContent('.sci-workshops-meta'), `${count} סדנאות · משך כל סדנה 45 דקות`);
     await page.evaluate(async () => { window.print = () => {}; await window.SCIENCE_UI.printA4(); });
     const print = await page.textContent('#printRoot');
-    const printedVariants=workshops.reduce((n,w)=>n+w.variants.filter(v=>Object.values(AGES).includes(v.age_group)).length,0);
+    const printedVariants=workshops.filter(w=>w.variants.some(v=>Object.values(AGES).includes(v.age_group))).length;
     assert.equal(await page.locator('#printRoot .sp-workshop-card').count(),printedVariants);
     assert.ok(print.includes('כיתות א׳–ג׳')&&print.includes('כיתות ד׳–ו׳'));
     assert.ok(await page.locator('.sci-tabs').isVisible(), 'printing must not replace the workshop list');

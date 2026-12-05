@@ -509,7 +509,7 @@
   }
 
   function buildDetailHero(node, entry) {
-    const mediaSource = node && node.querySelector('.sci-detail-media');
+    const mediaSource = null;
     const topSource = node && node.querySelector('.sci-detail-top');
     if (!mediaSource && !topSource) return null;
     const hero = make('div', 'sp-detail-hero');
@@ -578,7 +578,20 @@
     const groups = genericGroups(entry.node);
     for (const group of groups) await paginator.appendGroup(group);
     const table = getSyllabus(entry.node);
-    return table ? addSyllabusPages(documentNode, model, entry, trackTitle, table, paginator.current) : paginator.current;
+    if (table && (entry.programType === 'club' || entry.node.dataset.programType === 'club')) {
+      const units = [...table.querySelectorAll('tbody > tr.sci-syllabus-unit')];
+      const topics = units.length ? units.map(row => row.textContent.trim()) : [...table.querySelectorAll('tbody > tr.sci-syllabus-entry')].map(row => row.children[1]?.textContent.trim());
+      const unique = [...new Set(topics.filter(Boolean))];
+      for (const [index, topic] of unique.entries()) {
+        const group = make('div', 'sp-club-topic-group');
+        group.dataset.sectionTitle = 'נושאים מרכזיים';
+        if (index === 0) group.append(make('h3', 'sp-section-heading', 'נושאים מרכזיים'));
+        group.append(make('p', 'sp-club-topic', topic));
+        await paginator.appendGroup(group, false);
+      }
+      return paginator.current;
+    }
+    return table ? (addSyllabusPages(documentNode, model, entry, trackTitle, table, paginator.current) || paginator.current) : paginator.current;
   }
 
   function createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable, previousPage) {
@@ -799,6 +812,7 @@
     const card = cleanClone(source);
     if (!card) return null;
     card.classList.add('sp-camp-workshop-card');
+    card.querySelectorAll('.sci-item-media,.sci-detail-media,img,picture,svg').forEach(node => node.remove());
     return card;
   }
 
@@ -815,7 +829,10 @@
 
   function dayRows(sources) {
     const cards = sources.map(source => cleanClone(source)).filter(Boolean);
-    cards.forEach(card => card.classList.add('sp-camp-day'));
+    cards.forEach(card => {
+      card.classList.add('sp-camp-day');
+      card.querySelectorAll('img,picture,svg').forEach(node => node.remove());
+    });
     const rows = [];
     for (let index = 0; index < cards.length; index += 3) {
       const row = make('div', 'sp-day-row');
@@ -825,7 +842,7 @@
     return rows;
   }
 
-  async function buildCampEntry(documentNode, model, entry, trackTitle) {
+  async function buildCampEntry(documentNode, model, entry, trackTitle, previousPage) {
     const source = entry.node;
     const summer = source.classList.contains('sci-techno-detail') ||
       source.querySelector('.sci-techno-stations') !== null ||
@@ -838,19 +855,19 @@
       pageLabel,
       pageClass,
       entry.title || '',
-      entry.id
+      entry.id,
+      previousPage,
+      trackTitle
     );
     const heroSource = source.querySelector('.sci-space-hero');
     const hero = make('div', 'sp-camp-hero' + (summer ? ' summer' : ''));
     const heroCopySource = heroSource && heroSource.querySelector('.sci-space-hero-copy');
     const heroCopy = cleanClone(heroCopySource);
     if (heroCopy) heroCopy.classList.add('sp-camp-hero-copy');
-    const heroMediaSource = heroSource && heroSource.querySelector('.sci-space-hero-art');
-    const heroMedia = make('div', 'sp-camp-hero-media');
-    const heroMediaClone = cleanClone(heroMediaSource);
-    if (heroMediaClone) heroMedia.append(heroMediaClone);
-    if (heroCopy) hero.append(heroCopy);
-    if (heroMedia.querySelector('img')) hero.append(heroMedia);
+    if (heroCopy) {
+      heroCopy.querySelectorAll('img,picture,svg').forEach(node => node.remove());
+      hero.append(heroCopy);
+    }
     if (hero.children.length) await paginator.appendGroup(hero);
     else await paginator.appendGroup(make('h1', 'sp-workshop-section-title', entry.title || ''));
 
@@ -908,8 +925,12 @@
             first.append(introClone);
           }
         }
-        first.append(...rows);
+        first.append(rows[0]);
         await paginator.appendGroup(first, false);
+        for (const row of rows.slice(1)) {
+          row.dataset.sectionTitle = makeCampSectionHeading(stationSection).textContent.trim();
+          await paginator.appendGroup(row, false);
+        }
       }
     }
 
@@ -921,6 +942,7 @@
         await paginator.appendGroup(closing);
       }
     }
+    return paginator.current;
   }
 
   function buildTrackCover(documentNode, model, track) {
@@ -932,8 +954,7 @@
     copy.append(make('h1', '', track.title || ''));
     if (track.subtitle) copy.append(make('p', '', track.subtitle));
     intro.append(copy);
-    const image = copyImage(track.image, track.title || '', '');
-    if (image) intro.append(image);
+
     body.append(intro);
     return page;
   }
@@ -952,8 +973,7 @@
       const grid = make('div', 'sp-track-grid');
       tracks.forEach(track => {
         const card = make('article', 'sp-track-card');
-        const image = copyImage(track.image, track.title || '', '');
-        if (image) card.append(image);
+
         const copy = make('div', 'sp-track-card-copy');
         copy.append(make('h2', '', track.title || ''));
         if (track.subtitle) copy.append(make('p', '', track.subtitle));
@@ -1059,11 +1079,7 @@
       if (scope.scope === 'item') return String(entry.id) === String(scope.itemId);
       return true;
     });
-    const selectedTrackId = scope.trackId || (entries[0] && entries[0].trackId);
-    const tracks = scope.scope === 'full'
-      ? model.tracks
-      : model.tracks.filter(track => String(track.id) === String(selectedTrackId));
-    tracks.forEach(track => addSource(track.image));
+
     entries.forEach(entry => {
       if (!entry.node || !entry.node.querySelectorAll) return;
       const images = [];
@@ -1111,15 +1127,15 @@
       )
       .map(record => record.entry);
 
+    let previousPage = null;
+    let previousTrack = null;
     if (scope.scope === 'full') buildCover(documentNode, model);
     if (scope.scope === 'track') {
       const track = tracks.find(item => String(item.id) === String(scope.trackId));
       if (!track) throw new Error('המסלול שנבחר אינו זמין במקור הנתונים להדפסה.');
-      buildTrackCover(documentNode, model, track);
+      previousPage = buildTrackCover(documentNode, model, track);
+      previousTrack = track.id;
     }
-
-    let previousPage = null;
-    let previousTrack = null;
     for (const entry of entries) {
       if (!entry.node || entry.node.nodeType !== 1) {
         throw new Error('חסר תוכן מקור לתוכנית ' + (entry.title || entry.id || '') + '.');
@@ -1129,8 +1145,7 @@
       const kind = String(entry.kind || '').toLowerCase();
       const sharedPage = previousTrack === entry.trackId ? previousPage : null;
       if (kind === 'camp') {
-        await buildCampEntry(documentNode, model, entry, runningTitle);
-        previousPage = null;
+        previousPage = await buildCampEntry(documentNode, model, entry, runningTitle, sharedPage);
       } else if (kind === 'workshops') {
         // In a full catalog, a short final syllabus can share a sheet with the
         // first workshop group, whose track and age headings stay with its cards.
@@ -1140,8 +1155,8 @@
       } else {
         const peak = kind === 'peak';
         const page = await startEntryFlow(documentNode, model, entry, runningTitle,
-          peak ? 'peak' : 'program', peak ? null : sharedPage);
-        previousPage = peak ? null : page;
+          peak ? 'peak' : 'program', sharedPage);
+        previousPage = page;
       }
       previousTrack = entry.trackId;
     }

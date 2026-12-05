@@ -63,7 +63,23 @@ before(async () => {
   else { server = await startServer(); base = `http://127.0.0.1:${server.address().port}`; }
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 });
-after(async () => { await browser?.close(); server?.close(); });
+// Drain intercepted requests before disposing their Playwright request context.
+async function closePage(page) {
+  if (page.isClosed()) return;
+  await page.unrouteAll({ behavior: 'wait' });
+  await page.close();
+}
+
+after(async () => {
+  try {
+    for (const context of browser?.contexts() || []) {
+      for (const page of context.pages()) await closePage(page);
+    }
+  } finally {
+    await browser?.close();
+    server?.close();
+  }
+});
 
 async function openPage(hash, viewport = VIEWPORTS.desktop) {
   const page = await browser.newPage({ viewport });
@@ -104,7 +120,7 @@ describe('shared design and compact age selectors', () => {
     assert.equal(await page.evaluate(() => window.__noReload), true, 'switching must not reload the page');
     assert.equal(await page.$$eval('.sci-tab.is-active', e => e.length), 1);
     assert.deepEqual(page.errors, []);
-    await page.close();
+    await closePage(page);
   });
 
   test('workshops track uses the same centered head', async () => {
@@ -114,7 +130,7 @@ describe('shared design and compact age selectors', () => {
     assert.equal(await page.textContent('.sci-courses-head p'), 'התנסות מעשית ויצירת תוצרים אישיים.');
     const h2 = (await rect(page, '.sci-courses-head h2'))[0];
     assert.ok(Math.abs(h2.cx - 720) < 2);
-    await page.close();
+    await closePage(page);
   });
 });
 
@@ -152,7 +168,7 @@ describe('peak days', () => {
     assert.equal(await page.evaluate(() => window.__noReload), true);
     assert.ok(await noOverflow(page));
     assert.deepEqual(page.errors, []);
-    await page.close();
+    await closePage(page);
   });
 
   test('each peak day uses its assigned existing icon, small, uniform and uncropped', async () => {
@@ -167,7 +183,7 @@ describe('peak days', () => {
         assert.equal(c.fit, 'contain');
         assert.ok(c.h <= 110 && Math.abs(c.h - cards[0].h) < 1, `icon height ${c.h}`);
       }
-      await page.close();
+      await closePage(page);
     }
   });
 
@@ -200,7 +216,7 @@ describe('peak days', () => {
         await page.waitForSelector('.sci-peak-card');
       }
       assert.deepEqual(page.errors, []);
-      await page.close();
+      await closePage(page);
     });
   }
 
@@ -236,7 +252,7 @@ describe('peak days', () => {
     assert.equal(await page.$('.sci-ws-host'), null, 'embed cleaned up after leaving the day');
     assert.equal(await page.evaluate(() => document.body.classList.contains('no-scroll')), false);
     assert.deepEqual(page.errors, []);
-    await page.close();
+    await closePage(page);
   });
 
   test('escape-room station opens its details with the preparation note', async () => {
@@ -249,7 +265,7 @@ describe('peak days', () => {
     assert.match(text, /פעילות הכנה/);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('#sciDialog').open);
-    await page.close();
+    await closePage(page);
   });
 
   test('legacy routes and unpublished compositions are not shown', async () => {
@@ -259,7 +275,7 @@ describe('peak days', () => {
       assert.equal(await page.evaluate(() => location.hash), '#/track/peak_days', hash);
       const text = await page.$eval('.sci-main', e => e.innerText);
       assert.ok(!/AI Day|Innovation Day|מדע באוויר/.test(text));
-      await page.close();
+      await closePage(page);
     }
   });
 
@@ -276,7 +292,7 @@ describe('peak days', () => {
         const tab = (await rect(page, '.sci-tabs'))[0];
         if (tab) assert.ok(tab.h <= 44 && tab.w <= vp.width, `tabs ${tab.w}x${tab.h} at ${name}`);
         assert.deepEqual(page.errors, [], hash);
-        await page.close();
+        await closePage(page);
       }
     });
   }
@@ -316,7 +332,7 @@ describe('camps', () => {
     await page.waitForSelector('.sci-detail');
     assert.match(await page.textContent('.sci-detail h1'), /טכנו-כיף/);
     assert.deepEqual(page.errors, []);
-    await page.close();
+    await closePage(page);
   });
 
   test('two cards side by side on phone', async () => {
@@ -325,7 +341,7 @@ describe('camps', () => {
     const cards = await rect(page, '.sci-course-card');
     assert.ok(Math.abs(cards[0].y - cards[1].y) < 2);
     assert.ok(await noOverflow(page));
-    await page.close();
+    await closePage(page);
   });
 });
 
@@ -397,7 +413,7 @@ describe('camp detail pages', () => {
       assert.ok(!/המאגר המרכזי|לפרטי הסדנה|יום [1-5]/.test(await page.textContent(`${detail} .sci-space-stations`)));
       assert.ok(await noOverflow(page));
       assert.deepEqual(page.errors, []);
-      await page.close();
+      await closePage(page);
     });
   }
 
@@ -410,7 +426,7 @@ describe('camp detail pages', () => {
     assert.ok(await page.$eval('.sci-ws-host', h => !!h.shadowRoot.querySelector('dialog[open] .detail-pricing')), 'camp station retains its existing price');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.sci-ws-host').shadowRoot.querySelector('dialog[open]'));
-    await page.close();
+    await closePage(page);
   });
 
   for (const [name, vp] of Object.entries(VIEWPORTS)) {
@@ -449,7 +465,7 @@ describe('camp detail pages', () => {
         await page.waitForSelector('.sci-camp-detail:not(.sci-space-detail)');
         assert.equal(await page.locator('.sci-space-page, .sci-space-detail').count(), 0, 'theme must not leak to the other camp');
         assert.deepEqual(page.errors, []);
-      } finally { await page.close(); }
+      } finally { await closePage(page); }
     });
   }
 
@@ -472,7 +488,7 @@ describe('camp detail pages', () => {
       assert.equal(await page.evaluate(() => location.hash), '#/track/camps');
       assert.equal(await page.locator('.sci-space-page').count(), 0);
       assert.deepEqual(page.errors, []);
-    } finally { await page.close(); }
+    } finally { await closePage(page); }
   });
 
   test('space A4 uses a bright complete newsletter; Ctrl+P and other-track catalog printing remain available', async () => {
@@ -510,7 +526,7 @@ describe('camp detail pages', () => {
       assert.ok(await page.locator('#printRoot .sp-page').count() > 9, 'courses export includes full programs and syllabuses');
       assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0);
       assert.deepEqual(page.errors, []);
-    } finally { await page.close(); }
+    } finally { await closePage(page); }
   });
 
   test('space automatic print retains all six workshops without images', async () => {
@@ -523,7 +539,7 @@ describe('camp detail pages', () => {
       assert.equal(await page.locator('#printRoot .sp-page-body img').count(), 0);
       assert.ok(await page.$$eval('#printRoot img', images => images.every(image => image.complete && image.naturalWidth > 0)));
       assert.deepEqual(page.errors, []);
-    } finally { await page.close(); }
+    } finally { await closePage(page); }
   });
 
   const technoImages = ['1001', '1000', '1029', '1030', '1004', '1011', '1012', '1016', '1008', '1024', '1005', '1022', '1019'];
@@ -570,7 +586,7 @@ describe('camp detail pages', () => {
         await page.evaluate(() => window.SCIENCE_UI.navigate({ track: 'courses' }));
         assert.equal(await page.locator('.sci-techno-page,.sci-techno-detail').count(), 0, 'summer theme must not leak');
         assert.deepEqual(page.errors, []);
-      } finally { await page.close(); }
+      } finally { await closePage(page); }
     });
   }
 
@@ -589,7 +605,7 @@ describe('camp detail pages', () => {
         await page.waitForFunction(() => !document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog.workshop-detail[open]'));
       }
       assert.deepEqual(page.errors, []);
-    } finally { await page.close(); }
+    } finally { await closePage(page); }
   });
 
   test('techno A4 and cold automatic printing retain all 13 products and do not leak between themes', async () => {
@@ -626,7 +642,7 @@ describe('camp detail pages', () => {
       assert.equal(await page.locator('#printRoot .sp-page-body img').count(), 0);
       assert.ok(await page.$$eval('#printRoot img', images => images.every(i => i.complete && i.naturalWidth > 0)));
       assert.deepEqual(page.errors, []);
-    } finally { await page.close(); }
+    } finally { await closePage(page); }
   });
 
   const activityImages = {
@@ -651,7 +667,7 @@ describe('camp detail pages', () => {
             Math.abs(box.w - boxes[0].w) < 1 && Math.abs(box.y - boxes[0].y) < 1));
           assert.ok(boxes.every((box, index) => index === 0 || box.x < boxes[index - 1].x));
           if (name === 'desktop') assert.equal(boxes[0].w, 90);
-        } finally { await page.close(); }
+        } finally { await closePage(page); }
       });
     }
     test(`${id} supports Arabic activity topics and keyboard activation`, async () => {
@@ -669,7 +685,7 @@ describe('camp detail pages', () => {
         const workshops = await program.locator('.sci-camp-activity-drawer li').allTextContents();
         assert.ok(workshops.length > 0 && workshops.every(title => /\p{Script=Arabic}/u.test(title)));
         assert.ok(await noOverflow(page));
-      } finally { await page.close(); }
+      } finally { await closePage(page); }
     });
   }
 
@@ -677,7 +693,7 @@ describe('camp detail pages', () => {
     const page = await openPage('#/track/camps/item/does-not-exist');
     await page.waitForSelector('.sci-course-card');
     assert.equal(await page.evaluate(() => location.hash), '#/track/camps');
-    await page.close();
+    await closePage(page);
   });
 });
 
@@ -699,7 +715,7 @@ describe('home, print and other tracks', () => {
     assert.deepEqual(cards.map(c => [c.id, c.num, c.h, c.p, c.img]), TRACKS);
     assert.ok(cards.every(c => c.ok));
     assert.ok(!/תעשייה|תעשיין/.test(await page.$eval('.sci-track-grid', e => e.innerText)));
-    await page.close();
+    await closePage(page);
   });
 
   for (const [name, vp] of Object.entries(VIEWPORTS)) {
@@ -715,7 +731,7 @@ describe('home, print and other tracks', () => {
       if (name === 'tablet') assert.equal(rows.size, 2, 'two by two on tablet');
       if (name === 'phone') assert.equal(rows.size, 4, 'single column on phone');
       assert.ok(await noOverflow(page));
-      await page.close();
+      await closePage(page);
     });
   }
 
@@ -725,12 +741,12 @@ describe('home, print and other tracks', () => {
       await page.waitForSelector('.sci-track-card');
       assert.equal(await page.$$eval('.sci-track-card', e => e.length), 4);
       assert.equal(await page.evaluate(() => location.hash), '#/');
-      await page.close();
+      await closePage(page);
     }
     const page = await openPage('#/track/camps');
     await page.waitForSelector('.sci-course-card');
     assert.match(await page.textContent('.sci-crumbs'), /מסלול 4 · קייטנות מדע וטכנולוגיה/);
-    await page.close();
+    await closePage(page);
   });
 
   test('A4 print lists the nine peak days without a standalone escape room', async () => {
@@ -747,6 +763,6 @@ describe('home, print and other tracks', () => {
     assert.equal(await page.locator('#printRoot .sp-detail-hero img').count(), 0);
     assert.equal(await page.locator('#printRoot .sp-camp-page').count(), 0, 'selected track does not export camps');
     assert.equal(await page.evaluate(() => window.__printed), true);
-    await page.close();
+    await closePage(page);
   });
 });

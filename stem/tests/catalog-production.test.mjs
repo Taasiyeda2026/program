@@ -177,6 +177,23 @@ test('unified dashboard production, public selection, print and profile manageme
     assert.equal(new URL(await admin.getByRole('link', { name: 'שליחה בוואטסאפ' }).getAttribute('href')).searchParams.get('text'), link);
     await admin.getByRole('button', { name: 'העתקת קישור' }).click();
     await admin.getByText('הקישור הועתק', { exact: true }).waitFor();
+    // Real dashboard users may have no clipboard permission or a stalled API.
+    await url.evaluate(input=>{
+      const doc=input.ownerDocument, win=doc.defaultView;
+      doc.__originalCopy=doc.execCommand;
+      doc.execCommand=()=>false;
+      win.__clipboardDescriptor=Object.getOwnPropertyDescriptor(win.navigator,'clipboard');
+      Object.defineProperty(win.navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(()=>{})}});
+    });
+    await admin.getByRole('button', { name: 'העתקת קישור' }).click();
+    await admin.getByText('הקישור מסומן להעתקה - לחצו Ctrl+C או העתקה בתפריט.', {exact:true}).waitFor({timeout:4000});
+    assert.equal(await url.evaluate(input=>input.selectionEnd-input.selectionStart),link.length);
+    await url.evaluate(input=>{
+      const doc=input.ownerDocument,win=doc.defaultView;
+      doc.execCommand=doc.__originalCopy;
+      if(win.__clipboardDescriptor)Object.defineProperty(win.navigator,'clipboard',win.__clipboardDescriptor);
+      else delete win.navigator.clipboard;
+    });
     await client.goto(link + '&marketing=untrusted', { waitUntil: 'domcontentloaded' });
     assert.equal(new URL(client.url()).searchParams.get('s'), code);
     if (type === 'science') {

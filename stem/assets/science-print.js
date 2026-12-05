@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  const FOOTER_FALLBACK = 'תעשיידע – תעשייה למען חינוך מתקדם ע"ר';
   const API = {};
   let config = { root: null, provider: null, getContext: null };
   let dialog = null;
@@ -178,12 +177,6 @@
     body.dir = 'rtl';
 
     const footer = make('footer', 'sp-page-footer');
-    const footerBrand = make('div', 'sp-footer-brand');
-    append(
-      footerBrand,
-      make('strong', '', model.footerName || FOOTER_FALLBACK),
-      make('span', 'sp-footer-site', model.website || 'taasiyeda.work')
-    );
     const footerContact = make('div', 'sp-footer-contact');
     const contact = model.contact && typeof model.contact === 'object' ? model.contact : {};
     const contactText = [contact.name, contact.phone, contact.email].filter(Boolean).join(' · ');
@@ -201,7 +194,7 @@
     }
     const pageNumber = make('span', 'sp-page-number', 'עמוד 0 מתוך 0');
     footerContact.append(pageNumber);
-    append(footer, footerBrand, footerContact);
+    append(footer, footerContact);
 
     append(page, header, body, footer);
     documentNode.append(page);

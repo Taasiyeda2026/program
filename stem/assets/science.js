@@ -34,7 +34,6 @@ const TRACK_META={
   }
 };
 
-const ORG_FOOTER_NAME='תעשיידע – תעשייה למען חינוך מתקדם ע"ר';
 
 function isDedicatedTrackImage(path){
   return typeof path==='string'&&/\/stem\/assets\/images\/track-[a-z0-9_-]+\.(webp|jpg|jpeg|png)(?:\?|$)/i.test(path);
@@ -431,10 +430,7 @@ function shell(){
   const header=el('header',{class:'sci-header'},el('div',{class:'sci-wrap sci-header-inner'},brand,actions));
   main=el('main',{class:'sci-main'},el('div',{class:'sci-wrap',id:'sciMainWrap'}));
   const footer=el('footer',{class:'sci-footer'},
-    el('div',{class:'sci-wrap sci-footer-inner',id:'sciFooterInner'},
-      el('span',{class:'sci-footer-org'},ORG_FOOTER_NAME),
-      el('span',{dir:'ltr'},'taasiyeda.work')
-    )
+    el('div',{class:'sci-wrap sci-footer-inner',id:'sciFooterInner'})
   );
   printRoot=el('div',{id:'printRoot','aria-hidden':'true'});
   dialog=el('dialog',{class:'sci-dialog',id:'sciDialog'});
@@ -445,8 +441,6 @@ function shell(){
 function updateFooterMarketing(){
   const box=document.getElementById('sciFooterInner');
   if(!box)return;
-  const brand=el('span',{class:'sci-footer-org'},ORG_FOOTER_NAME);
-  const site=el('span',{dir:'ltr'},'taasiyeda.work');
   const p=state.marketing;
   if(p?.name){
     const contactIcon=(path)=>{
@@ -466,10 +460,10 @@ function updateFooterMarketing(){
         p.email?el('a',{href:'mailto:'+p.email},contactIcon('M3 5h18v14H3z M3 6l9 7 9-7'),el('bdi',{dir:'ltr'},p.email)):null
       )
     );
-    box.replaceChildren(brand,contact,site);
+    box.replaceChildren(contact);
   }else{
     // No empty contact region when a marketer was not selected for this catalog.
-    box.replaceChildren(brand,site);
+    box.replaceChildren();
   }
 }
 
@@ -1655,8 +1649,8 @@ async function printCatalogModel(options={}){
     const d=trackDisplay(t);
     return {id:t.id,title:d.short,subtitle:d.blurb,image:d.image};
   });
-  const model={title:'קטלוג מדע וטכנולוגיה',intro:CATALOG_SUBTITLE,logo:'/pictures/logo.png',website:'taasiyeda.work',
-    footerName:ORG_FOOTER_NAME,contact:state.marketing,tracks,entries:[]};
+  const model={title:'קטלוג מדע וטכנולוגיה',intro:CATALOG_SUBTITLE,logo:'/pictures/logo.png',
+    contact:state.marketing,tracks,entries:[]};
   if(scope==='full')model.entries.push({id:'catalog-cover',kind:'cover',title:model.title});
   const selected=scope==='item'&&(!state.shareIds||state.shareIds.has(itemId))?itemById(itemId):null;
   const canonical=document.querySelector('link[rel="canonical"]')?.href;

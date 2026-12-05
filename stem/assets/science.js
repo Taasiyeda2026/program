@@ -501,13 +501,42 @@ function setHomeMode(on){
 
 const CATALOG_SUBTITLE='מובילים דור אחד קדימה בסקרנות, בחדשנות וביזמות טכנולוגית';
 
+const HOME_CORE_AREAS=[
+  ['חקר מדעי','M6 21h14M9 21v-4a4 4 0 0 1 4-4h2M8 4l5 5M10 2l5 5-3 3-5-5zM14 9l2 2M16 11a5 5 0 0 1-5 7H7M4 18h5'],
+  ['תיכון הנדסי','M12 3v4M9 7h6M12 7l-7 14M12 7l7 14M7 16h10M5 21l-2 1M19 21l2 1'],
+  ['אוריינות טכנולוגית','M8 3v3M12 3v3M16 3v3M8 18v3M12 18v3M16 18v3M3 8h3M3 12h3M3 16h3M18 8h3M18 12h3M18 16h3M6 6h12v12H6zM9 9h6v6H9z'],
+  ['פתרון בעיות','M9 18h6M10 22h4M8 15a6 6 0 1 1 8 0l-1 3H9zM12 2v1M3 5l2 2M21 5l-2 2M2 11h2M20 11h2'],
+  ['למידה התנסותית','M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 15h10M10 18h.01M14 17h.01']
+];
+
+function homeCoreIcon(path){
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.65','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);
+  const shape=document.createElementNS(ns,'path');
+  shape.setAttribute('d',path);svg.append(shape);
+  return svg;
+}
+
+function renderHomeIntro(){
+  return el('div',{class:'sci-home-intro'},
+    el('div',{class:'sci-home-copy'},
+      el('p',{},'תוכניות המדע והטכנולוגיה של תעשיידע מחברות בין ידע מדעי, תיכון הנדסי והתפתחויות טכנולוגיות לבין אתגרים מהעולם האמיתי.'),
+      el('p',{},'התוכניות נשענות על עולמות ידע מדעיים וטכנולוגיים מבוססי מחקר ומשלבות למידה בין-תחומית בגישת STEM, חקר מדעי, פתרון בעיות, התנסות מעשית ופיתוח תוצרים.'),
+      el('p',{},'באמצעות חיבור בין עולמות החינוך, המדע והתעשייה אנו מטפחים אוריינות מדעית וטכנולוגית, חשיבה ביקורתית, יצירתיות ויכולת להתמודד עם אתגרי העתיד.')
+    ),
+    el('ul',{class:'sci-home-core','aria-label':'תחומי הליבה'},...HOME_CORE_AREAS.map(([label,path])=>el('li',{},homeCoreIcon(path),el('span',{},label))))
+  );
+}
+
 function renderHome(){
   setHomeMode(true);
   headerActions();
   const wrap=document.getElementById('sciMainWrap');
   const hero=el('section',{class:'sci-hero','aria-labelledby':'sci-title'},
     el('h1',{id:'sci-title'},'תעשיידע – מדע וטכנולוגיה'),
-    el('p',{class:'subtitle'},CATALOG_SUBTITLE)
+    el('p',{class:'subtitle'},CATALOG_SUBTITLE),
+    renderHomeIntro()
   );
   const grid=el('div',{class:'sci-track-grid','aria-label':'מסלולים'});
   for(const track of state.tracks){
@@ -532,7 +561,7 @@ function renderHome(){
     );
     grid.append(card);
   }
-  wrap.replaceChildren(hero,grid);
+  wrap.replaceChildren(hero,el('section',{class:'sci-home-tracks','aria-labelledby':'sci-home-tracks-title'},el('h2',{id:'sci-home-tracks-title',class:'sci-home-tracks-title'},'מסלולי הפעילות שלנו'),grid));
 }
 
 function renderTrack(trackId){

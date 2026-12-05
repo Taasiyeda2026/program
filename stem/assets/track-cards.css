@@ -132,7 +132,7 @@
     grid-template-rows:auto;
     gap:10px;
     width:100%;
-    max-width:1120px;
+    max-width:1040px;
     justify-self:center;
     height:auto;min-height:0;
     align-self:center;
@@ -268,7 +268,7 @@
   }
   .sci-is-home .sci-home-tracks-title{
     display:flex;align-items:center;justify-content:center;gap:14px;
-    max-width:1120px;margin:0 auto 12px;
+    max-width:1040px;margin:0 auto 12px;
     font-size:clamp(18px,1.5vw,21px);font-weight:750;
   }
   .sci-is-home .sci-home-tracks-title::before,

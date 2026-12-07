@@ -280,7 +280,7 @@ a.chip:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 .hab-menu.is-open .hab-menu-caret { transform: rotate(90deg); }
 .hab-menu-list {
   position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 60;
-  width: 248px; margin: 0; padding: 7px; list-style: none;
+  width: 248px; max-height: calc(100dvh - var(--hdr-h) - 24px); overflow-y: auto; margin: 0; padding: 7px; list-style: none;
   display: grid; gap: 3px;
   background: rgba(11, 15, 26, .98);
   border: 1px solid var(--line-2); border-radius: var(--r);

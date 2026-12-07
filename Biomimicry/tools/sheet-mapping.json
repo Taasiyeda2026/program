@@ -178,7 +178,14 @@
       "forest": "forest",
       "savanna": "savanna",
       "desert": "desert",
-      "near-home": "near-home"
+      "near-home": "near-home",
+      "קוטב": "polar",
+      "אזורי הקוטב": "polar",
+      "المناطق القطبية": "polar",
+      "מתחת לאדמה": "underground",
+      "تحت الأرض": "underground",
+      "polar": "polar",
+      "underground": "underground"
     },
     "approved": [
       "מאושר",

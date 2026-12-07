@@ -377,19 +377,7 @@ a.chip:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .scene-img.is-ready { opacity: 1; transform: scale(1.03); }
 
-/* Preserve the full panoramic composition for the two new habitats.
-   The theme's deep colour fills any remaining viewport area without stretching. */
-.scene--polar .scene-img,
-.scene--underground .scene-img {
-  inset: 0;
-  background-size: contain;
-  transform: none;
-  transition: opacity 1.1s ease;
-}
-.scene--polar .scene-img.is-ready,
-.scene--underground .scene-img.is-ready {
-  transform: none;
-}
+/* All habitat panoramas share the same aspect-ratio-preserving cover layout. */
 
 /* glass: the photo sits slightly frosted behind the content (static: animating a
    blurred full-screen image is expensive, so the motion comes from the glows and sheen) */

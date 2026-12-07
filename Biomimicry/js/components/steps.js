@@ -4,6 +4,7 @@ import { esc } from '../core/dom.js';
 import { pick, t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { organismStep, probe } from '../core/media.js';
+import { linkTerms } from './glossary.js';
 
 export function renderSteps(panel, o, lang) {
   const steps = o.steps.filter(s => pick(s.title, lang) && pick(s.text, lang));
@@ -30,10 +31,11 @@ export function renderSteps(panel, o, lang) {
     nodes.forEach((n, j) => { n.classList.toggle('is-active', j === cur); n.classList.toggle('is-past', j < cur); n.setAttribute('aria-current', j === cur ? 'step' : 'false'); });
     panel.querySelector('.steps-track').style.setProperty('--p', steps.length > 1 ? cur / (steps.length - 1) : 1);
     const s = steps[cur], img = organismStep(o, cur + 1);
+    const used = new Set();
     stage.innerHTML = `<div class="steps-card">
         <div class="steps-visual" data-img="${esc(img)}"><span class="steps-big">${cur + 1}</span></div>
         <div class="steps-copy"><span class="steps-kicker">${esc(t('stepN', { n: cur + 1 }))}</span>
-          <h4>${esc(pick(s.title, lang))}</h4><p>${esc(pick(s.text, lang))}</p></div>
+          <h4>${linkTerms(pick(s.title, lang), o.glossary, lang, used)}</h4><p>${linkTerms(pick(s.text, lang), o.glossary, lang, used)}</p></div>
       </div>`;
     probe(img).then(ok => {
       const v = stage.querySelector(`.steps-visual[data-img="${CSS.escape(img)}"]`);

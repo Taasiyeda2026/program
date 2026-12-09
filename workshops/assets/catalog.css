@@ -541,3 +541,71 @@
     padding-bottom:calc(145px + env(safe-area-inset-bottom,0px))
   }
 }
+
+/* Public catalog: centered desktop content and compact, viewport-aware dialogs.
+   Preserve mobile scrolling and all content for long workshops or large selections. */
+@media screen and (min-width:1001px){
+  #catalogRoot.catalog-app>.site-header .wrap,
+  #catalogRoot.catalog-app>.catalog-main>.wrap,
+  #catalogRoot.catalog-app>.footer .wrap{
+    width:min(980px,calc(100% - 96px))
+  }
+  #catalogRoot.catalog-app .hero .hero-content{padding:10px 17px;gap:14px}
+  #catalogRoot.catalog-app .hero h1{font-size:clamp(26px,2.4vw,30px)}
+  #catalogRoot.catalog-app .hero .eyebrow{margin-top:14px}
+}
+@media screen and (min-width:701px){
+  #catalogRoot.catalog-app .dialog.workshop-detail,
+  #catalogRoot.catalog-app .dialog.inquiry-dialog{
+    max-height:calc(100dvh - 28px)
+  }
+  #catalogRoot.catalog-app .dialog.workshop-detail{width:min(860px,calc(100% - 40px))}
+  #catalogRoot.catalog-app .workshop-detail>.dialog-scroll,
+  #catalogRoot.catalog-app .inquiry-dialog>.dialog-scroll{
+    max-height:calc(100dvh - 34px)
+  }
+  #catalogRoot.catalog-app .workshop-detail .dialog-top{padding:11px 44px 10px}
+  #catalogRoot.catalog-app .workshop-detail .dialog-title{font-size:21px;margin-bottom:3px}
+  #catalogRoot.catalog-app .workshop-detail .dialog-subtitle{font-size:15px;line-height:1.3}
+  #catalogRoot.catalog-app .workshop-detail .dialog-facts{font-size:11px;margin-top:5px;line-height:1.4}
+  #catalogRoot.catalog-app .workshop-detail .dialog-content{padding:12px 18px 13px}
+  #catalogRoot.catalog-app .workshop-detail .dialog-grid{gap:15px}
+  #catalogRoot.catalog-app .workshop-detail .gallery-main{
+    height:clamp(130px,calc(100dvh - 270px),265px);aspect-ratio:auto;max-height:none;
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+  }
+  #catalogRoot.catalog-app .workshop-detail .gallery-main img{
+    width:100%;height:100%;min-width:0;min-height:0;max-height:100%;object-fit:contain
+  }
+  #catalogRoot.catalog-app .workshop-detail .model-picker{margin-bottom:6px}
+  #catalogRoot.catalog-app .workshop-detail .model-picker .selector-label{margin-bottom:3px}
+  #catalogRoot.catalog-app .workshop-detail .model-option img,
+  #catalogRoot.catalog-app .workshop-detail .model-option .no-photo{height:42px}
+  #catalogRoot.catalog-app .workshop-detail .age-selector{margin-bottom:5px;padding:3px}
+  #catalogRoot.catalog-app .workshop-detail .age-selector button{padding:4px 6px;line-height:1.35}
+  #catalogRoot.catalog-app .workshop-detail .section-block,
+  #catalogRoot.catalog-app .workshop-detail .section-block.skills{padding:5px 0 6px}
+  #catalogRoot.catalog-app .workshop-detail .section-block h3{font-size:13px;margin-bottom:3px}
+  #catalogRoot.catalog-app .workshop-detail .section-block p{font-size:12.5px;line-height:1.5}
+  #catalogRoot.catalog-app .workshop-detail .skill-list{font-size:11.5px;line-height:1.5;gap:2px 0}
+  #catalogRoot.catalog-app .workshop-detail .detail-pricing{margin-top:7px}
+  #catalogRoot.catalog-app .workshop-detail .detail-pricing .dialog-price{padding:5px 8px}
+  #catalogRoot.catalog-app .workshop-detail .dialog-actions{margin-top:5px}
+  #catalogRoot.catalog-app .dialog.inquiry-dialog{width:min(600px,calc(100% - 40px))}
+  #catalogRoot.catalog-app .inquiry-dialog>.dialog-scroll{padding:16px 20px}
+  #catalogRoot.catalog-app .inquiry-dialog h2{font-size:20px;margin-bottom:6px;line-height:1.3}
+  #catalogRoot.catalog-app .inquiry-dialog .note{margin:4px 0 7px;line-height:1.45}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-list{margin:3px 0 9px}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-list li{padding:5px 0}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-item strong{font-size:13px;line-height:1.35}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-item-options{margin-top:3px;gap:5px}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-item-options select{padding:4px 7px;min-height:32px}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-fields{gap:8px 10px}
+  #catalogRoot.catalog-app .inquiry-dialog .form-label{gap:3px;line-height:1.4}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-fields input{min-height:36px;padding:6px 9px;font-size:13px}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-fields textarea{height:60px;min-height:60px;padding:6px 9px;font-size:13px}
+  #catalogRoot.catalog-app .inquiry-dialog .inquiry-form .note{margin:7px 0 3px}
+  #catalogRoot.catalog-app .inquiry-dialog .dialog-actions{margin-top:5px}
+  #catalogRoot.catalog-app .inquiry-dialog .dialog-actions .btn{min-height:36px;padding:7px 16px}
+  #catalogRoot.catalog-app .inquiry-dialog .feedback:empty{min-height:0;margin:0}
+}

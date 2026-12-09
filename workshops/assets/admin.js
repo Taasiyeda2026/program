@@ -65,9 +65,11 @@ function renderAdoptClass(){
  frame.setAttribute('sandbox','');
  panel.append(el('h2',{},'תצוגה מקדימה'),status,frame);
  fetch(file,{cache:'no-cache',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('Template unavailable');return r.text()}).then(raw=>{
-  const part=type=>{const match=raw.match(new RegExp('Content-Type: '+type+'[^\\r\\n]*[\\s\\S]*?\\r?\\n\\r?\\n([A-Za-z0-9+/=\\r\\n]+?)(?=\\r?\\n--=)'));if(!match)throw Error('Invalid MIME part');return match[1].replace(/\s/g,'')};
-  const html64=part('text/html'),jpg64=part('image/jpeg');
-  let html=new TextDecoder().decode(Uint8Array.from(atob(html64),c=>c.charCodeAt(0)));
+  const parts=raw.split(/\r?\n--=+[^\r\n]+(?:\r?\n|$)/);
+  const part=type=>{const p=parts.find(x=>new RegExp('^Content-Type: '+type+'(?:;|\\r?$)','mi').test(x.split(/\r?\n\r?\n/)[0]));if(!p)throw Error('Invalid MIME part');return p.slice(p.search(/\r?\n\r?\n/)).replace(/^\r?\n\r?\n/,'').trim()};
+  const encoded=part('text/html').replace(/=\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+  const jpg64=part('image/jpeg').replace(/\s/g,'');
+  let html=new TextDecoder().decode(Uint8Array.from(encoded,c=>c.charCodeAt(0)));
   if(!html.includes('https://taasiyeda.work/adopt-class/')||!html.includes('cid:'))throw Error('Unexpected template');
   html=html.replace(/src="cid:[^"]+"/,'src="data:image/jpeg;base64,'+jpg64+'"');
   if(!frame.isConnected)return;

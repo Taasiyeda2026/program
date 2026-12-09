@@ -1,0 +1,53 @@
+.research-login { max-width: 32rem; margin-inline: auto; padding: 1.5rem; }
+.research-workspace { padding: clamp(.75rem, 2.5vw, 2rem); }
+.research-heading, .research-status, .research-mobile-tabs, .research-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.research-heading { justify-content: space-between; }
+.research-heading h1 { margin: 0; }
+.research-heading p, .research-status p { margin: .4rem 0; }
+.research-status { margin-block: .75rem; }
+.research-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; }
+#research-info { position: sticky; top: 5rem; align-self: start; max-height: 80vh; overflow: auto; }
+.research-mobile-tabs { display: none; }
+.research-step, #research-info { border: 1px solid currentColor; border-radius: .85rem; padding: .8rem; }
+.research-step { margin-block: .8rem; }
+.research-field { display: grid; gap: .35rem; margin-block: .65rem; }
+.research-workspace [hidden], .research-login [hidden] { display: none !important; }
+.research-field :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #a7bccb;
+  border-radius: .45rem;
+  padding: .55rem;
+  background: #102339;
+  color: #fafcff;
+  font: inherit;
+}
+.research-field textarea { resize: vertical; }
+.research-workspace details { margin-block: .65rem; }
+.research-workspace summary { cursor: pointer; }
+.research-row, .research-review {
+  margin-block: .75rem;
+  padding: .6rem;
+  background: #14273d;
+  border-radius: .6rem;
+}
+#research-info figure { margin: .6rem 0; }
+#research-info img { width: 100%; height: auto; border-radius: .6rem; }
+.research-versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.research-versions p { white-space: pre-line; overflow-wrap: anywhere; }
+.research-status [data-versions] { width: 100%; }
+.research-status [data-versions] .btn { margin-inline-end: .5rem; }
+@media (max-width: 760px) {
+  .research-layout { display: block; }
+  .research-mobile-tabs { display: flex; }
+  .research-mobile-tabs [aria-selected="true"] { background: #1b5a78; }
+  .research-layout[data-tab="questions"] #research-info,
+  .research-layout[data-tab="info"] #research-questions { display: none; }
+  #research-info { position: static; max-height: none; }
+}

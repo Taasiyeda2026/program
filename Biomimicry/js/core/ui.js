@@ -1,9 +1,10 @@
 /* Shared interface parts: header, footer, habitat scene, organism card. */
 
 import { esc, $ } from './dom.js';
-import { otherLang, setLang, t, pick } from './i18n.js';
+import { otherLang, setLang, t, pick, getLang } from './i18n.js';
 import { icon } from './icons.js';
 import { mainImage, resolveBackground, habitatCard } from './media.js';
+import { researchWorkspace } from './research-config.js';
 
 /* ---------- theme ---------- */
 export function themeVars(h) {
@@ -29,6 +30,10 @@ export function renderHeader(data, { current = '', back = null } = {}) {
     </a></li>`;
   }).join('');
 
+  const research = new URL('research.html', location.href);
+  const organismId = new URLSearchParams(location.search).get('id');
+  if (data.byId.has(organismId)) research.searchParams.set('id', organismId);
+
   host.innerHTML = `
     <div class="hdr">
       ${back ? `<a class="btn hdr-back${back.text ? '' : ' btn-icon'}" href="${esc(back.href)}" data-back title="${esc(back.label)}" aria-label="${esc(back.label)}">${icon('back')}${back.text ? `<span>${esc(back.text)}</span>` : ''}</a>` : ''}
@@ -45,6 +50,7 @@ export function renderHeader(data, { current = '', back = null } = {}) {
           <ul class="hab-menu-list" id="hab-menu-list" role="menu" hidden>${items}</ul>
         </div>
         <a class="btn nav-all${current === 'all' ? ' is-current' : ''}" href="habitat.html" title="${esc(t('navAll'))}"${current === 'all' ? ' aria-current="page"' : ''}>${icon('search')}<span>${esc(t('navAll'))}</span></a>
+        ${researchWorkspace.enabled ? `<a class="btn${current === 'research' ? ' is-current' : ''}" href="${esc(research.pathname + research.search)}"${current === 'research' ? ' aria-current="page"' : ''}>${getLang() === 'ar' ? 'أسئلة البحث' : 'שאלות חקר'}</a>` : ''}
       </nav>
       <button class="btn btn-lang" type="button" lang="${otherLang()}" aria-label="${esc(t('switchLang'))}">${icon('globe')}<span>${esc((data.ui[otherLang()] || {}).langName || '')}</span></button>
     </div>`;

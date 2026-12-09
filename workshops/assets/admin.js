@@ -101,7 +101,7 @@ function renderAdoptClass(){
  const draftStatus=el('p',{class:'note',role:'status','aria-live':'polite'});
  download.textContent='הורדת קובץ EML';download.className='btn';
  const publicForm=el('a',{class:'btn',href:base,target:'_blank',rel:'noopener noreferrer'},'פתיחת טופס יצירת קשר ↗');
- panel.append(toolbar(direct,draftLink,download,publicForm),draftStatus,el('div',{class:'notice'},el('strong',{},'נושא המייל: אמץ כיתה | משקיעים היום בדור העתיד של התעשייה הישראלית'),el('p',{},'שמרו טיוטה. לפתיחתה, להוספת נמענים ולשליחה השתמשו בכפתור הנפרד. הורדת EML זמינה כגיבוי.')));
+ panel.append(toolbar(direct,draftLink,download,publicForm),draftStatus,el('div',{class:'notice'},el('strong',{},'נושא המייל: יוזמת אמץ כיתה | תעשיידע'),el('p',{},'שמרו טיוטה. לפתיחתה, להוספת נמענים ולשליחה השתמשו בכפתור הנפרד. הורדת EML זמינה כגיבוי.')));
  const status=el('p',{class:'feedback',role:'status'},'טוען תצוגה מקדימה…');
  const frame=el('iframe',{title:'תצוגה מקדימה של המייל אמץ כיתה',style:{width:'100%',height:'560px',border:'1px solid #dbe3ec',borderRadius:'10px',background:'#f0f4f8',display:'block'},hidden:true});frame.setAttribute('sandbox','');
  const waImage=btn('הורדת המכתב כתמונה',()=>{if(imageBytes)downloadFile(new Blob([imageBytes],{type:'image/jpeg'}),'adopt-class.jpg')},'btn btn-primary',{disabled:true});

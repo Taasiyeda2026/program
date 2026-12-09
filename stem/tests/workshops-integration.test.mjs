@@ -364,3 +364,47 @@ describe('original catalog stays unchanged and fully functional', () => {
     await page.close();
   });
 });
+
+describe('public workshop selection cart', () => {
+  for (const [name, viewport] of Object.entries({ desktop: VIEWPORTS.desktop, phone: VIEWPORTS.phone })) {
+    test(`detail cart updates immediately and opens the inquiry (${name})`, async () => {
+      const page = await browser.newPage({ viewport });
+      try {
+        await page.goto(`${base}/space/`, { waitUntil: 'domcontentloaded' });
+        await page.locator('.workshop-card .detail-btn').first().waitFor({ timeout: 30000 });
+        const detail = page.locator('dialog.workshop-detail');
+        const cart = detail.locator('.detail-cart');
+        const count = cart.locator('.detail-cart-count');
+        const add = detail.locator('.detail-add');
+        const first = page.locator('.workshop-card .detail-btn').first();
+        await first.click();
+        await cart.waitFor();
+        assert.equal(await count.textContent(), '0');
+        assert.ok(await cart.isDisabled());
+        await add.click();
+        assert.equal(await count.textContent(), '1');
+        assert.equal(await add.getAttribute('aria-pressed'), 'true');
+        assert.ok(await detail.evaluate(d => d.open));
+        await add.click();
+        assert.equal(await count.textContent(), '0');
+        assert.equal(await add.getAttribute('aria-pressed'), 'false');
+        await add.click();
+        await detail.locator('.dialog-close').click();
+        await page.locator('.workshop-card .detail-btn').nth(1).click();
+        assert.equal(await count.textContent(), '1');
+        await add.click();
+        assert.equal(await count.textContent(), '2');
+        await cart.click();
+        assert.equal(await detail.evaluate(d => d.open), false);
+        const inquiry = page.locator('dialog.inquiry-dialog');
+        await inquiry.waitFor();
+        assert.equal(await inquiry.locator('.inquiry-list li').count(), 2);
+        await inquiry.locator('.inquiry-list .text-button').first().click();
+        assert.equal(await inquiry.locator('.inquiry-list li').count(), 1);
+        await inquiry.locator('.dialog-close').click();
+        await first.click();
+        assert.equal(await count.textContent(), '1');
+      } finally { await page.close(); }
+    });
+  }
+});

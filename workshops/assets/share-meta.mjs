@@ -29,8 +29,9 @@ export const PROFILES = {
   stem: {
     title: 'קטלוג סדנאות STEM',
     description: 'סדנאות STEM חווייתיות המשלבות מדע, טכנולוגיה, יצירה ותוצרים אישיים.',
-    pageDescription: 'לומדים, חוקרים ויוצרים – סדנאות מייקרים חווייתיות המשלבות התנסות מעשית בעולמות ה-STEM, גילוי עקרונות מדעיים וטכנולוגיים, רכישת כלים ופיתוח מיומנויות, תוך בניית תוצרים אישיים. כיתות א׳–ו׳.',
-    image: '/workshops/assets/catalog-stem-cover.jpg',
+    pageDescription: 'לומדים, חוקרים ויוצרים – סדנאות מייקרים חווייתיות המשלבות התנסות מעשית בעולמות ה-STEM, גילוי עקרונות מדעיים וטכנולוגיים, רכישת כלים ופיתוח מיומנויות, תוך בניית תוצרים אישיים. כיתות א-ו.',
+    // Dedicated stable filename (same pattern that fixed /stem/ WhatsApp previews).
+    image: '/workshops/assets/catalog-stem-share-preview.jpg',
     imageType: 'image/jpeg',
     imageWidth: 1200,
     imageHeight: 630,
@@ -38,9 +39,9 @@ export const PROFILES = {
   },
   space: {
     title: 'סדנאות מייקרים בהשראת עולם החלל',
-    description: 'סדנאות חלל חווייתיות לכיתות א׳–ו׳, המשלבות למידה מעשית ובניית תוצרים אישיים.',
-    pageDescription: 'חוקרים, מגלים ויוצרים – התנסות מעשית בעולמות המדע והטכנולוגיה, תוך פיתוח מיומנויות, טיפוח הסקרנות והחשיבה היצירתית ובניית תוצרים אישיים בהשראת עולם החלל. כיתות א׳–ו׳.',
-    image: '/workshops/assets/catalog-space-cover.jpg',
+    description: 'סדנאות חלל חווייתיות לכיתות א-ו, המשלבות למידה מעשית ובניית תוצרים אישיים.',
+    pageDescription: 'חוקרים, מגלים ויוצרים – התנסות מעשית בעולמות המדע והטכנולוגיה, תוך פיתוח מיומנויות, טיפוח הסקרנות והחשיבה היצירתית ובניית תוצרים אישיים בהשראת עולם החלל. כיתות א-ו.',
+    image: '/workshops/assets/catalog-space-share-preview.jpg',
     imageType: 'image/jpeg',
     imageWidth: 1200,
     imageHeight: 630,
@@ -68,9 +69,9 @@ export const PROFILES = {
   },
   spaceWorkshopsLegacy: {
     title: 'סדנאות חלל | תעשיידע',
-    description: 'סדנאות STEM חווייתיות לכיתות א׳–ו׳: מדע, חקר והתנסות עם תוצר אישי לכל תלמיד.',
-    pageDescription: 'סדנאות STEM בהשראת עולם החלל לתלמידי כיתות א׳–ו׳, 45 דקות לסדנה.',
-    image: '/workshops/assets/catalog-space-cover.jpg',
+    description: 'סדנאות STEM חווייתיות לכיתות א-ו: מדע, חקר והתנסות עם תוצר אישי לכל תלמיד.',
+    pageDescription: 'סדנאות STEM בהשראת עולם החלל לתלמידי כיתות א-ו, 45 דקות לסדנה.',
+    image: '/workshops/assets/catalog-space-share-preview.jpg',
     imageType: 'image/jpeg',
     imageWidth: 1200,
     imageHeight: 630,
@@ -136,6 +137,8 @@ export function buildShareTags({ profile: profileId, urlPath }) {
   if (!profile) throw new Error('Unknown share profile: ' + profileId);
   const url = SITE + urlPath;
   const image = absoluteImage(profile);
+  // One tag per line: WhatsApp scrapers have failed on single-line minified heads
+  // (~2KB+) while the multi-line /stem/ pages with the same tag set work.
   const tags = [
     ['name', 'description', profile.pageDescription],
     ['property', 'og:type', 'website'],
@@ -156,7 +159,7 @@ export function buildShareTags({ profile: profileId, urlPath }) {
     ['name', 'twitter:image', image]
   ];
   const meta = tags.map(([attr, key, value]) =>
-    `<meta ${attr}="${key}" content="${escapeAttr(value)}">`).join('');
+    `<meta ${attr}="${key}" content="${escapeAttr(value)}">`).join('\n');
   const canonical = `<link rel="canonical" href="${escapeAttr(url)}">`;
   return { meta, canonical, profile, url, image };
 }

@@ -79,6 +79,31 @@ test('catalog families keep distinct share images', () => {
   assert.notEqual(absoluteImage('space'), absoluteImage('science'));
 });
 
+test('share images use dedicated preview filenames, not long-lived cover URLs', () => {
+  assert.match(PROFILES.stem.image, /share-preview\.jpg$/);
+  assert.match(PROFILES.space.image, /share-preview\.jpg$/);
+  assert.match(PROFILES.science.image, /share-preview\.jpg$/);
+  assert.doesNotMatch(PROFILES.stem.image, /catalog-stem-cover\.jpg/);
+  assert.doesNotMatch(PROFILES.space.image, /catalog-space-cover\.jpg/);
+});
+
+test('personal marketing pages stay multi-line for WhatsApp scrapers', async () => {
+  const files = [
+    'stem/yael/index.html', 'stem/esraa/index.html',
+    'workshops/go/stem/yael/index.html', 'workshops/go/stem/esraa/index.html',
+    'space/yael/index.html', 'space/esraa/index.html'
+  ];
+  for (const file of files) {
+    const html = await readFile(resolve(root, file), 'utf8');
+    const lines = html.split(/\n/);
+    assert.ok(lines.length >= 20, file + ' should not be minified');
+    const ogLines = lines.filter(l => l.includes('property="og:'));
+    assert.ok(ogLines.length >= 8, file + ' should keep og tags on separate lines');
+    assert.ok(Math.max(...ogLines.map(l => l.length)) < 500, file + ' og lines too long');
+    assert.match(html, /data-marketing=/);
+  }
+});
+
 test('production short/full link roots are covered by share entry points', async () => {
   const html = await readFile(resolve(root, 'workshops/assets/production.js'), 'utf8');
   for (const [catalog, paths] of Object.entries(PRODUCTION_LINK_ROOTS)) {

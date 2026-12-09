@@ -63,6 +63,13 @@ function renderAdoptClass(){
  const status=el('p',{class:'feedback',role:'status'},'טוען תצוגה מקדימה…');
  const frame=el('iframe',{title:'תצוגה מקדימה של המייל אמץ כיתה',style:{width:'100%',height:'560px',border:'1px solid #dbe3ec',borderRadius:'10px',background:'#f0f4f8',display:'block'},hidden:true});
  frame.setAttribute('sandbox','');
+ const whatsappText='*הצטרפו ליוזמת ״אמץ כיתה״*\n\nאנו מזמינים אתכם להיות שותפים בעיצוב דור העתיד של התעשייה הישראלית.\n\nליצירת קשר ולהשארת פרטים:\n'+contact+'\n\nתעשיידע – תעשייה למען חינוך מתקדם ע"ר';
+ const waImage=btn('הורדת המכתב כתמונה',()=>{},'btn btn-primary',{disabled:true});
+ const waText=el('textarea',{readonly:true,rows:7,'aria-label':'הודעה מוכנה לוואטסאפ',style:{width:'100%',boxSizing:'border-box',resize:'vertical',font:'inherit',padding:'10px',border:'1px solid #dbe3ec',borderRadius:'8px'}});
+ waText.value=whatsappText;
+ const copy=btn('העתקת הודעה',async()=>{try{if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(whatsappText);flash('ההודעה הועתקה בהצלחה.')}catch{waText.focus();waText.select();try{if(document.execCommand('copy')){flash('ההודעה הועתקה בהצלחה.');return}}catch{}flash('ההודעה מסומנת. לחצו Ctrl+C להעתקה.',true)}});
+ const waOpen=el('a',{class:'btn',href:'https://wa.me/?text='+encodeURIComponent(whatsappText),target:'_blank',rel:'noopener noreferrer'},'פתיחה בוואטסאפ ↗');
+ panel.append(el('div',{style:{border:'1px solid #dbe3ec',borderRadius:'10px',padding:'14px',margin:'16px 0',background:'#f7fbf9'}},el('h2',{},'הפצה בוואטסאפ'),toolbar(waImage,copy,waOpen),waText,el('p',{class:'note'},'הורידו את התמונה וצרפו אותה להודעה בוואטסאפ. הקישור בטקסט מוביל לטופס השארת הפרטים. השליחה מתבצעת ידנית.')));
  panel.append(el('h2',{},'תצוגה מקדימה'),status,frame);
  fetch(file,{cache:'no-cache',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('Template unavailable');return r.text()}).then(raw=>{
   const parts=raw.split(/\r?\n--=+[^\r\n]+(?:\r?\n|$)/);
@@ -73,6 +80,9 @@ function renderAdoptClass(){
   if(!html.includes('https://taasiyeda.work/adopt-class/')||!html.includes('cid:'))throw Error('Unexpected template');
   html=html.replace(/src="cid:[^"]+"/,'src="data:image/jpeg;base64,'+jpg64+'"');
   if(!frame.isConnected)return;
+  const imageBytes=Uint8Array.from(atob(jpg64),c=>c.charCodeAt(0));
+  waImage.disabled=false;
+  waImage.addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([imageBytes],{type:'image/jpeg'}));const a=document.createElement('a');a.href=url;a.download='adopt-class.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)});
   frame.srcdoc=html;frame.hidden=false;status.hidden=true;
  }).catch(()=>{if(status.isConnected)status.textContent='לא ניתן להציג תצוגה מקדימה. ניתן להפיק את קובץ המייל ולפתוח אותו ב-Outlook.'});
 }

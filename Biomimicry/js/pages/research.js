@@ -104,7 +104,7 @@ async function connect(code, shortLink, reconnect = false) {
   const expected = reconnect ? { revision: autosave.revision } : latest;
   autosave?.dispose();
   session = {
-    binding, api,
+    binding, api, feedback: latest.feedback,
     state: retained ?? { ...latest.state,
       organism: latest.state.organism ?? organismReference(data, preferredOrganism),
     },
@@ -154,6 +154,7 @@ async function compareVersions() {
     useCloud.addEventListener('click', async () => {
       session.state = latest.state;
       session.status = latest.status;
+      session.feedback = latest.feedback;
       await autosave.resolve(latest);
       workspace();
     });
@@ -195,6 +196,7 @@ function workspace() {
     </div>
     <div class="research-layout">
       <section id="research-questions" aria-labelledby="questions-tab">
+        <div data-feedback hidden></div>
         <div data-questions></div>
         <p data-complete-status role="status"></p>
         <div class="research-actions">
@@ -208,6 +210,17 @@ function workspace() {
   const at = selector => root.querySelector(selector);
   view = { status: at('.research-status [role=status]'), retry: at('[data-retry]'),
     compare: at('[data-compare]'), versions: at('[data-versions]') };
+  if (session.feedback?.text) {
+    const feedback = at('[data-feedback]');
+    const heading = document.createElement('h2');
+    const content = document.createElement('p');
+    heading.textContent = L('משוב מדריך', 'ملاحظات المرشد');
+    content.textContent = session.feedback.text;
+    content.dir = 'auto';
+    feedback.className = 'research-step';
+    feedback.replaceChildren(heading, content);
+    feedback.hidden = false;
+  }
   at('[data-group]').textContent = session.binding.poster.title || '';
   updateSave(saveStatus, saveError);
   for (const tab of root.querySelectorAll('[role=tab]')) {

@@ -1,0 +1,326 @@
+import { boot, setTitle } from '../core/boot.js';
+import { renderHeader, renderScene } from '../core/ui.js';
+import { researchWorkspace } from '../core/research-config.js';
+import { getLang, setLang } from '../core/i18n.js';
+import { L, completeResearch, organismReference, renderQuestions } from '../components/research-questions.js';
+
+const root = document.getElementById('app');
+const posterHub = new URL('biomimicry-elementary/hub/', researchWorkspace.posterApp);
+const runtimeUrl = new URL('cloud-runtime.json', researchWorkspace.posterApp);
+const preferredOrganism = new URLSearchParams(location.search).get('id');
+let client;
+let autosave;
+let session;
+let data;
+let activeTab = 'questions';
+let saveStatus = 'saved';
+let saveError = '';
+let view = {};
+let requiresReentry = false;
+
+function errorText(error) {
+  if (error === 'entry_required') return L('לקוד בן ארבע ספרות צריך גם את הקישור הקבוצתי.', 'أدخلوا رابط المجموعة مع الرمز المكوّن من أربع خانات.');
+  if (['denied', 'code', 'invalid'].includes(error)) return L('בדקו את הקוד והקישור או פנו למדריך.', 'تحقّقوا من الرمز والرابط أو توجّهوا إلى المرشد.');
+  if (error === 'rate_limit') return L('נסו שוב בעוד כמה דקות.', 'حاولوا مجددًا بعد بضع دقائق.');
+  return L('לא הצלחנו להתחבר. בדקו את החיבור ונסו שוב.', 'تعذّر الاتصال. تحقّقوا من الشبكة وحاولوا مجددًا.');
+}
+
+function saveLabel() {
+  return {
+    pending: L('ממתין לשמירה', 'بانتظار الحفظ'),
+    saving: L('שומר בענן…', 'جارٍ الحفظ في السحابة…'),
+    saved: L('נשמר בענן', 'حُفظ في السحابة'),
+    error: saveError === 'denied'
+      ? L('החיבור לקבוצה הסתיים. היכנסו שוב כדי לשמור.', 'انتهى اتصال المجموعة. سجّلوا الدخول مجددًا للحفظ.')
+      : L('השמירה נכשלה. התשובות עדיין כאן.', 'تعذّر الحفظ. إجاباتكم ما زالت هنا.'),
+    conflict: L('מישהו בקבוצה שמר תשובות חדשות. השוו את הגרסאות לפני שמירה.', 'حفظ أحد أفراد المجموعة إجابات جديدة. قارنوا النسختين قبل الحفظ.'),
+  }[saveStatus];
+}
+
+function updateSave(status, error = '') {
+  saveStatus = status;
+  saveError = error;
+  if (!view.status) return;
+  view.status.textContent = saveLabel();
+  view.retry.hidden = status !== 'error';
+  view.compare.hidden = status !== 'conflict';
+  if (status !== 'conflict') view.versions.replaceChildren();
+}
+
+async function modules() {
+  if (!client) {
+    const [project, save] = await Promise.all([
+      import(new URL('core/cloud/biomimicry-project.js', researchWorkspace.posterApp)),
+      import(new URL('core/cloud/biomimicry-autosave.js', researchWorkspace.posterApp)),
+    ]);
+    client = { ...project, ...save };
+  }
+  return client;
+}
+
+function login(error = '', reconnect = false) {
+  view = {};
+  requiresReentry = reconnect;
+  const label = L('קוד הקבוצה', 'رمز المجموعة');
+  root.innerHTML = `<section class="panel research-login"><h1>${L('שאלות חקר', 'أسئلة البحث')}</h1>
+    <form><label class="research-field">${label}
+      <input name="code" type="password" autocomplete="off" inputmode="numeric" maxlength="6" dir="ltr" required>
+    </label><label class="research-field" data-linked hidden>${L('הקישור הקבוצתי לקוד המקוצר', 'رابط المجموعة للرمز المختصر')}
+      <input name="link" type="text" autocomplete="off" dir="ltr" spellcheck="false">
+    </label><button class="btn" type="submit">${L('כניסה', 'دخول')}</button>
+    <p role="status"></p></form></section>`;
+  const form = root.querySelector('form');
+  const status = form.querySelector('[role=status]');
+  status.textContent = error;
+  form.elements.code.addEventListener('input', () => {
+    form.querySelector('[data-linked]').hidden = form.elements.code.value.trim().length !== 4;
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = form.querySelector('button');
+    submit.disabled = true;
+    try {
+      await connect(form.elements.code.value, form.elements.link.value, reconnect);
+      form.reset();
+    } catch (failure) {
+      status.textContent = errorText(failure.message);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
+async function connect(code, shortLink, reconnect = false) {
+  const lib = await modules();
+  const binding = await lib.openBiomimicryProject({ code, shortLink, posterHub, runtimeUrl });
+  if (!binding) return false;
+  if (reconnect && binding.poster.id !== session.binding.poster.id) {
+    await lib.closeBiomimicryProject();
+    throw new Error('denied');
+  }
+  const api = lib.createBiomimicryModuleApi(binding, 'research');
+  const latest = await api.read();
+  const retained = reconnect ? session.state : null;
+  const expected = reconnect ? { revision: autosave.revision } : latest;
+  autosave?.dispose();
+  session = {
+    binding, api,
+    state: retained ?? { ...latest.state,
+      organism: latest.state.organism ?? organismReference(data, preferredOrganism),
+    },
+    status: reconnect ? session.status : latest.status,
+  };
+  autosave = lib.createProjectAutosave(api, expected, updateSave);
+  requiresReentry = false;
+  updateSave('saved');
+  workspace();
+  if (reconnect) {
+    autosave.edit(session.state, session.status);
+    await autosave.flush();
+  }
+  return true;
+}
+
+function version(host, title, state) {
+  const column = document.createElement('section');
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const content = document.createElement('p');
+  const collect = value => typeof value === 'string' ? [value] : (Array.isArray(value) ? value.flatMap(collect)
+    : value && typeof value === 'object' ? Object.entries(value).filter(([key]) => !['id', 'area', 'habitat', 'image'].includes(key))
+      .flatMap(([, item]) => collect(item)) : []);
+  content.textContent = [
+    state.organism?.name?.[getLang()], state.reason, state.systemLabel?.[getLang()], state.systemOther,
+    state.challenge, state.helps, state.mechanism, state.advantage, ...collect(state.parts), state.principle,
+    ...collect(state.ideas), state.decisionReason, state.researchQuestion, state.summary, state.openQuestion,
+  ].filter(Boolean).join('\n');
+  column.append(heading, content);
+  host.append(column);
+}
+
+async function compareVersions() {
+  const localView = view;
+  try {
+    const latest = await session.api.read();
+    if (localView !== view) return;
+    const comparison = document.createElement('div');
+    comparison.className = 'research-versions';
+    version(comparison, L('התשובות שלכם כאן', 'إجاباتكم هنا'), session.state);
+    version(comparison, L('התשובות השמורות בענן', 'الإجابات المحفوظة في السحابة'), latest.state);
+    const useCloud = document.createElement('button');
+    useCloud.type = 'button';
+    useCloud.className = 'btn';
+    useCloud.textContent = L('טעינת התשובות מהענן', 'تحميل الإجابات من السحابة');
+    useCloud.addEventListener('click', async () => {
+      session.state = latest.state;
+      session.status = latest.status;
+      await autosave.resolve(latest);
+      workspace();
+    });
+    const useHere = document.createElement('button');
+    useHere.type = 'button';
+    useHere.className = 'btn';
+    useHere.textContent = L('שמירת התשובות שלנו כגרסה חדשה', 'حفظ إجاباتنا كنسخة جديدة');
+    useHere.addEventListener('click', () => {
+      void autosave.resolve(latest, { keepEdits: true });
+    });
+    view.versions.replaceChildren(comparison, useCloud, useHere);
+  } catch {
+    view.status.textContent = errorText('network');
+  }
+}
+
+function setMobileTab(tab) {
+  activeTab = tab;
+  for (const button of root.querySelectorAll('[role=tab]')) {
+    const current = button.dataset.tab === tab;
+    button.setAttribute('aria-selected', String(current));
+    button.tabIndex = current ? 0 : -1;
+  }
+  root.querySelector('.research-layout').dataset.tab = tab;
+}
+
+function workspace() {
+  root.innerHTML = `<article class="panel research-workspace">
+    <header class="research-heading"><div><h1>${L('שאלות חקר', 'أسئلة البحث')}</h1>
+      <p data-group dir="auto"></p></div><button class="btn" type="button" data-logout>${L('יציאה מהקבוצה', 'الخروج من المجموعة')}</button></header>
+    <div class="research-mobile-tabs" role="tablist" aria-label="${L('אזורי חקר', 'أقسام البحث')}">
+      <button class="btn" role="tab" id="questions-tab" aria-controls="research-questions" type="button" data-tab="questions">${L('שאלות חקר', 'أسئلة البحث')}</button>
+      <button class="btn" role="tab" id="information-tab" aria-controls="research-info" type="button" data-tab="info">${L('מידע מהמאגר', 'معلومات من قاعدة البيانات')}</button>
+    </div>
+    <div class="research-status">
+      <p role="status"></p><button class="btn" type="button" data-retry hidden>${L('ניסיון חוזר', 'إعادة المحاولة')}</button>
+      <button class="btn" type="button" data-compare hidden>${L('השוואת תשובות', 'مقارنة الإجابات')}</button>
+      <div data-versions></div>
+    </div>
+    <div class="research-layout">
+      <section id="research-questions" aria-labelledby="questions-tab">
+        <div data-questions></div>
+        <p data-complete-status role="status"></p>
+        <div class="research-actions">
+          <button class="btn" type="button" data-complete>${L('סיימנו את מפגש החקר', 'أنهينا لقاء البحث')}</button>
+          <a class="btn" data-next rel="noreferrer">${L('למפגש 7 – הגדרת המוצר', 'إلى اللقاء ٧ – تحديد المنتج')}</a>
+        </div>
+      </section>
+      <aside id="research-info" aria-labelledby="information-tab"></aside>
+    </div>
+  </article>`;
+  const at = selector => root.querySelector(selector);
+  view = { status: at('.research-status [role=status]'), retry: at('[data-retry]'),
+    compare: at('[data-compare]'), versions: at('[data-versions]') };
+  at('[data-group]').textContent = session.binding.poster.title || '';
+  updateSave(saveStatus, saveError);
+  for (const tab of root.querySelectorAll('[role=tab]')) {
+    tab.addEventListener('click', () => setMobileTab(tab.dataset.tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const target = event.key === 'Home' ? 'questions' : event.key === 'End' ? 'info'
+        : tab.dataset.tab === 'questions' ? 'info' : 'questions';
+      setMobileTab(target);
+      at(`[data-tab="${target}"]`).focus();
+    });
+  }
+  setMobileTab(activeTab);
+  function edit() {
+    if (session.status === 'not_started' || !completeResearch(session.state)) session.status = 'in_progress';
+    autosave.edit(session.state, session.status);
+  }
+  renderQuestions(at('[data-questions]'), at('#research-info'), data, session.state, edit);
+  view.retry.addEventListener('click', () => {
+    if (saveError === 'denied') login(saveLabel(), true);
+    else void autosave.flush();
+  });
+  view.compare.addEventListener('click', compareVersions);
+  const completeStatus = at('[data-complete-status]');
+  if (session.status === 'completed') completeStatus.textContent = L('מפגש החקר הושלם', 'اكتمل لقاء البحث');
+  at('[data-complete]').addEventListener('click', async () => {
+    if (!completeResearch(session.state)) {
+      completeStatus.textContent = L('השלימו את התשובות, בחרו רעיון ובדקו שמילאתם לפחות שני תחומים שונים.', 'أكملوا الإجابات واختاروا فكرةً وتأكّدوا من تعبئة مجالين مختلفين على الأقل.');
+      return;
+    }
+    session.status = 'completed';
+    autosave.edit(session.state, 'completed');
+    if (await autosave.flush()) completeStatus.textContent = L('מפגש החקר הושלם', 'اكتمل لقاء البحث');
+  });
+  at('[data-logout]').addEventListener('click', async () => {
+    if (!await autosave.flush() && !window.confirm(L('יש תשובות שעדיין לא נשמרו. לצאת מהקבוצה?', 'بعض الإجابات لم تُحفظ بعد. هل تريدون الخروج من المجموعة؟'))) return;
+    autosave.dispose();
+    session = null;
+    login();
+    await client.closeBiomimicryProject();
+  });
+  const next = at('[data-next]');
+  next.href = client.posterWorkspaceUrl(posterHub, getLang());
+  next.addEventListener('click', async event => {
+    event.preventDefault();
+    if (await autosave.flush()) location.assign(next.href);
+  });
+}
+
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
+if (['he', 'ar'].includes(requestedLanguage)) setLang(requestedLanguage);
+
+boot(async source => {
+  data = source;
+  setTitle(L('שאלות חקר', 'أسئلة البحث'));
+  renderHeader(data, { current: 'research' });
+  renderScene(null);
+  if (!researchWorkspace.enabled) {
+    root.textContent = L('שאלות החקר ייפתחו בהמשך.', 'ستتاح أسئلة البحث لاحقًا.');
+    return;
+  }
+  if (requiresReentry) {
+    login('', true);
+    return;
+  }
+  if (session) {
+    workspace();
+    return;
+  }
+  try {
+    if (!await connect()) login();
+  } catch (error) {
+    const lib = await modules().catch(() => null);
+    if (error.message === 'denied') await lib?.closeBiomimicryProject();
+    login(errorText(error.message));
+  }
+});
+
+window.addEventListener('poster:session-idle', event => {
+  if (!session) return;
+  event.preventDefault();
+  void (async () => {
+    await autosave.flush();
+    if (autosave.dirty) {
+      login(L('החיבור לקבוצה הסתיים. היכנסו שוב כדי לשמור.', 'انتهى اتصال المجموعة. سجّلوا الدخول مجددًا للحفظ.'), true);
+    } else {
+      autosave.dispose();
+      session = null;
+      login();
+    }
+    await client.closeBiomimicryProject();
+  })();
+});
+window.addEventListener('pagehide', event => {
+  if (event.persisted) root.hidden = true;
+});
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  void (async () => {
+    try {
+      const active = await client?.openBiomimicryProject({ runtimeUrl });
+      if (session && active?.poster.id !== session.binding.poster.id) {
+        autosave.dispose();
+        session = null;
+        login();
+      }
+    } catch {
+      autosave?.dispose();
+      session = null;
+      login();
+    } finally {
+      root.hidden = false;
+    }
+  })();
+});

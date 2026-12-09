@@ -61,7 +61,7 @@ function renderAdoptClass(){
  const route=()=>selected?base+'?marketing='+selected:base;
  const profile=()=>profiles[selected]||null;
  const contactText=()=>profile()?'לפרטים נוספים: '+profile().name+' | '+profile().email:'';
- const waMessage=()=>'*הצטרפו ליוזמת ״אמץ כיתה״*\n\nאנו מזמינים אתכם להיות שותפים בעיצוב דור העתיד של התעשייה הישראלית.\n\nליצירת קשר ולהשארת פרטים:\n'+route()+(profile()?'\n\n'+contactText():'')+'\n\nתעשיידע – תעשייה למען חינוך מתקדם ע"ר';
+ const waMessage=()=>'*הצטרפו ליוזמת ״אמץ כיתה״*\nליצירת קשר ולהשארת פרטים:\n'+route()+(profile()?'\n'+contactText():'')+'\nתעשיידע – תעשייה למען חינוך מתקדם ע"ר';
  const downloadFile=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)};
  const b64=text=>{const bytes=new TextEncoder().encode(text);let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(binary).match(/.{1,76}/g).join('\r\n')};
  const decode64=text=>new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -103,7 +103,7 @@ function renderAdoptClass(){
  const status=el('p',{class:'feedback',role:'status'},'טוען תצוגה מקדימה…');
  const frame=el('iframe',{title:'תצוגה מקדימה של המייל אמץ כיתה',style:{width:'100%',height:'560px',border:'1px solid #dbe3ec',borderRadius:'10px',background:'#f0f4f8',display:'block'},hidden:true});frame.setAttribute('sandbox','');
  const waImage=btn('הורדת המכתב כתמונה',()=>{if(imageBytes)downloadFile(new Blob([imageBytes],{type:'image/jpeg'}),'adopt-class.jpg')},'btn btn-primary',{disabled:true});
- const waText=el('textarea',{readonly:true,rows:8,'aria-label':'הודעה מוכנה לוואטסאפ',style:{width:'100%',boxSizing:'border-box',resize:'vertical',font:'inherit',padding:'10px',border:'1px solid #dbe3ec',borderRadius:'8px'}});
+ const waText=el('textarea',{readonly:true,rows:5,'aria-label':'הודעה מוכנה לוואטסאפ',style:{width:'100%',boxSizing:'border-box',resize:'vertical',font:'inherit',padding:'10px',border:'1px solid #dbe3ec',borderRadius:'8px'}});
  const copy=btn('העתקת הודעה',async()=>{try{if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(waText.value);flash('ההודעה הועתקה בהצלחה.')}catch{waText.focus();waText.select();try{if(document.execCommand('copy')){flash('ההודעה הועתקה בהצלחה.');return}}catch{}flash('ההודעה מסומנת. לחצו Ctrl+C להעתקה.',true)}});
  const waOpen=el('a',{class:'btn',target:'_blank',rel:'noopener noreferrer'},'פתיחה בוואטסאפ ↗');
  panel.append(el('div',{style:{border:'1px solid #dbe3ec',borderRadius:'10px',padding:'14px',margin:'16px 0',background:'#f7fbf9'}},el('h2',{},'הפצה בוואטסאפ'),toolbar(waImage,copy,waOpen),waText,el('p',{class:'note'},'הורידו את התמונה וצרפו אותה להודעה בוואטסאפ. השליחה מתבצעת ידנית.')));

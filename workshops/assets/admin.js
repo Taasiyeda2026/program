@@ -69,8 +69,7 @@ function renderAdoptClass(){
  const isPart=(part,type)=>new RegExp('^Content-Type: '+type+'(?:;|\\r?$)','mi').test(part.split(/\r?\n\r?\n/)[0]);
  const readPart=(value,type)=>{const p=mimeParts(value).find(x=>isPart(x,type));if(!p)throw Error('Missing MIME part');return p.slice(p.search(/\r?\n\r?\n/)).replace(/^\r?\n\r?\n/,'').trim()};
  const updatePart=(value,type,body)=>mimeParts(value).map(p=>{if(!isPart(p,type))return p;const header=p.slice(0,p.search(/\r?\n\r?\n/)).replace(/^Content-Transfer-Encoding:.*$/mi,'Content-Transfer-Encoding: base64');return header+'\r\n\r\n'+b64(body)+'\r\n'}).join('');
- function personalizedHtml(){if(!profile())return html;const line='<tr><td align="center" dir="rtl" style="background:#073953;color:#ffffff;font-family:Arial,sans-serif;font-size:14px;padding:0 12px 12px;">לפרטים נוספים: '+profile().name+' | <a style="color:#ffffff;text-decoration:none;" href="mailto:'+profile().email+'">'+profile().email+'</a></td></tr>';const result=html.split(base).join(route());const pos=result.lastIndexOf('</table>'); // insert in the innermost branded table, before the Outlook wrapper closes
- const marker=result.lastIndexOf('</table><!--[if mso]>');
+ function personalizedHtml(){if(!profile())return html;const line='<tr><td align="center" dir="rtl" style="background:#073953;color:#ffffff;font-family:Arial,sans-serif;font-size:14px;padding:0 12px 12px;">לפרטים נוספים: '+profile().name+' | <a style="color:#ffffff;text-decoration:none;" href="mailto:'+profile().email+'">'+profile().email+'</a></td></tr>';const result=html.split(base).join(route());const marker=result.lastIndexOf('</table></td></tr></table><!--[if mso]>');
  if(marker<0)throw Error('Template layout changed');return result.slice(0,marker)+line+result.slice(marker);}
  panel.append(heading('אמץ כיתה','הפקת מייל ווואטסאפ לפי שיוך שיווקי.'));
  const routeInfo=el('p',{class:'note','aria-live':'polite'});

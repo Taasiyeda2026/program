@@ -56,7 +56,7 @@ function renderShare(){STEM_PRODUCTION.mount(panel,{flash,printCatalog})}
 function renderAdoptClass(){
  const file='/workshops/assets/adopt-class-final.eml',base='https://taasiyeda.work/adopt-class/';
  const profiles={yael:{name:'יעל אביב',email:'yael_aviv@think.org.il'},esraa:{name:'איסראא אבו-ראס',email:'esraas@think.org.il'}};
- let raw='',html='',plain='',jpg64='',imageBytes=null,selected='';
+ let raw='',html='',plain='',jpg64='',button64='',imageBytes=null,selected='';
  const choice=el('select',{class:'filter-select','aria-label':'בחירת משווקת'},el('option',{value:''},'ללא שיווק'),el('option',{value:'yael'},'יעל'),el('option',{value:'esraa'},'איסראא'));
  const route=()=>selected?base+'?marketing='+selected:base;
  const profile=()=>profiles[selected]||null;
@@ -108,11 +108,11 @@ function renderAdoptClass(){
  const waOpen=el('a',{class:'btn',target:'_blank',rel:'noopener noreferrer'},'פתיחה בוואטסאפ ↗');
  panel.append(el('div',{style:{border:'1px solid #dbe3ec',borderRadius:'10px',padding:'14px',margin:'16px 0',background:'#f7fbf9'}},el('h2',{},'הפצה בוואטסאפ'),toolbar(waImage,copy,waOpen),waText,el('p',{class:'note'},'הורידו את התמונה וצרפו אותה להודעה בוואטסאפ. השליחה מתבצעת ידנית.')));
  panel.append(el('h2',{},'תצוגה מקדימה'),status,frame);
- function refresh(){selected=choice.value;routeInfo.textContent='פניות יישלחו אל office@think.org.il'+(profile()?' וגם אל '+profile().name+' ('+profile().email+')':' בלבד');publicForm.href=route();waText.value=waMessage();waOpen.href='https://wa.me/?text='+encodeURIComponent(waText.value);if(html&&jpg64){try{frame.srcdoc=personalizedHtml().replace(/src="cid:[^"]+"/,'src="data:image/jpeg;base64,'+jpg64+'"');frame.hidden=false;status.hidden=true;download.disabled=false}catch(e){frame.hidden=true;status.hidden=false;status.textContent='לא ניתן להפיק תבנית מותאמת.';download.disabled=true}}}
+ function refresh(){selected=choice.value;routeInfo.textContent='פניות יישלחו אל office@think.org.il'+(profile()?' וגם אל '+profile().name+' ('+profile().email+')':' בלבד');publicForm.href=route();waText.value=waMessage();waOpen.href='https://wa.me/?text='+encodeURIComponent(waText.value);if(html&&jpg64&&button64){try{frame.srcdoc=personalizedHtml().replace('src="cid:adopt-class-contact-button@think.org.il"','src="data:image/png;base64,'+button64+'"').replace(/src="cid:[^"]+"/,'src="data:image/jpeg;base64,'+jpg64+'"');frame.hidden=false;status.hidden=true;download.disabled=false}catch(e){frame.hidden=true;status.hidden=false;status.textContent='לא ניתן להפיק תבנית מותאמת.';download.disabled=true}}}
  choice.onchange=refresh;refresh();
  fetch(file,{cache:'no-cache',credentials:'omit'}).then(r=>{if(!r.ok)throw Error('Template unavailable');return r.text()}).then(value=>{
   raw=value;const encoded=readPart(raw,'text/html').replace(/=\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
-  html=new TextDecoder().decode(Uint8Array.from(encoded,c=>c.charCodeAt(0)));plain=decode64(readPart(raw,'text/plain'));jpg64=readPart(raw,'image/jpeg').replace(/\s/g,'');
+  html=new TextDecoder().decode(Uint8Array.from(encoded,c=>c.charCodeAt(0)));plain=decode64(readPart(raw,'text/plain'));jpg64=readPart(raw,'image/jpeg').replace(/\s/g,'');button64=readPart(raw,'image/png').replace(/\s/g,'');
   if(!html.includes(base)||!html.includes('cid:'))throw Error('Unexpected template');
   imageBytes=Uint8Array.from(atob(jpg64),c=>c.charCodeAt(0));if(!frame.isConnected)return;waImage.disabled=false;refresh();
  }).catch(()=>{if(status.isConnected)status.textContent='לא ניתן לטעון את תבנית המייל. נסו לרענן.'});

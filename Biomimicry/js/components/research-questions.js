@@ -8,7 +8,7 @@ const systems = {
   movement: ['תנועה', 'الحركة'],
   stability: ['שיווי משקל ויציבות', 'التوازن والثبات'],
   defense: ['הגנה', 'الحماية'],
-  grip: ['אחיזה והידבקות', 'الإمساك والالتصاق'],
+  grip: ['אחיזה והידבקות', 'التمسك والالتصاق'],
   breathing: ['נשימה וחילוף גזים', 'التنفس وتبادل الغازات'],
   temperature: ['ויסות חום', 'تنظيم الحرارة'],
   camouflage: ['הסוואה והתחבאות', 'التمويه والاختباء'],
@@ -51,8 +51,22 @@ function button(label, action) {
 
 function textField(label, name, target, edit, maxLength = 650) {
   const input = node('textarea', { name, value: target[name] ?? '', maxLength, rows: 3, dir: 'auto' });
-  input.addEventListener('input', () => { target[name] = input.value; edit(); });
-  return control(label, input);
+  const hint = node('small', { className: 'research-input-limit', hidden: true });
+  function showLimit() {
+    hint.hidden = input.value.length < maxLength * .9;
+    hint.textContent = L(`מגבלת שמירה טכנית: ${input.value.length} מתוך ${maxLength}`,
+      `الحد التقني للحفظ: ${input.value.length} من ${maxLength}`);
+  }
+  input.addEventListener('input', () => {
+    target[name] = input.value;
+    (target.inputLanguages ??= {})[name] = getLang();
+    showLimit();
+    edit();
+  });
+  showLimit();
+  const field = control(label, input);
+  field.append(hint);
+  return field;
 }
 
 function selectField(label, name, options, value, change) {
@@ -131,7 +145,8 @@ export function renderQuestions(form, info, data, state, edit) {
   otherSystem.hidden = state.system !== 'other';
   const options = data.organisms.map(o => [o.id, pick(o.names) || o.names.scientific || o.id])
     .sort((a, b) => a[1].localeCompare(b[1], getLang()));
-  const organismName = selectField(L('האורגניזם שלנו', 'الكائن الحي الذي اخترناه'), 'organism',
+  const search = node('input', { type: 'search', placeholder: L('שם או בית גידול', 'الاسم أو الموطن') });
+  const organismName = selectField(L('בחרו אורגניזם לחקר', 'اختاروا كائنًا حيًا للبحث'), 'organism',
     options, state.organism?.id, id => {
       if (state.organism?.id && state.organism.id !== id) {
         state.needsReview = true;
@@ -141,6 +156,19 @@ export function renderQuestions(form, info, data, state, edit) {
       information(info, data, state);
       edit();
     });
+  const organismSelect = organismName.querySelector('select');
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLocaleLowerCase(getLang());
+    organismSelect.replaceChildren(new Option(L('בחרו אפשרות', 'اختاروا إجابة'), ''));
+    for (const [key, name] of options) {
+      const organism = data.byId.get(key);
+      const habitat = pick(data.habitatById.get(organism.habitat).name);
+      if (key === state.organism?.id || [name, habitat, organism.names.scientific].some(
+        text => text?.toLocaleLowerCase(getLang()).includes(query)
+      )) organismSelect.append(new Option(name, key));
+    }
+    organismSelect.value = state.organism?.id ?? '';
+  });
   information(info, data, state);
 
   const table = node('div', { className: 'research-rows' });
@@ -196,7 +224,10 @@ export function renderQuestions(form, info, data, state, edit) {
   form.replaceChildren(
     review,
     section('היכרות עם האורגניזם', 'التعرّف إلى الكائن الحي', [
-      organismName, field('reason', 'מה מעניין באורגניזם ולמה בחרתם דווקא בו?', 'ما المثير للاهتمام في الكائن الحي، ولماذا اخترتموه؟'),
+      control(L('חיפוש במאגר', 'البحث في قاعدة البيانات'), search), organismName,
+      field('reason', 'מה מעניין באורגניזם ולמה בחרנו דווקא בו?', 'ما الذي يثير اهتمامنا في هذا الكائن الحي ولماذا اخترناه بالذات؟'),
+      hint('מה מיוחד בו? לדוגמה, בחרנו בשממית כי היא מצליחה לטפס על קירות חלקים בלי ליפול.',
+        'ما الذي يميّزه؟ مثلًا، اخترنا الوزغة لأنها تستطيع تسلّق الجدران الملساء دون أن تسقط.'),
     ]),
     section('המערכת הביולוגית', 'الجهاز الحيوي', [
       selectField(L('איזו מערכת נחקור?', 'أي جهاز سنبحث؟'), 'system', list(systems), state.system, id => {
@@ -211,11 +242,13 @@ export function renderQuestions(form, info, data, state, edit) {
       field('helps', 'איך המערכת עוזרת לאורגניזם?', 'كيف يساعد الجهاز الكائن الحي؟'),
       field('mechanism', 'איך המערכת פועלת?', 'كيف يعمل الجهاز؟'),
       field('advantage', 'למה זה פתרון טוב בטבע?', 'لماذا يُعدّ هذا حلًا جيدًا في الطبيعة؟'),
-      hint('חשבו מה קורה לפני הפעולה ומה קורה במהלכה. למשל, כשנוגעים בצמח רגיש, חלק ממנו זז. מה מאפשר את התנועה?',
-        'فكّروا فيما يحدث قبل بدء العملية وأثناءها. مثلًا، عند لمس نبات حساس يتحرك جزء منه. ما الذي يتيح هذه الحركة؟'),
+      hint('מה זז? מה חזק? מה גמיש? מה משתנה? בכף הרגל של השממית יש מבנים זעירים המגדילים את המגע עם המשטח.',
+        'ما الذي يتحرّك؟ ما الذي يتميّز بالقوة أو المرونة؟ ما الذي يتغيّر؟ توجد في قدم الوزغة تراكيب دقيقة تزيد مساحة التلامس مع السطح.'),
     ]),
     section('חלקים ותפקידים במערכת', 'أجزاء الجهاز ووظائفها', [
       table, button(L('הוספת חלק', 'إضافة جزء'), () => { state.parts.push({}); drawParts(); edit(); }),
+      hint('זהו את החלקים החשובים. לדוגמה, כריות בכף הרגל של שממית מסייעות באחיזה ושערות זעירות מגדילות את המגע.',
+        'حدّدوا الأجزاء المهمة. مثلًا، تساعد وسائد قدم الوزغة على الالتصاق، وتزيد الشعيرات الدقيقة مساحة التلامس.'),
     ]),
     section('הרעיון החכם של הטבע', 'الفكرة الذكية في الطبيعة', [
       field('principle', 'מה למדנו מהדרך שבה המערכת פועלת בטבע?', 'ماذا تعلّمنا من طريقة عمل الجهاز في الطبيعة؟'),
@@ -228,12 +261,24 @@ export function renderQuestions(form, info, data, state, edit) {
     ]),
     section('בחירת כיוון להמשך', 'اختيار فكرة للمتابعة', [
       direction, field('decisionReason', 'למה בחרתם ברעיון הזה?', 'لماذا اخترتم هذه الفكرة؟'),
-      field('researchQuestion', 'איזו שאלה מחברת בין המערכת בטבע, הבעיה והפתרון שלכם?',
-        'ما السؤال الذي يربط بين الجهاز في الطبيعة والمشكلة والحل الذي اقترحتموه؟'),
     ]),
     section('סיכום קבוצתי', 'ملخّص المجموعة', [
       field('summary', 'מה הדבר החשוב ביותר שלמדתם היום מהטבע?', 'ما أهم شيء تعلّمتموه اليوم من الطبيعة؟'),
       field('openQuestion', 'איזו שאלה עדיין מסקרנת אתכם?', 'ما السؤال الذي ما زال يثير فضولكم؟'),
+      (() => {
+        const recap = node('details', {}, [node('summary', { textContent: L('תצוגת סיכום החקר', 'عرض خلاصة البحث') })]);
+        recap.addEventListener('toggle', () => {
+          recap.querySelector('p')?.remove();
+          if (recap.open) recap.append(node('p', { className: 'research-recap', textContent: [
+            pick(state.organism?.name), state.reason, state.systemOther || pick(state.systemLabel),
+            state.challenge, state.helps, state.mechanism, state.advantage, state.principle,
+            ...(state.parts ?? []).map(part => [part.name, part.role].filter(Boolean).join(' – ')),
+            ...(state.ideas ?? []).map(idea => [idea.problem, idea.idea].filter(Boolean).join(' – ')),
+            state.decisionReason, state.summary, state.openQuestion,
+          ].filter(Boolean).join('\n') }));
+        });
+        return recap;
+      })(),
     ]),
   );
 }
@@ -243,7 +288,7 @@ export function completeResearch(state) {
   return !state.needsReview && Boolean(state.organism?.id && state.system && state.selectedIdea) &&
     (state.system !== 'other' || hasText(state.systemOther)) &&
     ['reason', 'challenge', 'helps', 'mechanism', 'advantage', 'principle',
-      'decisionReason', 'researchQuestion', 'summary', 'openQuestion'].every(key => hasText(state[key])) &&
+      'decisionReason', 'summary', 'openQuestion'].every(key => hasText(state[key])) &&
     state.parts?.some(part => hasText(part.name) && hasText(part.role)) &&
     state.ideas?.length >= 2 && new Set(state.ideas.map(i => i.area)).size === state.ideas.length &&
     state.ideas.every(i => i.area && (i.area !== 'other' || hasText(i.areaOther)) &&

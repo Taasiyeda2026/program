@@ -1,4 +1,4 @@
 export const researchWorkspace = {
-  enabled: false,
+  enabled: true,
   posterApp: 'https://taasiyeda2026.github.io/poster-prompt-pitch/app/',
 };

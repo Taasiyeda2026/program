@@ -75,8 +75,31 @@ function renderAdoptClass(){
  const routeInfo=el('p',{class:'note','aria-live':'polite'});
  panel.append(el('div',{class:'notice'},el('label',{class:'form-label'},'שיוך שיווקי',choice),routeInfo));
  const download=btn('הפקת מייל ל-Outlook',()=>{try{if(!raw)throw Error('תבנית טרם נטענה');const result=profile()?updatePart(updatePart(raw,'text/html',personalizedHtml()),'text/plain',plain.split(base).join(route())+'\n\n'+contactText()):raw;downloadFile(new Blob([result],{type:'message/rfc822'}),'adopt-class-'+(selected||'general')+'.eml')}catch(e){flash('לא ניתן להפיק את המייל: '+e.message,true)}},'btn btn-primary',{disabled:true});
+ const direct=btn('יצירת מייל ב-Outlook',()=>{
+  if(!A.dashboardMode){flash('יש לפתוח את ניהול הקטלוג מתוך הדשבורד כדי ליצור טיוטה ישירות.',true);return}
+  const nonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+  const origin='https://taasiyeda2026.github.io';
+  const popup=window.open('about:blank','_blank');if(popup){try{popup.opener=null;popup.document.title='Outlook';popup.document.body.textContent='יוצר טיוטה ב-Outlook…'}catch{}}
+  direct.disabled=true;choice.disabled=true;direct.textContent='יוצר טיוטה…';draftLink.hidden=true;
+  let timer;
+  const finish=()=>{clearTimeout(timer);window.removeEventListener('message',receive);direct.disabled=false;choice.disabled=false;direct.textContent='יצירת מייל ב-Outlook'};
+  const fail=message=>{finish();try{popup?.close()}catch{}if(direct.isConnected)flash(message,true)};
+  function receive(event){
+   if(event.origin!==origin||event.source!==window.parent||event.data?.type!=='workshops:adopt-class-draft-result'||event.data?.nonce!==nonce)return;
+   if(event.data.error){fail(event.data.error);return}
+   let u;try{u=new URL(event.data.url);if(u.origin!=='https://outlook.office.com'||!u.pathname.startsWith('/mail/deeplink/compose/'))throw Error()}catch{fail('הטיוטה נוצרה אך לא התקבל קישור תקין. בדקו את הטיוטות ב-Outlook.');return}
+   finish();draftLink.href=u.href;draftLink.hidden=false;
+   try{if(popup&&!popup.closed)popup.location.replace(u.href)}catch{}
+   if(direct.isConnected)flash('הטיוטה נוצרה ב-Outlook. ניתן להוסיף נמענים ולשלוח.');
+  }
+  window.addEventListener('message',receive);
+  timer=setTimeout(()=>fail('לא התקבל אישור ליצירת הטיוטה. בדקו את תיקיית הטיוטות ב-Outlook לפני ניסיון נוסף. ניתן גם להוריד קובץ EML.'),120000);
+  window.parent.postMessage({type:'workshops:adopt-class-draft-request',nonce,marketing:selected},origin);
+ },'btn btn-primary',{disabled:!A.dashboardMode});
+ const draftLink=el('a',{class:'btn',target:'_blank',rel:'noopener noreferrer',hidden:true},'פתיחת הטיוטה שנוצרה ↗');
+ download.textContent='הורדת קובץ EML';download.className='btn';
  const publicForm=el('a',{class:'btn',href:base,target:'_blank',rel:'noopener noreferrer'},'פתיחת טופס יצירת קשר ↗');
- panel.append(toolbar(download,publicForm),el('div',{class:'notice'},el('strong',{},'נושא המייל: אמץ כיתה | משקיעים היום בדור העתיד של התעשייה הישראלית'),el('p',{},'פתחו את הקובץ ב-Outlook, הוסיפו נמענים ושלחו.')));
+ panel.append(toolbar(direct,draftLink,download,publicForm),el('div',{class:'notice'},el('strong',{},'נושא המייל: אמץ כיתה | משקיעים היום בדור העתיד של התעשייה הישראלית'),el('p',{},'צרו טיוטה ישירות ב-Outlook, הוסיפו נמענים ושלחו. הורדת EML זמינה כגיבוי.')));
  const status=el('p',{class:'feedback',role:'status'},'טוען תצוגה מקדימה…');
  const frame=el('iframe',{title:'תצוגה מקדימה של המייל אמץ כיתה',style:{width:'100%',height:'560px',border:'1px solid #dbe3ec',borderRadius:'10px',background:'#f0f4f8',display:'block'},hidden:true});frame.setAttribute('sandbox','');
  const waImage=btn('הורדת המכתב כתמונה',()=>{if(imageBytes)downloadFile(new Blob([imageBytes],{type:'image/jpeg'}),'adopt-class.jpg')},'btn btn-primary',{disabled:true});

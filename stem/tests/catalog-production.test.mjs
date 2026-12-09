@@ -311,10 +311,14 @@ test('short entry points expose distinct Open Graph metadata in static HTML', as
     const html = await readFile(resolve(root, file), 'utf8');
     assert.match(html, /property="og:title"/);
     assert.match(html, /property="og:description"/);
+    assert.match(html, /property="og:url"/);
+    assert.match(html, /property="og:image:width" content="1200"/);
+    assert.match(html, /property="og:image:height" content="630"/);
     const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
     assert.ok(image);
     const url = new URL(image);
     assert.equal(url.origin, site);
+    assert.equal(url.search, '', 'share images must stay query-free for WhatsApp');
     await readFile(resolve(root, '.' + url.pathname));
     return url.pathname;
   }));

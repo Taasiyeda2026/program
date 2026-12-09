@@ -4,6 +4,8 @@
   const { tracks, isExcluded, isPublishedActivity } = SCIENCE_SELECTION;
   const api = STEM_API;
   const site = 'https://taasiyeda.work';
+  // Customer links always land on these static entry points. WhatsApp previews
+  // come from the Open Graph tags in those HTML files (see workshops/assets/share-meta.mjs).
   const catalogs = {
     science: { title: 'מדע וטכנולוגיה', full: '/stem/', short: '/c/s/' },
     stem: { title: 'סדנאות STEM', full: '/workshops/go/stem/', short: '/c/' },

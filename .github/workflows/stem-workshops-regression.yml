@@ -1,10 +1,10 @@
 name: STEM workshops integration regression
 on:
   pull_request:
-    paths: ['.github/workflows/stem-workshops-regression.yml', 'c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
+    paths: ['.github/workflows/stem-workshops-regression.yml', 'c/**', 'stem/**', 'space/**', 'space-workshops/**', 'Biomimicry/**', 'index.html', 'scripts/apply-share-meta.mjs', 'workshops/**']
   push:
     branches: [main]
-    paths: ['.github/workflows/stem-workshops-regression.yml', 'c/**', 'stem/**', 'workshops/assets/**', 'workshops/admin/index.html', 'workshops/index.html']
+    paths: ['.github/workflows/stem-workshops-regression.yml', 'c/**', 'stem/**', 'space/**', 'space-workshops/**', 'Biomimicry/**', 'index.html', 'scripts/apply-share-meta.mjs', 'workshops/**']
   schedule:
     - cron: '0 5 * * *'
   workflow_dispatch:
@@ -21,6 +21,8 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: node --check stem/assets/science.js && node --check stem/assets/science-api.js
+      - name: Verify WhatsApp / Open Graph share metadata
+        run: node scripts/apply-share-meta.mjs --check
       - run: npm install --no-save --no-package-lock playwright-core
       - name: Run STEM <-> workshops integration tests
         env:

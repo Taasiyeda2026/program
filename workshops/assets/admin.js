@@ -56,7 +56,7 @@ function renderShare(){STEM_PRODUCTION.mount(panel,{flash,printCatalog})}
 function renderAdoptClass(){
  const templates={'':'/workshops/assets/adopt-class-final.eml',yael:'/workshops/assets/adopt-class-yael.eml',esraa:'/workshops/assets/adopt-class-esraa.eml'},base='https://taasiyeda.work/adopt-class/';
  const profiles={yael:{name:'יעל אביב',email:'yael_aviv@think.org.il'},esraa:{name:'איסראא אבו-ראס',email:'esraas@think.org.il'}};
- let raw='',html='',jpg64='',button64='',imageBytes=null,selected='',loadId=0;
+ let raw='',html='',jpg64='',button64='',imageBytes=null,imageType='image/jpeg',selected='',loadId=0;
  const choice=el('select',{class:'filter-select','aria-label':'בחירת משווקת'},el('option',{value:''},'ללא שיווק'),el('option',{value:'yael'},'יעל'),el('option',{value:'esraa'},'איסראא'));
  const route=()=>selected?base+'?marketing='+selected:base;
  const profile=()=>profiles[selected]||null;
@@ -65,7 +65,7 @@ function renderAdoptClass(){
  const downloadFile=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)};
  const mimeParts=value=>value.split(/(\r?\n--=+[^\r\n]+(?:\r?\n|$))/);
  const isPart=(part,type)=>new RegExp('^Content-Type: '+type+'(?:;|\\r?$)','mi').test(part.split(/\r?\n\r?\n/)[0]);
- const readPart=(value,type)=>{const p=mimeParts(value).find(x=>isPart(x,type));if(!p)throw Error('Missing MIME part');return p.slice(p.search(/\r?\n\r?\n/)).replace(/^\r?\n\r?\n/,'').trim()};
+ const readPart=(value,type,cid)=>{const p=mimeParts(value).find(x=>isPart(x,type)&&(!cid||x.split(/\r?\n\r?\n/)[0].includes('Content-ID: <'+cid+'>')));if(!p)throw Error('Missing MIME part');return p.slice(p.search(/\r?\n\r?\n/)).replace(/^\r?\n\r?\n/,'').trim()};
  panel.append(heading('אמץ כיתה','הפקת מייל ווואטסאפ לפי שיוך שיווקי.'));
  const routeInfo=el('p',{class:'note','aria-live':'polite'});
  panel.append(el('div',{class:'notice'},el('label',{class:'form-label'},'שיוך שיווקי',choice),routeInfo));
@@ -100,7 +100,7 @@ function renderAdoptClass(){
  panel.append(toolbar(direct,draftLink,download,publicForm),draftStatus,el('div',{class:'notice'},el('strong',{},'נושא המייל: יוזמת אמץ כיתה | תעשיידע'),el('p',{},'שמרו טיוטה. לפתיחתה, להוספת נמענים ולשליחה השתמשו בכפתור הנפרד. הורדת EML זמינה כגיבוי.')));
  const status=el('p',{class:'feedback',role:'status'},'טוען תצוגה מקדימה…');
  const frame=el('iframe',{title:'תצוגה מקדימה של המייל אמץ כיתה',style:{width:'100%',height:'560px',border:'1px solid #dbe3ec',borderRadius:'10px',background:'#f0f4f8',display:'block'},hidden:true});frame.setAttribute('sandbox','');
- const waImage=btn('הורדת המכתב כתמונה',()=>{if(imageBytes)downloadFile(new Blob([imageBytes],{type:'image/jpeg'}),'adopt-class.jpg')},'btn btn-primary',{disabled:true});
+ const waImage=btn('הורדת המכתב כתמונה',()=>{if(imageBytes)downloadFile(new Blob([imageBytes],{type:imageType}),'adopt-class-'+(selected||'general')+(imageType==='image/png'?'.png':'.jpg'))},'btn btn-primary',{disabled:true});
  const waText=el('textarea',{readonly:true,rows:5,'aria-label':'הודעה מוכנה לוואטסאפ',style:{width:'100%',boxSizing:'border-box',resize:'vertical',font:'inherit',padding:'10px',border:'1px solid #dbe3ec',borderRadius:'8px'}});
  const copy=btn('העתקת הודעה',async()=>{try{if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(waText.value);flash('ההודעה הועתקה בהצלחה.')}catch{waText.focus();waText.select();try{if(document.execCommand('copy')){flash('ההודעה הועתקה בהצלחה.');return}}catch{}flash('ההודעה מסומנת. לחצו Ctrl+C להעתקה.',true)}});
  const waOpen=el('a',{class:'btn',target:'_blank',rel:'noopener noreferrer'},'פתיחה בוואטסאפ ↗');
@@ -113,11 +113,11 @@ function renderAdoptClass(){
   try{
    const response=await fetch(templates[marketing],{cache:'no-cache',credentials:'omit'});if(!response.ok)throw Error('Template unavailable');
    const value=await response.text();const encoded=readPart(value,'text/html').replace(/=\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
-   const nextHtml=new TextDecoder().decode(Uint8Array.from(encoded,c=>c.charCodeAt(0))),nextJpg=readPart(value,'image/jpeg').replace(/\s/g,''),nextButton=readPart(value,'image/png').replace(/\s/g,'');
+   const nextType=marketing?'image/png':'image/jpeg',nextHtml=new TextDecoder().decode(Uint8Array.from(encoded,c=>c.charCodeAt(0))),nextJpg=readPart(value,nextType,'179682191207.438.5508673951652720845@think.org.il').replace(/\s/g,''),nextButton=readPart(value,'image/png','adopt-class-contact-button@think.org.il').replace(/\s/g,'');
    if(!nextHtml.includes('href="'+expectedRoute+'"')||!nextHtml.includes('cid:')||nextHtml.includes('לפרטים נוספים:')||!nextJpg||!nextButton)throw Error('Unexpected template');
    if(id!==loadId||!frame.isConnected)return;
-   imageBytes=Uint8Array.from(atob(nextJpg),c=>c.charCodeAt(0));raw=value;html=nextHtml;jpg64=nextJpg;button64=nextButton;
-   frame.srcdoc=html.replace('src="cid:adopt-class-contact-button@think.org.il"','src="data:image/png;base64,'+button64+'"').replace(/src="cid:[^"]+"/,'src="data:image/jpeg;base64,'+jpg64+'"');
+   imageBytes=Uint8Array.from(atob(nextJpg),c=>c.charCodeAt(0));raw=value;html=nextHtml;jpg64=nextJpg;button64=nextButton;imageType=nextType;
+   frame.srcdoc=html.replace('src="cid:adopt-class-contact-button@think.org.il"','src="data:image/png;base64,'+button64+'"').replace(/src="cid:[^"]+"/,'src="data:'+imageType+';base64,'+jpg64+'"');
    frame.hidden=false;status.hidden=true;download.disabled=false;waImage.disabled=false;direct.disabled=!A.dashboardMode;
   }catch{if(id===loadId&&status.isConnected)status.textContent='תבנית המייל לשיוך שנבחר עדיין אינה זמינה. נסו לרענן.'}
  }

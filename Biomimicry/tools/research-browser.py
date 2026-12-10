@@ -93,6 +93,24 @@ if __name__ == "__main__":
         expect(a.locator('select[name="organism"] option')).to_have_count(87)
         expect(a.locator("#research-info")).to_be_visible()
         expect(a.locator(".research-step")).to_have_count(8)
+        # A curiosity question and an unfinished optional third idea cannot block completion.
+        assert a.evaluate("""async () => {
+          const {completeResearch} = await import('./js/components/research-questions.js');
+          const state = {
+            organism: {id: 'shark'}, system: 'movement', selectedIdea: 'a',
+            reason: 'test', challenge: 'test', helps: 'test', mechanism: 'test',
+            advantage: 'test', principle: 'test', decisionReason: 'test', summary: 'test',
+            parts: [{name: 'test', role: 'test'}],
+            ideas: [
+              {id: 'a', area: 'transportation', problem: 'test', idea: 'test'},
+              {id: 'b', area: 'school', problem: 'test', idea: 'test'},
+              {id: 'c', area: '', problem: '', idea: ''}
+            ]
+          };
+          return completeResearch(state) &&
+            !completeResearch({...state, selectedIdea: 'c'}) &&
+            !completeResearch({...state, ideas: [state.ideas[0]]});
+        }""")
         a.locator('textarea[name="reason"]').fill("בדיקת חקר מהמחשב")
         a.locator('select[name="system"]').select_option("movement")
         a.get_by_role("button", name="הוספת חלק").click()

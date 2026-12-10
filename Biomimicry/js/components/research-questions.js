@@ -206,7 +206,7 @@ export function renderQuestions(form, info, data, state, edit) {
         }),
         other,
         textField(L('איזו בעיה קיימת בתחום הזה?', 'ما المشكلة الموجودة في هذا المجال؟'), 'problem', item, edit, 350),
-        textField(L('איזו המצאה בהשראת הטבע יכולה לעזור?', 'ما الاختراع المستوحى من الطبيعة الذي يمكنه المساعدة؟'),
+        textField(L('איזו המצאה בהשראת המנגנון יכולה לעזור?', 'ما الاختراع المستوحى من الآلية الذي يمكنه المساعدة؟'),
           'idea', item, () => { drawDirection(); edit(); }, 350),
         button(L('הסרת תחום', 'إزالة المجال'), () => {
           state.ideas.splice(i, 1);
@@ -225,12 +225,12 @@ export function renderQuestions(form, info, data, state, edit) {
     review,
     section('היכרות עם האורגניזם', 'التعرّف إلى الكائن الحي', [
       control(L('חיפוש במאגר', 'البحث في قاعدة البيانات'), search), organismName,
-      field('reason', 'מה מעניין באורגניזם ולמה בחרנו דווקא בו?', 'ما الذي يثير اهتمامنا في هذا الكائن الحي ولماذا اخترناه بالذات؟'),
+      field('reason', 'מה מיוחד באורגניזם ולמה בחרנו בו?', 'ما الذي يميّز هذا الكائن الحي ولماذا اخترناه؟'),
       hint('מה מיוחד בו? לדוגמה, בחרנו בשממית כי היא מצליחה לטפס על קירות חלקים בלי ליפול.',
         'ما الذي يميّزه؟ مثلًا، اخترنا الوزغة لأنها تستطيع تسلّق الجدران الملساء دون أن تسقط.'),
     ]),
     section('המערכת הביולוגית', 'الجهاز الحيوي', [
-      selectField(L('איזו מערכת נחקור?', 'أي جهاز سنبحث؟'), 'system', list(systems), state.system, id => {
+      selectField(L('איזו מערכת בחרנו לחקור?', 'أي جهاز اخترنا أن نبحث؟'), 'system', list(systems), state.system, id => {
         state.system = id;
         state.systemLabel = id && systems[id] ? { he: systems[id][0], ar: systems[id][1] } : null;
         otherSystem.hidden = id !== 'other';
@@ -239,9 +239,9 @@ export function renderQuestions(form, info, data, state, edit) {
     ]),
     section('איך המנגנון פועל בטבע?', 'كيف تعمل الآلية في الطبيعة؟', [
       field('challenge', 'עם איזה אתגר האורגניזם מתמודד בטבע?', 'ما التحدي الذي يواجهه الكائن الحي في الطبيعة؟'),
-      field('helps', 'איך המערכת עוזרת לאורגניזם?', 'كيف يساعد الجهاز الكائن الحي؟'),
-      field('mechanism', 'איך המערכת פועלת?', 'كيف يعمل الجهاز؟'),
-      field('advantage', 'למה זה פתרון טוב בטבע?', 'لماذا يُعدّ هذا حلًا جيدًا في الطبيعة؟'),
+      field('helps', 'מה המערכת מאפשרת לאורגניזם לעשות?', 'ماذا يتيح الجهاز للكائن الحي أن يفعل؟'),
+      field('mechanism', 'איך המנגנון פועל?', 'كيف تعمل الآلية؟'),
+      field('advantage', 'איזה יתרון מעניק המנגנון לאורגניזם?', 'ما الميزة التي تمنحها الآلية للكائن الحي؟'),
       hint('מה זז? מה חזק? מה גמיש? מה משתנה? בכף הרגל של השממית יש מבנים זעירים המגדילים את המגע עם המשטח.',
         'ما الذي يتحرّك؟ ما الذي يتميّز بالقوة أو المرونة؟ ما الذي يتغيّر؟ توجد في قدم الوزغة تراكيب دقيقة تزيد مساحة التلامس مع السطح.'),
     ]),
@@ -251,20 +251,20 @@ export function renderQuestions(form, info, data, state, edit) {
         'حدّدوا الأجزاء المهمة. مثلًا، تساعد وسائد قدم الوزغة على الالتصاق، وتزيد الشعيرات الدقيقة مساحة التلامس.'),
     ]),
     section('הרעיון החכם של הטבע', 'الفكرة الذكية في الطبيعة', [
-      field('principle', 'מה למדנו מהדרך שבה המערכת פועלת בטבע?', 'ماذا تعلّمنا من طريقة عمل الجهاز في الطبيعة؟'),
+      field('principle', 'איזה עיקרון חכם גילינו במנגנון?', 'ما المبدأ الذكي الذي اكتشفناه في الآلية؟'),
       hint('חשבו למשל על גמישות, יציבות, חוזק, אחיזה, חיסכון באנרגיה, הגנה, זרימה או הסתגלות.',
         'فكّروا مثلًا في المرونة أو الثبات أو القوة أو الالتصاق أو توفير الطاقة أو الحماية أو التدفق أو التكيّف.'),
     ]),
     section('רעיונות להמצאות', 'أفكار لاختراعات', [
-      node('p', { textContent: L('בחרו שניים או שלושה תחומים. בכל תחום הציעו בעיה ורעיון.', 'اختاروا مجالين أو ثلاثة، واكتبوا مشكلةً وفكرةً في كل مجال.') }),
+      node('p', { textContent: L('בחרו שני תחומים והציעו בעיה ורעיון בכל תחום. תחום שלישי הוא רשות.', 'اختاروا مجالين واقترحوا مشكلة وفكرة في كل مجال. المجال الثالث اختياري.') }),
       ideas, addIdea,
     ]),
     section('בחירת כיוון להמשך', 'اختيار فكرة للمتابعة', [
-      direction, field('decisionReason', 'למה בחרתם ברעיון הזה?', 'لماذا اخترتم هذه الفكرة؟'),
+      direction, field('decisionReason', 'למה בחרנו ברעיון הזה?', 'لماذا اخترنا هذه الفكرة؟'),
     ]),
     section('סיכום קבוצתי', 'ملخّص المجموعة', [
-      field('summary', 'מה הדבר החשוב ביותר שלמדתם היום מהטבע?', 'ما أهم شيء تعلّمتموه اليوم من الطبيعة؟'),
-      field('openQuestion', 'איזו שאלה עדיין מסקרנת אתכם?', 'ما السؤال الذي ما زال يثير فضولكم؟'),
+      field('summary', 'מה הדבר החשוב ביותר שלמדנו מהטבע?', 'ما أهم شيء تعلّمناه من الطبيعة؟'),
+      field('openQuestion', 'איזו שאלה עדיין מסקרנת אותנו? (רשות)', 'ما السؤال الذي ما زال يثير فضولنا؟ (اختياري)'),
       (() => {
         const recap = node('details', {}, [node('summary', { textContent: L('תצוגת סיכום החקר', 'عرض خلاصة البحث') })]);
         recap.addEventListener('toggle', () => {
@@ -288,9 +288,10 @@ export function completeResearch(state) {
   return !state.needsReview && Boolean(state.organism?.id && state.system && state.selectedIdea) &&
     (state.system !== 'other' || hasText(state.systemOther)) &&
     ['reason', 'challenge', 'helps', 'mechanism', 'advantage', 'principle',
-      'decisionReason', 'summary', 'openQuestion'].every(key => hasText(state[key])) &&
+      'decisionReason', 'summary'].every(key => hasText(state[key])) &&
     state.parts?.some(part => hasText(part.name) && hasText(part.role)) &&
-    state.ideas?.length >= 2 && new Set(state.ideas.map(i => i.area)).size === state.ideas.length &&
-    state.ideas.every(i => i.area && (i.area !== 'other' || hasText(i.areaOther)) &&
-      hasText(i.problem) && hasText(i.idea));
+    (() => {
+      const completed = (state.ideas ?? []).filter(i => i.area && (i.area !== 'other' || hasText(i.areaOther)) && hasText(i.problem) && hasText(i.idea));
+      return new Set(completed.map(i => i.area)).size >= 2 && completed.some(i => i.id === state.selectedIdea);
+    })();
 }

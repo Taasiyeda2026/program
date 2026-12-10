@@ -19,3 +19,6 @@ jobs:
         run: node Biomimicry/tools/validate.mjs
       - name: Test safe imports and publication readiness gate
         run: node Biomimicry/tools/test-import.mjs
+
+      - name: Verify research completion and optional enrichment
+        run: node --experimental-default-type=module --test Biomimicry/tools/research-completion.test.mjs

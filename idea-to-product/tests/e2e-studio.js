@@ -29,7 +29,7 @@ async function open(lang) {
   await page.goto(BASE); await page.click('[data-start-work]');
 }
 const seed = (lang) => page.evaluate((l) => {
-  const ar = l === 'ar'; state.fields.name = ar ? 'بيتكير' : 'פטקר'; state.fields.slogan = ar ? 'كل حيوان بأمان' : 'כל חיה מטופלת'; state.fields.audience = ar ? 'أطفال' : 'ילדים'; state.fields.goal = ar ? 'تذكير بالتطعيمات' : 'תזכורת לחיסונים';
+  const ar = l === 'ar'; state.logo.enabled = true; state.fields.name = ar ? 'بيتكير' : 'פטקר'; state.fields.slogan = ar ? 'كل حيوان بأمان' : 'כל חיה מטופלת'; state.fields.audience = ar ? 'أطفال' : 'ילדים'; state.fields.goal = ar ? 'تذكير بالتطعيمات' : 'תזכורת לחיסונים';
   state.journey = [1, 2, 3].map((i) => ({ title: (ar ? 'شاشة ' : 'מסך ') + i, see: 'x', do: 'y', next: 'z', icon: 'home' })); save(); go(4);
 }, lang);
 

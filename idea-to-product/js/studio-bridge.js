@@ -33,21 +33,23 @@
     B.checking = true;
     const done = (v) => { B.avail = v; B.checking = false; L.refresh('jr-studio', 'jr-composer'); };
     if (location.protocol === 'file:' || typeof fetch !== 'function') return done(false);
-    fetch(URL_STUDIO, { method: 'HEAD', cache: 'no-store' }).then((r) => done(r.ok && /html/.test(r.headers.get('content-type') || 'html'))).catch(() => done(false));
+    fetch(URL_STUDIO, { cache: 'no-store' }).then((r) => { const good = r.ok && /html/.test(r.headers.get('content-type') || 'html'); r.text().then(() => done(good), () => done(good)); }).catch(() => done(false));
   };
 
   /* ---------- what is handed over ---------- */
   const product = () => {
     const st = ST(); if (!st.eid) { st.eid = 'itp-' + L.uid(); save(); }
     let logo = ''; try { if (state.logo && state.logo.enabled) logo = logoSVG(); } catch (e) { logo = ''; }
-    return {
+    const out = {
       externalId: st.eid, starter: true, lang: L.lang,
       product: {
         name: val('name'), slogan: val('slogan'), audience: val('audience'), goal: val('goal'), need: val('r_problem'),
         actions: (L.learn().spec.actions || []).map((a) => a.text).slice(0, 12), journey: state.journey.map((j) => j.title).filter(Boolean).slice(0, 20),
-        palette: state.palette.slice(0, 5), logoSvg: logo, lang: L.lang,
+        palette: state.palette.slice(0, 5), lang: L.lang,
       },
     };
+    if (logo) out.product.logoSvg = logo;   // an empty value would make the studio parse an empty SVG
+    return out;
   };
   const handed = () => {
     const p = product().product;
@@ -109,11 +111,12 @@
     const d = (B.dlg = document.createElement('dialog')); d.className = 'l-studio-dlg'; d.setAttribute('aria-label', S('סטודיו לעיצוב אפליקציה', 'استوديو تصميم التطبيق'));
     d.innerHTML = `<div class="l-sd-bar"><b>${ic('design')} ${S('סטודיו לעיצוב אפליקציה', 'استوديو تصميم التطبيق')}</b><span class="l-sd-msg" id="lSdMsg" role="status"></span>
       <button type="button" class="btn small primary" data-l="stu:back">${ic('arrow')} ${S('שמירה וחזרה לסביבת הלמידה', 'حفظ والعودة إلى بيئة التعلّم')}</button></div>
-      <iframe class="l-sd-frame" title="${S('סטודיו לעיצוב אפליקציה', 'استوديو تصميم التطبيق')}" src="${URL_STUDIO}"></iframe>`;
+      <iframe class="l-sd-frame" title="${S('סטודיו לעיצוב אפליקציה', 'استوديو تصميم التطبيق')}" ></iframe>`;
     document.body.appendChild(d); B.frame = d.querySelector('iframe'); B.acked = false; B.sentInit = false;
     d.addEventListener('cancel', (e) => { e.preventDefault(); B.back(); });
     B.frame.addEventListener('load', () => { post('hello', {}).then((m) => { if (m.type === 'ready') sendInit(); }).catch(() => {}); });
     d.showModal();
+    B.frame.src = URL_STUDIO;
   };
   B.back = async () => {
     const msg = document.getElementById('lSdMsg'); if (msg) msg.textContent = S('שומרות את העיצוב…', 'جارٍ حفظ التصميم…');

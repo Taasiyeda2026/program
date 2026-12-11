@@ -181,7 +181,9 @@
 
   function project(b) { return b.project; }
 
+  const hues = {"splash":"#7453B8","home":"#168477","login":"#B45B78","profile":"#476B92","search":"#78613F","categories":"#2C825B","product":"#A35175","cart":"#B66B37","tasks":"#4F659E","results":"#20897F","recommend":"#8F5698","favorites":"#996044","settings":"#566B80","progress":"#3B807B"};
   ADS.templates = {
+    previewProject(id,p){const primary=hues[id]||p.brand.palette.primary;return {...p,brand:{...p.brand,palette:{...p.brand.palette,primary,button:primary,secondary:U.mix(primary,'#ffffff',.82),bg:U.mix(primary,'#ffffff',.97)}}};},
     screens: defs.map((d) => ({ id: d.id, name: d.name })),
     count: defs.length,
     /* build(id, project) → { name, bg, elements } ; the project supplies language + brand texts */
@@ -190,7 +192,10 @@
       if (!d) throw new Error('unknown template ' + id);
       const b = ADS.build(proj); b.project = proj;
       d.build(b);
-      return { name: d.name[proj.lang] || d.name.he, bg: '@bg', elements: b.els };
+      // Template styling is editable and follows the user's established brand; only unbranded projects receive a distinct initial palette.
+      const fresh = !proj.brand.name && proj.brand.palette.primary === ADS.store.DEFAULT_PALETTE.primary;
+      if(fresh){const pal=ADS.templates.previewProject(id,proj).brand.palette;for(const e of b.els){for(const k of ['fill','stroke','color']){const v=e.props[k];if(v==='@primary'||v==='@button'||v==='@secondary'||v==='@tint')e.props[k]=v==='@tint'?U.mix(pal.primary,'#ffffff',.9):pal[v.slice(1)];}}}
+      return { name: d.name[proj.lang] || d.name.he, bg: fresh?ADS.templates.previewProject(id,proj).brand.palette.bg:'@bg', elements: b.els };
     },
   };
 })();

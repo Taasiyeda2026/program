@@ -123,8 +123,8 @@
     }
     const cur = ADS.store.project;
     root.innerHTML = '<div class="wl-box'+(view==='home'?' wl-home':'')+'"><header class="wl-head"><div class="wl-brand"><span class="wl-mark" data-ico="phone2"></span><div><h1 id="wlTitle">' + esc(t('welcome.title')) + '</h1><p>' + esc(words().slogan) + '</p></div></div>' +
-      (view==='home'?heroArt():'') + '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? 'עב' : 'ع') + '</button><button type="button" class="ui-btn sm" data-act="settings">'+esc(words().settings)+'</button></div></header>' +
-      '<main class="wl-body" id="wlBody">' + body + '</main>' +
+      '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? 'עב' : 'ع') + '</button><button type="button" class="ui-btn sm" data-act="settings">'+esc(words().settings)+'</button></div></header>' +
+      '<main class="wl-body" id="wlBody">' + (view==='home' ? '<div class="wl-split">'+body+heroArt()+'</div>' : body) + '</main>' +
       '</div>';
     ADS.decorate(root);
     root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));

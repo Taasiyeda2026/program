@@ -50,7 +50,7 @@
   /* ---------- sync the board → the page's answers ---------- */
   function syncAll() {
     const r = R(), p = r.persona, main = r.problems.find((x) => x.id === r.main);
-    L.sync('r_problem', main ? main.text : '');
+    L.sync('r_problem', main ? [main.text, main.when].filter(Boolean).join(' — ') : '');
     L.sync('r_audience', [p.label, tags(p.ages).join(', ')].filter(Boolean).join(' — '));
     L.sync('r_situation', [main && main.when, p.places.length ? 'בעיקר ' + p.places.join(', ') : ''].filter(Boolean).join('. '));
     L.sync('r_difficulty', [p.challenges.length ? 'מתקשים בגלל: ' + p.challenges.join(', ') : '', p.needs.length ? 'ומחפשים: ' + p.needs.join(', ') : ''].filter(Boolean).join(' · '));
@@ -64,10 +64,8 @@
   const touch = (...z) => { syncAll(); L.changed('res-summary', 'res-tasks', ...z); };
 
   /* ---------- pieces ---------- */
-  function tasks() {
-    const r = R(), lead = r.ideas.find((d) => d.id === r.lead);
-    return L.tasks([['נבחר תחום', !!r.domain], ['נבחרה בעיה', !!r.main], ['נבנה כרטיס קהל יעד', !!(r.persona.label.trim() || r.persona.ages.length) && r.persona.needs.length > 0], ['הושוו פתרונות קיימים', r.noExisting || r.compare.some((c) => c.name.trim())], ['נאספו לפחות 3 רעיונות', r.ideas.length >= 3], ['הרעיונות דורגו', r.ideas.length > 0 && r.ideas.every(rated)], ['נבחר רעיון מוביל', !!lead && L.has('idea_reason')]]);
-  }
+  L.researchComplete = () => has('team') && has('members') && has('r_problem') && has('r_audience') && has('r_existing') && has('idea') && has('idea_reason') && has('kind');
+  function tasks() { return L.tasks([['נבחרה בעיה',has('r_problem')],['נבנה כרטיס קהל יעד',has('r_audience')],['הושוו פתרונות קיימים',has('r_existing')],['נבחר רעיון מוביל',has('idea') && has('idea_reason')],[L.s('נבחר סוג מוצר','تم اختيار نوع المنتج'),has('kind')]]); }
   L.has = (k) => !!(state.fields[k] || '').trim();
 
   function domainPanel() {
@@ -76,7 +74,7 @@
     const sug = (SUGGEST[r.domain] || []);
     const cards = r.problems.map((p) => `<article class="l-note ${r.main === p.id ? 'main' : ''}"><div class="l-note-top"><button type="button" class="l-pin${r.main === p.id ? ' on' : ''}" data-l="res:main" data-v="${p.id}" aria-pressed="${r.main === p.id}" title="סימון כבעיה המרכזית">${ic('star')}<span>${r.main === p.id ? 'הבעיה המרכזית' : 'לבחור כמרכזית'}</span></button><button type="button" class="l-x" data-l="res:delProblem" data-v="${p.id}" aria-label="מחיקת כרטיס">${ic('x')}</button></div>
       <label class="sr-only" for="pb-${p.id}">הבעיה</label><textarea id="pb-${p.id}" rows="2" data-li="res:pbText" data-v="${p.id}" maxlength="300">${esc(p.text)}</textarea>
-      <label class="l-mini" for="pw-${p.id}">מתי ואיפה זה קורה?</label><input id="pw-${p.id}" data-li="res:pbWhen" data-v="${p.id}" value="${esc(p.when)}" maxlength="300" placeholder="למשל: בדרך לבית הספר, בערב…"></article>`).join('');
+      ${p.when ? `<p class="hint">${esc(p.when)}</p>` : ''} </article>`).join('');
     return `<div class="l-step"><span>1</span> בחרו תחום <small>(אפשר להחליף בכל שלב)</small></div><div class="l-domains" role="group" aria-label="תחום המוצר">${dom}</div>
       <div class="l-step"><span>2</span> אספו כרטיסי בעיות <small>— מצב מהחיים שמפריע למישהו</small></div>
       ${r.domain ? `<div class="l-sugg" aria-label="רעיונות לבעיות בתחום"><b>השראה:</b>${sug.map((s, i) => `<button type="button" class="l-sg" data-l="res:addSug" data-i="${i}">＋ ${esc(s)}</button>`).join('')}</div>` : '<p class="hint">בחרו תחום כדי לקבל כרטיסי השראה, או כתבו בעיה משלכן.</p>'}
@@ -86,8 +84,8 @@
   function personaPanel() {
     const r = R(), p = r.persona, group = (title, key, opts, icon) => `<div class="l-group"><b>${ic(icon)} ${title}</b><div class="l-chips">${opts.map((o) => L.chip(o, p[key].includes(o), `data-l="res:tag" data-k="${key}" data-v="${esc(o)}"`)).join('')}${p[key].filter((x) => !opts.includes(x)).map((o) => L.chip(o, true, `data-l="res:tag" data-k="${key}" data-v="${esc(o)}"`)).join('')}<span class="l-own"><label class="sr-only" for="own-${key}">הוספה אישית</label><input id="own-${key}" data-lk="res:ownTag" data-k="${key}" placeholder="＋ משלכן" maxlength="40"></span></div></div>`;
     return `<div class="l-persona-grid"><div>
-      <div class="l-field"><label for="plabel">איך נקרא לקהל היעד?</label><input id="plabel" data-li="res:plabel" value="${esc(p.label)}" maxlength="120" placeholder="למשל: תלמידות שמתקשות לארגן את הלימודים"></div>
-      ${group('גילאים', 'ages', AGES, 'user')}${group('איפה הם נמצאים כשהבעיה קורית?', 'places', PLACES, 'pin')}${group('מה הם צריכים?', 'needs', NEEDS, 'check')}${group('מה מקשה עליהם?', 'challenges', CHALLENGES, 'info')}</div>
+      <div class="l-field"><label for="plabel">למי המוצר מיועד?</label><input id="plabel" data-li="res:plabel" value="${esc(p.label)}" maxlength="120" placeholder="למשל: תלמידות שמתקשות לארגן את הלימודים"></div>
+      ${group('גילאים', 'ages', AGES, 'user')}${group('מה הם צריכים?', 'needs', NEEDS, 'check')}</div>
       <aside class="l-persona" aria-label="כרטיס קהל היעד"><div class="l-persona-top">${ic('user')}<div><small>כרטיס קהל יעד</small><b>${esc(p.label || 'מי המשתמשים שלנו?')}</b></div></div>
         ${p.ages.length ? `<p><b>גילאים:</b> ${esc(p.ages.join(', '))}</p>` : ''}${p.places.length ? `<p><b>איפה:</b> ${esc(p.places.join(', '))}</p>` : ''}
         <div class="l-persona-cols"><div><h4>צרכים</h4>${p.needs.length ? `<ul>${p.needs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span class="muted">—</span>'}</div><div><h4>אתגרים</h4>${p.challenges.length ? `<ul>${p.challenges.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span class="muted">—</span>'}</div></div></aside></div>`;
@@ -95,46 +93,42 @@
   function comparePanel() {
     const r = R();
     const rows = r.compare.map((c, i) => `<div class="l-cmp-row"><div class="l-cmp-n">${i + 1}</div><div><label class="l-mini" for="cn-${c.id}">פתרון קיים</label><input id="cn-${c.id}" data-li="res:cmp" data-k="name" data-v="${c.id}" value="${esc(c.name)}" maxlength="100" placeholder="שם אפליקציה, מוצר או שיטה"></div>
-      <div><label class="l-mini good" for="cg-${c.id}">${ic('check')} מה עובד טוב</label><input id="cg-${c.id}" data-li="res:cmp" data-k="good" data-v="${c.id}" value="${esc(c.good)}" maxlength="300"></div>
+      ${c.good ? `<p class="hint">${esc(c.good)}</p>` : ''}
       <div><label class="l-mini bad" for="cm-${c.id}">${ic('x')} מה חסר</label><input id="cm-${c.id}" data-li="res:cmp" data-k="missing" data-v="${c.id}" value="${esc(c.missing)}" maxlength="300"></div>
       <button type="button" class="l-x" data-l="res:delCmp" data-v="${c.id}" aria-label="מחיקת שורה">${ic('x')}</button></div>`).join('');
     return `<label class="l-switch"><input type="checkbox" data-lc="res:noExisting" ${r.noExisting ? 'checked' : ''}> <span>לא מצאנו פתרונות קיימים לבעיה</span></label>${r.noExisting ? '' : `<div class="l-cmp">${rows || L.empty('search', 'חפשו באינטרנט או בחנות האפליקציות ורשמו עד ארבעה פתרונות קיימים.')}</div><button type="button" class="btn small" data-l="res:addCmp" ${r.compare.length >= 4 ? 'disabled' : ''}>${ic('plus')} הוספת פתרון להשוואה</button>`}`;
   }
   function ideasPanel() {
-    const r = R(), spark = SPARKS[r.spark % SPARKS.length];
-    const board = r.ideas.map((d, i) => `<article class="l-idea c${i % 5}${r.lead === d.id ? ' lead' : ''}"><div class="l-note-top"><b>${r.lead === d.id ? ic('star') + ' הרעיון המוביל' : 'רעיון ' + (i + 1)}</b><button type="button" class="l-x" data-l="res:delIdea" data-v="${d.id}" aria-label="מחיקת רעיון">${ic('x')}</button></div>
-      <label class="sr-only" for="it-${d.id}">שם הרעיון</label><input id="it-${d.id}" class="l-idea-title" data-li="res:idea" data-k="title" data-v="${d.id}" value="${esc(d.title)}" maxlength="120">
-      <label class="sr-only" for="id-${d.id}">תיאור קצר</label><textarea id="id-${d.id}" rows="2" data-li="res:idea" data-k="desc" data-v="${d.id}" maxlength="300" placeholder="במשפט אחד: מה זה עושה?">${esc(d.desc)}</textarea></article>`).join('');
-    const rank = r.ideas.length ? `<div class="l-rank"><div class="l-rank-head"><span></span>${CRIT.map(([, n]) => `<b>${n}</b>`).join('')}<b>סה״כ</b></div>${r.ideas.map((d) => `<div class="l-rank-row"><span class="l-rank-name">${esc(d.title)}</span>${CRIT.map(([k, n]) => `<div class="l-seg" role="radiogroup" aria-label="${esc(d.title)} — ${n}">${[1, 2, 3].map((v) => `<button type="button" role="radio" aria-checked="${d.s[k] === v}" class="${d.s[k] === v ? 'on' : ''}" data-l="res:rate" data-v="${d.id}" data-k="${k}" data-n="${v}" title="${LEVELS[v]}">${v}</button>`).join('')}</div>`).join('')}<div class="l-total"><i style="width:${Math.round(score(d) / 12 * 100)}%"></i><b>${score(d)}/12</b></div></div>`).join('')}</div>` : '';
-    return `<div class="l-spark">${ic('bulb')}<span id="sparkText">${esc(spark)}</span><button type="button" class="btn small" data-l="res:spark">עוד השראה</button></div>
-      <div class="l-add"><label class="sr-only" for="ideaNew">רעיון חדש</label><input id="ideaNew" data-lk="res:addIdea" placeholder="שם לרעיון (למשל: אפליקציית …) ו-Enter" maxlength="120"><button type="button" class="btn small primary" data-l="res:addIdea" ${r.ideas.length >= 9 ? 'disabled' : ''}>${ic('plus')} הוספת רעיון</button></div>
-      <div class="l-ideas">${board || L.empty('bulb', 'סיעור מוחות: כתבו כמה שיותר רעיונות — כל רעיון בכרטיס משלו.')}</div>${r.ideas.length ? `<h3 class="l-h3">דרגו והשוו <small>1 = נמוך · 3 = גבוה</small></h3>${rank}` : ''}`;
+    const r=R(), spark=SPARKS[r.spark%SPARKS.length];
+    return '<div class="l-spark">'+ic('bulb')+'<span id="sparkText">'+esc(spark)+'</span><button type="button" class="btn small" data-l="res:spark">'+L.s('עוד השראה','إلهام آخر')+'</button></div><div class="l-add"><input id="ideaNew" data-lk="res:addIdea" aria-label="'+L.s('רעיון חדש','فكرة جديدة')+'" placeholder="'+L.s('תארו רעיון במשפט קצר','صفوا فكرة بجملة قصيرة')+'" maxlength="120"><button class="btn primary small" data-l="res:addIdea">'+ic('plus')+' '+L.s('הוספת רעיון','إضافة فكرة')+'</button></div><div class="l-ideas">'+r.ideas.map((d,i)=>'<article class="l-idea c'+(i%5)+(d.id===r.lead?' lead':'')+'"><div class="l-note-top"><b>'+L.s('רעיון','فكرة')+' '+(i+1)+'</b><button class="l-x" data-l="res:delIdea" data-v="'+esc(d.id)+'" aria-label="'+L.s('מחיקת רעיון','حذف الفكرة')+'">'+ic('x')+'</button></div><textarea rows="3" id="it-'+esc(d.id)+'" data-li="res:idea" data-k="title" data-v="'+esc(d.id)+'" maxlength="120" aria-label="'+L.s('תיאור הרעיון','وصف الفكرة')+'">'+esc(d.title)+'</textarea>'+(d.desc?'<p class="hint">'+esc(d.desc)+'</p>':'')+'</article>').join('')+'</div><p class="hint">'+L.s('השוו בעל פה: האם הרעיון עונה על הבעיה, ייחודי וישים?','قارنوا شفهيًا: هل تحل الفكرة المشكلة، وهل هي مميزة وقابلة للتنفيذ؟')+'</p>';
+  }
+  function kindPicker() {
+    return '<div class="l-kinds">'+L.productKinds.map(([k,i])=>'<button type="button" class="l-kind '+(val('kind')===k?'on':'')+'" data-l="res:kind" data-v="'+esc(k)+'" aria-pressed="'+(val('kind')===k)+'">'+ic(i)+'<span>'+esc(k)+'</span></button>').join('')+'</div>';
   }
   function leadPanel() {
-    const r = R(); if (!r.ideas.length) return L.empty('star', 'אחרי שיהיו רעיונות אפשר לבחור את המוביל מביניהם.');
-    const sorted = r.ideas.slice().sort((a, b) => score(b) - score(a));
-    return `<div class="l-lead-pick" role="radiogroup" aria-label="הרעיון המוביל">${sorted.map((d) => `<button type="button" role="radio" aria-checked="${r.lead === d.id}" class="l-lead-opt${r.lead === d.id ? ' on' : ''}" data-l="res:lead" data-v="${d.id}"><span>${ic(r.lead === d.id ? 'check' : 'star')}</span><b>${esc(d.title)}</b><em>${score(d)}/12</em></button>`).join('')}</div>
-      ${r.lead ? `<div class="l-field"><label for="f-idea_reason">למה בחרתן דווקא ברעיון הזה? ${L.badge('idea_reason')}</label><textarea id="f-idea_reason" class="short" data-field="idea_reason" rows="3" maxlength="800" placeholder="הסבירו: איזו בעיה הוא פותר, מה מייחד אותו, למה הוא ישים">${esc(state.fields.idea_reason || '')}</textarea><button type="button" class="btn small" data-l="res:reason">${ic('copy')} הצעה לניסוח לפי הדירוג</button></div>` : ''}`;
+    const r=R();
+    return '<div class="l-lead-pick">'+r.ideas.map(d=>'<button type="button" class="l-lead-opt '+(d.id===r.lead?'on':'')+'" data-l="res:lead" data-v="'+esc(d.id)+'" aria-pressed="'+(d.id===r.lead)+'">'+ic(d.id===r.lead?'check':'star')+'<b>'+esc(d.title)+'</b></button>').join('')+'</div>'+
+      (r.lead||has('idea')?field('idea_reason',L.s('למה בחרנו ברעיון הזה?','لماذا اخترنا هذه الفكرة؟'),'',{short:true}):L.empty('star',L.s('בחרו רעיון מוביל','اختاروا الفكرة الرائدة'))) +
+      '<h3>'+L.s('סוג המוצר','نوع المنتج')+'</h3>'+kindPicker();
   }
   function summary() {
-    const rows = [['r_problem', 'מהי הבעיה שזיהינו?'], ['r_audience', 'מי מתמודד עם הבעיה?'], ['r_situation', 'באילו מצבים היא מתרחשת?'], ['r_difficulty', 'מה מקשה על האנשים?'], ['r_existing', 'האם קיימים כיום פתרונות?'], ['r_improve', 'מה אפשר לשפר בפתרונות הקיימים?'], ['idea', 'הרעיון הראשוני']];
-    return `<p class="hint">התשובות נבנות מהלוח שלמעלה. אפשר לערוך כל תשובה ידנית — ערכתן? הלוח לא ידרוס אותה.</p><div class="l-sum">${rows.map(([k, l], i) => `<details class="l-sum-i" ${i === 0 && !L.has(k) ? 'open' : ''}><summary><span class="${L.has(k) ? 'ok' : ''}">${ic(L.has(k) ? 'check' : 'info')}</span><b>${l}</b>${L.badge(k)}</summary><label class="sr-only" for="f-${k}">${l}</label><textarea id="f-${k}" class="short" data-field="${k}" rows="3" maxlength="4000">${esc(state.fields[k] || '')}</textarea>${L.isEdited(k) ? `<button type="button" class="btn small" data-l="res:unlock" data-v="${k}">חזרה למילוי אוטומטי</button>` : ''}</details>`).join('')}</div>`;
+    return '<div class="l-project-summary">'+[
+      ['r_problem',L.s('הבעיה','المشكلة')],['r_audience',L.s('קהל היעד','الجمهور المستهدف')],['r_improve',L.s('הזדמנות','الفرصة')],['idea',L.s('הרעיון','الفكرة')],['kind',L.s('סוג המוצר','نوع المنتج')]
+    ].map(([k,t])=>'<div class="l-summary-cell"><b>'+t+'</b><p>'+esc(val(k)||'—')+'</p></div>').join('')+'</div>';
   }
 
   L.zones['res-tasks'] = tasks; L.zones['res-summary'] = summary;
   L.pages = L.pages || {};
-  L.pages.research = () => header(1) + L.zone('res-tasks', tasks) +
-    L.panel('הכירו את צוות הפיתוח', 'team', `<div class="grid2">${field('team', 'שם הקבוצה', '', { single: true, placeholder: 'למשל: צוות החדשנות' })}${field('members', 'חברות הקבוצה', 'כתבו את שמות המשתתפות, מופרדים בפסיקים.', { single: true, placeholder: 'שם, שם, שם' })}</div>
-      ${field('opening', 'מה לדעתכן ההבדל בין רעיון טוב למוצר טוב?', 'שוחחו יחד ונסחו מחשבה ראשונית.', { short: true })}
-      <div class="mini-flow">${[['bulb', 'רעיון', 'מה נפתח?'], ['design', 'אפיון', 'מה המוצר יעשה?'], ['route', 'תכנון מסכים', 'מה המשתמש יראה?'], ['image', 'הדמיה', 'איך נמחיש?'], ['poster', 'פוסטר חקר', 'איך נציג?']].map(([i, t, d]) => `<div class="flow-node">${ic(i)}<b>${t}</b><small>${d}</small></div>`).join('')}</div>
-      <div class="actions"><button class="btn small" data-action="restore">${ic('folder')} פתיחת עבודה מגיבוי</button><button class="btn small danger" data-action="reset">${ic('refresh')} התחלה מחדש</button></div>`, 'עובדות יחד על רעיון אחד. הבינה המלאכותית היא כלי — אתן המתכננות והמפתחות.') +
-    call('עבודת צוות · חקר', 'כל אחת משתתפת בדיון. אל תמהרו לפתרון: ככל שתבינו את הבעיה והאנשים טוב יותר, המוצר יהיה משמעותי יותר.', 'team') +
-    L.panel('1 · זיהוי בעיות וצרכים', 'search', L.zone('res-domain', domainPanel), 'בחרו תחום, אספו כרטיסי בעיות וסמנו אחת מהן כבעיה המרכזית.') +
-    L.panel('2 · כרטיס קהל היעד', 'user', L.zone('res-persona', personaPanel), 'מי מתמודד עם הבעיה? הכרטיס מתעדכן תוך כדי הבחירה.') +
-    L.panel('3 · פתרונות קיימים', 'bar', L.zone('res-compare', comparePanel), 'מה כבר קיים, מה עובד בו ומה עדיין חסר? מה שחסר הוא ההזדמנות שלכן.') +
-    L.panel('4 · סיעור מוחות ודירוג', 'bulb', L.zone('res-ideas', ideasPanel), 'כרטיס לכל רעיון, ואז דירוג לפי ארבעה קריטריונים.') +
-    L.panel('5 · הרעיון המוביל', 'star', L.zone('res-lead', leadPanel), 'בחרו ונמקו — הבחירה לא חייבת להיות הציון הגבוה ביותר, אבל חשוב להסביר אותה.') +
-    L.panel('התשובות שנאספו', 'poster', L.zone('res-summary', summary), 'שש שאלות החקר והרעיון הראשוני — מתמלאות מהלוח וניתנות לעריכה.') + footer(1);
+  L.pages.research = () => header(1) + L.zone('res-tasks',tasks) + L.workspace('research',[
+    [L.s('גילוי הבעיה','اكتشاف المشكلة'),'search',()=>L.panel('צוות הפיתוח','team','<div class="grid2">'+field('team','שם הקבוצה','',{single:true})+field('members',L.s('חברי הצוות','أعضاء الفريق'),L.s('שמות מופרדים בפסיקים','أسماء مفصولة بفواصل'),{single:true})+'</div>')+L.panel(L.s('גילוי הבעיה','اكتشاف المشكلة'),'search',L.zone('res-domain',domainPanel))],
+    [L.s('הכרת המשתמשים','التعرف على المستخدمين'),'user',()=>L.panel('קהל היעד','user',L.zone('res-persona',personaPanel))],
+    [L.s('גילוי הזדמנויות','اكتشاف الفرص'),'bar',()=>{const r=R();if(!r.noExisting&&!r.compare.length){r.compare.push({id:L.uid(),name:'',good:'',missing:''},{id:L.uid(),name:'',good:'',missing:''});save();}return L.panel('פתרונות קיימים','bar',L.zone('res-compare',comparePanel));}],
+    [L.s('לוח הרעיונות','لوحة الأفكار'),'bulb',()=>L.panel(L.s('לוח הרעיונות','لوحة الأفكار'),'bulb',L.zone('res-ideas',ideasPanel))],
+    [L.s('הרעיון שלנו','فكرتنا'),'star',()=>L.panel(L.s('הרעיון שלנו','فكرتنا'),'star',L.zone('res-lead',leadPanel))+L.panel(L.s('כרטיס המיזם','بطاقة المشروع'),'poster',L.zone('res-summary',summary))]
+  ]) + footer(1);
+  const oldComplete=window.complete;
+  window.complete=i=>i===1?L.researchComplete():oldComplete(i);
+  L.on('res:kind',b=>{if(!L.productKinds.some(([k])=>k===b.dataset.v))return;set('kind',b.dataset.v);L.refresh('res-lead','res-summary','res-tasks');});
 
   /* ---------- actions ---------- */
   const find = (arr, id) => arr.find((x) => x.id === id);
@@ -157,7 +151,7 @@
   L.on('res:delIdea', (b) => { const r = R(); r.ideas = r.ideas.filter((d) => d.id !== b.dataset.v); if (r.lead === b.dataset.v) r.lead = ''; touch('res-ideas', 'res-lead'); });
   L.onInput('res:idea', (b) => { const d = find(R().ideas, b.dataset.v); if (d) { d[b.dataset.k] = b.value; syncAll(); save(); L.refresh('res-summary'); if (b.dataset.k === 'title') document.querySelectorAll(`[data-v="${d.id}"]`).length; } });
   L.on('res:rate', (b) => { const d = find(R().ideas, b.dataset.v); if (d) { const n = +b.dataset.n; d.s[b.dataset.k] = d.s[b.dataset.k] === n ? 0 : n; touch('res-ideas', 'res-lead'); } });
-  L.on('res:lead', (b) => { const r = R(); r.lead = b.dataset.v; touch('res-ideas', 'res-lead'); if (r.ideas.every(rated)) L.done('הרעיון המוביל נבחר'); });
+  L.on('res:lead', (b) => { const r = R(); r.lead = b.dataset.v; touch('res-ideas', 'res-lead'); L.done('הרעיון המוביל נבחר'); });
   L.on('res:unlock', (b) => { L.unlock(b.dataset.v); syncAll(); L.changed('res-summary', 'res-tasks'); });
   L.on('res:reason', () => {
     const r = R(), d = find(r.ideas, r.lead); if (!d) return;
@@ -167,5 +161,5 @@
     state.fields.idea_reason = t; L.learn().auto.idea_reason = t; L.changed('res-lead', 'res-tasks');
   });
   // the reason is also a normal field (data-field) → keep the task list and badge fresh while typing
-  L.fieldHooks.push((k) => { if (k === 'idea_reason') L.refresh('res-tasks'); });
+  L.fieldHooks.push((k) => { if (['idea_reason','team','members','kind'].includes(k)) L.refresh('res-tasks','res-summary'); });
 })();

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>Mock host — "מרעיון למוצר" stand-in (tests only)</title>
+<style>body{margin:0;font-family:Arial;background:#eef2f7}header{padding:8px 14px;background:#14325c;color:#fff;font-size:13px}iframe{width:100vw;height:calc(100vh - 36px);border:0;display:block}</style></head>
+<body>
+<header>Mock host page — simulates the learning environment sending product + branding to the studio (mock data only; idea-to-prd.html is not involved).</header>
+<iframe id="studio" src="../index.html" title="studio"></iframe>
+<script>
+/* A minimal host implementing docs/INTEGRATION.md. window.__send(type, payload, extra) → Promise of the studio's reply. */
+window.__log = []; const pending = new Map(); let n = 0;
+window.addEventListener('message', (ev) => {
+  const m = ev.data; if (!m || m.protocol !== 'taasiyeda.app-design-studio') return;
+  window.__log.push(m);
+  if (m.replyTo && pending.has(m.replyTo)) { pending.get(m.replyTo)(m); pending.delete(m.replyTo); }
+});
+window.__send = (type, payload, extra) => new Promise((res) => {
+  const f = document.getElementById('studio'); const id = 'h' + (++n);
+  const msg = Object.assign({ protocol: 'taasiyeda.app-design-studio', version: 1, id, type, payload }, extra || {});
+  const timeout = msg.timeout; delete msg.timeout;
+  pending.set(msg.id, res);
+  f.contentWindow.postMessage(msg, location.origin);
+  setTimeout(() => { if (pending.has(msg.id)) { pending.delete(msg.id); res(null); } }, timeout || 20000);
+});
+</script></body></html>

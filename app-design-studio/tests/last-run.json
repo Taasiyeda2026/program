@@ -1,0 +1,227 @@
+{
+ "at": "2026-12-11T13:24:17.326Z",
+ "passed": 44,
+ "total": 44,
+ "results": [
+  {
+   "name": "loads without JS errors and is ready",
+   "ok": true,
+   "ms": 274
+  },
+  {
+   "name": "library has >= 150 distinct editable components (+ CSS coverage)",
+   "ok": true,
+   "ms": 253
+  },
+  {
+   "name": "every icon referenced by components, templates, examples and chrome exists",
+   "ok": true,
+   "ms": 253
+  },
+  {
+   "name": "add component by click, drag from library, move, resize, edit properties, layers, undo/redo",
+   "ok": true,
+   "ms": 1888
+  },
+  {
+   "name": "multi-select, align, group/ungroup, duplicate, delete, z-order, keyboard nudge",
+   "ok": true,
+   "ms": 445
+  },
+  {
+   "name": "5 screens: create, rename, duplicate, reorder, set start, thumbnails, links + preview navigation, broken-link detection",
+   "ok": true,
+   "ms": 2218
+  },
+  {
+   "name": "interactive widgets work in preview (toggle, tabs, radio, rating, stepper, slider)",
+   "ok": true,
+   "ms": 726
+  },
+  {
+   "name": "14 screen templates + 5 example projects (5 linked screens each, no broken links)",
+   "ok": true,
+   "ms": 954
+  },
+  {
+   "name": "brand: change palette once, all screens follow; per-element override survives; reset",
+   "ok": true,
+   "ms": 750
+  },
+  {
+   "name": "image upload: PNG accepted + re-encoded; hostile SVG sanitised; non-image / fake extension rejected",
+   "ok": true,
+   "ms": 1837
+  },
+  {
+   "name": "autosave + restore after refresh (IndexedDB), schema version stored",
+   "ok": true,
+   "ms": 912
+  },
+  {
+   "name": "existing \"מרעיון למוצר\" data is never overwritten",
+   "ok": true,
+   "ms": 786
+  },
+  {
+   "name": "storage failures are handled: quota error shows a message and keeps the project dirty; corrupted data does not crash boot",
+   "ok": true,
+   "ms": 1073
+  },
+  {
+   "name": "JSON export → import into a clean browser profile restores the same project (new id, nothing overwritten)",
+   "ok": true,
+   "ms": 3224
+  },
+  {
+   "name": "PNG export: single screen, all screens (ZIP), overview — valid, non-blank, matches editor size",
+   "ok": true,
+   "ms": 1153
+  },
+  {
+   "name": "exported interactive HTML runs standalone from file:// and navigates",
+   "ok": true,
+   "ms": 2073
+  },
+  {
+   "name": "responsive: no horizontal page scroll at desktop / tablet / phone; panels become drawers on phone",
+   "ok": true,
+   "ms": 3421
+  },
+  {
+   "name": "touch: tap selects, finger drag moves an element",
+   "ok": true,
+   "ms": 599
+  },
+  {
+   "name": "Hebrew + Arabic: RTL, all UI keys exist in both locales, switch language at runtime",
+   "ok": true,
+   "ms": 914
+  },
+  {
+   "name": "accessibility: buttons have names, dialogs trap focus & close on Esc, canvas items keyboard-operable",
+   "ok": true,
+   "ms": 384
+  },
+  {
+   "name": "integration protocol (mock host): init from product+branding, get-outputs, set-brand, errors, origin check",
+   "ok": true,
+   "ms": 1686
+  },
+  {
+   "name": "performance: 600 elements across screens stay responsive (render < 2.5s, interaction < 400ms)",
+   "ok": true,
+   "ms": 739
+  },
+  {
+   "name": "B1 rotation: handle drag (Shift = 15° steps), numeric field, 90° buttons, keyboard, rotated resize keeps the opposite edge",
+   "ok": true,
+   "ms": 871
+  },
+  {
+   "name": "B2 nested groups: group of groups, enter/exit, selection levels, ungroup one level, copy/paste, undo, sanitize",
+   "ok": true,
+   "ms": 490
+  },
+  {
+   "name": "B3 move elements between screens: properties menu, drop on a thumbnail, drag to another frame (all-screens view); groups keep together; undo",
+   "ok": true,
+   "ms": 1033
+  },
+  {
+   "name": "B4 text auto-fit: font size follows the component size, nothing overflows, survives export markup",
+   "ok": true,
+   "ms": 375
+  },
+  {
+   "name": "B5 smart guides: equal spacing snaps with distance labels, existing gaps are reproduced",
+   "ok": true,
+   "ms": 485
+  },
+  {
+   "name": "B6 keyboard: Tab walks the elements, arrows move, Alt+arrows resize, Enter edits, live region, help dialog, no trap",
+   "ok": true,
+   "ms": 834
+  },
+  {
+   "name": "B7 library: category select, favourites + recents persist, large/compact previews, light/dark versions, new styles all render",
+   "ok": true,
+   "ms": 927
+  },
+  {
+   "name": "B8 examples: unique logo + palette per product, own illustrations, library components only, safe SVG, export keeps the art",
+   "ok": true,
+   "ms": 2732
+  },
+  {
+   "name": "B9 entry screen: five ways in, template/example/continue/backup work, Esc + focus trap, preference, embedded host skips it",
+   "ok": true,
+   "ms": 3403
+  },
+  {
+   "name": "B10 saving: edits during a write are not lost, status stays honest, switching projects never loses work",
+   "ok": true,
+   "ms": 1295
+  },
+  {
+   "name": "B11 host reload: the same hand-over reopens the stored project (no duplicates, edits kept); mode \"new\" and a new key still create one",
+   "ok": true,
+   "ms": 701
+  },
+  {
+   "name": "B12 project management: rename, duplicate, trash + restore, delete for good, export one project",
+   "ok": true,
+   "ms": 1387
+  },
+  {
+   "name": "B13 restore points + persisted undo history + recovery after an interrupted save",
+   "ok": true,
+   "ms": 2327
+  },
+  {
+   "name": "C1 logo library: ≥120 symbols in 12+ fields, all valid SVG, every required field present",
+   "ok": true,
+   "ms": 230
+  },
+  {
+   "name": "C2 logo editor: pick symbol, shape, colours, second symbol, transparent background, save → brand logo + re-editable spec (one undo step)",
+   "ok": true,
+   "ms": 964
+  },
+  {
+   "name": "C3 logo export: SVG and transparent PNG (mark and with name), raster logo → PNG only",
+   "ok": true,
+   "ms": 228
+  },
+  {
+   "name": "C4 brand font and corner style apply to components without their own setting; old projects unchanged",
+   "ok": true,
+   "ms": 246
+  },
+  {
+   "name": "C5 examples: each product logo comes from the logo editor (re-editable spec) and is distinct",
+   "ok": true,
+   "ms": 213
+  },
+  {
+   "name": "B14 touch: finger drag moves, handles resize and rotate, two fingers zoom, library drag by finger, tap selects (all engines)",
+   "ok": true,
+   "ms": 1480
+  },
+  {
+   "name": "B15 phone + tablet layouts: no sideways scroll, panels become drawers up to 900px, rotating re-fits, entry screen fits",
+   "ok": true,
+   "ms": 3804
+  },
+  {
+   "name": "B16 PNG export on this engine: every example screen renders (not blank), overview + ZIP work, a refused canvas falls back to SVG",
+   "ok": true,
+   "ms": 705
+  },
+  {
+   "name": "no changes outside app-design-studio/ (idea-to-prd.html untouched)",
+   "ok": true,
+   "ms": 16
+  }
+ ]
+}

@@ -4,27 +4,20 @@
   const ADS = (window.ADS = window.ADS || {});
   const U = ADS.util, R = ADS.registry, C = ADS.canvas;
   const S = () => ADS.store, t = (k, v) => ADS.i18n.t(k, v);
-  const L = (ADS.library = { query: '', cat: 'all', tab: 'components', size: 'compact', tone: '', fav: [], recent: [] });
+  const L = (ADS.library = { query: '', cat: '', tab: 'components', size: 'compact', tone: '' });
   let body, previewWidth = 0, resizeFrame = 0;
   const tabScroll = new Map();
   const PREF_KEY = 'taasiyeda.app-design-studio.lib.v1';
 
-  /* favourites, recently used components and the view options survive reloads (own key, validated on load) */
+  /* View options survive reloads. */
   function loadPrefs() {
     try {
       const o = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
-      const ok = (a) => (Array.isArray(a) ? a.filter((id) => typeof id === 'string' && R.get(id)) : []);
-      L.fav = ok(o.fav).slice(0, 60); L.recent = ok(o.recent).slice(0, 12);
       if (o.size === 'compact' || o.size === 'large') L.size = o.size;
       if (o.tone === 'light' || o.tone === 'dark') L.tone = o.tone;
     } catch (e) { /* ignore */ }
   }
-  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ fav: L.fav, recent: L.recent, size: L.size, tone: L.tone })); } catch (e) { /* ignore */ } }
-  L.isFav = (id) => L.fav.includes(id);
-  L.toggleFav = function (id) { L.fav = L.isFav(id) ? L.fav.filter((x) => x !== id) : [id].concat(L.fav).slice(0, 60); savePrefs(); };
-  /* called by ADS.actions.add: a component was used */
-  L.touch = function (id) { if (!R.get(id)) return; L.recent = [id].concat(L.recent.filter((x) => x !== id)).slice(0, 12); savePrefs(); if (body && L.tab === 'components' && L.cat === '__recent') renderResults(); };
-
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ size: L.size, tone: L.tone })); } catch (e) { /* ignore */ } }
   const name = (d) => d.name[ADS.i18n.lang] || d.name.he;
   const catName = (id) => t('cat.' + id);
 
@@ -57,7 +50,7 @@
     const props = Object.assign(R.defaultProps(def, project.lang), overrides);
     if (tone) props.tone = tone;
     const el = { id: 'p', type: def.id, x: 0, y: 0, w: def.w, h: def.h, props, link: null, itemTargets: [] };
-    const k = Math.max(.05, Math.min(1.35, (w - 4) / def.w, (h - 4) / def.h));
+    const k = Math.max(.05, Math.min(1.35, (w - 2) / def.w, (h - 2) / def.h));
     const html = R.elementHTML(el, { project, mode: 'static', lang: project.lang });
     return '<div class="ui-prev-in" style="width:' + def.w + 'px;height:' + def.h + 'px;transform:translate(-50%,-50%) scale(' + k.toFixed(3) + ')"><div class="ads-screen ui-ps" style="position:relative;width:' + def.w + 'px;height:' + def.h + 'px;overflow:visible">' + html + '</div></div>';
   }
@@ -71,11 +64,6 @@
   };
 
   /* ---------- components ---------- */
-  const special = [
-    { id: 'all', icon: 'layers', label: 'lib.all' },
-    { id: '__fav', icon: 'star', label: 'lib.fav', empty: 'lib.fav.empty' },
-    { id: '__recent', icon: 'clock', label: 'lib.recent', empty: 'lib.recent.empty' }
-  ];
   const categoryIcons = {
     navigation: 'pin', menus: 'clipboard', buttons: 'play', content: 'book', inputs: 'edit',
     media: 'image', cards: 'layers', data: 'bar-chart', beauty: 'lipstick', shopping: 'bag',
@@ -110,20 +98,13 @@
     return specimenAssets.get(type);
   }
 
-  function filterButton(id, icon, label, className, size) {
-    return '<button type="button" class="' + className + '" data-cat="' + id + '" aria-pressed="' + (L.cat === id) +
-      '" aria-controls="libList">' + ADS.icon(icon, size) + '<span>' + U.esc(label) + '</span></button>';
-  }
-
   function renderComponents() {
     const esc = U.esc;
-    body.innerHTML = '<div class="lib-controls"><div class="ui-search"><span>' + ADS.icon('search', 16) +
+    body.innerHTML = '<div class="lib-controls"><header class="lib-category-header" hidden>' +
+      '<button type="button" id="libBack">' + ADS.icon('arrow-right', 16) + esc(t('lib.backToCategories')) +
+      '</button><h3 id="libHeading"></h3></header><div class="ui-search"><span>' + ADS.icon('search', 16) +
       '</span><input id="libSearch" type="search" value="' + esc(L.query) + '" placeholder="' + esc(t('lib.search')) +
       '" aria-label="' + esc(t('lib.search')) + '" aria-controls="libList"></div>' +
-      '<div class="lib-collections" role="group" aria-label="' + esc(t('lib.filter')) + '">' +
-      special.map(({ id, icon, label }) => filterButton(id, icon, t(label), 'lib-collection', 15)).join('') + '</div>' +
-      '<div class="lib-categories" role="group" aria-label="' + esc(t('lib.catselect')) + '">' +
-      R.cats.map(({ id }) => filterButton(id, categoryIcons[id], catName(id), 'lib-category', 27)).join('') + '</div>' +
       '<details class="lib-options"' + (L.optionsOpen ? ' open' : '') + '><summary>' + ADS.icon('sliders', 14) +
       '<span>' + esc(t('lib.previewOptions')) + '</span></summary><div class="lib-option-groups">' +
       options('size', ['compact', 'large']) + options('tone', ['', 'light', 'dark']) + '</div></details></div>' +
@@ -150,18 +131,29 @@
     const list = body.querySelector('#libList');
     if (!list) return;
     const query = L.query.trim().toLowerCase();
-    let sections;
-    const collection = special.find(entry => entry.id === L.cat);
-    if (collection && collection.empty) {
-      const ids = collection.id === '__fav' ? L.fav : L.recent;
-      sections = [{ id: collection.id, name: t(collection.label), items: ids.map(R.get).filter(Boolean) }];
-    } else {
-      const categories = L.cat === 'all' ? R.cats : R.cats.filter(category => category.id === L.cat);
-      sections = categories.map(({ id }) => ({ id, name: catName(id), items: R.byCat(id) }));
+    const header = body.querySelector('.lib-category-header');
+    header.hidden = !L.cat && !query;
+    if (header.hidden) {
+      if (!list.querySelector('.lib-categories')) {
+        list.innerHTML = '<div class="lib-categories" role="group" aria-label="' + U.esc(t('lib.catselect')) + '">' +
+          R.cats.map(({ id }) => '<button type="button" class="lib-category" data-cat="' + id + '">' +
+            ADS.icon(categoryIcons[id], 27) + '<span>' + U.esc(catName(id)) + '</span></button>').join('') + '</div>';
+      }
+      return;
     }
-    for (const section of sections) section.items = section.items.filter(definition => searchMatches(definition, query));
-    if (!sections.some(section => section.items.length)) {
-      list.innerHTML = '<p class="ui-empty">' + U.esc(t(query ? 'lib.empty' : collection?.empty || 'lib.empty')) + '</p>';
+    const heading = header.querySelector('#libHeading');
+    const headingKey = L.cat || 'search';
+    if (heading.dataset.key !== headingKey) {
+      heading.dataset.key = headingKey;
+      heading.innerHTML = ADS.icon(categoryIcons[L.cat] || 'search', 23) +
+        '<span>' + U.esc(L.cat ? catName(L.cat) : t('lib.searchResults')) + '</span>';
+    }
+    const categories = L.cat ? R.cats.filter(category => category.id === L.cat) : R.cats;
+    const sections = categories.map(({ id }) => ({
+      id, items: R.byCat(id).filter(definition => searchMatches(definition, query))
+    })).filter(section => section.items.length);
+    if (!sections.length) {
+      list.innerHTML = '<p class="ui-empty">' + U.esc(t('lib.empty')) + '</p>';
       return;
     }
 
@@ -170,11 +162,11 @@
     const palette = { ...project.brand.palette, primary, button: primary, secondary: '#d4edf3', accent: '#3698a8' };
     const preview = { ...project, brand: { ...project.brand, palette } };
     const available = list.clientWidth || 260;
-    list.innerHTML = sections.filter(section => section.items.length).map(section => {
+    list.innerHTML = sections.map(section => {
       const compact = section.items.filter(isCompact);
       const complex = section.items.filter(definition => !isCompact(definition));
       return '<section class="lib-section" data-c="' + section.id + '">' +
-        '<h3>' + U.esc(section.name) + '<small>' + U.esc(t('lib.results', { n: section.items.length })) + '</small></h3>' +
+        (L.cat ? '' : '<h4>' + U.esc(catName(section.id)) + '</h4>') +
         componentGrid(compact, 'compact', 3, available, preview) +
         componentGrid(complex, 'complex', 2, available, preview) + '</section>';
     }).join('');
@@ -183,12 +175,13 @@
 
   function componentGrid(items, kind, columns, available, project) {
     if (!items.length) return '';
-    const width = (available - (columns - 1) * 5) / columns - 8;
+    const width = (available - (columns - 1) * 4) / columns - 6;
     return '<div class="lib-items lib-items-' + kind + '" role="list">' + items.map(definition => {
       const compact = kind === 'compact';
       const roomy = L.size === 'large';
-      const height = compact ? (roomy ? 57 : 47) : (roomy ? 92 : 74);
-      const fav = L.isFav(definition.id);
+      const maxHeight = compact ? (roomy ? 49 : 40) : (roomy ? 78 : 64);
+      const proportionalHeight = Math.ceil(width * definition.h / definition.w) + 2;
+      const height = U.clamp(proportionalHeight, compact ? 22 : 27, maxHeight);
       const label = U.esc(name(definition));
       const asset = specimenAsset(definition.id);
       const imageId = 'library-specimen';
@@ -198,9 +191,7 @@
         definition.id + '" title="' + label + '"><span class="ui-prev tone-' + (L.tone || 'auto') + '" inert style="height:' +
         height + 'px;' + R.paletteVars(project.brand.palette) + '">' +
         previewHTML(definition, preview, width, height, L.tone, overrides) + '</span><span class="ui-item-name">' +
-        label + '</span></button><button type="button" class="ui-fav' + (fav ? ' on' : '') + '" data-fav="' +
-        definition.id + '" aria-pressed="' + fav + '" aria-label="' + U.esc(t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(definition) })) +
-        '">' + ADS.icon('star', 13) + '</button></div>';
+        label + '</span></button></div>';
     }).join('') + '</div>';
   }
 
@@ -216,12 +207,23 @@
     };
     search.addEventListener('input', event => { if (!event.isComposing) filterSearch(); });
     search.addEventListener('compositionend', filterSearch);
-    const filters = [...body.querySelectorAll('[data-cat]')];
-    for (const button of filters) button.addEventListener('click', () => {
-      if (L.cat === button.dataset.cat) return;
-      L.cat = button.dataset.cat;
-      for (const filter of filters) filter.setAttribute('aria-pressed', filter === button);
+    const list = body.querySelector('#libList');
+    const back = body.querySelector('#libBack');
+    list.addEventListener('click', event => {
+      const category = event.target.closest('.lib-category');
+      if (!category) return;
+      L.cat = category.dataset.cat;
       renderResults();
+      body.scrollTop = 0;
+      back.focus({ preventScroll: true });
+    });
+    back.addEventListener('click', () => {
+      const previous = L.cat;
+      L.cat = '';
+      L.query = search.value = '';
+      renderResults();
+      body.scrollTop = 0;
+      (list.querySelector('[data-cat="' + previous + '"]') || search).focus({ preventScroll: true });
     });
     body.querySelector('.lib-options').addEventListener('toggle', event => { L.optionsOpen = event.currentTarget.open; });
     for (const setting of ['size', 'tone']) {
@@ -236,19 +238,6 @@
   }
 
   function bindResults(list) {
-    for (const button of list.querySelectorAll('[data-fav]')) button.addEventListener('click', () => {
-      const id = button.dataset.fav;
-      L.toggleFav(id);
-      if (L.cat === '__fav') {
-        renderResults();
-        (list.querySelector('[data-fav]') || body.querySelector('[data-cat="__fav"]')).focus({ preventScroll: true });
-      } else {
-        const fav = L.isFav(id);
-        button.classList.toggle('on', fav);
-        button.setAttribute('aria-pressed', fav);
-        button.setAttribute('aria-label', t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(R.get(id)) }));
-      }
-    });
     const items = [...list.querySelectorAll('.ui-item')];
     items.forEach((button, i) => {
       button.tabIndex = i === 0 ? 0 : -1;

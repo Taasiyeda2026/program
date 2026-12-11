@@ -228,21 +228,38 @@ module.exports = function (T) {
     });
 
     /* ---------- library ---------- */
-    await test('B7 library: category select, favourites + recents persist, large/compact previews, light/dark versions, new styles all render', async (errs) => {
+    await test('B7 library: category navigation, search, compact previews, editable components and tab scroll', async (errs) => {
       const p = await newPage({}, errs); await open(p);
       const total = await p.evaluate(() => ADS.registry.list.length); ok(total >= 260, 'component count ' + total);
       eq(await p.locator('.lib-category').count(), 20, 'all categories have tiles');
-      eq(await p.locator('#libList [data-type]').count(), total, 'all registered components are available');
-      const cats = await p.locator('.lib-category').allTextContents(); ok(cats.some(c => c.includes('תפריטים')), 'menus category present');
-      await p.locator('[data-cat="menus"]').click();
-      ok(await p.locator('.ui-item[data-type="menu-dropdown"]').count() === 1 && await p.locator('.ui-item[data-type="btn-filled"]').count() === 0, 'category filter');
+      eq(await p.locator('#libList [data-type]').count(), 0, 'the starting view shows categories');
+      const category = id => p.locator('#libPanel [data-cat="' + id + '"]').click();
+      const back = p.locator('#libBack');
       const search = p.locator('#libSearch');
+      await category('menus');
+      const heading = p.locator('#libHeading');
+      eq((await heading.textContent()).trim(), 'תפריטים');
+      eq(await heading.locator('.ico').count(), 1);
+      eq(await p.locator('.lib-category').count(), 0, 'the grid is replaced');
+      eq(await p.locator('#libBody').evaluate(el => el.scrollTop), 0, 'category starts at the top');
+      ok(await search.isVisible(), 'search stays available');
+      eq(await p.locator('#libList [data-type]').count(), await p.evaluate(() => ADS.registry.byCat('menus').length), 'only menu components');
       await search.fill('btn-filled');
       eq(await p.locator('#libList [data-type]').count(), 0, 'search within the selected category');
-      await p.locator('[data-cat="all"]').click();
-      eq(await p.locator('#libList [data-type]').count(), 1, 'search all categories');
-      await search.fill('');
-      await p.locator('[data-cat="menus"]').click();
+      await back.click();
+      await search.fill('btn-filled');
+      eq(await p.locator('#libList [data-type]').count(), 1, 'search all categories from the landing view');
+      await back.click();
+      const categoryIds = await p.locator('.lib-category').evaluateAll(cards => cards.map(card => card.dataset.cat));
+      const registered = [];
+      for (const id of categoryIds) {
+        await category(id);
+        registered.push(...await p.locator('#libList [data-type]').evaluateAll(cards => cards.map(card => card.dataset.type)));
+        await back.click();
+      }
+      eq(new Set(registered).size, total, 'all registered components are available');
+      eq(await p.locator('#libPanel [data-fav],#libPanel [data-cat="__recent"],#libPanel [data-cat="__fav"]').count(), 0);
+      await category('menus');
       await p.locator('.lib-options summary').click();
       const menu = p.locator('.ui-item[data-type="menu-dropdown"] .ui-prev');
       await p.locator('[data-size="large"]').click();
@@ -250,18 +267,9 @@ module.exports = function (T) {
       await p.locator('[data-size="compact"]').click();
       const pc = await menu.boundingBox();
       ok(pc.height < pb.height && pc.width === pb.width, 'preview size changes without changing columns');
-      // favourite
-      await p.locator('[data-fav="menu-dropdown"]').click();
-      eq(await p.locator('[data-fav="menu-dropdown"]').getAttribute('aria-pressed'), 'true');
-      await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item').count(), 1, 'favourites filter');
-      // recents: adding a component records it; both lists survive a reload
-      await p.locator('[data-cat="buttons"]').click();
-      await p.locator('.ui-item[data-type="btn-neo"]').focus(); await p.keyboard.press('Enter');
-      await p.reload(); await p.waitForSelector('html[data-ads-ready="1"]');
-      await p.locator('[data-cat="__recent"]').click(); eq(await p.locator('.ui-item[data-type]').first().getAttribute('data-type'), 'btn-neo', 'recent item after reload');
-      await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item[data-type]').first().getAttribute('data-type'), 'menu-dropdown', 'favourite after reload');
+      await back.click();
       // light / dark version: previews and inserted elements carry the tone
-      await p.locator('[data-cat="buttons"]').click(); await p.locator('.lib-options summary').click();
+      await category('buttons');
       await p.locator('#libPanel [data-tone="dark"]').click();
       ok(await p.locator('.ui-prev.tone-dark').count() > 0, 'dark preview background');
       await p.locator('.ui-item[data-type="btn-outline"]').click();
@@ -274,6 +282,8 @@ module.exports = function (T) {
       eq(bad, [], 'components failing to render');
       await shot(p, '16-library');
 
+      await back.click();
+      await search.fill('a');
       const panel = p.locator('#libBody');
       const readLayout = () => panel.evaluate(el => ({ width: el.clientWidth, overflow: el.scrollWidth - el.clientWidth }));
       const layout = await readLayout();

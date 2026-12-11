@@ -47,6 +47,7 @@ module.exports = function (T) {
       // library: a held finger drags a component onto the screen
       await p.locator('#libPanel .ptab[data-tab="components"]').click().catch(() => {});
       const n0 = (await proj(p)).screens[0].elements.length;
+      await p.locator('#libPanel [data-cat="buttons"]').click();
       await p.locator('.ui-item[data-type="btn-outline"]').scrollIntoViewIfNeeded(); const it = await centreOf(p, '.ui-item[data-type="btn-outline"]'); const fr = await centreOf(p, '#canvasArea');
       await p.evaluate(([it, to]) => {
         const b = document.querySelector('.ui-item[data-type="btn-outline"]');

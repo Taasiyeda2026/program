@@ -129,9 +129,11 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   /* ---------- 3. add / drag / resize / properties / layers / undo ---------- */
   await test('add component by click, drag from library, move, resize, edit properties, layers, undo/redo', async (errs) => {
     const p = await newPage({}, errs); await open(p);
+    await p.locator('#libPanel [data-cat="buttons"]').click();
     await p.locator('.ui-item[data-type="btn-filled"]').click();
     let pr = await proj(p); eq(pr.screens[0].elements.length, 1); eq(pr.screens[0].elements[0].type, 'btn-filled');
     // drag from library onto the phone
+    await p.locator('#libBack').click();
     await p.locator('#libPanel [data-cat="cards"]').click(); const item = p.locator('.ui-item[data-type="card-task"]'); await item.scrollIntoViewIfNeeded(); const ib = await centre(item);
     const scr = await centre(p.locator('#canvasArea .screen-wrap').first());
     await p.mouse.move(ib.x, ib.y); await p.mouse.down(); await p.mouse.move(ib.x - 40, ib.y + 40, { steps: 4 }); await p.mouse.move(scr.x, scr.y + scr.b.height * .11, { steps: 8 });
@@ -469,6 +471,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
         const vis = await p.locator('#libPanel').boundingBox(); ok(!vis || vis.x >= vp.width - 1 || vis.x + vis.width <= 1, 'library visible without opening');
         await p.locator('#btnLibToggle').tap(); await p.waitForTimeout(350);
         const b = await p.locator('#libPanel').boundingBox(); ok(b.x >= -1 && b.x + b.width <= vp.width + 1, 'drawer not on screen: ' + JSON.stringify(b));
+        await p.locator('#libPanel [data-cat="buttons"]').tap();
         await p.locator('#libPanel .ui-item[data-type="btn-filled"]').first().tap(); await p.waitForTimeout(300);
         eq((await proj(p)).screens[0].elements.length, 1, 'tap-to-add on phone');
         ok(!(await p.evaluate(() => document.body.classList.contains('lib-open'))), 'drawer should close after adding');
@@ -503,6 +506,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     await p.locator('#btnLang').click(); await p.waitForTimeout(300);
     eq(await p.evaluate(() => [document.documentElement.lang, document.documentElement.dir, ADS.store.project.lang]), ['ar', 'rtl', 'ar']);
     ok(/[\u0600-\u06FF]/.test(await p.locator('#btnModePreview').innerText()), 'toolbar not translated');
+    await p.locator('#libPanel [data-cat="buttons"]').click();
     await p.locator('.ui-item[data-type="btn-filled"]').click();
     ok(/[\u0600-\u06FF]/.test((await proj(p)).screens[0].elements[0].props.text), 'new component text is not Arabic');
     await shot(p, '13-arabic');
@@ -525,6 +529,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     ok(await p.evaluate(() => !!document.activeElement.closest('.ui-modal')), 'focus escaped the dialog');
     await p.keyboard.press('Escape'); eq(await p.locator('.ui-modal').count(), 0);
     // library item reachable + activatable by keyboard
+    await p.locator('#libPanel [data-cat="buttons"]').focus(); await p.keyboard.press('Enter');
     await p.locator('.ui-item[data-type="btn-pill"]').focus(); await p.keyboard.press('Enter');
     eq((await proj(p)).screens[0].elements.at(-1).type, 'btn-pill');
     ok(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches !== undefined));

@@ -47,7 +47,7 @@
         console.error('[boot]', e);
         const be = $('bootError');
         be.hidden = false;
-        be.innerHTML = '<div><h2>הסטודיו לא נטען / تعذّر تحميل الاستوديو</h2><p>' + esc(location.protocol === 'file:' ? 'יש להפעיל את הסטודיו דרך שרת (למשל GitHub Pages או python3 -m http.server), לא בפתיחת הקובץ ישירות. / يجب تشغيل الاستوديو عبر خادم وليس بفتح الملف مباشرة.' : String(e && e.message || e)) + '</p></div>';
+        be.innerHTML = '<div><h2>הסטודיו לא נטען / تعذّر تحميل الاستوديو</h2><p>' + esc('נסו לרענן את העמוד או לפתוח מחדש את הסטודיו. / حاولوا تحديث الصفحة أو فتح الاستوديو من جديد.') + '</p></div>';
       }
     },
 

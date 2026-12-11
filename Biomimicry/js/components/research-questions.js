@@ -17,20 +17,24 @@ const systems = {
   other: ['אחרת', 'جهاز آخر'],
 };
 
-const areas = {
-  kitchen: ['מטבח', 'المطبخ'],
-  accessibility: ['אנשים עם מוגבלויות', 'الأشخاص ذوو الإعاقة'],
-  transportation: ['תחבורה', 'المواصلات'],
-  computers: ['מחשבים ואינטרנט', 'الحواسيب والإنترنت'],
-  playground: ['רחוב וגן שעשועים', 'الشارع والملعب'],
-  school: ['בית הספר', 'المدرسة'],
-  home: ['הבית', 'المنزل'],
-  hiking: ['טיולים', 'الرحلات'],
-  hospital: ['בית חולים', 'المستشفى'],
-  older: ['אוכלוסייה מבוגרת', 'كبار السن'],
-  emergency: ['משטרה וכיבוי אש', 'الشرطة والإطفاء'],
-  factories: ['מפעלים', 'المصانع'],
-  other: ['אחר', 'مجال آخر'],
+const challenges = {
+  food: ['מציאת מזון', 'العثور على الغذاء'],
+  water: ['מציאת מים', 'العثور على الماء'],
+  predators: ['התגוננות מטורפים', 'الحماية من المفترسات'],
+  climate: ['חום או קור', 'الحر أو البرد'],
+  movement: ['תנועה בסביבה', 'الحركة في البيئة'],
+  other: ['אתגר נוסף', 'تحدٍّ آخر'],
+};
+const abilities = { ...systems, water: ['איסוף מים', 'جمع الماء'] };
+const principles = {
+  flexibility: ['גמישות', 'المرونة'],
+  stability: ['יציבות', 'الثبات'],
+  strength: ['חוזק', 'المتانة'],
+  adhesion: ['הידבקות', 'الالتصاق'],
+  heat: ['העברת חום', 'انتقال الحرارة'],
+  energy: ['חיסכון באנרגיה', 'توفير الطاقة'],
+  flow: ['זרימה', 'التدفق'],
+  other: ['עיקרון נוסף', 'مبدأ آخر'],
 };
 
 function node(tag, props = {}, children = []) {
@@ -142,7 +146,30 @@ export function renderQuestions(form, info, data, state, edit) {
   const list = (options) => Object.entries(options).map(([key, names]) => [key, L(...names)]);
   const field = (name, he, ar) => textField(L(he, ar), name, state, edit);
   state.parts ??= [];
-  state.ideas ??= [];
+  const habitat = node('p');
+  const showHabitat = () => {
+    const id = data.byId.get(state.organism?.id)?.habitat;
+    habitat.textContent = pick(data.habitatById.get(id)?.name) ||
+      L('בחרו אורגניזם כדי לראות את בית הגידול שלו.', 'اختاروا كائنًا حيًا لعرض موطنه.');
+  };
+  function checks(label, key, choices) {
+    const group = node('fieldset', { className: 'research-choice-grid' }, [node('legend', { textContent: label })]);
+    for (const [id, title] of list(choices)) {
+      const input = node('input', { type: 'checkbox', name: key, value: id, checked: (state[key] ?? []).includes(id) });
+      input.addEventListener('change', () => {
+        const selected = new Set(state[key] ?? []);
+        if (input.checked) selected.add(id);
+        else selected.delete(id);
+        state[key] = [...selected];
+        (state.choiceLabels ??= {})[key] = Object.fromEntries(
+          ['he', 'ar'].map((lang, i) => [lang, state[key].map(value => choices[value]?.[i]).filter(Boolean).join(', ')]));
+        edit();
+      });
+      group.append(node('label', {}, [input, node('span', { textContent: title })]));
+    }
+    return group;
+  }
+  showHabitat();
   const review = node('div', { className: 'research-review', hidden: !state.needsReview }, [
     node('p', { textContent: L('בחרתם אורגניזם חדש. עברו על התשובות שלכם ובדקו מה מתאים לעדכן.', 'اخترتم كائنًا حيًا جديدًا. راجعوا إجاباتكم وحددوا ما يحتاج إلى تحديث.') }),
     button(L('בדקנו את התשובות', 'راجعنا الإجابات'), () => {
@@ -164,6 +191,7 @@ export function renderQuestions(form, info, data, state, edit) {
       }
       state.organism = organismReference(data, id);
       information(info, data, state);
+      showHabitat();
       edit();
     });
   const organismSelect = organismName.querySelector('select');
@@ -191,117 +219,52 @@ export function renderQuestions(form, info, data, state, edit) {
   }
   drawParts();
 
-  const ideas = node('div', { className: 'research-rows' });
-  const direction = node('div');
-  const addIdea = button(L('הוספת תחום', 'إضافة مجال'), () => {
-    if (state.ideas.length >= 3) return;
-    state.ideas.push({ id: crypto.randomUUID(), area: '', problem: '', idea: '' });
-    drawIdeas();
-    edit();
-  });
-  function drawDirection() {
-    direction.replaceChildren(selectField(L('הרעיון שנרצה להמשיך איתו', 'الفكرة التي نريد متابعتها'),
-      'selectedIdea', state.ideas.filter(i => i.idea?.trim()).map(i => [i.id, i.idea]),
-      state.selectedIdea, id => { state.selectedIdea = id; edit(); }));
-  }
-  function drawIdeas() {
-    ideas.replaceChildren(...state.ideas.map((item, i) => {
-      const other = textField(L('כתבו את התחום', 'اكتبوا المجال'), 'areaOther', item, edit, 100);
-      other.hidden = item.area !== 'other';
-      return node('div', { className: 'research-row' }, [
-        selectField(L('תחום', 'المجال'), 'area', list(areas), item.area, id => {
-          item.area = id;
-          other.hidden = id !== 'other';
-          edit();
-        }),
-        other,
-        textField(L('איזו בעיה קיימת בתחום הזה?', 'ما المشكلة الموجودة في هذا المجال؟'), 'problem', item, edit, 350),
-        textField(L('איזו המצאה בהשראת המנגנון יכולה לעזור?', 'ما الاختراع المستوحى من الآلية الذي يمكنه المساعدة؟'),
-          'idea', item, () => { drawDirection(); edit(); }, 350),
-        button(L('הסרת תחום', 'إزالة المجال'), () => {
-          state.ideas.splice(i, 1);
-          if (state.selectedIdea === item.id) state.selectedIdea = '';
-          drawIdeas();
-          edit();
-        }),
-      ]);
-    }));
-    addIdea.disabled = state.ideas.length >= 3;
-    drawDirection();
-  }
-  drawIdeas();
-
   form.replaceChildren(
     review,
-    section('היכרות עם האורגניזם', 'التعرّف إلى الكائن الحي', [
+    section('נעים להכיר', 'التعرّف إلى الكائن الحي', [
       control(L('חיפוש במאגר', 'البحث في قاعدة البيانات'), search), organismName,
       field('reason', 'מה מיוחד באורגניזם ולמה בחרנו בו?', 'ما الذي يميّز هذا الكائن الحي ولماذا اخترناه؟'),
       hint('מה מיוחד בו? לדוגמה, בחרנו בשממית כי היא מצליחה לטפס על קירות חלקים בלי ליפול.',
         'ما الذي يميّزه؟ مثلًا، اخترنا الوزغة لأنها تستطيع تسلّق الجدران الملساء دون أن تسقط.'),
     ]),
-    section('המערכת הביולוגית', 'الجهاز الحيوي', [
+    section('העולם שלי', 'عالمي', [
+      habitat, checks(L('אתגרי הישרדות', 'تحديات البقاء'), 'challenges', challenges),
+      field('challenge', 'איך האתגר משפיע על האורגניזם?', 'كيف يؤثر التحدي في الكائن الحي؟'),
+    ]),
+    section('כוח־העל שלי', 'قدرتي الخارقة', [
       radioField(L('איזו מערכת בחרנו לחקור?', 'أي جهاز اخترنا أن نبحث؟'), 'system', list(systems), state.system, id => {
         state.system = id;
         state.systemLabel = id && systems[id] ? { he: systems[id][0], ar: systems[id][1] } : null;
         otherSystem.hidden = id !== 'other';
         edit();
       }), otherSystem,
-    ]),
-    section('איך המנגנון פועל בטבע?', 'كيف تعمل الآلية في الطبيعة؟', [
-      field('challenge', 'עם איזה אתגר האורגניזם מתמודד בטבע?', 'ما التحدي الذي يواجهه الكائن الحي في الطبيعة؟'),
-      field('helps', 'מה המערכת מאפשרת לאורגניזם לעשות?', 'ماذا يتيح الجهاز للكائن الحي أن يفعل؟'),
-      field('mechanism', 'איך המנגנון פועל?', 'كيف تعمل الآلية؟'),
+      checks(L('מה המערכת מאפשרת?', 'ماذا يتيح الجهاز؟'), 'abilities', abilities),
+      field('helps', 'תארו יכולת אחת במילים שלכם', 'صفوا قدرة واحدة بكلماتكم'),
       field('advantage', 'איזה יתרון מעניק המנגנון לאורגניזם?', 'ما الميزة التي تمنحها الآلية للكائن الحي؟'),
-      hint('מה זז? מה חזק? מה גמיש? מה משתנה? בכף הרגל של השממית יש מבנים זעירים המגדילים את המגע עם המשטח.',
-        'ما الذي يتحرّك؟ ما الذي يتميّز بالقوة أو المرونة؟ ما الذي يتغيّر؟ توجد في قدم الوزغة تراكيب دقيقة تزيد مساحة التلامس مع السطح.'),
     ]),
-    section('חלקים ותפקידים במערכת', 'أجزاء الجهاز ووظائفها', [
+    section('סוד המנגנון', 'سر الآلية', [
+      field('mechanism', 'איך המנגנון פועל?', 'كيف تعمل الآلية؟'),
       table, button(L('הוספת חלק', 'إضافة جزء'), () => { state.parts.push({}); drawParts(); edit(); }),
       hint('זהו את החלקים החשובים. לדוגמה, כריות בכף הרגל של שממית מסייעות באחיזה ושערות זעירות מגדילות את המגע.',
         'حدّدوا الأجزاء المهمة. مثلًا، تساعد وسائد قدم الوزغة على الالتصاق، وتزيد الشعيرات الدقيقة مساحة التلامس.'),
     ]),
-    section('הרעיון החכם של הטבע', 'الفكرة الذكية في الطبيعة', [
+    section('המדע שמאחורי הקסם', 'العلم وراء السحر', [
+      checks(L('עקרונות מדעיים', 'مبادئ علمية'), 'principles', principles),
       field('principle', 'איזה עיקרון חכם גילינו במנגנון?', 'ما المبدأ الذكي الذي اكتشفناه في الآلية؟'),
       hint('חשבו למשל על גמישות, יציבות, חוזק, אחיזה, חיסכון באנרגיה, הגנה, זרימה או הסתגלות.',
         'فكّروا مثلًا في المرونة أو الثبات أو القوة أو الالتصاق أو توفير الطاقة أو الحماية أو التدفق أو التكيّف.'),
-    ]),
-    section('רעיונות להמצאות', 'أفكار لاختراعات', [
-      node('p', { textContent: L('בחרו שני תחומים והציעו בעיה ורעיון בכל תחום. תחום שלישי הוא רשות.', 'اختاروا مجالين واقترحوا مشكلة وفكرة في كل مجال. المجال الثالث اختياري.') }),
-      ideas, addIdea,
-    ]),
-    section('בחירת כיוון להמשך', 'اختيار فكرة للمتابعة', [
-      direction, field('decisionReason', 'למה בחרנו ברעיון הזה?', 'لماذا اخترنا هذه الفكرة؟'),
-    ]),
-    section('סיכום קבוצתי', 'ملخّص المجموعة', [
-      field('summary', 'מה הדבר החשוב ביותר שלמדנו מהטבע?', 'ما أهم شيء تعلّمناه من الطبيعة؟'),
-      field('openQuestion', 'איזו שאלה עדיין מסקרנת אותנו? (רשות)', 'ما السؤال الذي ما زال يثير فضولنا؟ (اختياري)'),
-      (() => {
-        const recap = node('details', {}, [node('summary', { textContent: L('תצוגת סיכום החקר', 'عرض خلاصة البحث') })]);
-        recap.addEventListener('toggle', () => {
-          recap.querySelector('p')?.remove();
-          if (recap.open) recap.append(node('p', { className: 'research-recap', textContent: [
-            pick(state.organism?.name), state.reason, state.systemOther || pick(state.systemLabel),
-            state.challenge, state.helps, state.mechanism, state.advantage, state.principle,
-            ...(state.parts ?? []).map(part => [part.name, part.role].filter(Boolean).join(' – ')),
-            ...(state.ideas ?? []).map(idea => [idea.problem, idea.idea].filter(Boolean).join(' – ')),
-            state.decisionReason, state.summary, state.openQuestion,
-          ].filter(Boolean).join('\n') }));
-        });
-        return recap;
-      })(),
     ]),
   );
 }
 
 export function completeResearch(state) {
   const hasText = value => Boolean(value?.trim());
-  return !state.needsReview && Boolean(state.organism?.id && state.system && state.selectedIdea) &&
+  const selectedOrSaved = (key, legacy) => state[key]?.length > 0 ||
+    (!Object.hasOwn(state, key) && hasText(state[legacy]));
+  return !state.needsReview && Boolean(state.organism?.id && state.system) &&
     (state.system !== 'other' || hasText(state.systemOther)) &&
-    ['reason', 'challenge', 'helps', 'mechanism', 'advantage', 'principle',
-      'decisionReason', 'summary'].every(key => hasText(state[key])) &&
-    state.parts?.some(part => hasText(part.name) && hasText(part.role)) &&
-    (() => {
-      const completed = (state.ideas ?? []).filter(i => i.area && (i.area !== 'other' || hasText(i.areaOther)) && hasText(i.problem) && hasText(i.idea));
-      return new Set(completed.map(i => i.area)).size >= 2 && completed.some(i => i.id === state.selectedIdea);
-    })();
+    selectedOrSaved('challenges', 'challenge') && selectedOrSaved('abilities', 'helps') &&
+    selectedOrSaved('principles', 'principle') &&
+    ['reason', 'mechanism', 'advantage', 'principle'].every(key => hasText(state[key])) &&
+    Boolean(state.parts?.some(part => hasText(part.name) && hasText(part.role)));
 }

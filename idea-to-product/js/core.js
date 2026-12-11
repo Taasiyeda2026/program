@@ -60,7 +60,7 @@
   /* ---------- auto-filled fields: a board may fill a field until the learner edits it by hand ---------- */
   L.sync = (k, v) => {
     const f = state.fields, a = L.learn().auto, cur = f[k] || '';
-    v = L.t(v).slice(0, 4000);
+    v = L.t(v).slice(0, 30000);
     if (cur.trim() && cur !== a[k]) return false;                  // edited by hand: never overwrite
     if (v) { f[k] = v; a[k] = v; } else { delete f[k]; delete a[k]; }
     return true;
@@ -83,6 +83,7 @@
   L.changed = (...zones) => { save(); if (zones.length) L.refresh(...zones); updateProgress(); L.afterChange && L.afterChange(); };
 
   /* ---------- delegated events:  data-l="mod:action" (click)  data-li="mod:name" (input)  data-lc="mod:name" (change) ---------- */
+  L.fieldHooks = [(k) => document.querySelectorAll('[data-badge="' + k + '"]').forEach((n) => { n.innerHTML = L.badge(k); })];
   L.on = (name, fn) => { L.handlers[name] = fn; };
   L.onInput = (name, fn) => { L.inputs[name] = fn; };
   L.onChange = (name, fn) => { L.changes[name] = fn; };

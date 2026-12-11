@@ -8,7 +8,7 @@
   for (const [i, name] of Object.entries(map)) if (L.pages && L.pages[name]) pages[i] = L.pages[name];
 
   const _ul = window.updateLive;
-  window.updateLive = function (k) { _ul(k); if (L.afterField) L.afterField(k); };
+  window.updateLive = function (k) { _ul(k); L.fieldHooks.forEach((h) => h(k)); };
 
   // gallery entry in the top bar (work mode only: the welcome screen stays a clean, standalone screen)
   const top = document.querySelector('.top-actions');

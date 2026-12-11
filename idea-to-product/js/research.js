@@ -167,5 +167,5 @@
     state.fields.idea_reason = t; L.learn().auto.idea_reason = t; L.changed('res-lead', 'res-tasks');
   });
   // the reason is also a normal field (data-field) → keep the task list and badge fresh while typing
-  L.afterField = (k) => { if (k === 'idea_reason') L.refresh('res-tasks'); };
+  L.fieldHooks.push((k) => { if (k === 'idea_reason') L.refresh('res-tasks'); });
 })();

@@ -30,7 +30,7 @@ async function open(lang) {
 }
 const seed = (lang) => page.evaluate((l) => {
   const ar = l === 'ar'; state.logo.enabled = true; state.fields.name = ar ? 'بيتكير' : 'פטקר'; state.fields.slogan = ar ? 'كل حيوان بأمان' : 'כל חיה מטופלת'; state.fields.audience = ar ? 'أطفال' : 'ילדים'; state.fields.goal = ar ? 'تذكير بالتطعيمات' : 'תזכורת לחיסונים';
-  state.journey = [1, 2, 3].map((i) => ({ title: (ar ? 'شاشة ' : 'מסך ') + i, see: 'x', do: 'y', next: 'z', icon: 'home' })); save(); go(4);
+  state.journey = [1, 2, 3].map((i) => ({ title: (ar ? 'شاشة ' : 'מסך ') + i, see: 'x', do: 'y', next: 'z', icon: 'home' })); save(); go(4); document.querySelector('[data-l="ws:tab"][data-k="journey"][data-i="2"]').click();
 }, lang);
 
 (async () => {

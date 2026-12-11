@@ -62,7 +62,7 @@ function login(error = '', reconnect = false) {
   view = {};
   requiresReentry = reconnect;
   const label = L('קוד הקבוצה', 'رمز المجموعة');
-  root.innerHTML = `<section class="panel research-login"><h1>${L('שאלות חקר', 'أسئلة البحث')}</h1>
+  root.innerHTML = `<section class="panel research-login"><h1>${L('מפגש 7 · חוקרים את הטבע', 'اللقاء ٧ · نبحث في الطبيعة')}</h1>
     <form><label class="research-field">${label}
       <input name="code" type="password" autocomplete="off" inputmode="numeric" maxlength="6" dir="ltr" required>
     </label><label class="research-field" data-linked hidden>${L('הקישור הקבוצתי לקוד המקוצר', 'رابط المجموعة للرمز المختصر')}
@@ -131,7 +131,7 @@ function version(host, title, state) {
       .flatMap(([, item]) => collect(item)) : []);
   content.textContent = [
     state.organism?.name?.[getLang()], state.reason, state.systemLabel?.[getLang()], state.systemOther,
-    state.challenge, state.helps, state.mechanism, state.advantage, ...collect(state.parts), state.principle,
+    ...collect(state.choiceLabels?.challenges?.[getLang()]), ...collect(state.choiceLabels?.abilities?.[getLang()]), ...collect(state.choiceLabels?.principles?.[getLang()]), state.challenge, state.helps, state.mechanism, state.advantage, ...collect(state.parts), state.principle,
     ...collect(state.ideas), state.decisionReason, state.researchQuestion, state.summary, state.openQuestion,
   ].filter(Boolean).join('\n');
   column.append(heading, content);
@@ -182,7 +182,7 @@ function setMobileTab(tab) {
 
 function workspace() {
   root.innerHTML = `<article class="panel research-workspace">
-    <header class="research-heading"><div><h1>${L('שאלות חקר', 'أسئلة البحث')}</h1>
+    <header class="research-heading"><div><h1>${L('מפגש 7 · חוקרים את הטבע', 'اللقاء ٧ · نبحث في الطبيعة')}</h1>
       <p data-group dir="auto"></p></div><button class="btn" type="button" data-logout>${L('יציאה מהקבוצה', 'الخروج من المجموعة')}</button></header>
     <div class="research-mobile-tabs" role="tablist" aria-label="${L('אזורי חקר', 'أقسام البحث')}">
       <button class="btn" role="tab" id="questions-tab" aria-controls="research-questions" type="button" data-tab="questions">${L('שאלות חקר', 'أسئلة البحث')}</button>
@@ -199,7 +199,7 @@ function workspace() {
         <p data-complete-status role="status"></p>
         <div class="research-actions">
           <button class="btn" type="button" data-complete>${L('סיימנו את מפגש החקר', 'أنهينا لقاء البحث')}</button>
-          <a class="btn" data-next rel="noreferrer">${L('למפגש 7 – הגדרת המוצר', 'إلى اللقاء ٧ – تحديد المنتج')}</a>
+          <a class="btn" data-next rel="noreferrer">${L('למפגש 8 – ממציא נולד', 'إلى اللقاء ٨ – وُلد مخترع')}</a>
         </div>
       </section>
       <aside id="research-info" aria-labelledby="information-tab"></aside>
@@ -224,6 +224,7 @@ function workspace() {
   setMobileTab(activeTab);
   function edit() {
     if (session.status === 'not_started' || !completeResearch(session.state)) session.status = 'in_progress';
+    if (session.status !== 'completed') at('[data-complete-status]').textContent = '';
     autosave.edit(session.state, session.status);
   }
   renderQuestions(at('[data-questions]'), at('#research-info'), data, session.state, edit);
@@ -236,7 +237,7 @@ function workspace() {
   if (session.status === 'completed') completeStatus.textContent = L('מפגש החקר הושלם', 'اكتمل لقاء البحث');
   at('[data-complete]').addEventListener('click', async () => {
     if (!completeResearch(session.state)) {
-      completeStatus.textContent = L('השלימו את התשובות, בחרו רעיון ובדקו שמילאתם לפחות שני תחומים שונים.', 'أكملوا الإجابات واختاروا فكرةً وتأكّدوا من تعبئة مجالين مختلفين على الأقل.');
+      completeStatus.textContent = L('השלימו את בחירת האורגניזם, האתגרים, היכולות, העקרונות ותיאור המנגנון.', 'أكملوا اختيار الكائن الحي والتحديات والقدرات والمبادئ ووصف الآلية.');
       return;
     }
     session.status = 'completed';
@@ -263,7 +264,7 @@ if (['he', 'ar'].includes(requestedLanguage)) setLang(requestedLanguage);
 
 boot(async source => {
   data = source;
-  setTitle(L('שאלות חקר', 'أسئلة البحث'));
+  setTitle(L('מפגש 7 · חוקרים את הטבע', 'اللقاء ٧ · نبحث في الطبيعة'));
   renderHeader(data, { current: 'research' });
   renderScene(null);
   if (!researchWorkspace.enabled) {

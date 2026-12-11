@@ -12,12 +12,17 @@ const base = {
     { id: 'b', area: 'school', problem: 'test', idea: 'test' },
   ],
 };
-test('two different completed ideas and one part suffice without the curiosity question', () => {
+test('saved research remains complete independently of invention answers', () => {
   assert.equal(completeResearch(base), true);
-  assert.equal(completeResearch({...base, ideas: [...base.ideas, {id: 'c', area: '', problem: '', idea: ''}]}), true);
+  assert.equal(completeResearch({...base, selectedIdea: '', ideas: []}), true);
 });
-test('unfinished selected idea, duplicate areas and missing science remain incomplete', () => {
-  assert.equal(completeResearch({...base, selectedIdea:'c'}), false);
-  assert.equal(completeResearch({...base, ideas: [base.ideas[0], {...base.ideas[1], area:'transportation'}]}), false);
-  assert.equal(completeResearch({...base, mechanism:''}), false);
+
+test('new research requires an organism, a mechanism and scientific choices', () => {
+  const current = {...base, challenges: ['food'], abilities: ['movement'], principles: ['flow']};
+  assert.equal(completeResearch(current), true);
+  assert.equal(completeResearch({...current, challenges: []}), false);
+  assert.equal(completeResearch({...current, abilities: []}), false);
+  assert.equal(completeResearch({...current, principles: []}), false);
+  assert.equal(completeResearch({...current, mechanism: ''}), false);
+  assert.equal(completeResearch({...current, needsReview: true}), false);
 });

@@ -1,4 +1,4 @@
-"""Browser acceptance for meeting 6 using a local PostgREST with synthetic groups."""
+"""Browser acceptance for meeting 7 using a local PostgREST with synthetic groups."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -89,11 +89,12 @@ if __name__ == "__main__":
         expect(a.locator('input[name="code"]')).to_be_visible()
         assert not traffic
         login(a, "123456")
-        expect(a.locator('select[name="organism"]')).to_have_value("shark")
+        expect(a.locator('select[name="organism"]')).to_have_value("frog")
+        a.locator('select[name="organism"]').select_option("shark")
         expect(a.locator('select[name="organism"] option')).to_have_count(87)
         expect(a.locator("#research-info")).to_be_visible()
-        expect(a.locator(".research-step")).to_have_count(8)
-        # A curiosity question and an unfinished optional third idea cannot block completion.
+        expect(a.locator(".research-step")).to_have_count(5)
+        # Legacy invention fields do not determine lesson 7 completion.
         assert a.evaluate("""async () => {
           const {completeResearch} = await import('./js/components/research-questions.js');
           const state = {
@@ -108,18 +109,17 @@ if __name__ == "__main__":
             ]
           };
           return completeResearch(state) &&
-            !completeResearch({...state, selectedIdea: 'c'}) &&
-            !completeResearch({...state, ideas: [state.ideas[0]]});
+            completeResearch({...state, selectedIdea: '', ideas: []}) &&
+            !completeResearch({...state, principles: []});
         }""")
         a.locator('textarea[name="reason"]').fill("בדיקת חקר מהמחשב")
-        a.locator('select[name="system"]').select_option("movement")
+        a.locator('input[name="system"][value="movement"]').check()
         a.get_by_role("button", name="הוספת חלק").click()
         a.locator('textarea[name="name"]').fill("סנפיר")
         a.locator('textarea[name="role"]').fill("עוזר לנווט")
-        a.get_by_role("button", name="הוספת תחום").click()
-        a.locator('select[name="area"]').select_option("transportation")
-        a.locator('textarea[name="idea"]').fill("יציבות ברכב")
-        a.locator('select[name="selectedIdea"]').select_option(label="יציבות ברכב")
+        a.locator('input[name="challenges"][value="food"]').check()
+        a.locator('input[name="abilities"][value="movement"]').check()
+        a.locator('input[name="principles"][value="flow"]').check()
         expect(a.locator(".research-status [role=status]")).to_have_text("נשמר בענן")
         a.reload()
         expect(a.locator('textarea[name="reason"]')).to_have_value("בדיקת חקר מהמחשב")
@@ -153,4 +153,4 @@ if __name__ == "__main__":
         login(b, "789012")
         expect(b.locator('textarea[name="reason"]')).to_have_value("")
         assert "session" not in a.locator("[data-next]").get_attribute("href")
-        print("PASS public browsing, 86 organisms, eight research sections, autosave, cross-device restore, two-device conflict, Arabic mobile, and group isolation")
+        print("PASS public browsing, 86 organisms, five research sections, autosave, cross-device restore, two-device conflict, Arabic mobile, and group isolation")

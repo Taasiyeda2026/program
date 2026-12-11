@@ -52,8 +52,10 @@
   // typing inside a step updates the path illustration and the task bar without re-rendering the cards
   document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.journey !== undefined) L.refresh('jr-path', 'jr-tasks'); });
 
-  function futureStudio() {
-    return `<div class="l-future"><div class="l-future-ic">${ic('design')}</div><div><b>סטודיו עצמאי לעיצוב אפליקציות</b><p>בקרוב תוכלו להמשיך מכאן אל סטודיו עיצוב מלא, עם מסכים, רכיבים וקישורים. עד שיהיה זמין, המשיכו לעבוד בהרכבת המסכים שלמעלה.</p></div><button type="button" class="btn small" disabled aria-disabled="true" title="הסטודיו עדיין לא זמין">${ic('arrow')} בקרוב</button></div>`;
+  /* the older, simple screen composer: stays as it is, but folds away when the full studio is available */
+  function composer() {
+    const body = L.panel('הרכבת מסכים', 'screen', `<div id="studioMount">${studioMarkup()}</div>`, 'כלי פשוט לסידור מסכים. הסטודיו שלמעלה מאפשר עיצוב מלא יותר.');
+    return L.studio && L.studio.avail ? `<details class="l-old-tool"><summary>${ic('screen')} הכלי הפשוט להרכבת מסכים</summary>${body}</details>` : body;
   }
 
   L.pages = L.pages || {};
@@ -61,7 +63,7 @@
     `<div class="split"><div>${L.panel('אפיון המוצר — כרטיסים', 'design', L.specBoard() + field('appearance', 'כיצד המוצר ייראה?', 'צורה, מבנה, חומרים או מבנה הממשק.', { short: true }), 'בחרו או כתבו: מה המוצר עושה, מה הערך שלו ומה מייחד אותו. התשובות עוברות אוטומטית להמשך.')}
       ${L.panel('מסע המשתמש', 'route', `<p class="hint">כל כרטיס הוא שלב בדרך של המשתמש: מה הוא רואה, מה הוא עושה ומה קורה אחר כך. אפשר להחליף אייקון ולשנות סדר.</p>${L.zone('jr-path', path)}${L.zone('jr-board', board)}`, 'תכננו רצף שימוש ברור, פשוט והגיוני.')}
       ${example(9, 'בדוגמת האפליקציה: מסך פתיחה → היכרות עם המשתמש → בחירה בין אפשרויות → תוצאה → הדרכה להמשך. זהו רצף לדוגמה, לא תבנית מחייבת.')}
-      ${L.panel('הרכבת מסכים', 'screen', `<div id="studioMount">${studioMarkup()}</div>`, 'הכלי הקיים להרכבת מסכי האפליקציה נשאר זמין.')}${futureStudio()}</div>
+      ${L.studioPanel()}${L.zone('jr-composer', composer)}</div>
       <div class="preview-sticky">${L.specPreview()}</div></div>` +
     call('ככל שהאפיון מדויק יותר, כך ההדמיה תהיה טובה יותר', 'בשלב הבא נשתמש בתשובות כדי לנסח הנחיה לבינה מלאכותית.', 'spark') + footer(4); };
 })();

@@ -71,7 +71,7 @@
       ${m.length ? `<p class="l-miss">${ic('info')} כדאי להשלים לפני שיוצרים תמונה: ${m.map((x) => `<span>${x}</span>`).join('')}</p>` : `<p class="l-miss ok">${ic('check')} כל מרכיבי הפרומפט קיימים.</p>`}</div>
       <label for="f-prompt" class="l-lab">הפרומפט שלכן <span data-badge="prompt">${L.badge('prompt')}</span> <small>${n ? n + ' תווים' : ''}</small></label>
       <textarea id="f-prompt" data-field="prompt" class="prompt-editor" maxlength="30000" placeholder="לחצו על 'יצירת פרומפט' — או כתבו בעצמכן. אפשר לערוך בחופשיות.">${esc(val('prompt'))}</textarea>
-      <div class="callout" style="margin:10px 0 0">${ic('info')}<div><strong>יצירת התמונה בפועל</strong><p>העתיקו את הפרומפט לכלי AI ליצירת תמונות שמותר להשתמש בו בשיעור, שמרו את התמונה והעלו אותה כאן. הממשק אינו מחובר לשום שירות AI ואינו שומר מפתחות.</p></div></div>`;
+      <div class="callout" style="margin:10px 0 0">${ic('info')}<div><strong>יצירת התמונה בפועל</strong><p>העתיקו את הפרומפט לכלי בינה מלאכותית ליצירת תמונות שהמורה אישרה לשימוש בשיעור, ואז שמרו את התמונה והעלו אותה כאן.</p></div></div>`;
   }
 
   /* ---------- comparing the plan with the received image ---------- */

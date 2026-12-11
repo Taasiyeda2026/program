@@ -267,3 +267,22 @@
 html.lang-ar body,html.lang-ar button,html.lang-ar input,html.lang-ar textarea,html.lang-ar select{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,"Arial",system-ui,sans-serif}
 html.lang-ar .l-top-lang span{font-family:"Noto Sans Hebrew","Segoe UI","Arial",sans-serif}
 .l-top-lang{min-width:42px;font-weight:700}
+/* the opening screen stays clean: only the language switch remains in the top bar */
+.welcome-mode .top-actions{display:flex!important}
+.welcome-mode .top-actions>*:not(.l-top-lang){display:none!important}
+
+/* ---------- studio bridge ---------- */
+.l-stu-list{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.l-stu-list li{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:3px 10px;border-radius:999px;background:#f1f5f8;color:var(--muted)}
+.l-stu-list li.ok{background:#e4f6ef;color:#116b4f}.l-stu-list svg{width:14px;height:14px}
+.l-stu-res{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.l-stu-img{display:block;max-width:100%;max-height:300px;border-radius:12px;border:1px solid var(--line);margin:8px 0}
+.l-stu-warn{display:flex;gap:6px;align-items:center;color:#9a4b00;font-weight:600}
+.l-old-tool{margin:14px 0}.l-old-tool>summary{cursor:pointer;font-weight:700;color:var(--muted);padding:8px 2px}
+.lp-screens img{display:block;max-width:100%;border-radius:10px;border:1px solid var(--line)}
+dialog.l-studio-dlg{width:min(1500px,98vw);height:94vh;max-width:none;padding:0;border:0;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(10,30,50,.4)}
+dialog.l-studio-dlg[open]{display:flex;flex-direction:column}
+dialog.l-studio-dlg::backdrop{background:rgba(10,30,50,.55)}
+.l-sd-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.l-sd-bar b{display:inline-flex;align-items:center;gap:6px}.l-sd-msg{flex:1;color:var(--muted);font-size:13px}
+.l-sd-frame{flex:1;width:100%;border:0;background:#f5f8fa}

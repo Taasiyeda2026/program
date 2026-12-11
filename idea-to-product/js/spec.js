@@ -138,5 +138,4 @@
   const _ul = window.updateLive;
   window.updateLive = function (k) { _ul(k); if (state.step === 3 && (k === 'style' || k === 'name' || k === 'slogan' || k === 'logo' || k === 'color')) { L.refresh('spec-tasks', 'spec-styles'); } if (k !== 'style') L.refresh('spec-tasks'); };
   // original palette handlers call render() or updateLive; keep style cards in step with the palette
-  L.afterRender = () => {};
 })();

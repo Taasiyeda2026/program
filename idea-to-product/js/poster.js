@@ -50,9 +50,9 @@
     const [a, , , , btn] = state.palette, F = posterFields, dom = L.domain(R().domain), tags = R().persona.ages || [];
     const block = (i, wide) => { const [k, l] = F[i]; return posterBlock(k, l, wide); };
     const image = state.image ? `<figure style="margin:0"><img src="${state.image}" alt="הדמיית המוצר של הקבוצה"><figcaption>הדמיית המוצר${state.imageName ? ' · ' + esc(state.imageName) : ''}</figcaption></figure>`
-      : state.studio.screens.length ? studioPhone(state.studio.screens[0]) : `<div>${ic('image')} הדמיית המוצר תתווסף בשלב ה-AI</div>`;
+      : state.studio.screens.length ? studioPhone(state.studio.screens[0]) : `<div>${ic('image')} הדמיית המוצר תתווסף בשלב יצירת ההדמיה</div>`;
     return `<div class="poster" style="--pa:${a};--pb:${state.palette[2]}"><div class="poster-head">${state.logo.enabled ? logoImg() : ''}<div class="smalltext">פוסטר חקר · מרעיון למוצר</div><h3>${esc(val('name') || val('team') || 'שם המיזם שלכן')}</h3><p>${esc(val('slogan') || 'הסיפור של המיזם שלנו')}</p>${has('members') ? `<p>${esc(val('members'))}</p>` : ''}${dom ? `<span class="lp-dom">${esc(dom[1])}</span>` : ''}</div>
-      <div class="poster-grid">${block(0)}${block(1)}${block(2)}${block(3)}<div class="poster-image">${image}</div>${block(4)}${strip()}${block(5)}${block(6)}
+      <div class="poster-grid">${block(0)}${block(1)}${block(2)}${block(3)}<div class="poster-image">${image}</div>${block(4)}${strip()}${L.studioStrip ? L.studioStrip() : ''}${block(5)}${block(6)}
       <div class="lp-strip"><h4>זהות עיצובית</h4><div class="lp-brand"><span class="lp-sw">${state.palette.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>${val('style') ? val('style').split(' · ').map((x) => `<span class="l-tag">${esc(x)}</span>`).join('') : ''}${tags.length ? '' : ''}</div></div></div></div>`;
   };
 

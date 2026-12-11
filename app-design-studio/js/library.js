@@ -41,7 +41,7 @@
 
   L.refreshVars = function () {
     const vars = R.paletteVars(S().project.brand.palette);
-    body.querySelectorAll('.ui-prev').forEach((n) => n.setAttribute('style', n.getAttribute('data-base') + ';' + vars));
+    if (L.tab === 'components') L.render();
   };
 
   /* preview of a component scaled into a w×h box */
@@ -73,6 +73,7 @@
     const inner = Math.max(200, (body.clientWidth || 300) - 26);
     const cols = large ? 1 : 2, boxW = Math.floor((inner - (cols - 1) * 8) / cols) - 14;
     const tone = L.tone;
+    const previewProject = d => { const colors = ['#7350BE','#168477','#B95D73','#A66B36','#426B9E','#526B57']; const primary=colors[R.list.indexOf(d)%colors.length]; return Object.assign({},p,{brand:Object.assign({},p.brand,{palette:Object.assign({},p.brand.palette,{primary,button:primary,secondary:U.mix(primary,'#ffffff',.81)})})}); };
 
     // ---- sections to show ----
     const sections = [];
@@ -97,6 +98,7 @@
     const opt = (c) => '<option value="' + c.id + '"' + (L.cat === c.id ? ' selected' : '') + '>' + esc(catName(c.id)) + ' (' + R.byCat(c.id).length + ')</option>';
     h += '<div class="ui-catrow"><label class="ui-catsel"><span class="sr-only">' + t('lib.catselect') + '</span><select id="libCat" class="ui-input" aria-label="' + esc(t('lib.catselect')) + '"><option value="all"' + (L.cat === 'all' || L.cat[0] === '_' ? ' selected' : '') + '>' + esc(t('lib.cats.all')) + '</option>' +
       '<optgroup label="' + esc(t('lib.cats.general')) + '">' + R.cats.filter((c) => !c.domain).map(opt).join('') + '</optgroup><optgroup label="' + esc(t('lib.cats.domain')) + '">' + R.cats.filter((c) => c.domain).map(opt).join('') + '</optgroup></select></label>' + '<button type="button" class="ui-ib sm" id="libToggleAll" title="' + esc(t(L.allOpen ? 'lib.collapse' : 'lib.expand')) + '" aria-label="' + esc(t(L.allOpen ? 'lib.collapse' : 'lib.expand')) + '">' + ADS.icon(L.allOpen ? 'chevron-up' : 'chevron-down', 16) + '</button>' + '</div>';
+    h += '<div class="ui-cat-visual">' + R.cats.filter(c=>!basic||!c.domain).map(c=>'<button type="button" data-cat="'+c.id+'" aria-pressed="'+(L.cat===c.id)+'" class="'+(L.cat===c.id?'on':'')+'">'+ADS.icon(c.icon,25)+'<span>'+esc(catName(c.id))+'</span></button>').join('')+'</div>';
     h += '<div class="ui-libopts"'+(basic?' hidden':'')+'>' +
       '<div class="ui-seg sm" role="group" aria-label="' + esc(t('lib.size')) + '">' + ['large', 'compact'].map((k) => '<button type="button" class="' + (L.size === k ? 'on' : '') + '" data-size="' + k + '" aria-pressed="' + (L.size === k) + '" title="' + esc(t('lib.size') + ': ' + t('lib.size.' + k)) + '">' + ADS.icon(k === 'large' ? 'image' : 'grid', 14) + t('lib.size.' + k) + '</button>').join('') + '</div>' +
       '<div class="ui-seg sm" role="group" aria-label="' + esc(t('lib.tone')) + '" title="' + esc(t('lib.tone.note')) + '">' + [['', 'auto'], ['light', 'light'], ['dark', 'dark']].map((x) => '<button type="button" class="' + (tone === x[0] ? 'on' : '') + '" data-tone="' + x[0] + '" aria-pressed="' + (tone === x[0]) + '">' + t('lib.tone.' + x[1]) + '</button>').join('') + '</div>' +
@@ -118,7 +120,7 @@
         h += '<div class="ui-grid ' + (large ? 'large' : 'compact') + '" id="libsec-' + sec.id + '" role="list">';
         for (const d of items) {
           const boxH = large ? Math.round(Math.max(64, Math.min(168, d.h * Math.min(1, (boxW - 12) / d.w) + 14))) : 84;
-          const fav = L.isFav(d.id);
+          const fav = L.isFav(d.id), pp = previewProject(d);
           h += '<div class="ui-item-wrap" role="listitem"><button type="button" class="ui-item" data-type="' + d.id + '" title="' + esc(name(d)) + '"><span class="ui-prev tone-' + (tone || 'auto') + '" style="height:' + boxH + 'px;' + R.paletteVars(p.brand.palette) + '">' + previewHTML(d, p, boxW, boxH, tone) + '</span><span class="ui-item-name">' + esc(name(d)) + '</span></button>' +
             '<button type="button" class="ui-fav' + (fav ? ' on' : '') + '" data-fav="' + d.id + '" aria-pressed="' + fav + '" aria-label="' + esc(t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(d) })) + '" title="' + esc(t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(d) })) + '">' + ADS.icon('star', 16) + '</button></div>';
         }
@@ -229,9 +231,10 @@
     const p = S().project, T = ADS.templates;
     let h = '<p class="ui-hint">' + t('tpl.hint') + '</p><div class="ui-tpl-grid">';
     for (const tp of T.screens) {
-      const scr = T.build(tp.id, p);
+      const tpProject = T.previewProject ? T.previewProject(tp.id,p) : p;
+      const scr = T.build(tp.id, tpProject);
       const k = 0.32;
-      h += '<div class="ui-tpl"><button type="button" class="ui-tpl-prev" data-tpl="' + tp.id + '" aria-label="' + U.esc(t('tpl.add') + ': ' + (tp.name[ADS.i18n.lang] || tp.name.he)) + '"><span class="ui-tpl-box" style="width:' + (390 * k) + 'px;height:' + (844 * k) + 'px"><span class="ads-screen" style="' + R.screenStyle(scr, p) + ';transform:scale(' + k + ');transform-origin:0 0;direction:rtl">' + R.screenHTML(scr, p, { mode: 'static' }) + '</span></span></button><div class="ui-tpl-name">' + U.esc(tp.name[ADS.i18n.lang] || tp.name.he) + '</div><div class="ui-tpl-act"><button type="button" class="ui-btn sm" data-tpl-add="' + tp.id + '">' + t('tpl.add') + '</button><button type="button" class="ui-btn sm ghost" data-tpl-replace="' + tp.id + '">' + t('tpl.replace') + '</button></div></div>';
+      h += '<div class="ui-tpl"><button type="button" class="ui-tpl-prev" data-tpl="' + tp.id + '" aria-label="' + U.esc(t('tpl.add') + ': ' + (tp.name[ADS.i18n.lang] || tp.name.he)) + '"><span class="ui-tpl-box" style="width:' + (390 * k) + 'px;height:' + (844 * k) + 'px"><span class="ads-screen" style="' + R.screenStyle(scr, tpProject) + ';transform:scale(' + k + ');transform-origin:0 0;direction:rtl">' + R.screenHTML(scr, tpProject, { mode: 'static' }) + '</span></span></button><div class="ui-tpl-name">' + U.esc(tp.name[ADS.i18n.lang] || tp.name.he) + '</div><div class="ui-tpl-act"><button type="button" class="ui-btn sm" data-tpl-add="' + tp.id + '">' + t('tpl.add') + '</button><button type="button" class="ui-btn sm ghost" data-tpl-replace="' + tp.id + '">' + t('tpl.replace') + '</button></div></div>';
     }
     h += '</div>';
     body.innerHTML = h;
@@ -244,8 +247,10 @@
     const lang = ADS.i18n.lang;
     let h = '<p class="ui-hint">' + t('ex.hint') + '</p><div class="ui-ex-list">';
     for (const ex of ADS.examples.list) {
+      const ep=ADS.examples.build(ex.id,lang), k=.18;
+      const previews=ep.screens.slice(0,3).map(scr=>'<span class="ui-ex-screen" style="width:'+390*k+'px;height:'+844*k+'px"><span class="ads-screen" style="'+R.screenStyle(scr,ep)+';transform:scale('+k+');transform-origin:0 0">'+R.screenHTML(scr,ep,{mode:'static'})+'</span></span>').join('');
       h += '<article class="ui-ex"><div class="ui-ex-top"><span class="ui-ex-dot" style="background:' + ex.color + '"></span><h3>' + U.esc(ex.title) + '</h3></div><p class="ui-ex-sub">' + U.esc(ex.tag[lang] || ex.tag.he) + '</p>' +
-        '<dl class="ui-ex-dl"><dt>' + t('ex.need') + '</dt><dd>' + U.esc(ex.product.need[lang] || ex.product.need.he) + '</dd><dt>' + t('ex.audience') + '</dt><dd>' + U.esc(ex.product.audience[lang] || ex.product.audience.he) + '</dd></dl>' +
+        '<div class="ui-ex-screens">'+previews+'</div><dl class="ui-ex-dl"><dt>' + t('ex.need') + '</dt><dd>' + U.esc(ex.product.need[lang] || ex.product.need.he) + '</dd><dt>' + t('ex.audience') + '</dt><dd>' + U.esc(ex.product.audience[lang] || ex.product.audience.he) + '</dd></dl>' +
         '<div class="ui-ex-act"><button type="button" class="ui-btn sm primary" data-ex="' + ex.id + '">' + t('ex.open') + '</button></div></article>';
     }
     h += '</div>';

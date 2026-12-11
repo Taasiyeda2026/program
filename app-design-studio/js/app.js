@@ -127,6 +127,44 @@
       f.click();
     },
     brandDialog() { openBrand(); },
+
+    /* ---------- keyboard / screen-reader support ---------- */
+    say(msg) {
+      const el = $('a11yLive'); if (!el) return;
+      clearTimeout(App._sayT);
+      el.textContent = '';
+      App._sayT = setTimeout(() => { el.textContent = msg; }, 40);
+    },
+    describeSelection() {
+      const st = S(), els = st.selected();
+      if (!els.length) return t('a11y.none');
+      if (els.length > 1) return t('a11y.selected.many', { n: els.length });
+      const e = els[0], def = ADS.registry.get(e.type);
+      return t('a11y.selected', { name: e.name || def.name[ADS.i18n.lang], x: Math.round(e.x), y: Math.round(e.y), w: Math.round(e.w), h: Math.round(e.h), r: Math.round(e.rot || 0) });
+    },
+    /* Tab / Shift+Tab on the canvas walks through the selectable units in reading order; returns false at the ends so focus can leave */
+    cycleSelection(dir) {
+      const st = S(), scr = st.screen();
+      const pool = scr.elements.filter((e) => !e.hidden && (!st.focus || st.chain(scr, e).includes(st.focus)));
+      const units = st.units(scr, pool.map((e) => e.id), st.focus).map((u) => {
+        const els = scr.elements.filter((e) => u.ids.includes(e.id)), b = ADS.actions.boundsOf(els);
+        return { u, b };
+      }).sort((a, b) => (a.b.y - b.b.y) || (b.b.x - a.b.x));
+      if (!units.length) return false;
+      const cur = units.findIndex((x) => x.u.ids.includes(st.sel[0]));
+      const next = cur < 0 ? (dir > 0 ? 0 : units.length - 1) : cur + dir;
+      if (next < 0 || next >= units.length) return false;
+      st.select(units[next].u.ids.slice(0, 1));
+      return true;
+    },
+    stepScreen(dir) {
+      const st = S(), a = st.project.screens, i = a.findIndex((s) => s.id === st.activeId), j = U.clamp(i + dir, 0, a.length - 1);
+      if (j !== i) { st.setActive(a[j].id); App.say(t('a11y.screen', { name: a[j].name })); }
+    },
+    keysHelp() {
+      const keys = ['select', 'move', 'resize', 'rotate', 'text', 'group', 'edit', 'undo', 'layer', 'screens', 'zoom'];
+      ADS.modal.open({ title: t('keys.title'), size: 'md', body: '<ul class="ui-keys">' + keys.map((k) => '<li>' + esc(t('keys.' + k)) + '</li>').join('') + '</ul>', buttons: [{ label: t('common.close'), primary: true }] });
+    },
   });
 
   /* ---------- store → UI ---------- */
@@ -137,6 +175,7 @@
     st.on('active', updateHint);
     st.on('history', updateHistoryButtons);
     st.on('ui', () => { $('btnZoomVal').textContent = Math.round(ADS.ui.zoom * 100) + '%'; updateToggles(); });
+    st.on('selection', U.debounce(() => { if (document.activeElement === $('canvasArea')) App.say(App.describeSelection()); }, 120));
     st.on('selection', () => { const sel = st.sel.length > 0; ['btnCopy', 'btnDup', 'btnDelete'].forEach((id) => { $(id).disabled = !sel; }); });
     st.on('save', (e) => {
       const el = $('saveState'); el.dataset.state = e.status;
@@ -221,7 +260,7 @@
       { label: t('file.exportoverview'), icon: 'layers', run: () => X.run('overview') },
       { label: t('file.exporthtml'), icon: 'play', run: () => X.run('html') },
     ];
-    items.push({ sep: true }, { label: t('tb.links'), icon: 'network', run: () => ADS.proto.openMap() }, { label: t('tb.language'), icon: 'language', run: () => App.setLang(ADS.i18n.lang === 'he' ? 'ar' : 'he') });
+    items.push({ sep: true }, { label: t('keys.open'), icon: 'help', run: () => App.keysHelp() }, { label: t('tb.links'), icon: 'network', run: () => ADS.proto.openMap() }, { label: t('tb.language'), icon: 'language', run: () => App.setLang(ADS.i18n.lang === 'he' ? 'ar' : 'he') });
     if (ADS.integration.embedded) { items.push({ label: t('file.return'), icon: 'arrow-right', run: () => ADS.integration.returnToHost() }); }
     ADS.menu.open(anchor, items);
     const m = document.querySelector('.ui-menu'); if (m) { const r = anchor.getBoundingClientRect(); m.style.top = r.bottom + 6 + 'px'; }
@@ -235,10 +274,12 @@
       const tg = e.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
       if (document.querySelector('.ui-modal-wrap')) return;
       const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      const inCanvas = tg === document.body || tg === $('stage') || tg === $('canvasArea') || $('canvasArea').contains(tg);
+      const geom = () => { const f = st.selected()[0] || {}; return { x: Math.round(f.x || 0), y: Math.round(f.y || 0), w: Math.round(f.w || 0), h: Math.round(f.h || 0) }; };
       if (e.key === 'Escape') {
         if (ADS.ui.mode === 'preview') { App.setMode('edit'); return; }
         if (document.body.classList.contains('lib-open') || document.body.classList.contains('prop-open')) { App.closePanels(); return; }
-        if (!typing) { st.select([]); } return;
+        if (!typing) { if (!ADS.actions.exitGroup()) st.select([]); } return;
       }
       if (typing) return;
       if (ADS.ui.mode !== 'edit') { if (k === 'p') App.setMode('edit'); return; }
@@ -252,12 +293,26 @@
       else if (mod && k === 'a') { done(); st.select(st.screen().elements.filter((x) => !x.hidden).map((x) => x.id)); }
       else if (mod && k === 'g') { done(); e.shiftKey ? A.ungroup() : A.group(); }
       else if (mod && k === 's') { done(); ADS.storage.saveNow().then(() => ADS.toast(t('save.saved'))); }
-      else if (e.key === 'Delete' || e.key === 'Backspace') { done(); A.remove(); }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && inCanvas) { done(); A.remove(); }
       else if (e.key.startsWith('Arrow')) {
+        if (!inCanvas) return;
+        if (mod && e.altKey) { done(); App.stepScreen(e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0); return; }
         const d = e.shiftKey ? 10 : 1;
         const dx = e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0, dy = e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0;
-        if (st.sel.length) { done(); ADS.interact.nudge(dx, dy); }
+        if (st.sel.length) {
+          done();
+          if (e.altKey) { ADS.interact.resizeBy(dx, dy); App.say(t('a11y.resized', geom())); }
+          else { ADS.interact.nudge(dx, dy); App.say(t('a11y.moved', geom())); }
+        }
       }
+      else if (inCanvas && (e.code === 'Comma' || e.code === 'Period') && st.sel.length) { done(); A.rotateBy((e.code === 'Comma' ? -1 : 1) * (e.shiftKey ? 15 : 1), null, { key: 'krot' }); const f = st.selected()[0]; App.say(t('a11y.rotated', { r: Math.round((f && f.rot) || 0) })); }
+      else if (e.key === 'Tab' && tg === $('canvasArea')) { if (App.cycleSelection(e.shiftKey ? -1 : 1)) done(); }
+      else if (e.key === 'Enter' && inCanvas && tg === $('canvasArea') && st.sel.length) {
+        done();
+        const first = st.sel[0];
+        if (!A.enterGroup(first)) ADS.canvas.editText(first); else App.say(t('a11y.entered'));
+      }
+      else if (e.key === '?' || e.key === 'F1') { done(); App.keysHelp(); }
       else if (e.key === ']') { done(); A.order(mod ? 'front' : 'forward'); }
       else if (e.key === '[') { done(); A.order(mod ? 'back' : 'backward'); }
       else if (!mod && (e.key === '+' || e.key === '=')) { done(); ADS.canvas.zoomBy(1.2); }

@@ -17,18 +17,20 @@
   Y.render = function () {
     if (!body || !S().project) return;
     const st = S(), scr = st.screen();
+    const ae = document.activeElement, fid = ae && body.contains(ae) && ae.classList && ae.classList.contains('ui-layer') ? ae.dataset.id : null;
     const list = scr.elements.slice().reverse();
     let h = '<div class="ui-layers-head"><b>' + esc(scr.name) + '</b><small>' + t('layers.count', { n: list.length }) + '</small></div>';
     if (!list.length) h += '<p class="ui-empty">' + t('layers.empty') + '</p>';
     h += '<ul class="ui-layers" role="listbox" aria-multiselectable="true" aria-label="' + esc(t('layers.tab')) + '">';
     const gcount = {};
-    list.forEach((e) => { if (e.group) gcount[e.group] = (gcount[e.group] || 0) + 1; });
+    list.forEach((e) => { st.chain(scr, e).forEach((g) => { gcount[g] = (gcount[g] || 0) + 1; }); });
     list.forEach((e, i) => {
       const def = R.get(e.type), on = st.sel.includes(e.id);
       const cat = R.cats.find((c) => c.id === def.cat);
-      h += '<li class="ui-layer' + (on ? ' on' : '') + (e.hidden ? ' off' : '') + (e.group ? ' grouped' : '') + '" role="option" aria-selected="' + on + '" draggable="true" data-id="' + e.id + '" tabindex="0">' +
+      const depth = st.chain(scr, e).length, outer = depth ? st.chain(scr, e)[depth - 1] : null;
+      h += '<li class="ui-layer' + (on ? ' on' : '') + (e.hidden ? ' off' : '') + (e.group ? ' grouped' : '') + '" role="option" aria-selected="' + on + '" draggable="true" data-id="' + e.id + '" tabindex="' + (i === 0 ? 0 : -1) + '" style="--depth:' + depth + '"' + (depth ? ' aria-description="' + esc(t('layers.group', { n: depth })) + '"' : '') + '>' +
         '<span class="ui-layer-ico">' + ADS.icon(cat ? cat.icon : 'star', 16) + '</span>' +
-        '<span class="ui-layer-name">' + esc(e.name || def.name[ADS.i18n.lang]) + (e.group ? ' <small class="ui-gtag">' + ADS.icon('group', 11) + gcount[e.group] + '</small>' : '') + '</span>' +
+        '<span class="ui-layer-name">' + esc(e.name || def.name[ADS.i18n.lang]) + (outer ? ' <small class="ui-gtag" title="' + esc(t('layers.group', { n: depth })) + '">' + ADS.icon('group', 11) + gcount[outer] + (depth > 1 ? '·' + depth : '') + '</small>' : '') + '</span>' +
         '<span class="ui-layer-act"><button type="button" data-up="' + e.id + '" aria-label="' + esc(t('act.forward')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ADS.icon('chevron-up', 14) + '</button><button type="button" data-down="' + e.id + '" aria-label="' + esc(t('act.backward')) + '"' + (i === list.length - 1 ? ' disabled' : '') + '>' + ADS.icon('chevron-down', 14) + '</button>' +
         '<button type="button" data-lock="' + e.id + '" class="' + (e.locked ? 'on' : '') + '" aria-pressed="' + e.locked + '" aria-label="' + esc(t('act.lock')) + '">' + ADS.icon(e.locked ? 'lock' : 'unlock', 14) + '</button>' +
         '<button type="button" data-hide="' + e.id + '" class="' + (e.hidden ? 'on' : '') + '" aria-pressed="' + e.hidden + '" aria-label="' + esc(t('act.hide')) + '">' + ADS.icon(e.hidden ? 'eye-off' : 'eye', 14) + '</button></span></li>';
@@ -36,6 +38,7 @@
     h += '</ul>';
     body.innerHTML = h;
     bind();
+    if (fid) { const n = body.querySelector('.ui-layer[data-id="' + fid + '"]'); if (n) { body.querySelectorAll('.ui-layer').forEach((x) => { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); } }
   };
 
   function bind() {
@@ -45,9 +48,19 @@
       li.addEventListener('click', (e) => {
         if (e.target.closest('button')) return;
         if (ADS.ui.mode !== 'edit') return;
+        if (e.altKey) { const hit = st.findEl(id); if (hit && hit.el.group) { st.setFocus(hit.el.group); } }   // Alt+click: select inside the group
         st.select([id], e.shiftKey || e.ctrlKey || e.metaKey ? 'toggle' : undefined);
       });
-      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); st.select([id]); } });
+      li.addEventListener('keydown', (e) => {
+        if (e.target !== li) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); st.select([id], e.ctrlKey || e.metaKey ? 'toggle' : undefined); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const all = Array.from(body.querySelectorAll('.ui-layer')), i = all.indexOf(li), n = all[i + (e.key === 'ArrowDown' ? 1 : -1)];
+          if (e.altKey && n) { A.moveTo(id, st.screen().elements.findIndex((x) => x.id === id) + (e.key === 'ArrowUp' ? 1 : -1)); st.select([id]); Y.render(); const again = body.querySelector('.ui-layer[data-id="' + id + '"]'); if (again) again.focus(); return; }
+          if (n) { all.forEach((x) => { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); }
+        }
+      });
       li.addEventListener('dblclick', () => {
         const hit = st.findEl(id); if (!hit) return;
         const nm = li.querySelector('.ui-layer-name');

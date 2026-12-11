@@ -5,7 +5,7 @@
   const U = ADS.util, R = ADS.registry;
   const S = () => ADS.store, t = (k, v) => ADS.i18n.t(k, v), esc = U.esc;
   const M = (ADS.screens = {});
-  let bar, dragSid = null;
+  let bar, dragSid = null, dropSid = null;
   const sigs = new Map();
   const TW = 46, TH = Math.round(46 * 844 / 390);   // thumbnail box
 
@@ -18,6 +18,12 @@
   };
 
   function sig(s, p) { return JSON.stringify([s, p.brand.palette, p.device.statusBar, p.lang]); }
+
+  /* highlight the thumbnail a dragged selection is hovering over (see drag-resize.js) */
+  M.setDrop = function (sid) {
+    dropSid = sid || null;
+    if (bar) bar.querySelectorAll('.ui-scr').forEach((n) => n.classList.toggle('drop', n.dataset.sid === dropSid));
+  };
 
   M.render = function () {
     if (!bar || !S().project) return;
@@ -39,6 +45,7 @@
       box.innerHTML = '<span class="ads-screen" style="' + R.screenStyle(s, p) + ';transform:scale(' + k + ');transform-origin:0 0;direction:rtl">' + R.screenHTML(s, p, { mode: 'static' }) + '</span>';
     });
     bind();
+    if (dropSid) M.setDrop(dropSid);
   };
 
   function bind() {
@@ -95,8 +102,10 @@
     if (p.screens.length >= st.LIMITS.screens) { ADS.toast(t('toast.screenlimit')); return; }
     const src = p.screens.find((s) => s.id === sid); if (!src) return;
     const copy = U.clone(src); copy.id = U.uid('scr_'); copy.name = (src.name + ' ' + t('screen.copy')).slice(0, 80);
-    const gm = {};
-    copy.elements.forEach((e) => { e.id = U.uid('el_'); if (e.group) { gm[e.group] = gm[e.group] || U.uid('grp_'); e.group = gm[e.group]; } });
+    const gm = {}, mg = (g) => (g == null ? null : (gm[g] = gm[g] || U.uid('grp_')));
+    copy.elements.forEach((e) => { e.id = U.uid('el_'); e.group = mg(e.group); });
+    const og = copy.groups || {}; copy.groups = {};
+    Object.keys(og).forEach((g) => { copy.groups[mg(g)] = mg(og[g]); });
     const at = p.screens.findIndex((s) => s.id === sid);
     st.change('duplicate screen', () => { p.screens.splice(at + 1, 0, copy); }, { scope: 'screens' });
     st.setActive(copy.id);
@@ -150,7 +159,7 @@
   };
   M.replaceWithTemplate = function (tid) {
     const st = S(), scr = st.screen();
-    const apply = () => { const tp = ADS.templates.build(tid, st.project); st.change('template', () => { scr.elements = tp.elements; scr.bg = tp.bg; }, { scope: 'elements' }); st.select([]); };
+    const apply = () => { const tp = ADS.templates.build(tid, st.project); st.change('template', () => { scr.elements = tp.elements; scr.groups = {}; scr.bg = tp.bg; }, { scope: 'elements' }); st.select([]); };
     if (scr.elements.length) ADS.modal.confirm({ title: t('tpl.replace'), text: t('tpl.replaceconfirm'), ok: t('tpl.replace') }).then((y) => y && apply());
     else apply();
   };

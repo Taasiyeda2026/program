@@ -4,7 +4,7 @@
   'use strict';
   const ADS = (window.ADS = window.ADS || {});
   const U = ADS.util;
-  const SCHEMA = 1;
+  const SCHEMA = 2;
   const FORMAT = 'taasiyeda-app-design-studio';
   const LIMITS = { screens: 30, elements: 800, text: 2000, items: 4000, name: 80 };
   const FONTS = ['sans', 'serif', 'rounded', 'mono'];
@@ -33,12 +33,13 @@
     imageId: (v) => (idOk(v) ? v : undefined),
     value: (v) => (typeof v === 'number' && isFinite(v) ? U.clamp(v, -100000, 100000) : undefined),
     sel: (v) => (Number.isInteger(v) ? U.clamp(v, 0, 50) : undefined),
+    fit: (v) => (typeof v === 'boolean' ? v : undefined),
   };
   ADS.PROP_KEYS = Object.keys(PROPS);
 
   /* ---------- creation ---------- */
   function newScreen(name, lang) {
-    return { id: U.uid('scr_'), name: name || ADS.i18n.t('screen.default'), bg: '@bg', elements: [] };
+    return { id: U.uid('scr_'), name: name || ADS.i18n.t('screen.default'), bg: '@bg', elements: [], groups: {} };
   }
   function newProject(opts) {
     opts = opts || {};
@@ -64,8 +65,25 @@
     const v = raw.schema == null ? 1 : raw.schema;
     if (!Number.isInteger(v) || v < 1) throw new Error('invalid');
     if (v > SCHEMA) throw new Error('newer');
-    // future: if (v < 2) { ...upgrade raw to schema 2...; raw.schema = 2; }
+    // v1 -> v2: screens gained `groups` (parent map for nested groups). v1 data has none; sanitizeProject() derives it.
     return raw;
+  }
+
+  /* Nested groups: element.group = innermost group id; screen.groups = { groupId: parentGroupId | null }.
+     normGroups() repairs the map (unknown ids, cycles, empty groups) and is run after every structural change. */
+  function normGroups(s) {
+    const g = s.groups && typeof s.groups === 'object' ? s.groups : (s.groups = {});
+    s.elements.forEach((e) => { if (e.group && !(e.group in g)) g[e.group] = null; });
+    for (const k of Object.keys(g)) { if (g[k] != null && (!(g[k] in g) || g[k] === k)) g[k] = null; }
+    for (const k of Object.keys(g)) {            // break cycles
+      const seen = new Set([k]); let c = g[k];
+      while (c != null) { if (seen.has(c)) { g[k] = null; break; } seen.add(c); c = g[c]; }
+    }
+    // drop groups that contain nothing, and groups with a single child (nothing to group) are kept deliberately
+    const used = new Set();
+    s.elements.forEach((e) => { let c = e.group; while (c != null && !used.has(c)) { used.add(c); c = g[c]; } });
+    for (const k of Object.keys(g)) if (!used.has(k)) delete g[k];
+    return s;
   }
 
   function sanitizeLink(l, screenIds) {
@@ -116,7 +134,7 @@
       if (!rs || typeof rs !== 'object') continue;
       let id = idOk(rs.id) && !seen.has(rs.id) ? rs.id : U.uid('scr_');
       seen.add(id);
-      const s = { id, name: str(rs.name, LIMITS.name) || ADS.i18n.t('screen.default'), bg: isColor(rs.bg) ? rs.bg : '@bg', elements: [] };
+      const s = { id, name: str(rs.name, LIMITS.name) || ADS.i18n.t('screen.default'), bg: isColor(rs.bg) ? rs.bg : '@bg', elements: [], groups: {} };
       for (const re of (Array.isArray(rs.elements) ? rs.elements : []).slice(0, LIMITS.elements)) {
         if (!re || typeof re !== 'object') continue;
         if (!ADS.registry || !ADS.registry.get(re.type)) { warnings.push('type:' + re.type); continue; }
@@ -136,6 +154,8 @@
         if (Array.isArray(re.itemTargets)) el.itemTargets = re.itemTargets.slice(0, 12).map((t) => (typeof t === 'string' ? t.slice(0, 40) : ''));
         s.elements.push(el);
       }
+      if (rs.groups && typeof rs.groups === 'object') for (const k of Object.keys(rs.groups).slice(0, 400)) if (idOk(k)) s.groups[k] = idOk(rs.groups[k]) ? rs.groups[k] : null;
+      normGroups(s);
       p.screens.push(s);
     }
     if (!p.screens.length) throw new Error('invalid');
@@ -160,7 +180,8 @@
   const S = (ADS.store = {
     SCHEMA, FORMAT, DEFAULT_PALETTE, LIMITS, FONTS, TOKENS,
     project: null, sel: [], activeId: null, dirty: false,
-    newProject, newScreen, sanitizeProject,
+    newProject, newScreen, sanitizeProject, normGroups,
+    focus: null,   // group the user has "entered" (null = top level)
 
     on(evt, fn) { (listeners[evt] = listeners[evt] || []).push(fn); return () => { listeners[evt] = listeners[evt].filter((f) => f !== fn); }; },
     emit(evt, data) { (listeners[evt] || []).slice().forEach((f) => { try { f(data); } catch (e) { console.error('[store]', evt, e); } }); },
@@ -174,7 +195,7 @@
       Object.assign(p, o);
       const ids = new Set();
       p.screens.forEach((s) => s.elements.forEach((e) => ids.add(e.id)));
-      S.sel = S.sel.filter((id) => ids.has(id));
+      S.sel = S.sel.filter((id) => ids.has(id)); S.focus = null;
       if (!p.screens.some((s) => s.id === S.activeId)) S.activeId = p.screens[0].id;
       S.dirty = true;
       S.emit('change', { scope: 'all', fromHistory: true });
@@ -185,7 +206,7 @@
 
     setProject(p, opts) {
       S.project = p;
-      S.sel = [];
+      S.sel = []; S.focus = null;
       S.activeId = p.screens.some((s) => s.id === p.startScreenId) ? p.startScreenId : p.screens[0].id;
       S.history = ADS.History(S.snapshot, S.restore);
       S.history.reset(S.snapshot());
@@ -204,25 +225,68 @@
     },
     selected() { const s = S.screen(); return s ? s.elements.filter((e) => S.sel.includes(e.id)) : []; },
 
+    /* ---- nested groups ---- */
+    /* group ids of an element, innermost first */
+    chain(scr, el) { const out = [], g = scr.groups || {}; let c = el.group; while (c != null && !out.includes(c)) { out.push(c); c = g[c]; } return out; },
+    /* the "unit" an element belongs to at the current focus level: a group id, or null when the element itself is the unit */
+    unitOf(scr, el, focus) {
+      const ch = S.chain(scr, el);
+      if (focus == null || !ch.includes(focus)) return ch.length ? ch[ch.length - 1] : null;
+      const i = ch.indexOf(focus);
+      return i === 0 ? null : ch[i - 1];
+    },
+    members(scr, gid) { return scr.elements.filter((e) => S.chain(scr, e).includes(gid)); },
+    /* expand ids so that whole units (groups at the current level) are selected */
+    expand(ids, scr, focus) {
+      scr = scr || S.screen();
+      const out = new Set(ids), byId = new Map(scr.elements.map((e) => [e.id, e]));
+      for (const id of ids) {
+        const e = byId.get(id); if (!e) continue;
+        const u = S.unitOf(scr, e, focus);
+        if (u) S.members(scr, u).forEach((m) => out.add(m.id));
+      }
+      return scr.elements.filter((e) => out.has(e.id)).map((e) => e.id);
+    },
+    /* the units of the current selection: [{group:id|null, ids:[…]}] */
+    units(scr, ids, focus) {
+      scr = scr || S.screen(); ids = ids || S.sel;
+      const seen = new Map();
+      for (const e of scr.elements) {
+        if (!ids.includes(e.id)) continue;
+        const u = S.unitOf(scr, e, focus);
+        const key = u || e.id;
+        if (!seen.has(key)) seen.set(key, { group: u, ids: [] });
+        seen.get(key).ids.push(e.id);
+      }
+      return [...seen.values()];
+    },
+    setFocus(gid) { if ((gid || null) === S.focus) return; S.focus = gid || null; S.emit('focus', S.focus); },
+
     select(ids, mode) {
       let next;
       ids = ids || [];
-      if (mode === 'add') next = Array.from(new Set([...S.sel, ...ids]));
-      else if (mode === 'toggle') { next = S.sel.slice(); for (const id of ids) { const i = next.indexOf(id); if (i >= 0) next.splice(i, 1); else next.push(id); } }
-      else next = ids.slice();
-      // grouped elements always select together
       const sc = S.screen();
-      if (sc) {
-        const groups = new Set(sc.elements.filter((e) => next.includes(e.id) && e.group).map((e) => e.group));
-        if (groups.size) sc.elements.forEach((e) => { if (e.group && groups.has(e.group) && !next.includes(e.id)) next.push(e.id); });
+      if (mode === 'add') next = Array.from(new Set([...S.sel, ...ids]));
+      else if (mode === 'toggle') {
+        next = S.sel.slice();
+        const exp = sc ? S.expand(ids, sc, S.focus) : ids;
+        const allIn = exp.every((id) => next.includes(id));
+        for (const id of exp) { const i = next.indexOf(id); if (allIn) { if (i >= 0) next.splice(i, 1); } else if (i < 0) next.push(id); }
+      } else next = ids.slice();
+      // leaving the entered group (selection outside it) returns to the top level
+      if (S.focus && sc) {
+        const inside = next.every((id) => { const e = sc.elements.find((x) => x.id === id); return e && S.chain(sc, e).includes(S.focus); });
+        if (!inside || !next.length) S.focus = null;
       }
+      // grouped elements always select together (at the current focus level)
+      if (sc) next = S.expand(next, sc, S.focus);
       if (next.length === S.sel.length && next.every((x, i) => x === S.sel[i])) return;
       S.sel = next;
       S.emit('selection', S.sel);
     },
     setActive(id) {
       if (id === S.activeId || !S.project.screens.some((s) => s.id === id)) return;
-      S.activeId = id; S.sel = [];
+      S.activeId = id; S.sel = []; S.focus = null;
       S.emit('active', id); S.emit('selection', S.sel);
     },
 

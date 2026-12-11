@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const ADS = (window.ADS = window.ADS || {});
-  const U = ADS.util, S = () => ADS.store, R = ADS.registry;
+  const U = ADS.util, S = () => ADS.store, R = ADS.registry, esc = U.esc;
   const SW = 390, SH = 844, BEZEL = 14, GAP = 72, TITLE_H = 34;
 
   const ui = (ADS.ui = { zoom: 0.8, multi: false, mode: 'edit', showHotspots: false, minZoom: 0.2, maxZoom: 2.5 });
@@ -23,7 +23,7 @@
     st.on('project', () => { C.rebuild(); C.fit(); });
     st.on('change', (e) => { if (e.scope === 'all' || e.loaded || e.scope === 'screens' || e.scope === 'meta') C.rebuild(); else C.refresh(); updateAllOverlays(); });
     st.on('live', (e) => C.live(e));
-    st.on('selection', updateAllOverlays);
+    st.on('selection', updateAllOverlays); st.on('focus', updateAllOverlays);
     st.on('active', () => { updateActive(); updateAllOverlays(); if (!ui.multi) C.rebuild(); else C.reveal(); });
     window.addEventListener('resize', U.debounce(() => { updateBoardSize(); }, 100));
     area.addEventListener('wheel', (e) => {
@@ -182,6 +182,7 @@
         const node = f.nodes.get(el.id);
         if (!node) continue;
         node.style.left = el.x + 'px'; node.style.top = el.y + 'px';
+        node.style.transform = el.rot ? 'rotate(' + el.rot + 'deg)' : '';
         if (resize) {
           node.style.width = el.w + 'px'; node.style.height = el.h + 'px';
           // re-render inner for size dependent components (charts, grids)
@@ -203,9 +204,10 @@
   C.selectionBox = function () {
     const sel = S().selected().filter((e) => !e.hidden);
     if (!sel.length) return null;
-    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-    for (const e of sel) { x1 = Math.min(x1, e.x); y1 = Math.min(y1, e.y); x2 = Math.max(x2, e.x + e.w); y2 = Math.max(y2, e.y + e.h); }
-    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1, n: sel.length, els: sel };
+    const b = ADS.actions.boundsOf(sel);
+    // a single rotated element keeps its own (rotated) frame; several elements use their visual bounds
+    const own = sel.length === 1 && sel[0].rot ? { x: sel[0].x, y: sel[0].y, w: sel[0].w, h: sel[0].h, rot: sel[0].rot } : null;
+    return { x: b.x, y: b.y, w: b.w, h: b.h, n: sel.length, els: sel, own, rotated: sel.some((e) => e.rot) };
   };
 
   const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
@@ -217,12 +219,19 @@
       const box = C.selectionBox();
       const keepGuides = ov.querySelector('.guides');
       let h = '';
+      if (st.focus) {   // the entered group: dashed frame around all its members
+        const scr = st.screen(), mem = scr ? st.members(scr, st.focus).filter((e) => !e.hidden) : [];
+        if (mem.length) { const gb = ADS.actions.boundsOf(mem); h += '<div class="sel-focus" style="left:' + gb.x + 'px;top:' + gb.y + 'px;width:' + gb.w + 'px;height:' + gb.h + 'px"></div>'; }
+      }
       if (box) {
-        for (const e of box.els) h += '<div class="sel-box' + (e.locked ? ' locked' : '') + '" style="left:' + e.x + 'px;top:' + e.y + 'px;width:' + e.w + 'px;height:' + e.h + 'px"></div>';
+        for (const e of box.els) h += '<div class="sel-box' + (e.locked ? ' locked' : '') + '" style="left:' + e.x + 'px;top:' + e.y + 'px;width:' + e.w + 'px;height:' + e.h + 'px' + (e.rot ? ';transform:rotate(' + e.rot + 'deg)' : '') + '"></div>';
         const anyLocked = box.els.some((e) => e.locked);
-        h += '<div class="sel-bbox' + (box.n > 1 ? ' multi' : '') + '" style="left:' + box.x + 'px;top:' + box.y + 'px;width:' + box.w + 'px;height:' + box.h + 'px">';
-        if (!anyLocked) for (const hd of HANDLES) h += '<i class="hdl hdl-' + hd + '" data-h="' + hd + '"></i>';
-        h += '<span class="dim">' + Math.round(box.w) + ' × ' + Math.round(box.h) + '</span></div>';
+        const fr = box.own || box;   // frame the handles live in
+        const resizable = !anyLocked && !(box.n > 1 && box.rotated);
+        h += '<div class="sel-bbox' + (box.n > 1 ? ' multi' : '') + '" style="left:' + fr.x + 'px;top:' + fr.y + 'px;width:' + fr.w + 'px;height:' + fr.h + 'px' + (box.own ? ';transform:rotate(' + box.own.rot + 'deg)' : '') + '">';
+        if (resizable) for (const hd of HANDLES) h += '<i class="hdl hdl-' + hd + '" data-h="' + hd + '"></i>';
+        if (!anyLocked) h += '<i class="rot-stem"></i><i class="rot-h" data-rot="1" title="' + esc(ADS.i18n.t('prop.rotate')) + '"></i>';
+        h += '<span class="dim">' + Math.round(fr.w) + ' × ' + Math.round(fr.h) + (box.own ? ' · ' + Math.round(box.own.rot) + '°' : '') + '</span></div>';
       }
       ov.innerHTML = h + '<div class="guides">' + (keepGuides ? keepGuides.innerHTML : '') + '</div><div class="marquee" hidden></div>';
     }
@@ -232,11 +241,19 @@
   C.showGuides = function (guides) {
     const f = C.frame(); if (!f) return;
     const g = f.overlay.querySelector('.guides'); if (!g) return;
-    g.innerHTML = guides.map((x) => x.v != null
-      ? '<i class="gl gl-v" style="left:' + x.v + 'px;top:' + (x.a || 0) + 'px;height:' + ((x.b != null ? x.b : SH) - (x.a || 0)) + 'px"></i>'
-      : '<i class="gl gl-h" style="top:' + x.h + 'px;left:' + (x.a || 0) + 'px;width:' + ((x.b != null ? x.b : SW) - (x.a || 0)) + 'px"></i>').join('');
+    g.innerHTML = guides.map((x) => {
+      if (x.m === 'h') return '<i class="gm gm-h' + (x.eq ? ' eq' : '') + '" style="left:' + x.x1 + 'px;top:' + x.y + 'px;width:' + (x.x2 - x.x1) + 'px"><b>' + Math.round(x.x2 - x.x1) + '</b></i>';
+      if (x.m === 'v') return '<i class="gm gm-v' + (x.eq ? ' eq' : '') + '" style="top:' + x.y1 + 'px;left:' + x.x + 'px;height:' + (x.y2 - x.y1) + 'px"><b>' + Math.round(x.y2 - x.y1) + '</b></i>';
+      return x.v != null
+        ? '<i class="gl gl-v" style="left:' + x.v + 'px;top:' + (x.a || 0) + 'px;height:' + ((x.b != null ? x.b : SH) - (x.a || 0)) + 'px"></i>'
+        : '<i class="gl gl-h" style="top:' + x.h + 'px;left:' + (x.a || 0) + 'px;width:' + ((x.b != null ? x.b : SW) - (x.a || 0)) + 'px"></i>';
+    }).join('');
   };
   C.clearGuides = () => C.showGuides([]);
+  /* highlight the frame / thumbnail a dragged selection would be dropped on */
+  C.setDropFrame = function (sid) {
+    for (const [id, f] of C.frames) f.wrap.classList.toggle('drop', id === sid);
+  };
   C.showMarquee = function (r) {
     const f = C.frame(); if (!f) return;
     const m = f.overlay.querySelector('.marquee'); if (!m) return;
@@ -268,8 +285,10 @@
     ta.style.cssText = 'left:' + el.x + 'px;top:' + el.y + 'px;width:' + Math.max(el.w, 60) + 'px;min-height:' + Math.max(el.h, 32) + 'px';
     f.overlay.appendChild(ta);
     ta.focus(); ta.select();
+    let finished = false;
     const done = (ok) => {
-      if (!ta.isConnected) return;
+      if (finished || !ta.isConnected) return;
+      finished = true;                       // removing a focused textarea fires blur synchronously: never run twice
       const v = ta.value;
       ta.remove();
       if (ok && v !== hit.el.props.text) st.change('edit text', () => { hit.el.props.text = v.slice(0, 2000); }, { key: 'text:' + elId });

@@ -126,7 +126,47 @@
   const SHADOWS = ['none', '0 1px 3px rgba(20,40,70,.18)', '0 6px 16px rgba(20,40,70,.18)', '0 14px 32px rgba(20,40,70,.26)'];
 
   /* ---------- element rendering ---------- */
-  R.elementStyle = function (el, def) {
+  /* ---- text auto-fit: the largest font size at which nothing of the component overflows or is truncated ---- */
+  const fitCache = new Map();
+  let fitHost = null;
+  R.fitSize = function (el, def, ctx) {
+    if (typeof document === 'undefined' || !document.body) return null;
+    const props = Object.assign({}, el.props); delete props.fontSize; delete props.fit;
+    const lang = (ctx && ctx.lang) || 'he';
+    const key = [el.type, Math.round(el.w), Math.round(el.h), lang, JSON.stringify(props)].join('|');
+    if (fitCache.has(key)) return fitCache.get(key);
+    if (!fitHost || !fitHost.isConnected) {
+      fitHost = document.createElement('div');
+      fitHost.className = 'ads-screen'; fitHost.setAttribute('aria-hidden', 'true');
+      fitHost.style.cssText = 'position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;overflow:visible;height:auto;contain:layout style';
+      document.body.appendChild(fitHost);
+    }
+    const project = (ctx && ctx.project) || ADS.store.project;
+    fitHost.style.cssText += ';' + R.paletteVars(project && project.brand ? project.brand.palette : null);
+    const overflows = (root) => {
+      const all = [root].concat(Array.from(root.querySelectorAll('*')));
+      for (const n of all) {
+        if (n instanceof SVGElement) continue;
+        if (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1) return true;
+      }
+      return false;
+    };
+    const test = (fs) => {
+      const probe = { id: el.id, type: el.type, x: 0, y: 0, w: el.w, h: el.h, rot: 0, hidden: false, locked: false, props: Object.assign({}, props, { fontSize: fs }), link: null, itemTargets: [] };
+      fitHost.innerHTML = R.elementHTML(probe, { project, mode: 'static', lang });
+      const c = fitHost.querySelector('.ads-c');
+      return !c || !overflows(c);
+    };
+    let lo = 8, hi = Math.min(96, Math.max(14, Math.round(el.h * 1.6)));
+    if (!test(lo)) { fitCache.set(key, lo); return lo; }
+    while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (test(mid)) lo = mid; else hi = mid - 1; }
+    fitHost.innerHTML = '';
+    if (fitCache.size > 600) fitCache.clear();
+    fitCache.set(key, lo);
+    return lo;
+  };
+
+  R.elementStyle = function (el, def, ctx) {
     const p = el.props, d = def.p;
     const fillRaw = p.fill !== undefined ? p.fill : d.fill;
     const fill = R.color(fillRaw);
@@ -136,7 +176,8 @@
     const radius = p.radius !== undefined ? p.radius : d.radius;
     const sw = p.strokeW !== undefined ? p.strokeW : d.strokeW;
     const shadow = p.shadow !== undefined ? p.shadow : d.shadow || 0;
-    const fs = p.fontSize !== undefined ? p.fontSize : d.fontSize || 14;
+    let fs = p.fontSize !== undefined ? p.fontSize : d.fontSize || 14;
+    if (p.fit === true) { const f = R.fitSize(el, def, ctx); if (f) fs = f; }
     const font = p.font || d.font || 'sans';
     const align = p.align || d.align;
     const ft = R.autoText(fillRaw);
@@ -178,7 +219,7 @@
       if (el.link) attrs += ' data-link="' + esc(el.link.type) + '"' + (el.link.target ? ' data-target="' + esc(el.link.target) + '"' : '');
       if (el.itemTargets && el.itemTargets.some(Boolean)) attrs += ' data-items="' + esc(JSON.stringify(el.itemTargets)) + '"';
     }
-    return '<div class="ads-el' + (el.link ? ' has-link' : '') + '"' + attrs + '><div class="ads-c c-' + el.type + '" style="' + R.elementStyle(el, def) + '">' + R.inner(el, ctx) + '</div></div>';
+    return '<div class="ads-el' + (el.link ? ' has-link' : '') + '"' + attrs + '><div class="ads-c c-' + el.type + '" style="' + R.elementStyle(el, def, ctx) + '">' + R.inner(el, ctx) + '</div></div>';
   };
 
   R.screenStyle = function (screen, project) {

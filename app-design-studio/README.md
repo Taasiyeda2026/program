@@ -22,7 +22,7 @@ Serve it over http(s) – opening `index.html` straight from the disk (`file://`
 |---|---|
 | **Workspace** | top toolbar · right component library · centre canvas with a realistic phone frame · left properties/layers panel · bottom screens strip with real thumbnails |
 | **Components** | **223** distinct editable components in 19 categories: navigation, buttons, text & content, inputs, media, cards, data & progress + 12 domains (beauty, shopping, school, pets, safety, transport, work, sport, health, nature, food, tech/AI). Searchable, filterable, live previews in the current brand colours |
-| **Editing engine** | drag from the library (mouse/touch) or click to add · free move · 8-handle resize · precise x/y/w/h · single & multi-select (marquee, Shift) · duplicate/copy/cut/paste · delete · z-order · lock/hide · group/ungroup · align & distribute · smart guides + grid snapping · keyboard nudge · inline text editing (double-click) · zoom (buttons, Ctrl+wheel, pinch) · fit · all-screens view · undo/redo (100 steps) |
+| **Editing engine** | drag from the library (mouse/touch) or click to add · free move · 8-handle resize · precise x/y/w/h · single & multi-select (marquee, Shift) · duplicate/copy/cut/paste · delete · z-order · lock/hide · **rotation** (handle, Shift = 15° steps, numeric field, 90° buttons; rotated resize) · group/ungroup with **nested groups** (double-click enters a group, Esc leaves) · **move elements to another screen** (properties menu, drop on a screen thumbnail, drag across frames in the all-screens view) · **text auto-fit** · align & distribute (rotation- and group-aware) · smart guides (edges, centres, **equal spacing with distance labels**) + grid snapping · keyboard nudge/resize/rotate · inline text editing (double-click) · zoom (buttons, Ctrl+wheel, pinch) · fit · all-screens view · undo/redo (100 steps) |
 | **Screens** | add, duplicate, delete, rename, reorder (drag or menu), set start screen, thumbnails that are real renders, per-screen background and status bar |
 | **Templates & examples** | **14** editable screen templates (splash, home, login, profile, search, categories, product, cart, tasks, results, recommendations, favourites, settings, progress) · **5** full example projects (BeautyMe, StudyFlow, SmartShop, SafeWay, PetCare) with 5 linked screens each and their product thinking (need, audience, goal, actions, journey) |
 | **Prototype** | links per element (specific screen / next / previous / back / start) and per item in tab bars & menus · invisible hotspot component · connection map · broken-link and unreachable-screen detection · Preview mode without editing tools with working toggles, tabs, radios, ratings, steppers, sliders, dropdowns · hotspot highlight · restart. It is a **simulation**: no server, accounts or real data (stated in the UI) |
@@ -36,6 +36,7 @@ Serve it over http(s) – opening `index.html` straight from the disk (`file://`
 
 ### Keyboard shortcuts
 `Ctrl+Z / Ctrl+Y` undo/redo · `Ctrl+C / X / V / D` copy/cut/paste/duplicate · `Ctrl+A` select all · `Ctrl+G` / `Ctrl+Shift+G` group/ungroup · `Delete` · arrows (Shift = ×10) nudge ·
+`Alt`+arrows resize (Shift = ×10) · `,` `.` rotate 1° (Shift = 15°) · `Tab`/`Shift+Tab` on the canvas select the next/previous element · `Enter` edit text / enter a group · `?` keyboard help · `Ctrl+Alt+←/→` previous/next screen ·
 `[` `]` back/forward in z-order (with Ctrl: to back/front) · `+` `-` `0` zoom/fit · `P` preview · `Esc` leave preview / close / deselect · `Alt` while dragging disables snapping · `Shift` while resizing keeps the aspect ratio.
 
 ## Folder structure
@@ -79,9 +80,10 @@ Last recorded run: see `tests/last-run.json` and the PR description.
 ## Known limitations (honest list)
 
 * Needs http(s) (no `file://` for the studio itself).
-* No UI for element **rotation** (the model has a `rot` field; it is rendered but not editable yet). No nested groups. No dragging an element from one screen to another (copy/paste works across screens).
+* Rotating several elements at once rotates them around their common centre; resizing a multi-selection that contains rotated elements is disabled (resize them one by one). Rotated elements do not snap to guides while being resized.
+* Text auto-fit measures the real rendered component, so a very small box can still overflow at the minimum size (8 px).
 * PNG export uses SVG `foreignObject`: verified in Chromium; Safari/WebKit may refuse to rasterise it – use the HTML prototype or JSON there. Text is drawn with the fonts installed on the device (no web fonts are bundled).
-* Keyboard-only editing is partial: components can be added from the library, selected from the Layers list, nudged/deleted/reordered with keys, and all panels/dialogs are keyboard-operable, but there is no Tab-order through canvas elements and screen-reader support for the canvas itself is limited.
+* Keyboard editing covers select (Tab), move, resize, rotate, edit text, group, reorder and screen switching with live-region announcements; it has been tested with automated key presses, **not** with a real screen reader (NVDA/VoiceOver/TalkBack). Dragging from the library and drawing on the canvas remain pointer-first.
 * Tested automatically in Chromium (desktop, tablet and phone viewports, emulated touch). Not yet tested on real iOS/Android devices, Firefox or Safari.
 * Undo history lives in memory for the current session (the project itself is persisted).
 * Large images make the project big; IndexedDB quota is browser-dependent (the studio reports quota errors and recommends JSON export).

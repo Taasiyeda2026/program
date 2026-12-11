@@ -38,6 +38,7 @@ async function open(page, query) {
   await page.waitForSelector('html[data-ads-ready="1"]', { timeout: 15000 });
 }
 async function test(name, fn) {
+  if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return;
   const t0 = Date.now(); const errs = [];
   try {
     await fn(errs);
@@ -344,7 +345,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     await p.waitForFunction(() => ADS.storage.status === 'saved', null, { timeout: 5000 });
     const id = (await proj(p)).id;
     await p.reload(); await p.waitForSelector('html[data-ads-ready="1"]');
-    const pr = await proj(p); eq(pr.id, id); eq(pr.name, 'פרויקט בדיקה'); eq(pr.screens[0].elements.length, 1); eq(pr.schema, 1);
+    const pr = await proj(p); eq(pr.id, id); eq(pr.name, 'פרויקט בדיקה'); eq(pr.screens[0].elements.length, 1); eq(pr.schema, 2);
     const keys = await p.evaluate(() => Object.keys(localStorage)); ok(keys.every((k) => k.startsWith('taasiyeda.app-design-studio.')), 'foreign localStorage keys: ' + keys);
     ok(!keys.includes('taasiyeda.idea-to-product.v1'), 'touched the existing product data');
     // IndexedDB really holds it (not just LocalStorage)
@@ -383,7 +384,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => ADS.exporter.run('json'))]);
     const file = path.join(TMP, 'export.json'); await dl.saveAs(file);
     const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-    eq(data.format, 'taasiyeda-app-design-studio'); eq(data.schema, 1); ok(data.exportedAt && data.project.screens.length === 5);
+    eq(data.format, 'taasiyeda-app-design-studio'); eq(data.schema, 2); ok(data.exportedAt && data.project.screens.length === 5);
     const q = await newPage({}, errs); await open(q);
     await q.locator('#fileProject').setInputFiles(file); await q.waitForFunction((n) => ADS.store.project.name === n, orig.name, { timeout: 5000 });
     const imp = await proj(q); eq(imp.screens.length, 5); ok(imp.id !== orig.id, 'import reused id');
@@ -570,6 +571,8 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   });
 
   /* ---------- 17. repo hygiene ---------- */
+  await require('./e2e-editing')({ test, newPage, open, eq, ok, shot, proj, centre })();
+
   await test('no changes outside app-design-studio/ (idea-to-prd.html untouched)', async () => {
     let out = ''; try { out = execSync('git status --porcelain', { cwd: ROOT }).toString(); } catch (e) { out = ''; }
     const outside = out.split('\n').filter(Boolean).map((l) => l.slice(3)).filter((f) => !f.startsWith('app-design-studio/'));

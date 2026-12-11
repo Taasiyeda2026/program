@@ -53,8 +53,8 @@ Follow "Mapping from the existing environment" in docs/INTEGRATION.md. Nothing i
 ## Open work (priority order)
 1. **Integration approval + wiring** in `idea-to-prd.html` (separate PR, needs explicit approval) and a decision about where the overview image goes in the research poster.
 2. Real-device QA (iOS Safari, Android Chrome, iPad), Firefox + Safari checks; Safari PNG export fallback (e.g. a canvas-drawing renderer for the most common components, or `html-to-image` – license permitting).
-3. Rotation UI, nested groups, drag between screens, text auto-fit, snapping to distribution spacing, rulers/guides the student can place.
-4. Better keyboard model for the canvas (Tab through elements, arrow-key selection between elements, live-region announcements).
+3. ~~Rotation, nested groups, drag between screens, text auto-fit, spacing snapping~~ — done in stage B (see log). Still open: rulers/guides the student can place.
+4. ~~Keyboard model for the canvas~~ — done in stage B. Still open: a real screen-reader pass.
 5. Persisted undo history (optional), multiple-project switcher on the main toolbar, duplicate project, project thumbnails in the list.
 6. Component quality pass with a designer: review all 223 default layouts at different sizes, add dark-background variants, more icons.
 7. Teacher features: lock a template, read-only share link (needs a backend decision → out of scope so far), classroom export bundle.
@@ -66,3 +66,19 @@ Follow "Mapping from the existing environment" in docs/INTEGRATION.md. Nothing i
 * `history` snapshots exclude `assets` on purpose (append-only; GC only on load).
 * Chromium PNG export needs well-formed XHTML: component HTML is serialised via `XMLSerializer`; quote font names with single quotes inside `style="…"`.
 * Touch: `.canvas-area` scrolls/pans, the phone surface (`.screen-wrap`) has `touch-action:none` so a finger drag on an element moves it; panning the canvas by finger therefore starts outside the phone, and two fingers pinch-zoom (`canvas.js`). Keep that split if you change the layout.
+
+
+## Stage B progress log (PR #126 continues on the same branch)
+
+Each stage ends with a commit, a green `node tests/e2e.js` + `node tests/static-checks.js`, and an update of this section and of the PR description.
+
+### B-1 Editing engine — done
+* **Schema 2** (`js/state.js`): `screen.groups` (nested groups), `props.fit`. Schema-1 data still loads (migration is derived, see docs/DATA-MODEL.md).
+* **Rotation**: handle above the selection (drag; Shift = 15° steps; snaps to 45° unless Alt), numeric field, ±90° buttons, `,` / `.` keys. A single element turns around its own centre, several around their common centre. Resizing a rotated element works in its own axes and keeps the opposite edge fixed. Align/distribute/spacing/marquee/snapping use the rotated bounds (`ADS.actions.bounds`).
+* **Nested groups**: `ADS.store.chain/unitOf/members/expand/units`, `store.focus` (the entered group). Selecting always selects whole *units* of the current level; double-click enters, Esc leaves; group/ungroup act on one level; distribute/spacing treat a group as one object; copy/paste/duplicate/move-between-screens remap group ids.
+* **Move between screens**: `ADS.actions.moveToScreen` — properties-panel menu, drop on a thumbnail in the strip, drag onto another frame in the all-screens view. One undo step.
+* **Text auto-fit**: `R.fitSize` in `components/registry.js` renders the real component in a hidden host and binary-searches the largest font size without overflow/truncation (cached). The size is baked into the markup, so exports match.
+* **Smart guides**: equal-spacing snapping between neighbours and reproduction of existing gaps, with distance labels (orange; green when equal) in addition to edge/centre guides.
+* **Keyboard**: canvas is a focusable region (`role=application`, labelled); Tab/Shift+Tab walk the elements in reading order (focus can leave after the last one), arrows move, Alt+arrows resize, `,` `.` rotate, Enter edits text / enters a group, `?` opens the shortcut list, `Ctrl+Alt+←/→` switches screens, layers list has roving arrow-key focus and Alt+↑/↓ reordering, a polite live region announces selection and keyboard changes.
+* **Bug fixed on the way**: pointer capture redirected `dblclick` to the canvas container, so double-click text editing only worked programmatically; the handler now looks up the element under the pointer. The inline text editor no longer throws when closed with Esc.
+* **Tests**: `tests/e2e-editing.js` (B1–B6). Total 29/29 at this point.

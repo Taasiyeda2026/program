@@ -12,7 +12,7 @@
   P.init = function (el) {
     body = el;
     const st = S();
-    st.on('selection', P.render);
+    st.on('selection', P.render); st.on('focus', P.render);
     st.on('active', P.render);
     st.on('project', P.render);
     st.on('change', (e) => { if (!busy) P.render(); else P.sync(); });
@@ -64,7 +64,9 @@
     h += '<div class="ui-section"><h4>' + t('prop.align') + '</h4><div class="ui-qa" role="group">' + ['left', 'center', 'right', 'top', 'middle', 'bottom'].map((m) => '<button type="button" class="ui-ib" data-align="' + m + '" title="' + esc(t('align.' + m)) + '" aria-label="' + esc(t('align.' + m)) + '">' + ADS.icon('align-' + m, 18) + '</button>').join('') + '</div>';
     if (els.length >= 2) h += '<div class="ui-qa" role="group">' + ['h', 'v'].map((a) => '<button type="button" class="ui-ib" data-dist="' + a + '" title="' + esc(t('dist.' + a)) + '" aria-label="' + esc(t('dist.' + a)) + '"' + (els.length < 3 ? ' disabled' : '') + '>' + ADS.icon('dist-' + a, 18) + '</button>').join('') +
       '<label class="ui-gap">' + t('prop.gap') + '<input type="number" id="gapVal" value="12" min="0" max="400"></label><button type="button" class="ui-btn sm" data-gap="h">' + t('dist.h') + '</button><button type="button" class="ui-btn sm" data-gap="v">' + t('dist.v') + '</button></div>';
-    h += '<div class="ui-qa" role="group">' + '<button type="button" class="ui-btn sm" data-group="1"' + (els.length < 2 ? ' disabled' : '') + '>' + ADS.icon('group', 16) + t('act.group') + '</button><button type="button" class="ui-btn sm" data-group="0"' + (els.some((e) => e.group) ? '' : ' disabled') + '>' + ADS.icon('ungroup', 16) + t('act.ungroup') + '</button></div></div>';
+    const units = st.units(st.screen(), st.sel, st.focus);
+    h += '<div class="ui-qa" role="group">' + '<button type="button" class="ui-btn sm" data-group="1"' + (units.length < 2 ? ' disabled' : '') + '>' + ADS.icon('group', 16) + t('act.group') + '</button><button type="button" class="ui-btn sm" data-group="0"' + (units.some((u) => u.group) ? '' : ' disabled') + '>' + ADS.icon('ungroup', 16) + t('act.ungroup') + '</button>' +
+      (units.length === 1 && units[0].group ? '<button type="button" class="ui-btn sm" data-enter="1">' + t('act.enter') + '</button>' : '') + (st.focus ? '<button type="button" class="ui-btn sm" data-exit="1">' + t('act.exit') + '</button>' : '') + '</div>' + (st.focus ? '<small class="ui-note">' + t('group.in') + '</small>' : '') + '</div>';
 
     // content
     let content = '';
@@ -96,7 +98,8 @@
     if (has('opacity')) { const v = first.props.opacity !== undefined ? first.props.opacity : (def.p.opacity !== undefined ? def.p.opacity : 1); style += sliderControl('opacity', t('prop.opacity'), Math.round(v * 100), 0, 100, 1, (x) => x + '%'); }
     if (has('shadow')) { const v = first.props.shadow !== undefined ? first.props.shadow : (def.p.shadow || 0); style += field(t('prop.shadow'), '<div class="ui-seg" role="group">' + [0, 1, 2, 3].map((n) => '<button type="button" class="' + (v === n ? 'on' : '') + '" data-shadow="' + n + '" aria-pressed="' + (v === n) + '">' + t('shadow.' + n) + '</button>').join('') + '</div>'); }
     if (has('font')) { const v = first.props.font || def.p.font || 'sans'; style += field(t('prop.font'), '<select class="ui-input" data-select="font" aria-label="' + esc(t('prop.font')) + '">' + S().FONTS.map((f) => '<option value="' + f + '"' + (v === f ? ' selected' : '') + '>' + t('font.' + f) + '</option>').join('') + '</select>'); }
-    if (has('size')) { const v = first.props.fontSize !== undefined ? first.props.fontSize : (def.p.fontSize || 14); style += field(t('prop.fontsize'), '<div class="ui-range"><input type="range" data-num="fontSize" min="8" max="64" step="1" value="' + v + '" aria-label="' + esc(t('prop.fontsize')) + '"><output>' + v + '</output></div>'); }
+    if (has('size')) { const v = first.props.fontSize !== undefined ? first.props.fontSize : (def.p.fontSize || 14); style += field(t('prop.fontsize'), '<div class="ui-range"><input type="range" data-num="fontSize" min="8" max="64" step="1" value="' + v + '" aria-label="' + esc(t('prop.fontsize')) + '"' + (first.props.fit ? ' disabled' : '') + '><output>' + v + '</output></div>');
+      style += '<label class="ui-check"><input type="checkbox" data-fit="1"' + (els.every((e) => e.props.fit) ? ' checked' : '') + '> ' + t('prop.fit') + '</label>' + (first.props.fit ? '<small class="ui-note">' + t('prop.fit.note') + '</small>' : ''); }
     if (has('bold') || has('align')) {
       const b = first.props.bold !== undefined ? first.props.bold : !!def.p.bold, al = first.props.align || def.p.align || 'center';
       style += '<div class="ui-field row2">' + (has('bold') ? '<button type="button" class="ui-ib txt' + (b ? ' on' : '') + '" data-bold="1" aria-pressed="' + b + '" aria-label="' + esc(t('prop.bold')) + '"><b>B</b></button>' : '') +
@@ -104,6 +107,16 @@
     }
     if (style) h += '<div class="ui-section"><h4>' + t('prop.style') + '</h4>' + style + '</div>';
 
+    // rotation (all selections) and moving to another screen
+    {
+      const rot = single ? Math.round((first.rot || 0) * 10) / 10 : 0;
+      h += '<div class="ui-section"><h4>' + t('prop.rotate') + '</h4><div class="ui-qa" role="group" aria-label="' + esc(t('prop.rotate')) + '">' +
+        '<button type="button" class="ui-ib" data-rotby="-90" title="' + esc(t('rot.left')) + '" aria-label="' + esc(t('rot.left')) + '">' + ADS.icon('undo', 18) + '</button>' +
+        '<button type="button" class="ui-ib" data-rotby="90" title="' + esc(t('rot.right')) + '" aria-label="' + esc(t('rot.right')) + '">' + ADS.icon('redo', 18) + '</button>' +
+        '<button type="button" class="ui-btn sm" data-rotreset="1"' + (els.some((e) => e.rot) ? '' : ' disabled') + '>' + t('rot.reset') + '</button>' +
+        (single ? '<label class="ui-gap">' + t('prop.rotation') + '<input type="number" class="ui-input" data-rotset="1" value="' + rot + '" min="-180" max="180" step="1" aria-label="' + esc(t('prop.rotation')) + '">°</label>' : '') + '</div></div>';
+      if (p.screens.length > 1) h += '<div class="ui-section"><h4>' + t('prop.moveto') + '</h4><select class="ui-input" data-moveto="1" aria-label="' + esc(t('prop.moveto')) + '"><option value="">' + t('prop.moveto.pick') + '</option>' + p.screens.filter((x) => x.id !== st.activeId).map((x) => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('') + '</select><small class="ui-note">' + t('prop.moveto.hint') + '</small></div>';
+    }
     // layout
     if (single) {
       h += '<div class="ui-section"><h4>' + t('prop.layout') + '</h4><div class="ui-geom">' +
@@ -204,6 +217,14 @@
     body.querySelectorAll('[data-align]').forEach((b) => b.addEventListener('click', () => A.align(b.dataset.align)));
     body.querySelectorAll('[data-dist]').forEach((b) => b.addEventListener('click', () => A.distribute(b.dataset.dist)));
     body.querySelectorAll('[data-gap]').forEach((b) => b.addEventListener('click', () => A.spacing(b.dataset.gap, parseFloat(body.querySelector('#gapVal').value) || 0)));
+    body.querySelectorAll('[data-rotby]').forEach((b) => b.addEventListener('click', () => A.rotateBy(Number(b.dataset.rotby), ids, { key: undefined })));
+    const rr = body.querySelector('[data-rotreset]'); if (rr) rr.addEventListener('click', () => A.setRotation(ids, 0));
+    const rs = body.querySelector('[data-rotset]'); if (rs) rs.addEventListener('input', () => { const v = parseFloat(rs.value); if (isFinite(v)) apply(() => A.setRotation(ids, v)); });
+    const mv = body.querySelector('[data-moveto]');
+    if (mv) mv.addEventListener('change', () => { if (!mv.value) return; const res = A.moveToScreen(ids, mv.value); if (res) { st.select([]); ADS.toast(t('toast.movedto', { name: res.screen.name })); } });
+    const fitBox = body.querySelector('[data-fit]'); if (fitBox) fitBox.addEventListener('change', () => { apply(() => A.setProp(ids, 'fit', fitBox.checked ? true : undefined, { key: undefined })); P.render(); });
+    const en = body.querySelector('[data-enter]'); if (en) en.addEventListener('click', () => A.enterGroup(st.sel[0]));
+    const ex = body.querySelector('[data-exit]'); if (ex) ex.addEventListener('click', () => A.exitGroup());
     body.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => (b.dataset.group === '1' ? A.group() : A.ungroup())));
     body.querySelectorAll('[data-qa]').forEach((b) => b.addEventListener('click', () => {
       const a = b.dataset.qa;
@@ -228,6 +249,7 @@
     if (els.length !== 1) return;
     const e = els[0];
     body.querySelectorAll('[data-geom]').forEach((i) => { if (document.activeElement !== i) i.value = Math.round(e[i.dataset.geom] * 10) / 10; });
+    const rs = body.querySelector('[data-rotset]'); if (rs && document.activeElement !== rs) rs.value = Math.round((e.rot || 0) * 10) / 10;
   };
 
   /* ---- icon picker popover ---- */

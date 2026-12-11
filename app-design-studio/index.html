@@ -72,7 +72,8 @@
 
     <!-- ===== centre: work surface ===== -->
     <main class="stage" id="stage">
-      <div class="canvas-area" id="canvasArea" tabindex="-1"></div>
+      <div class="canvas-area" id="canvasArea" tabindex="0" role="application" data-i18n-aria="a11y.canvas"></div>
+      <div class="sr-only" id="a11yLive" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="stage-hint" id="stageHint"></div>
     </main>
 

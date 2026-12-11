@@ -298,7 +298,7 @@
       Object.assign(p.brand.palette, d.palette);
       p.meta.template = d.id;
       p.meta.product = { need: L(d.product.need), audience: L(d.brand.audience), goal: L(d.product.goal), actions: d.product.actions.map(L), journey: d.product.journey.map(L) };
-      p.screens = d.screens.map((s) => ({ id: U.uid('scr_'), name: L(s.name), bg: '@bg', elements: [] }));
+      p.screens = d.screens.map((s) => ({ id: U.uid('scr_'), name: L(s.name), bg: '@bg', elements: [], groups: {} }));
       p.startScreenId = p.screens[0].id;
       const ids = p.screens.map((s) => s.id);
       d.screens.forEach((s, i) => { const b = ADS.build(p); b.project = p; s.draw(b, ids, i); p.screens[i].elements = b.els; });

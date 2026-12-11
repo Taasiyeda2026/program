@@ -140,3 +140,5 @@ textarea.ui-input{resize:vertical;line-height:1.4}
 /* stage hint */
 .stage-hint{position:absolute;inset-inline:0;top:14px;text-align:center;pointer-events:none;color:var(--muted);font-size:13px;z-index:3}
 .stage-hint:not([hidden]){display:block}
+
+.ui-layer{padding-inline-start:calc(8px + var(--depth,0)*14px)}

@@ -1,4 +1,4 @@
-# Data model (schema version 1)
+# Data model (schema version 2)
 
 Everything the studio saves, exports and exchanges is one JSON document: the **project**.
 The code that validates it is `sanitizeProject()` / `migrate()` in `js/state.js`; every entry point (storage restore, JSON import,
@@ -22,7 +22,7 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
 
 ```jsonc
 {
-  "schema": 1,                         // integer, bumped on incompatible changes (see "Versioning")
+  "schema": 2,                         // integer, bumped on incompatible changes (see "Versioning")
   "app": "taasiyeda-app-design-studio",
   "id": "prj_k3j2h1…",                 // unique, generated
   "name": "BeautyMe",
@@ -53,7 +53,8 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
 ### Screen
 
 ```jsonc
-{ "id": "scr_…", "name": "Home", "bg": "@bg", "elements": [ Element, … ] }   // array order = z-order (last = front)
+{ "id": "scr_…", "name": "Home", "bg": "@bg", "elements": [ Element, … ],     // array order = z-order (last = front)
+  "groups": { "grp_inner": "grp_outer", "grp_outer": null } }                   // nested groups: group id → parent group id (null = top level). Added in schema 2
 ```
 
 ### Element
@@ -63,8 +64,8 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
   "id": "el_…", "type": "btn-filled",   // a component id from the registry (223 of them, see components/)
   "name": "",                           // optional layer name
   "x": 95, "y": 300, "w": 200, "h": 50, // px in the 390×844 screen space
-  "rot": 0, "locked": false, "hidden": false,
-  "group": null,                        // group id shared by grouped elements
+  "rot": 0, "locked": false, "hidden": false,   // rot = degrees, −180…180, turns around the element centre
+  "group": null,                        // id of the innermost group (its ancestors come from screen.groups)
   "props": { "text": "Continue", "fill": "@button", "radius": 12 },   // whitelisted, validated (see below)
   "link": null,                         // null | {type:"screen", target:"scr_…"} | {type:"back|next|prev|start"}
   "itemTargets": []                     // per-item screen ids for navigation components (tab bars, category rows…)
@@ -72,7 +73,7 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
 ```
 
 **Props whitelist** (anything else is dropped on load):
-`text text2 text3 items` (strings, size-limited) · `fill color stroke` (hex `#rrggbb` or a brand token) · `strokeW radius opacity shadow(0–3) fontSize value sel` (numbers, clamped) ·
+`text text2 text3 items` (strings, size-limited) · `fill color stroke` (hex `#rrggbb` or a brand token) · `strokeW radius opacity shadow(0–3) fontSize value sel` (numbers, clamped) · `fit` (boolean: font size computed so the text fits the component) ·
 `font` (`sans|serif|rounded|mono`) · `bold` · `align` (`start|center|end`) · `icon` (`[a-z0-9-]{1,30}`) · `imageId` (asset id).
 `items` is a multi-line string whose line format depends on the component (documented in the property panel hint, e.g. `icon|label`).
 
@@ -96,7 +97,7 @@ Unreferenced assets are removed only when a project is loaded, never while editi
 ## Export wrapper (`*.ads.json`)
 
 ```json
-{ "format": "taasiyeda-app-design-studio", "schema": 1, "exportedAt": "2026-12-11T08:12:41.120Z", "project": { … } }
+{ "format": "taasiyeda-app-design-studio", "schema": 2, "exportedAt": "2026-12-11T08:12:41.120Z", "project": { … } }
 ```
 Import always creates a **new project id** – an import can never overwrite an existing project. Invalid / foreign / newer-schema files are rejected with a message and change nothing.
 
@@ -109,3 +110,8 @@ extend `sanitizeProject()` and this document. A file with a *higher* schema than
 
 ## Undo/redo
 History keeps JSON snapshots of `{name, lang, brand, device, settings, startScreenId, screens, meta}` (max 100, drag/typing coalesced). `assets` are append-only and excluded.
+
+### Changes in schema 2
+* `screen.groups` – parent map for **nested groups** (a group can contain groups). `element.group` is still the innermost group. `sanitizeProject()` repairs the map (unknown ids, cycles, empty groups) via `normGroups()`.
+* `props.fit` – text auto-fit flag.
+* Schema-1 documents (no `groups`) load unchanged: the map is derived from `element.group`.

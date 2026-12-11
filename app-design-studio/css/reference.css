@@ -217,8 +217,8 @@
 }
 
 /* Live component specimens and category tiles. */
-#app { --panel-w: clamp(218px, 22vw, 350px); }
-#app .panel-lib { width: clamp(270px, 29vw, 465px); }
+#app { --panel-w: clamp(218px, calc(23.25vw - 20px), 350px); }
+#app .panel-lib { width: clamp(254px, calc(36.5vw - 120px), 465px); }
 #app .panel-lib, #app .panel-prop {
   background: linear-gradient(154deg, #fbfdff, #e5edf6 42%, #d6e3f0 83%, #eff7ff);
   box-shadow: inset 0 1px 3px #fff, 0 8px 25px #3d567c3d;
@@ -331,10 +331,6 @@
 .ui-prev-in { left: 50%; top: 50%; transform-origin: center; }
 #app .ui-fav { opacity: 0; }
 #app .ui-fav.on, #app .ui-item-wrap:focus-within .ui-fav, #app .ui-item-wrap:hover .ui-fav { opacity: 1; }
-@media (max-width: 1100px) and (min-width: 901px) {
-  #app { --panel-w: 218px; }
-  #app .panel-lib { width: 254px; }
-}
 @media (max-width: 900px) {
   #app .panel-lib, #app .panel-prop { width: min(92vw, 390px); border-radius: 0 0 18px 18px; }
 }
@@ -504,7 +500,12 @@
 }
 
 /* Screen rail: thumbnails are generated from the saved project renderer. */
-#app { --screens-h: 38px; }
+#app {
+  --screens-h: 38px;
+  --screen-thumb-width: 12px;
+  --screen-thumb-height: 26px;
+  --screen-thumb-scale: calc(12 / 390);
+}
 #app .screens-bar {
   margin: 2px 5px;
   display: flex;
@@ -554,7 +555,15 @@
   background: linear-gradient(145deg,#e4feff,#70ccdc);
   box-shadow: 0 0 0 2px #6acde399, var(--studio-shadow);
 }
-#app .ui-scr-box { border-radius: 3px; }
+#app .ui-scr-box {
+  width: var(--screen-thumb-width);
+  height: var(--screen-thumb-height);
+  border-radius: 3px;
+}
+#app .ui-scr-box > .ads-screen {
+  transform: scale(var(--screen-thumb-scale));
+  transform-origin: 0 0;
+}
 #app .ui-scr-meta { width: auto; justify-content: center; color: var(--studio-ink); }
 #app .ui-scr-name { color: var(--studio-ink); font-size: 12px; }
 #app .ui-scr-num { background: transparent; color: #284960; font-size: 11px; }
@@ -587,7 +596,12 @@
 }
 .ui-scr-tools button[aria-pressed=true] { border-color: #279bb3; background: #d1f3fc; }
 .ui-scr-zoom input { max-width: 106px; }
-body.screens-condensed #app { --screens-h: 30px; }
+body.screens-condensed #app {
+  --screens-h: 30px;
+  --screen-thumb-width: 8px;
+  --screen-thumb-height: 17px;
+  --screen-thumb-scale: calc(8 / 390);
+}
 body.screens-condensed #app .ui-scr-add { height: 22px; }
 body.screens-condensed .ui-scr-tools button { height: 24px; }
 @media(max-width: 760px) {

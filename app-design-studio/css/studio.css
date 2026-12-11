@@ -35,8 +35,9 @@
 .panel-close{border:0;background:none;width:40px;color:var(--muted)}
 
 .stage{flex:1;min-width:0;position:relative;display:flex}
-.canvas-area{flex:1;overflow:auto;position:relative;direction:ltr;background:var(--pearl);background-image:radial-gradient(#d9d5ca 1px,transparent 1px);background-size:22px 22px;touch-action:pan-x pan-y;outline:0}
-.cv-board{position:relative}
+.canvas-area{flex:1;min-width:0;min-height:0;overflow:auto;overflow-anchor:none;position:relative;direction:ltr;background:var(--pearl);background-image:radial-gradient(#d9d5ca 1px,transparent 1px);background-size:22px 22px;touch-action:pan-x pan-y;outline:0}
+/* The board supplies scroll bounds at the rendered scale, independently of the unscaled frame layout. */
+.cv-board{position:relative;min-width:100%;min-height:100%;overflow:clip}
 .board-inner{position:absolute;transform-origin:0 0;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:flex-start;gap:72px;padding:80px 80px 40px;direction:rtl}
 .stage-hint{position:absolute;bottom:12px;inset-inline:0;text-align:center;pointer-events:none;font-size:12px;color:var(--muted)}
 .stage-hint span{background:rgba(255,255,255,.88);padding:5px 14px;border-radius:99px;box-shadow:var(--shadow-1)}

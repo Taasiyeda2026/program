@@ -8,36 +8,55 @@
 
   const ui = (ADS.ui = { zoom: 0.8, multi: false, mode: 'edit', showHotspots: false, minZoom: 0.2, maxZoom: 2.5 });
   const C = (ADS.canvas = { SW, SH, BEZEL, frames: new Map() });
-  let area, board, inner, tpl;
-  let autoFit = true;
+  let area, stage, board, inner, tpl;
+  let autoFit = true, viewport, resizeFrame = 0;
 
   const frameW = () => SW + BEZEL * 2;
   const frameH = () => SH + BEZEL * 2;
 
   C.init = function (areaEl) {
     area = areaEl;
+    stage = area.parentElement;
     board = document.createElement('div'); board.className = 'cv-board'; board.id = 'board';
     inner = document.createElement('div'); inner.className = 'board-inner'; inner.id = 'boardInner';
     board.appendChild(inner); area.appendChild(board);
     tpl = document.createElement('template');
     const st = S();
-    st.on('project', () => { C.rebuild(); C.fit(); });
-    st.on('change', (e) => { if (e.scope === 'all' || e.loaded || e.scope === 'screens' || e.scope === 'meta') C.rebuild(); else C.refresh(); updateAllOverlays(); });
+    st.on('project', () => {
+      // The overview is for the current project. Open the new project's start screen at editing size.
+      ui.multi = false;
+      autoFit = true;
+      C.rebuild();
+    });
+    st.on('change', (e) => {
+      if (e.loaded) return; // The project event already rebuilt the canvas.
+      if (e.scope === 'all' || e.scope === 'screens' || e.scope === 'meta') C.rebuild();
+      else { C.refresh(); updateAllOverlays(); }
+    });
     st.on('live', (e) => C.live(e));
     st.on('selection', updateAllOverlays); st.on('focus', updateAllOverlays);
-    st.on('active', () => { updateActive(); updateAllOverlays(); if (!ui.multi) C.rebuild(); else C.reveal(); });
-    // Fit responds to the workspace itself, including changes to the screen strip.
-    // Keep manual zoom within the current layout, and refit across layout breakpoints.
+    st.on('active', () => {
+      if (!ui.multi && !C.frames.has(st.activeId)) C.rebuild();
+      else { updateActive(); updateAllOverlays(); if (ui.multi) C.reveal(); }
+    });
+    // Measure the stage outside the scroll container so its size cannot feed back through its scrollbars.
+    // Coalesce observations into one layout per frame and keep manual zoom within the current layout.
     const band = () => (innerWidth <= 900 ? 0 : innerWidth <= 1100 ? 1 : 2) + (innerHeight < innerWidth ? 'l' : 'p');
     let lastBand = band();
     new ResizeObserver(() => {
-      if (!S().project || !area.clientWidth || !area.clientHeight) return;
-      const currentBand = band();
-      const layoutChanged = currentBand !== lastBand;
-      lastBand = currentBand;
-      if (autoFit || layoutChanged) C.fit();
-      else updateBoardSize();
-    }).observe(area);
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        const next = measureStage();
+        if (!S().project || !next.width || !next.height) return;
+        const currentBand = band();
+        const layoutChanged = currentBand !== lastBand;
+        lastBand = currentBand;
+        if (!layoutChanged && viewport && next.width === viewport.width && next.height === viewport.height && next.shift === viewport.shift) return;
+        if (autoFit || layoutChanged) C.fit(next);
+        else resizeAtCurrentZoom(next);
+      });
+    }).observe(stage, { box: 'border-box' });
     area.addEventListener('wheel', (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
@@ -64,39 +83,60 @@
     S().emit('ui', 'zoom');
   };
   C.zoomBy = (f) => { const r = area.getBoundingClientRect(); C.setZoom(ui.zoom * f, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); };
-  C.fit = function () {
-    if (!area || !area.clientWidth || !area.clientHeight) return;
-    autoFit = true;
-    const n = ui.multi ? S().project.screens.length : 1;
-    const w = n * frameW() + (n - 1) * GAP + 24, h = frameH() + (ui.multi ? TITLE_H : 0) + 24;
-    const z = Math.min(area.clientWidth / w, area.clientHeight / h);
-    ui.zoom = U.clamp(Math.floor(z * 100) / 100, ui.minZoom, 1.2);
-    updateBoardSize(); C.reveal(true);
-    S().emit('ui', 'zoom');
-  };
-  C.setMulti = function (v) { ui.multi = !!v; C.rebuild(); C.fit(); S().emit('ui', 'multi'); };
+  function measureStage() {
+    return {
+      width: stage.clientWidth, height: stage.clientHeight,
+      shift: U.clamp((innerWidth - 1250) * 32 / 116, 0, 32)
+    };
+  }
 
-  function updateBoardSize() {
-    if (!inner) return;
+  function boardSize() {
     const n = C.frames.size || 1;
+    return { width: n * frameW() + (n - 1) * GAP + 24, height: frameH() + (ui.multi ? TITLE_H : 0) + 24 };
+  }
+
+  C.fit = function (next = measureStage()) {
+    autoFit = true;
+    if (!next.width || !next.height) return;
+    const size = boardSize();
+    const zoom = U.clamp(Math.min(next.width / size.width, next.height / size.height), ui.minZoom, 1.2);
+    const changed = zoom !== ui.zoom;
+    ui.zoom = zoom;
+    updateBoardSize(next, size);
+    C.reveal();
+    if (changed) S().emit('ui', 'zoom');
+  };
+  C.setMulti = function (v) { ui.multi = !!v; autoFit = true; C.rebuild(); S().emit('ui', 'multi'); };
+
+  function updateBoardSize(next = measureStage(), size = boardSize()) {
+    const w = size.width * ui.zoom, h = size.height * ui.zoom;
+    const ox = Math.max(0, (next.width - w) / 2), oy = Math.max(0, (next.height - h) / 2);
+    const shift = ui.multi ? 0 : Math.min(next.shift, ox);
+    viewport = next;
     inner.classList.toggle('is-multi', ui.multi);
-    const iw = n * frameW() + (n - 1) * GAP + 24, ih = frameH() + (ui.multi ? TITLE_H : 0) + 24;
-    inner.style.width = iw + 'px'; inner.style.height = ih + 'px';
+    inner.style.width = size.width + 'px'; inner.style.height = size.height + 'px';
     inner.style.transform = 'scale(' + ui.zoom + ')';
     inner.style.setProperty('--iz', String(1 / ui.zoom));
-    board.style.width = Math.max(iw * ui.zoom, area.clientWidth) + 'px';
-    board.style.height = Math.max(ih * ui.zoom, area.clientHeight) + 'px';
-    // centre the content when smaller than the viewport
-    const ox = Math.max(0, (area.clientWidth - iw * ui.zoom) / 2), oy = Math.max(0, (area.clientHeight - ih * ui.zoom) / 2);
-    const shift = !ui.multi && innerWidth >= 1366 ? Math.min(32, ox) : 0;
+    board.style.width = w + 'px';
+    board.style.height = h + 'px';
     inner.style.left = (ox + shift) + 'px'; inner.style.top = oy + 'px';
   }
 
-  C.reveal = function (center) {
+  function resizeAtCurrentZoom(next) {
+    const left = parseFloat(inner.style.left), top = parseFloat(inner.style.top);
+    const x = area.scrollLeft + (viewport.width - next.width) / 2 - left;
+    const y = area.scrollTop + (viewport.height - next.height) / 2 - top;
+    updateBoardSize(next);
+    area.scrollLeft = x + parseFloat(inner.style.left);
+    area.scrollTop = y + parseFloat(inner.style.top);
+  }
+
+  C.reveal = function () {
     const f = C.frames.get(S().activeId);
     if (!f || !area) return;
     const left = parseFloat(inner.style.left) || 0, top = parseFloat(inner.style.top) || 0;
-    const x = left + (f.wrap.offsetLeft + frameW() / 2) * ui.zoom, y = top + (f.wrap.offsetTop + frameH() / 2) * ui.zoom;
+    const x = left + (f.wrap.offsetLeft + frameW() / 2) * ui.zoom;
+    const y = top + (f.wrap.offsetTop + (ui.multi ? TITLE_H : 0) + frameH() / 2) * ui.zoom;
     area.scrollLeft = x - area.clientWidth / 2; area.scrollTop = y - area.clientHeight / 2;
   };
 
@@ -121,7 +161,10 @@
       prev = f.wrap;
     }
     C.refresh(true);
-    updateActive(); updateBoardSize(); updateAllOverlays();
+    updateActive();
+    if (autoFit) C.fit();
+    else updateBoardSize();
+    updateAllOverlays();
   };
 
   function buildFrame(id) {

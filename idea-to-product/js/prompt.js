@@ -13,10 +13,10 @@
   const CHECKS = [['ai_match', 'האם ההדמיה משקפת את הרעיון שלנו?'], ['ai_features', 'האם כל המאפיינים החשובים מופיעים בה?'], ['ai_design', 'האם העיצוב מתאים לקהל היעד?'], ['ai_usage', 'האם אפשר להבין כיצד משתמשים במוצר?']];
 
   L.register('prompt', {
-    blank: () => ({ style: '', type: '', attrs: [], gen: false, seen: {}, imageKey: '', approved: false }),
+    blank: () => ({ style: '', type: '', attrs: [], gen: false, seen: {}, imageKey: '', approved: false, approvalKey: '' }),
     clean(r) { const o = L.mods.prompt.blank(); if (!r || typeof r !== 'object') return o;
       o.style = STYLES.some((x) => x[0] === r.style) ? r.style : ''; o.type = TYPES.some((x) => x[0] === r.type) ? r.type : '';
-      o.attrs = L.list(r.attrs, 8, (a) => (ATTRS.includes(a) ? a : null)); o.gen = r.gen === true; o.imageKey = L.str(r.imageKey, 80); o.approved = r.approved === true && !!o.imageKey;
+      o.attrs = L.list(r.attrs, 8, (a) => (ATTRS.includes(a) ? a : null)); o.gen = r.gen === true; o.imageKey = L.str(r.imageKey, 80); o.approvalKey = L.str(r.approvalKey,80); o.approved = r.approved === true && !!o.imageKey && !!o.approvalKey;
       if (r.seen && typeof r.seen === 'object') for (const k of Object.keys(r.seen).slice(0, 30)) if (/^[a-z0-9_]{1,24}$/.test(k)) o.seen[k] = r.seen[k] === true;
       return o; },
   });
@@ -104,14 +104,13 @@
   }
   function boxHTML() { inZone = true; try { return imageBox(); } finally { inZone = false; } }
   function imageKey() {
-    const v = state.image || ''; if (!v) return '';
-    let h = 2166136261; for (let i=0;i<v.length;i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return v.length + ':' + (h >>> 0).toString(16);
+    return fingerprint(state.image || '');
   }
+  function fingerprint(v) { if (!v) return ''; let h = 2166136261; for (let i=0;i<v.length;i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619); } return v.length + ':' + (h >>> 0).toString(16); }
   function ensureImageReview() {
     const k = imageKey(), p = P();
     if (p.imageKey === k) return;
-    p.imageKey = k; p.approved = false; p.seen = {};
+    p.imageKey = k; p.approved = false; p.approvalKey = ''; p.seen = {};
     for (const [field] of CHECKS) L.unlock(field);
     // Existing manual comments are retained; automatic comments are recomputed.
     if (!L.isEdited('ai_improve')) L.unlock('ai_improve');
@@ -125,7 +124,7 @@
         <p class="hint">${state.image ? 'סמנו מה מופיע בפועל בתמונה.' : 'אחרי העלאת התמונה אפשר לסמן מה מופיע בה.'}</p>
         <ul class="l-plan">${items.map(([k, t]) => `<li><label><input type="checkbox" data-lc="prm:seen" data-k="${k}" ${seen[k] ? 'checked' : ''} ${state.image ? '' : 'disabled'}><span>${esc(t)}</span></label>${k === 'colors' ? `<span class="l-sw">${state.palette.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>` : ''}</li>`).join('')}</ul>
         ${state.image ? `<p class="l-hit"><b>${hit}</b> מתוך ${items.length} פריטים מהתכנון מופיעים בהדמיה</p>` : ''}</div></div>
-      <div class="l-checks">${CHECKS.map(([k, q]) => `<div class="l-check"><b>${q}</b><div class="l-seg" role="group" aria-label="${q}">${['כן', 'חלקית', 'לא'].map((o) => `<button type="button" class="${val(k) === o ? 'on' : ''}" data-l="prm:ans" data-k="${k}" data-v="${o}" aria-pressed="${val(k) === o}" ${state.image ? '' : 'disabled'}>${o}</button>`).join('')}</div></div>`).join('')}</div><div class="actions"><button type="button" class="btn primary" data-l="prm:approve" ${state.image && CHECKS.every(([k]) => has(k)) ? '' : 'disabled'}>${ic('check')} ${P().approved ? L.s('ההדמיה אושרה','تم اعتماد التصور') : L.s('אישור ההדמיה','اعتماد التصور')}</button></div>`;
+      <div class="l-checks">${CHECKS.map(([k, q]) => `<div class="l-check"><b>${q}</b><div class="l-seg" role="group" aria-label="${q}">${['כן', 'חלקית', 'לא'].map((o) => `<button type="button" class="${val(k) === o ? 'on' : ''}" data-l="prm:ans" data-k="${k}" data-v="${o}" aria-pressed="${val(k) === o}" ${state.image ? '' : 'disabled'}>${o}</button>`).join('')}</div></div>`).join('')}</div><div class="actions"><button type="button" class="btn primary" data-l="prm:approve" ${state.image && L.promptReady() && CHECKS.every(([k]) => has(k)) ? '' : 'disabled'}>${ic('check')} ${L.promptComplete() ? L.s('ההדמיה אושרה','تم اعتماد التصور') : L.s('אישור ההדמיה','اعتماد التصور')}</button></div>`;
   }
   function improve() {
     const items = planItems(), seen = P().seen, miss = state.image ? items.filter(([k]) => !seen[k]).map((x) => x[1]) : [];
@@ -147,12 +146,12 @@
   L.processText = processText; L.feedbackText = feedbackText; L.syncProcess = syncProcess; L.syncFeedback = syncFeedback;
 
   L.promptReady = () => !missing().length;
-  L.promptComplete = () => !!state.image && P().approved && P().imageKey === imageKey() && CHECKS.every(([k]) => has(k)) && L.promptReady();
+  L.promptComplete = () => !!state.image && P().approved && P().approvalKey === fingerprint(buildPrompt()) && P().imageKey === imageKey() && CHECKS.every(([k]) => has(k)) && L.promptReady();
   function tasks() {
     return L.tasks([['ארבעת המרכיבים', ['pq_what','pq_who','pq_why','pq_how'].every(has)], ['סגנון וסוג הדמיה', !!P().style && !!P().type], ['פרומפט מוכן', L.promptReady()], ['העלאת הדמיה', !!state.image], ['בדיקה ואישור', L.promptComplete()]]);
   }
   L.zones['pr-tasks'] = tasks; L.zones['pr-quad'] = quad; L.zones['pr-choices'] = choices; L.zones['pr-prompt'] = promptZone; L.zones['pr-compare'] = compare;
-  const all = () => L.refresh('pr-tasks', 'pr-prompt', 'pr-choices');
+  const all = () => L.refresh('pr-tasks', 'pr-prompt', 'pr-choices', 'pr-compare', 'pr-improve');
   const update = () => { regen(); syncProcess(); syncFeedback(); save(); all(); updateProgress(); };
 
   L.on('prm:style', (b) => { P().style = P().style === b.dataset.v ? '' : b.dataset.v; update(); });
@@ -161,7 +160,7 @@
   L.on('prm:copy', () => { if (!L.promptReady()) return; regen(); save(); return copyHidden(buildPrompt(), 'lPromptStatus'); });
   L.onChange('prm:seen', (b) => { if (!state.image) return; ensureImageReview(); P().approved = false; P().seen[b.dataset.k] = b.checked; syncFeedback(); save(); L.refresh('pr-compare','pr-tasks','pr-improve'); });
   L.on('prm:ans', (b) => { if (!state.image) return; ensureImageReview(); P().approved = false; set(b.dataset.k,b.dataset.v); syncFeedback(); save(); L.refresh('pr-compare','pr-tasks','pr-improve'); });
-  L.on('prm:approve', () => { ensureImageReview(); if (!state.image || !CHECKS.every(([k])=>has(k))) return; P().approved = true; syncFeedback(); save(); L.refresh('pr-compare','pr-tasks'); L.say(L.s('ההדמיה אושרה','تم اعتماد التصور')); });
+  L.on('prm:approve', () => { ensureImageReview(); if (!state.image || !L.promptReady() || !CHECKS.every(([k])=>has(k))) return; P().approved = true; P().approvalKey = fingerprint(buildPrompt()); syncFeedback(); save(); L.refresh('pr-compare','pr-tasks'); L.say(L.s('ההדמיה אושרה','تم اعتماد التصور')); });
   function revision() {
     const fb = CHECKS.filter(([k]) => has(k)).map(([k,q]) => L.tr(q) + ' ' + L.tr(val(k))).join('\n');
     return buildPrompt() + '\n\n' + L.s('שפר את ההדמיה בהתאם למשוב הבא:','حسّن التصور وفق الملاحظات التالية:') + '\n' + [fb,val('ai_improve')].filter(Boolean).join('\n') + '\n' + L.s('שמור על יתר מאפייני המוצר.','حافظ على بقية خصائص المنتج.');
@@ -179,7 +178,7 @@
   L.pages.prompt = () => { syncBlocks(); syncFeedback(); regen(); syncProcess(); save(); return header(5) + L.zone('pr-tasks', tasks) +
     L.panel('מאפיון להדמיה', 'image', `<div class="mini-flow" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['design', 'אפיון המוצר', 'התכנון שלכן'], ['spark', 'כלי AI', 'הנחיה מדויקת'], ['image', 'הדמיה', 'המחשה חזותית']].map(([i, t, d]) => `<div class="flow-node">${ic(i)}<b>${t}</b><small>${d}</small></div>`).join('')}</div><p class="smalltext muted">הדמיה אינה מוצר פעיל. ככל שהאפיון מפורט יותר, גדל הסיכוי לתוצאה שתתאים לרעיון.</p>`, 'מהאפיון, דרך הנחיה מדויקת, אל תמונה של המוצר.') +
     example(11, 'כך המצגת ממחישה את המעבר מתשובות האפיון דרך כלי AI לתמונה של מוצר. אפשר ליישם את התהליך בכל תחום.') +
-    L.panel('ארבעת המרכיבים של פרומפט', 'code', `<p class="hint">פרומפט הוא הנחיה ברורה ומפורטת שנותנות לבינה המלאכותית. ארבעת הכרטיסים מתמלאים מהאפיון שלכן, ואפשר לתקן כל אחד.</p>${L.zone('pr-quad', quad)}`) +
+    L.panel('ארבעת המרכיבים של פרומפט', 'code', `<p class="hint">פרומפט הוא הנחיה ברורה ומפורטת שנותנות לבינה המלאכותית. ארבעת הכרטיסים מתמלאים אוטומטית מהאפיון. כדי לעדכן מידע, חזרו לשלב שבו הוגדר.</p>${L.zone('pr-quad', quad)}`) +
     example(12, 'פרומפט כללי כמו „צרי תמונה של אפליקציית איפור” נותן תוצאה כללית. פירוט המטרה, הקהל, המסכים, הצבעים והפעולות מאפשר תוצאה מדויקת יותר.') +
     L.panel('איך תיראה ההדמיה?', 'palette', L.zone('pr-choices', choices)) +
     L.panel('הפרומפט', 'spark', L.zone('pr-prompt', promptZone), 'נוצר אוטומטית מהאפיון והבחירות. אין צורך בכתיבה נוספת.') +

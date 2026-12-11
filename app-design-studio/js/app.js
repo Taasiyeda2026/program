@@ -63,7 +63,6 @@
       S().setProject(proj, opts);
       if (opts && opts.dirty) await ADS.storage.saveNow();
       else { try { localStorage.setItem(ADS.storage.keys.current, proj.id); } catch (e) { /* ignore */ } ADS.storage.restoreHistory(); }
-      ADS.canvas.fit();
     },
     async newProject() {
       const name = await ADS.modal.prompt({ title: t('file.new'), label: t('tb.projectname'), value: t('project.default'), max: 80 });

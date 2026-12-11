@@ -66,8 +66,12 @@ module.exports = function (T) {
         ok(m.over <= 0, name + ' scrolls sideways by ' + m.over);
         if (vp.width <= 900) {
           ok(m.libX >= m.vw - 2 || m.libX + m.libW <= 2, name + ': library should be an off-screen drawer'); ok(m.canvasW >= vp.width - 4, name + ' canvas should use the full width: ' + m.canvasW);
-          await p.locator('#btnLibToggle').click(); await p.waitForTimeout(350);
-          ok(await p.evaluate(() => { const r = document.querySelector('#libPanel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }), name + ': drawer opens inside the viewport');
+          await p.locator('#btnLibToggle').click();
+          await p.waitForFunction(() => {
+            const drawer = document.querySelector('#libPanel');
+            const r = drawer.getBoundingClientRect();
+            return !drawer.inert && r.left >= 0 && r.right <= innerWidth + 1;
+          }, null, { timeout: 3000 });
           await p.locator('#scrim').click({ position: { x: 5, y: 300 } }).catch(() => p.keyboard.press('Escape')); await p.waitForTimeout(300);
           ok(!(await p.evaluate(() => document.body.classList.contains('lib-open'))), name + ': drawer closes');
         } else ok(m.canvasW < vp.width - 300, name + ': panels stay docked on wide screens');
@@ -116,6 +120,82 @@ module.exports = function (T) {
       const [dl2] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => ADS.exporter.run('png'))]);
       ok(/\.svg$|^download$/.test(dl2.suggestedFilename()), 'fallback file ' + dl2.suggestedFilename());
       await p.waitForSelector('.ui-toast');
+      await p.context().close();
+    });
+
+    await test('B17 canvas fit stays stable across examples, screen strip toggles and viewport changes', async (errs) => {
+      const p = await newPage({ viewport: { width: 1440, height: 900 } }, errs); await open(p);
+      const sample = () => p.evaluate(async () => {
+        const stage = document.getElementById('stage'), area = document.getElementById('canvasArea');
+        const state = () => {
+          const phone = area.querySelector('.frame.active .device').getBoundingClientRect();
+          const width = stage.clientWidth, height = stage.clientHeight;
+          return {
+            id: ADS.store.activeId, zoom: ADS.ui.zoom, width, height,
+            phone: [phone.x, phone.y, phone.width, phone.height],
+            panels: ['libPanel', 'propPanel'].map(id => {
+              const panel = document.getElementById(id);
+              return [panel.offsetWidth, panel.offsetHeight];
+            })
+          };
+        };
+        const samples = [];
+        for (let i = 0; i < 8; i++) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          samples.push(state());
+        }
+        return samples;
+      });
+      const stableFit = async (id) => {
+        const snapshots = await sample(), last = snapshots.at(-1);
+        snapshots.slice(-5).forEach(snapshot => eq(snapshot, last, 'layout kept changing after it should have settled'));
+        eq(last.id, id, 'active screen changed during fit');
+        const expected = Math.min(last.width / 442, last.height / 896);
+        eq(last.zoom, expected, 'fit uses the stage dimensions');
+        ok(last.zoom > .5, 'the phone opened at overview size');
+        ok(Math.abs(last.phone[3] - 872 * expected) < 1, 'phone height does not match fitted zoom');
+        return last;
+      };
+
+      for (const [lang, example] of [['he', 'studyflow'], ['ar', 'safeway'], ['ar', 'petcare']]) {
+        await p.evaluate(lang => ADS.app.switchUiLang(lang), lang);
+        // Opening a new example from the overview used to carry over the tiny all-screens zoom.
+        await p.locator('#scrAll').click();
+        await p.evaluate(id => ADS.app.openExample(id), example);
+        eq(await p.locator('#scrAll').getAttribute('aria-pressed'), 'false');
+        eq(await p.locator('#canvasArea .frame').count(), 1);
+        const thumbnail = p.locator('.ui-scr-thumb').nth(2);
+        const selected = await thumbnail.getAttribute('data-open');
+        await thumbnail.click();
+        const toggle = p.locator('#scrCompact');
+        const toggleNode = await toggle.elementHandle();
+        const thumbnailNode = await p.locator('.ui-scr-box > .ads-screen').first().elementHandle();
+        for (let i = 0; i < 4; i++) {
+          await toggle.click();
+          await stableFit(selected);
+          ok(await toggleNode.evaluate(el => el.isConnected), 'the strip toggle was replaced during collapse');
+          ok(await thumbnailNode.evaluate(el => el.isConnected), 'the thumbnail was rebuilt during collapse');
+        }
+        for (const width of [1101, 1100, 820, 390, 1440]) {
+          await p.setViewportSize({ width, height: 900 });
+          await stableFit(selected);
+        }
+        const before = await stableFit(selected);
+        await p.setViewportSize({ width: 1440, height: 901 });
+        const after = await stableFit(selected);
+        ok(after.phone[3] - before.phone[3] > .5 && after.phone[3] - before.phone[3] < 1.5, 'fit should follow a one-pixel window resize');
+        await p.setViewportSize({ width: 1440, height: 900 });
+      }
+
+      // Keep the point under the center of the viewport when changing the strip at manual zoom.
+      await p.evaluate(() => {
+        ADS.canvas.setZoom(1.5);
+        document.getElementById('canvasArea').scrollTop = 220;
+      });
+      await p.locator('#scrCompact').click();
+      await sample();
+      eq(await p.evaluate(() => ADS.ui.zoom), 1.5);
+      eq(await p.locator('#canvasArea').evaluate(el => el.scrollTop), 216);
       await p.context().close();
     });
   };

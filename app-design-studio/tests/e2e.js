@@ -132,7 +132,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     await p.locator('.ui-item[data-type="btn-filled"]').click();
     let pr = await proj(p); eq(pr.screens[0].elements.length, 1); eq(pr.screens[0].elements[0].type, 'btn-filled');
     // drag from library onto the phone
-    await p.locator('.ui-chips [data-cat="cards"]').click(); const item = p.locator('.ui-item[data-type="card-task"]'); await item.scrollIntoViewIfNeeded(); const ib = await centre(item);
+    await p.locator('#libPanel [data-cat="cards"]').click(); const item = p.locator('.ui-item[data-type="card-task"]'); await item.scrollIntoViewIfNeeded(); const ib = await centre(item);
     const scr = await centre(p.locator('#canvasArea .screen-wrap').first());
     await p.mouse.move(ib.x, ib.y); await p.mouse.down(); await p.mouse.move(ib.x - 40, ib.y + 40, { steps: 4 }); await p.mouse.move(scr.x, scr.y + scr.b.height * .11, { steps: 8 });
     await p.mouse.up();

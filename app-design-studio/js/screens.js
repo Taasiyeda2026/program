@@ -7,8 +7,6 @@
   const M = (ADS.screens = {});
   let bar, railSignature = '', dragSid = null, dropSid = null;
   const sigs = new Map();
-  const THUMB_WIDE = 44, THUMB_COMPACT = 26;
-  const narrow = matchMedia('(max-width: 760px)');
 
   M.init = function (el) {
     bar = el;
@@ -22,20 +20,18 @@
       const all = bar.querySelector('#scrAll');
       if (all) all.setAttribute('aria-pressed', ADS.ui.multi);
     });
-    narrow.addEventListener('change', M.render);
   };
 
-  function updateThumbnails(project, width) {
+  function updateThumbnails(project) {
     const screens = new Map(project.screens.map((screen) => [screen.id, screen]));
-    const styles = JSON.stringify([project.brand, project.device.statusBar, project.lang, width]);
-    const scale = width / 390;
+    const styles = JSON.stringify([project.brand, project.device.statusBar, project.lang]);
     bar.querySelectorAll('[data-thumb]').forEach((box) => {
       const screen = screens.get(box.dataset.thumb);
       const signature = JSON.stringify(screen) + styles;
       if (sigs.get(screen.id) === signature && box.firstElementChild) return;
       sigs.set(screen.id, signature);
-      box.innerHTML = '<span class="ads-screen" style="' + esc(R.screenStyle(screen, project)) + ';transform:scale(' + scale +
-        ');transform-origin:0 0;direction:rtl">' + R.screenHTML(screen, project, { mode: 'static' }) + '</span>';
+      box.innerHTML = '<span class="ads-screen" style="' + esc(R.screenStyle(screen, project)) +
+        ';direction:rtl">' + R.screenHTML(screen, project, { mode: 'static' }) + '</span>';
     });
     sigs.forEach((_, id) => { if (!screens.has(id)) sigs.delete(id); });
   }
@@ -49,14 +45,13 @@
   M.render = function () {
     if (!bar || !S().project) return;
     const st = S(), p = st.project;
-    const condensed = narrow.matches || document.body.classList.contains('screens-condensed');
-    const TW = condensed ? THUMB_COMPACT : THUMB_WIDE, TH = Math.round(TW * 844 / 390);
+    const condensed = document.body.classList.contains('screens-condensed');
     const brokenLinks = new Map();
     ADS.proto.analyze(p).broken.forEach(link => { brokenLinks.set(link.from, (brokenLinks.get(link.from) || 0) + 1); });
-    const signature = JSON.stringify([p.id, ADS.i18n.lang, condensed, st.activeId, p.startScreenId,
+    const signature = JSON.stringify([p.id, ADS.i18n.lang, st.activeId, p.startScreenId,
       p.screens.map(s => [s.id, s.name, brokenLinks.get(s.id)])]);
     if (signature === railSignature) {
-      updateThumbnails(p, TW);
+      updateThumbnails(p);
       return;
     }
     railSignature = signature;
@@ -66,20 +61,20 @@
       const active = s.id === st.activeId, start = s.id === p.startScreenId;
       const broken = brokenLinks.get(s.id) || 0;
       h += '<div class="ui-scr' + (active ? ' on' : '') + '" role="listitem" draggable="true" data-sid="' + s.id + '">' +
-        '<button type="button" class="ui-scr-thumb" data-open="' + s.id + '" aria-label="' + esc(t('screen.open', { name: s.name })) + '" aria-current="' + active + '"><span class="ui-scr-box" style="width:' + TW + 'px;height:' + TH + 'px" data-thumb="' + s.id + '"></span>' + (start ? '<span class="ui-scr-flag" title="' + esc(t('screen.start')) + '">' + ADS.icon('star', 11) + '</span>' : '') + (broken ? '<span class="ui-scr-warn" title="' + esc(t('links.brokencount', { n: broken })) + '">!</span>' : '') + '</button>' +
+        '<button type="button" class="ui-scr-thumb" data-open="' + s.id + '" aria-label="' + esc(t('screen.open', { name: s.name })) + '" aria-current="' + active + '"><span class="ui-scr-box" data-thumb="' + s.id + '"></span>' + (start ? '<span class="ui-scr-flag" title="' + esc(t('screen.start')) + '">' + ADS.icon('star', 11) + '</span>' : '') + (broken ? '<span class="ui-scr-warn" title="' + esc(t('links.brokencount', { n: broken })) + '">!</span>' : '') + '</button>' +
         '<div class="ui-scr-meta"><span class="ui-scr-num">' + (i + 1) + '</span><span class="ui-scr-name">' + esc(s.name) + '</span><button type="button" class="ui-scr-more" data-more="' + s.id + '" aria-haspopup="true" aria-label="' + esc(t('screen.menu', { name: s.name })) + '">' + ADS.icon('dots', 16) + '</button></div></div>';
     });
-    h += '<button type="button" class="ui-scr-add" id="scrAdd" aria-label="' + esc(t('screen.add')) + '">' + ADS.icon('plus', 22) + '<span>' + t('screen.add') + '</span></button></div>';
+    h += '<button type="button" class="ui-scr-add" id="scrAdd" aria-label="' + esc(t('screen.add')) + '">' + ADS.icon('plus', 16) + '<span>' + t('screen.add') + '</span></button></div>';
     const zoom = Math.round(ADS.ui.zoom * 100);
     const tools = '<div class="ui-scr-tools"><label class="ui-scr-zoom"><span class="sr-only">' + esc(t('screen.zoom')) + '</span>' +
       '<input id="scrZoom" type="range" min="20" max="250" value="' + zoom + '"></label>' +
       '<button type="button" id="scrAll" aria-label="' + esc(t('tb.multi')) + '" aria-pressed="' + ADS.ui.multi + '">' + ADS.icon('grid', 20) + '</button>' +
-      '<button type="button" id="scrCompact" aria-label="' + esc(t('screen.condense')) + '" aria-pressed="' + document.body.classList.contains('screens-condensed') + '">' +
+      '<button type="button" id="scrCompact" aria-label="' + esc(t('screen.condense')) + '" aria-pressed="' + condensed + '" aria-controls="scrList">' +
       ADS.icon(condensed ? 'chevron-up' : 'chevron-down', 16) + '</button></div>';
     const previousScroll = bar.querySelector('#scrList')?.scrollLeft;
     bar.innerHTML = h + tools;
     if (previousScroll) bar.querySelector('#scrList').scrollLeft = previousScroll;
-    updateThumbnails(p, TW);
+    updateThumbnails(p);
     bind();
     if (dropSid) M.setDrop(dropSid);
   };
@@ -90,11 +85,10 @@
     bar.querySelector('#scrAdd').addEventListener('click', () => M.add());
     bar.querySelector('#scrZoom').addEventListener('input', event => ADS.canvas.setZoom(Number(event.target.value) / 100));
     bar.querySelector('#scrAll').addEventListener('click', () => ADS.canvas.setMulti(!ADS.ui.multi));
-    bar.querySelector('#scrCompact').addEventListener('click', () => {
-      document.body.classList.toggle('screens-condensed');
-      M.render();
-      ADS.canvas.fit();
-      bar.querySelector('#scrCompact').focus();
+    bar.querySelector('#scrCompact').addEventListener('click', (event) => {
+      const condensed = document.body.classList.toggle('screens-condensed');
+      event.currentTarget.setAttribute('aria-pressed', condensed);
+      event.currentTarget.innerHTML = ADS.icon(condensed ? 'chevron-up' : 'chevron-down', 16);
     });
     bar.querySelectorAll('[data-more]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openMenu(b, b.dataset.more); }));
     bar.querySelectorAll('.ui-scr').forEach((c) => {

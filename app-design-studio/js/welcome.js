@@ -121,13 +121,13 @@
           const scr = T.build(tp.id, p);
           const title = pick(tp.name);
           return '<div class="wl-tpl"><button type="button" data-tplid="' + tp.id + '" aria-label="' + esc(title) + '">' +
-            T.previewHTML(scr, p, .27) + '<span class="ui-gallery-label">' + ADS.icon(tp.icon, 22) + '<b>' + esc(title) + '</b></span></button></div>';
+            T.previewHTML(scr, p, .205) + '<span class="ui-gallery-label">' + ADS.icon(tp.icon, 22) + '<b>' + esc(title) + '</b></span></button></div>';
         }).join('') + '</div>';
     } else if (view === 'ex') {
       body = sub(words().names[2], '') + '<div class="wl-inspiration">' + ADS.examples.list.map((ex) => {
         const project = ADS.examples.build(ex.id, lang);
         const logo = project.brand.logo;
-        const previews = project.screens.slice(0, 2).map((screen) => ADS.templates.previewHTML(screen, project, .21)).join('');
+        const previews = project.screens.slice(0, 2).map((screen) => ADS.templates.previewHTML(screen, project, .172)).join('');
         return '<article class="wl-inspiration-card" style="--example-color:' + esc(ex.color) + '">' +
           '<div class="wl-inspiration-phones">' + previews + '</div>' +
           '<div class="wl-inspiration-info"><header><span class="wl-logo">' +

@@ -394,3 +394,25 @@ textarea.ui-input{resize:vertical;line-height:1.4}
  .wl-home .wl-split .wl-art svg{max-height:110px}
 }
 @media(max-width:350px){.wl-home .wl-split .wl-grid{grid-template-columns:1fr}}
+
+
+/* Interior: cool metallic pearl, silver and ice blue, without pink tones. */
+.wl-home .wl-body{
+ background:
+ radial-gradient(ellipse at 12% 15%,rgba(255,255,255,.92),transparent 49%),
+ radial-gradient(ellipse at 82% 87%,#c1cddd80,transparent 52%),
+ linear-gradient(122deg,#d5dfe9 0%,#eef2f6 24%,#fcfdff 40%,#d6dfe9 58%,#f5f7fa 78%,#cbd5e1 100%);
+}
+.wl-home .wl-split .wl-art{
+ border:0;background:transparent;box-shadow:none;
+}
+.wl-home .wl-split .wl-art svg{filter:drop-shadow(0 12px 10px #273b6540)}
+.wl-home .wl-tile{
+ background:linear-gradient(145deg,#ffffff 0%,#f9fbfd 56%,#e8edf3 100%);
+ border-color:#cbd6e1;
+ box-shadow:inset 0 1px 0 #fff,0 3px 10px #35465d15;
+}
+.wl-home .wl-tile[data-tile="new"]{
+ background:linear-gradient(135deg,#fbfdff,#e0eaf4 65%,#f0f4f9);
+ border-color:#a5b7cb;
+}

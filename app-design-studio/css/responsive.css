@@ -1,0 +1,55 @@
+/* responsive.css — desktop (default), tablet (<=1100px: narrower panels), phone (<=760px: panels become drawers).
+   The page itself never scrolls horizontally: .app is 100dvh and every overflow is inside a panel or the canvas. */
+.only-mobile{display:none!important}
+.scrim{position:fixed;inset:0;background:rgba(14,28,46,.45);z-index:55}
+body.mode-preview .panel,body.mode-preview .screens-bar{visibility:hidden}
+
+@media (max-width:1100px){
+  :root{--panel-w:264px}
+  .project-name input{width:120px}
+  .mode-btn span:last-child{display:none}
+  .mode-btn{padding:0 9px}
+  #btnFull,#btnLang,#btnCopy,#btnPaste{display:none}
+}
+@media (max-width:940px) and (min-width:761px){
+  #btnMulti,#btnGrid,#btnSnap,#btnDup,#btnLinks{display:none}
+  .project-name input{width:90px}
+}
+@media (max-width:760px){
+  :root{--topbar-h:52px;--screens-h:104px}
+  .only-mobile{display:inline-flex!important}
+  .hide-m{display:none!important}
+  .topbar{gap:3px;padding:0 6px}
+  .brand-mark{display:none}
+  .project-name,.save-state,#btnZoomOut,#btnZoomIn,#btnZoomVal{display:none!important}
+  .tb-btn{min-width:34px;padding:0 5px}
+  .panel{position:fixed;top:var(--topbar-h);bottom:0;width:min(88vw,340px);z-index:60;box-shadow:var(--shadow-3);transition:transform .22s ease}
+  .panel-lib{inset-inline-start:0;transform:translateX(100%)}
+  .panel-prop{inset-inline-end:0;transform:translateX(-100%)}
+  html[dir=rtl] .panel-lib{inset-inline-start:auto;right:0;left:auto;transform:translateX(100%)}
+  html[dir=rtl] .panel-prop{inset-inline-end:auto;left:0;right:auto;transform:translateX(-100%)}
+  body.lib-open .panel-lib,body.prop-open .panel-prop,html[dir=rtl] body.lib-open .panel-lib,html[dir=rtl] body.prop-open .panel-prop{transform:none}
+  .stage{width:100%}
+  .ui-scr-name{max-width:54px}
+  .ui-brand{grid-template-columns:1fr}
+  .ui-modal{border-radius:14px}
+  .toast-root{bottom:calc(var(--screens-h) + 10px)}
+  .pv-bar{flex-wrap:wrap;height:auto;padding:6px 8px}.pv-note{order:9;flex-basis:100%}
+}
+@media (max-width:420px){
+  .tb-btn{min-width:32px!important;padding:0 3px!important}
+  .mode-btn{padding:0 7px}
+  .mode-btn span:last-child{display:none}
+  .tb-group{gap:0}
+}
+@media (pointer:coarse){
+  .ui-ib,.tb-btn,.ui-layer-act button{min-width:40px;min-height:40px}
+  .ui-btn{min-height:42px}
+  .ui-sw{width:34px;height:34px}
+}
+@media (prefers-reduced-motion:reduce){.panel{transition:none}}
+
+/* keep the whole toolbar inside the viewport at every width (checked by tests/e2e.js) */
+@media (max-width:1360px){#btnFull,#btnLang{display:none}.project-name input{width:130px}.save-state{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (max-width:860px) and (min-width:761px){.save-state{display:none}.project-name input{width:70px}.mode-btn{padding:0 6px}}
+@media (max-width:340px){#btnFit{display:none}}

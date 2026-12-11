@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14325c">
+<meta name="robots" content="noindex">
+<title>סטודיו לעיצוב אפליקציות | תעשיידע</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<noscript><p style="padding:24px;font-family:Arial">הסטודיו דורש JavaScript.</p></noscript>
+
+<div id="app" class="app" hidden>
+  <!-- ===== top toolbar ===== -->
+  <header class="topbar" id="topbar" role="toolbar" aria-label="סרגל כלים עליון">
+    <button class="tb-btn only-mobile" id="btnLibToggle" data-i18n-aria="tb.library" data-i18n-title="tb.library" type="button"><span data-ico="panel"></span></button>
+    <div class="brand-mark" aria-hidden="true"><span data-ico="phone2"></span></div>
+    <label class="project-name"><span class="sr-only" data-i18n="tb.projectname"></span><input id="projectName" type="text" maxlength="80" autocomplete="off" data-i18n-ph="tb.projectname" data-i18n-aria="tb.projectname"></label>
+    <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+    <div class="tb-group" role="group" aria-label="undo">
+      <button class="tb-btn" id="btnUndo" data-i18n-aria="tb.undo" data-i18n-title="tb.undo" type="button"><span data-ico="undo"></span></button>
+      <button class="tb-btn" id="btnRedo" data-i18n-aria="tb.redo" data-i18n-title="tb.redo" type="button"><span data-ico="redo"></span></button>
+    </div>
+    <div class="tb-group hide-m" role="group">
+      <button class="tb-btn" id="btnCopy" data-i18n-aria="tb.copy" data-i18n-title="tb.copy" type="button"><span data-ico="copy"></span></button>
+      <button class="tb-btn" id="btnPaste" data-i18n-aria="tb.paste" data-i18n-title="tb.paste" type="button"><span data-ico="paste"></span></button>
+      <button class="tb-btn" id="btnDup" data-i18n-aria="tb.duplicate" data-i18n-title="tb.duplicate" type="button"><span data-ico="dup"></span></button>
+      <button class="tb-btn" id="btnDelete" data-i18n-aria="tb.delete" data-i18n-title="tb.delete" type="button"><span data-ico="trash"></span></button>
+    </div>
+    <div class="tb-group" role="group">
+      <button class="tb-btn" id="btnZoomOut" data-i18n-aria="tb.zoomout" data-i18n-title="tb.zoomout" type="button"><span data-ico="zoom-out"></span></button>
+      <button class="tb-btn zoom-val" id="btnZoomVal" data-i18n-aria="tb.zoomreset" data-i18n-title="tb.zoomreset" type="button">80%</button>
+      <button class="tb-btn" id="btnZoomIn" data-i18n-aria="tb.zoomin" data-i18n-title="tb.zoomin" type="button"><span data-ico="zoom-in"></span></button>
+      <button class="tb-btn" id="btnFit" data-i18n-aria="tb.fit" data-i18n-title="tb.fit" type="button"><span data-ico="fit"></span></button>
+    </div>
+    <div class="tb-group hide-m" role="group">
+      <button class="tb-btn toggle" id="btnMulti" aria-pressed="false" data-i18n-aria="tb.multi" data-i18n-title="tb.multi" type="button"><span data-ico="layers"></span></button>
+      <button class="tb-btn toggle" id="btnGrid" aria-pressed="false" data-i18n-aria="tb.grid" data-i18n-title="tb.grid" type="button"><span data-ico="grid"></span></button>
+      <button class="tb-btn toggle" id="btnSnap" aria-pressed="true" data-i18n-aria="tb.snap" data-i18n-title="tb.snap" type="button"><span data-ico="magnet"></span></button>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="mode-switch" role="group" aria-label="mode">
+      <button class="mode-btn on" id="btnModeEdit" aria-pressed="true" type="button"><span data-ico="pencil"></span><span data-i18n="tb.edit"></span></button>
+      <button class="mode-btn" id="btnModePreview" aria-pressed="false" type="button"><span data-ico="play"></span><span data-i18n="tb.preview"></span></button>
+    </div>
+    <button class="tb-btn hide-m" id="btnLinks" data-i18n-aria="tb.links" data-i18n-title="tb.links" type="button"><span data-ico="network"></span></button>
+    <button class="tb-btn" id="btnBrand" data-i18n-aria="tb.brand" data-i18n-title="tb.brand" type="button"><span data-ico="palette"></span></button>
+    <div class="menu-wrap">
+      <button class="tb-btn text" id="btnFile" aria-haspopup="true" aria-expanded="false" type="button"><span data-ico="download"></span><span class="hide-m" data-i18n="tb.file"></span></button>
+      <div class="dropdown" id="fileMenu" hidden role="menu"></div>
+    </div>
+    <button class="tb-btn hide-m" id="btnFull" data-i18n-aria="tb.fullscreen" data-i18n-title="tb.fullscreen" type="button"><span data-ico="expand"></span></button>
+    <button class="tb-btn text hide-m" id="btnLang" data-i18n-aria="tb.language" data-i18n-title="tb.language" type="button">עב</button>
+    <button class="tb-btn only-mobile" id="btnPropToggle" data-i18n-aria="tb.properties" data-i18n-title="tb.properties" type="button"><span data-ico="sliders"></span></button>
+  </header>
+
+  <div class="main" id="main">
+    <!-- ===== right: component library ===== -->
+    <aside class="panel panel-lib" id="libPanel" aria-label="library">
+      <div class="panel-tabs" role="tablist">
+        <button class="ptab on" role="tab" aria-selected="true" data-tab="components" type="button" data-i18n="lib.components"></button>
+        <button class="ptab" role="tab" aria-selected="false" data-tab="templates" type="button" data-i18n="lib.templates"></button>
+        <button class="ptab" role="tab" aria-selected="false" data-tab="examples" type="button" data-i18n="lib.examples"></button>
+        <button class="panel-close only-mobile" data-close="lib" type="button" data-i18n-aria="common.close"><span data-ico="close"></span></button>
+      </div>
+      <div class="panel-body" id="libBody"></div>
+    </aside>
+
+    <!-- ===== centre: work surface ===== -->
+    <main class="stage" id="stage">
+      <div class="canvas-area" id="canvasArea" tabindex="-1"></div>
+      <div class="stage-hint" id="stageHint"></div>
+    </main>
+
+    <!-- ===== left: properties + layers ===== -->
+    <aside class="panel panel-prop" id="propPanel" aria-label="properties">
+      <div class="panel-tabs" role="tablist">
+        <button class="ptab on" role="tab" aria-selected="true" data-tab="props" type="button" data-i18n="prop.tab"></button>
+        <button class="ptab" role="tab" aria-selected="false" data-tab="layers" type="button" data-i18n="layers.tab"></button>
+        <button class="panel-close only-mobile" data-close="prop" type="button" data-i18n-aria="common.close"><span data-ico="close"></span></button>
+      </div>
+      <div class="panel-body" id="propBody"></div>
+      <div class="panel-body" id="layersBody" hidden></div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+  </div>
+
+  <!-- ===== bottom: screens strip ===== -->
+  <footer class="screens-bar" id="screensBar" aria-label="screens"></footer>
+</div>
+
+<!-- ===== prototype preview (full screen layer) ===== -->
+<div class="preview-layer" id="previewLayer" hidden role="dialog" aria-modal="true" aria-label="preview"></div>
+
+<div class="modal-root" id="modalRoot"></div>
+<div class="toast-root" id="toastRoot" role="status" aria-live="polite"></div>
+<div class="boot-error" id="bootError" hidden></div>
+<input type="file" id="fileImage" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+<input type="file" id="fileProject" accept="application/json,.json" hidden>
+<input type="file" id="fileLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+
+<script src="js/utils.js"></script>
+<script src="js/i18n.js"></script>
+<script src="icons/icons.js"></script>
+<script src="icons/ui-icons.js"></script>
+<script src="components/registry.js"></script>
+<script src="components/navigation.js"></script>
+<script src="components/buttons.js"></script>
+<script src="components/content.js"></script>
+<script src="components/inputs.js"></script>
+<script src="components/media.js"></script>
+<script src="components/cards.js"></script>
+<script src="components/charts.js"></script>
+<script src="components/specialty.js"></script>
+<script src="components/specialty2.js"></script>
+<script src="components/finalize.js"></script>
+<script src="components/styles.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/history.js"></script>
+<script src="js/state.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/drag-resize.js"></script>
+<script src="js/library.js"></script>
+<script src="js/properties.js"></script>
+<script src="js/layers.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/prototype.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/export.js"></script>
+<script src="js/integration.js"></script>
+<script src="templates/templates.js"></script>
+<script src="examples/examples.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+/* app.js — boot, toolbar wiring, keyboard shortcuts, project management, brand dialog, mobile drawers. */
+(function () {
+  'use strict';
+  const ADS = (window.ADS = window.ADS || {});
+  const U = ADS.util, esc = U.esc;
+  const S = () => ADS.store, t = (k, v) => ADS.i18n.t(k, v), $ = (id) => document.getElementById(id);
+  const LANG_KEY = 'taasiyeda.app-design-studio.lang.v1';
+  let booted = false;
+
+  const App = (ADS.app = {
+    /* ---------- boot ---------- */
+    async boot() {
+      try {
+        const saved = (function () { try { return localStorage.getItem(LANG_KEY); } catch (e) { return null; } })();
+        await ADS.i18n.load();
+                ADS.i18n.set(saved === 'ar' ? 'ar' : 'he');
+        let proj = null;
+        try { proj = await ADS.storage.loadCurrent(); } catch (e) { console.error('[boot] load', e); }
+        if (proj) ADS.i18n.set(proj.lang);
+        else proj = S().newProject({ lang: ADS.i18n.lang });
+        const app = $('app'); app.hidden = false;
+        ADS.decorate(document);
+        ADS.i18n.apply(document);
+        ADS.canvas.init($('canvasArea'));
+        ADS.interact.init($('canvasArea'));
+        ADS.library.init($('libBody'));
+        ADS.props.init($('propBody'));
+        ADS.layers.init($('layersBody'));
+        ADS.screens.init($('screensBar'));
+        wireToolbar(); wireShortcuts(); wirePanels(); wireStore();
+        ADS.integration.init();
+        ADS.storage.startAutosave();
+        S().setProject(proj, { dirty: false });
+        $('btnLang').textContent = ADS.i18n.lang === 'ar' ? 'ع' : 'עב';
+        updateHint(); updateHistoryButtons(); updateToggles();
+        booted = true;
+        App.ready = true;
+        document.documentElement.setAttribute('data-ads-ready', '1');
+      } catch (e) {
+        console.error('[boot]', e);
+        const be = $('bootError');
+        be.hidden = false;
+        be.innerHTML = '<div><h2>הסטודיו לא נטען / تعذّر تحميل الاستوديو</h2><p>' + esc(location.protocol === 'file:' ? 'יש להפעיל את הסטודיו דרך שרת (למשל GitHub Pages או python3 -m http.server), לא בפתיחת הקובץ ישירות. / يجب تشغيل الاستوديو عبر خادم وليس بفتح الملف مباشرة.' : String(e && e.message || e)) + '</p></div>';
+      }
+    },
+
+    /* ---------- projects ---------- */
+    async openProject(proj, opts) {
+      ADS.proto.closePreview(); App.setMode('edit', true);
+      if (proj.lang !== ADS.i18n.lang) App.setLang(proj.lang, true);
+      S().setProject(proj, opts);
+      if (opts && opts.dirty) await ADS.storage.saveNow();
+      else try { localStorage.setItem(ADS.storage.keys.current, proj.id); } catch (e) { /* ignore */ }
+      ADS.canvas.fit();
+    },
+    async newProject() {
+      const name = await ADS.modal.prompt({ title: t('file.new'), label: t('tb.projectname'), value: t('project.default'), max: 80 });
+      if (name === null) return;
+      await ADS.storage.saveNow();
+      const p = S().newProject({ lang: ADS.i18n.lang, name: name.trim() || undefined });
+      await App.openProject(p, { dirty: true });
+    },
+    async openExample(id) {
+      await ADS.storage.saveNow();
+      const p = ADS.examples.build(id, ADS.i18n.lang);
+      await App.openProject(p, { dirty: true });
+      ADS.toast(t('ex.opened'), 4200);
+      if (ADS.util.isMobile()) App.closePanels();
+    },
+    applyStarter() {
+      const p = S().project;
+      ['splash', 'home', 'login'].forEach((id, i) => {
+        const tp = ADS.templates.build(id, p);
+        if (i === 0) { p.screens[0].name = tp.name; p.screens[0].elements = tp.elements; }
+        else { const s = S().newScreen(tp.name); s.elements = tp.elements; p.screens.push(s); }
+      });
+      S().commit('starter', { scope: 'all' });
+    },
+    async openList() {
+      await ADS.storage.saveNow();
+      const list = await ADS.storage.list();
+      const cur = S().project.id;
+      const m = ADS.modal.open({
+        title: t('file.projects'), size: 'md',
+        body: list.length ? '<ul class="ui-plist">' + list.map((x) => '<li><div><b>' + esc(x.name) + '</b><small>' + esc(new Date(x.updatedAt).toLocaleString(ADS.i18n.lang === 'ar' ? 'ar' : 'he-IL')) + ' · ' + t('file.nscreens', { n: x.screens }) + (x.id === cur ? ' · ' + t('file.current') : '') + '</small></div><div class="ui-plist-act"><button type="button" class="ui-btn sm primary" data-open="' + x.id + '"' + (x.id === cur ? ' disabled' : '') + '>' + t('ex.open') + '</button><button type="button" class="ui-btn sm danger ghost" data-del="' + x.id + '"' + (x.id === cur ? ' disabled' : '') + '>' + t('screen.delete') + '</button></div></li>').join('') + '</ul>' : '<p>' + t('file.noprojects') + '</p>',
+        onMount(root) {
+          root.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', async () => { const p = await ADS.storage.loadProject(b.dataset.open); m.close(); if (p) App.openProject(p, { dirty: false }); }));
+          root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+            if (await ADS.modal.confirm({ title: t('screen.delete'), text: t('file.deleteconfirm'), danger: true })) { await ADS.storage.remove(b.dataset.del); m.close(); App.openList(); }
+          }));
+        },
+      });
+    },
+    importFile() { const f = $('fileProject'); f.value = ''; f.click(); },
+
+    /* ---------- language / mode / panels ---------- */
+    setLang(lang, silent) {
+      ADS.i18n.set(lang);
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+      if (!booted && silent) return;
+      $('btnLang').textContent = lang === 'ar' ? 'ع' : 'עב';
+      ADS.decorate(document);
+      if (S().project && S().project.lang !== lang && !silent) S().change('lang', (p) => { p.lang = lang; }, { scope: 'all' });
+      if (S().project) { ADS.library.render(); ADS.props.render(); ADS.layers.render(); ADS.screens.render(); updateHint(); S().emit('save', { status: ADS.storage.status, error: ADS.storage.lastError }); }
+    },
+    setMode(mode, quiet) {
+      const ui = ADS.ui;
+      if (ui.mode === mode) return;
+      ui.mode = mode;
+      const edit = mode === 'edit';
+      document.body.classList.toggle('mode-preview', !edit);
+      $('btnModeEdit').classList.toggle('on', edit); $('btnModeEdit').setAttribute('aria-pressed', edit);
+      $('btnModePreview').classList.toggle('on', !edit); $('btnModePreview').setAttribute('aria-pressed', !edit);
+      if (edit) { ADS.proto.closePreview(); }
+      else { S().select([]); ADS.proto.openPreview({ from: S().activeId }); }
+      ADS.canvas.refresh(); S().emit('selection', S().sel);
+      if (!quiet) S().emit('ui', 'mode');
+    },
+    closePanels() { document.body.classList.remove('lib-open', 'prop-open'); $('scrim').hidden = true; },
+    openPanel(which) {
+      document.body.classList.toggle('lib-open', which === 'lib'); document.body.classList.toggle('prop-open', which === 'prop');
+      $('scrim').hidden = false;
+    },
+    pickImage(cb) {
+      const f = $('fileImage'); f.value = '';
+      f.onchange = () => { const file = f.files && f.files[0]; f.onchange = null; if (file) cb(file); };
+      f.click();
+    },
+    brandDialog() { openBrand(); },
+  });
+
+  /* ---------- store → UI ---------- */
+  function wireStore() {
+    const st = S();
+    st.on('project', () => { $('projectName').value = st.project.name; updateToggles(); updateHint(); });
+    st.on('change', () => { if (document.activeElement !== $('projectName')) $('projectName').value = st.project.name; updateHint(); updateToggles(); });
+    st.on('active', updateHint);
+    st.on('history', updateHistoryButtons);
+    st.on('ui', () => { $('btnZoomVal').textContent = Math.round(ADS.ui.zoom * 100) + '%'; updateToggles(); });
+    st.on('selection', () => { const sel = st.sel.length > 0; ['btnCopy', 'btnDup', 'btnDelete'].forEach((id) => { $(id).disabled = !sel; }); });
+    st.on('save', (e) => {
+      const el = $('saveState'); el.dataset.state = e.status;
+      el.textContent = e.status === 'saved' ? t('save.saved') : e.status === 'saving' ? t('save.saving') : e.status === 'dirty' ? t('save.dirty') : e.status === 'error' ? t(e.error === 'quota' ? 'save.quota' : 'save.error') : '';
+      if (e.status === 'error') ADS.toast(t(e.error === 'quota' ? 'save.quota.long' : 'save.error.long'), 7000);
+    });
+    ADS.i18n.apply(document);
+  }
+  function updateHistoryButtons() {
+    const h = S().history; $('btnUndo').disabled = !(h && h.canUndo()); $('btnRedo').disabled = !(h && h.canRedo());
+  }
+  function updateToggles() {
+    const p = S().project; if (!p) return;
+    const set = (id, on) => { const b = $(id); b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', !!on); };
+    set('btnMulti', ADS.ui.multi); set('btnGrid', p.settings.grid); set('btnSnap', p.settings.snap);
+    $('btnZoomVal').textContent = Math.round(ADS.ui.zoom * 100) + '%';
+  }
+  function updateHint() {
+    const p = S().project, h = $('stageHint'); if (!p || !h) return;
+    const scr = S().screen();
+    const empty = scr && scr.elements.length === 0 && ADS.ui.mode === 'edit';
+    h.hidden = !empty; h.textContent = empty ? t('hint.empty') : '';
+  }
+
+  /* ---------- toolbar ---------- */
+  function wireToolbar() {
+    const A = ADS.actions, C = ADS.canvas, st = S();
+    const on = (id, fn) => $(id).addEventListener('click', fn);
+    $('projectName').addEventListener('input', (e) => { st.change('rename', (p) => { p.name = e.target.value.slice(0, 80); }, { key: 'pname', scope: 'name' }); });
+    on('btnUndo', () => st.undo()); on('btnRedo', () => st.redo());
+    on('btnCopy', () => A.copy()); on('btnPaste', () => A.paste()); on('btnDup', () => A.duplicate()); on('btnDelete', () => A.remove());
+    on('btnZoomIn', () => C.zoomBy(1.2)); on('btnZoomOut', () => C.zoomBy(1 / 1.2)); on('btnZoomVal', () => C.setZoom(1)); on('btnFit', () => C.fit());
+    on('btnMulti', () => C.setMulti(!ADS.ui.multi));
+    on('btnGrid', () => st.change('grid', (p) => { p.settings.grid = !p.settings.grid; }, { scope: 'screens' }));
+    on('btnSnap', () => st.change('snap', (p) => { p.settings.snap = !p.settings.snap; }, { scope: 'name' }));
+    on('btnModeEdit', () => App.setMode('edit')); on('btnModePreview', () => App.setMode('preview'));
+    on('btnLinks', () => ADS.proto.openMap());
+    on('btnBrand', () => openBrand());
+    on('btnLang', () => App.setLang(ADS.i18n.lang === 'he' ? 'ar' : 'he'));
+    on('btnFile', () => fileMenu($('btnFile')));
+    if (!document.documentElement.requestFullscreen) $('btnFull').hidden = true;
+    on('btnFull', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
+    on('btnLibToggle', () => (document.body.classList.contains('lib-open') ? App.closePanels() : App.openPanel('lib')));
+    on('btnPropToggle', () => (document.body.classList.contains('prop-open') ? App.closePanels() : App.openPanel('prop')));
+    on('scrim', App.closePanels);
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', App.closePanels));
+    $('fileProject').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try {
+        if (f.size > 40 * 1024 * 1024) throw Object.assign(new Error('too-large'), { code: 'invalid' });
+        const p = ADS.storage.parseImport(await U.readAsText(f));
+        p.id = U.uid('prj_'); // an import never overwrites an existing project
+        await ADS.storage.saveNow();
+        await App.openProject(p, { dirty: true });
+        ADS.toast(t('import.ok'));
+      } catch (err) { ADS.toast(t('import.' + (['parse', 'invalid', 'newer', 'empty'].includes(err.code) ? err.code : 'invalid')), 6000); }
+    });
+    // panel tabs
+    document.querySelectorAll('#libPanel .ptab').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#libPanel .ptab').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      ADS.library.setTab(b.dataset.tab);
+    }));
+    document.querySelectorAll('#propPanel .ptab').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#propPanel .ptab').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      $('propBody').hidden = b.dataset.tab !== 'props'; $('layersBody').hidden = b.dataset.tab !== 'layers';
+      if (b.dataset.tab === 'layers') ADS.layers.render();
+    }));
+  }
+  function wirePanels() { /* drawers are driven by body classes (see css/responsive.css) */ }
+
+  function fileMenu(anchor) {
+    const X = ADS.exporter;
+    const items = [
+      { label: t('file.rename'), icon: 'pencil', run: async () => { const n = await ADS.modal.prompt({ title: t('file.rename'), label: t('tb.projectname'), value: S().project.name, max: 80 }); if (n !== null && n.trim()) S().change('rename', (p) => { p.name = n.trim().slice(0, 80); }, { scope: 'name' }); } },
+      { label: t('file.new'), icon: 'plus', run: () => App.newProject() },
+      { label: t('file.projects'), icon: 'folder', run: () => App.openList() },
+      { label: t('file.import'), icon: 'upload', run: () => App.importFile() },
+      { sep: true },
+      { label: t('file.exportjson'), icon: 'download', run: () => X.run('json') },
+      { label: t('file.exportpng'), icon: 'image', run: () => X.run('png') },
+      { label: t('file.exportzip'), icon: 'images', run: () => X.run('zip') },
+      { label: t('file.exportoverview'), icon: 'layers', run: () => X.run('overview') },
+      { label: t('file.exporthtml'), icon: 'play', run: () => X.run('html') },
+    ];
+    items.push({ sep: true }, { label: t('tb.links'), icon: 'network', run: () => ADS.proto.openMap() }, { label: t('tb.language'), icon: 'language', run: () => App.setLang(ADS.i18n.lang === 'he' ? 'ar' : 'he') });
+    if (ADS.integration.embedded) { items.push({ label: t('file.return'), icon: 'arrow-right', run: () => ADS.integration.returnToHost() }); }
+    ADS.menu.open(anchor, items);
+    const m = document.querySelector('.ui-menu'); if (m) { const r = anchor.getBoundingClientRect(); m.style.top = r.bottom + 6 + 'px'; }
+  }
+
+  /* ---------- shortcuts ---------- */
+  function wireShortcuts() {
+    const A = ADS.actions, st = S();
+    document.addEventListener('keydown', (e) => {
+      if (!booted) return;
+      const tg = e.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
+      if (document.querySelector('.ui-modal-wrap')) return;
+      const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      if (e.key === 'Escape') {
+        if (ADS.ui.mode === 'preview') { App.setMode('edit'); return; }
+        if (document.body.classList.contains('lib-open') || document.body.classList.contains('prop-open')) { App.closePanels(); return; }
+        if (!typing) { st.select([]); } return;
+      }
+      if (typing) return;
+      if (ADS.ui.mode !== 'edit') { if (k === 'p') App.setMode('edit'); return; }
+      const done = () => { e.preventDefault(); };
+      if (mod && k === 'z') { done(); e.shiftKey ? st.redo() : st.undo(); }
+      else if (mod && k === 'y') { done(); st.redo(); }
+      else if (mod && k === 'c') { done(); A.copy(); }
+      else if (mod && k === 'x') { done(); A.cut(); }
+      else if (mod && k === 'v') { done(); A.paste(); }
+      else if (mod && k === 'd') { done(); A.duplicate(); }
+      else if (mod && k === 'a') { done(); st.select(st.screen().elements.filter((x) => !x.hidden).map((x) => x.id)); }
+      else if (mod && k === 'g') { done(); e.shiftKey ? A.ungroup() : A.group(); }
+      else if (mod && k === 's') { done(); ADS.storage.saveNow().then(() => ADS.toast(t('save.saved'))); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { done(); A.remove(); }
+      else if (e.key.startsWith('Arrow')) {
+        const d = e.shiftKey ? 10 : 1;
+        const dx = e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0, dy = e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0;
+        if (st.sel.length) { done(); ADS.interact.nudge(dx, dy); }
+      }
+      else if (e.key === ']') { done(); A.order(mod ? 'front' : 'forward'); }
+      else if (e.key === '[') { done(); A.order(mod ? 'back' : 'backward'); }
+      else if (!mod && (e.key === '+' || e.key === '=')) { done(); ADS.canvas.zoomBy(1.2); }
+      else if (!mod && e.key === '-') { done(); ADS.canvas.zoomBy(1 / 1.2); }
+      else if (!mod && e.key === '0') { done(); ADS.canvas.fit(); }
+      else if (!mod && k === 'p') { done(); App.setMode('preview'); }
+    });
+  }
+
+  /* ---------- brand dialog ---------- */
+  function openBrand() {
+    const st = S(), p = st.project, b = p.brand;
+    const keys = ['primary', 'secondary', 'text', 'bg', 'button'];
+    const field = (id, label, val, max, area) => '<div class="ui-field"><label class="ui-label" for="' + id + '">' + label + '</label>' + (area ? '<textarea class="ui-input" id="' + id + '" rows="2" maxlength="' + max + '">' + esc(val) + '</textarea>' : '<input class="ui-input" id="' + id + '" maxlength="' + max + '" value="' + esc(val) + '">') + '</div>';
+    const body = '<div class="ui-brand">' +
+      '<div class="ui-brand-col">' + field('bName', t('brand.name'), b.name, 80) + field('bSlogan', t('brand.slogan'), b.slogan, 160) + field('bAud', t('brand.audience'), b.audience, 400, true) + field('bPurpose', t('brand.purpose'), b.purpose, 600, true) +
+      '<div class="ui-field"><span class="ui-label">' + t('brand.logo') + '</span><div class="ui-imgctl"><span class="ui-logo-prev" id="bLogoPrev"></span><button type="button" class="ui-btn sm primary" id="bLogoUp">' + t('brand.logo.upload') + '</button><button type="button" class="ui-btn sm ghost" id="bLogoClear">' + t('brand.logo.clear') + '</button></div></div></div>' +
+      '<div class="ui-brand-col"><span class="ui-label">' + t('brand.palette') + '</span><div class="ui-palette">' + keys.map((k) => '<label class="ui-pal"><input type="color" id="pal_' + k + '" value="' + b.palette[k] + '" aria-label="' + esc(t('brand.' + k)) + '"><span>' + t('brand.' + k) + '</span><code id="palv_' + k + '">' + b.palette[k] + '</code></label>').join('') + '</div>' +
+      '<div class="ui-field"><span class="ui-label">' + t('brand.extra') + '</span><div class="ui-extra" id="bExtra"></div></div>' +
+      '<p class="ui-note">' + t('brand.note') + '</p><button type="button" class="ui-btn sm" id="bReset">' + t('brand.reset') + '</button></div></div>';
+    const m = ADS.modal.open({
+      title: t('brand.title'), size: 'lg', body,
+      buttons: [{ label: t('common.close'), primary: true }],
+      onMount(root) {
+        const $$ = (s) => root.querySelector(s);
+        const setText = (id, key) => $$(id).addEventListener('input', (e) => st.change('brand', (pr) => { pr.brand[key] = e.target.value; }, { key: 'brand-' + key, scope: 'brand' }));
+        setText('#bName', 'name'); setText('#bSlogan', 'slogan'); setText('#bAud', 'audience'); setText('#bPurpose', 'purpose');
+        keys.forEach((k) => $$('#pal_' + k).addEventListener('input', (e) => {
+          st.change('palette', (pr) => { pr.brand.palette[k] = e.target.value; }, { key: 'pal-' + k, scope: 'brand' });
+          $$('#palv_' + k).textContent = e.target.value;
+        }));
+        const extra = () => {
+          const ex = st.project.brand.extra || [];
+          $$('#bExtra').innerHTML = ex.map((c, i) => '<span class="ui-ex-sw" style="background:' + c + '"><button type="button" data-rm="' + i + '" aria-label="' + esc(t('common.close')) + '">×</button></span>').join('') + (ex.length < 8 ? '<label class="ui-ex-add" title="' + esc(t('brand.extra.add')) + '">+<input type="color" id="exAdd" value="#7c4dff"></label>' : '');
+          $$('#bExtra').querySelectorAll('[data-rm]').forEach((x) => x.addEventListener('click', () => { st.change('brand', (pr) => { pr.brand.extra.splice(+x.dataset.rm, 1); }, { scope: 'brand' }); extra(); }));
+          const add = $$('#exAdd'); if (add) add.addEventListener('change', (e) => { st.change('brand', (pr) => { if (!pr.brand.extra.includes(e.target.value)) pr.brand.extra.push(e.target.value); }, { scope: 'brand' }); extra(); });
+        };
+        extra();
+        const logo = () => {
+          const lg = st.project.brand.logo, box = $$('#bLogoPrev');
+          box.innerHTML = lg ? (lg.kind === 'svg' ? '<img alt="" src="' + esc(U.svgToDataURL(lg.svg)) + '">' : (st.project.assets[lg.assetId] ? '<img alt="" src="' + esc(st.project.assets[lg.assetId].data) + '">' : '')) : '<span>' + esc((st.project.brand.name || st.project.name).charAt(0).toUpperCase()) + '</span>';
+          $$('#bLogoClear').disabled = !lg;
+        };
+        logo();
+        $$('#bLogoUp').addEventListener('click', () => { const f = $('fileLogo'); f.value = ''; f.onchange = async () => {
+          const file = f.files && f.files[0]; f.onchange = null; if (!file) return;
+          try {
+            const r = await U.processImageFile(file, { maxSide: 512 });
+            st.change('logo', (pr) => {
+              if (r.mime === 'image/svg+xml') { const raw = decodeURIComponent(r.data.split(',').slice(1).join(',')); pr.brand.logo = { kind: 'svg', svg: (U.sanitizeSVG(raw) || '') }; if (!pr.brand.logo.svg) pr.brand.logo = null; }
+              else { const id = st.addAsset({ name: r.name, mime: r.mime, w: r.w, h: r.h, data: r.data }); pr.brand.logo = { kind: 'asset', assetId: id }; }
+            }, { scope: 'all' });
+            logo();
+          } catch (err) { ADS.toast(t('err.image.' + (['toolarge', 'badtype', 'badsvg', 'badimage'].includes(err.message) ? err.message : 'badimage')), 5000); }
+        }; f.click(); });
+        $$('#bLogoClear').addEventListener('click', () => { st.change('logo', (pr) => { pr.brand.logo = null; }, { scope: 'all' }); logo(); });
+        $$('#bReset').addEventListener('click', async () => {
+          if (!(await ADS.modal.confirm({ title: t('brand.reset'), text: t('brand.reset.confirm') }))) return;
+          st.change('reset colours', (pr) => { pr.screens.forEach((s) => s.elements.forEach((el) => { ['fill', 'color', 'stroke'].forEach((k) => { if (U.isHex(el.props[k])) delete el.props[k]; }); })); }, { scope: 'all' });
+          ADS.toast(t('brand.reset.done'));
+        });
+      },
+    });
+    return m;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => App.boot());
+})();

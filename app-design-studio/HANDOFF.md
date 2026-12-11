@@ -1,0 +1,68 @@
+# HANDOFF — for the next developer or AI agent
+
+Read [README.md](README.md) first (what exists), then this file (how to continue). Nothing here requires re-asking the original brief.
+
+## Ground rules from the brief (still in force)
+
+* Everything for the studio lives in `app-design-studio/`. **Do not modify `idea-to-prd.html`** or any other system in the repo without explicit approval.
+* No merge to `main`, no production deploy, do not replace the existing editor without explicit approval.
+* GitHub-Pages compatible: static files, no server, no accounts, no paid services, no API keys, no AI-service dependency. A third-party library only with its license documented in `docs/LICENSES.md`.
+* Never present unimplemented functionality as existing (README "Known limitations" must stay truthful).
+* Never overwrite the existing product data (`taasiyeda.idea-to-product.v1`) – the studio uses its own `taasiyeda.app-design-studio.*` keys and a test guards this.
+* The first deliverable was developed on branch `claude/loving-hawking-j8lx04` (the environment mandated that name instead of the `feature/app-design-studio` suggested in the brief).
+
+## Mental model (10 minutes)
+
+1. `ADS.store` (`js/state.js`) owns the **project** (JSON, see docs/DATA-MODEL.md). Mutations go through `store.change(label, fn, {scope, key})` (records undo + marks dirty + emits `change`) or `store.live(fn)` during drags (no history; call `commit` at the end).
+   `scope`: `elements` (diff-render), `screens`/`all` (full rebuild), `brand` (CSS variables), anything else (no canvas work).
+2. One renderer: `ADS.registry.elementHTML(el, {project, mode, lang})` → HTML string. `mode: 'edit'` adds nothing interactive and the CSS disables pointer events inside elements; `static`/`preview` add `data-link`/`data-items`/`data-i` hooks.
+   The CSS for all components is one string, `ADS.elementCSS` (`components/styles.js`) – injected in the page, in the preview, in exported HTML and inside the SVG used for PNG export. **Keep it self-contained** (no external fonts/images/URLs).
+3. Colours are hex or brand tokens (`@primary` …). `R.paletteVars()` turns the palette into CSS variables on each `.ads-screen`; components only use `var(--primary)` etc.
+   `acc: true` components (charts, inputs, sliders…) use `fill` as an *accent*, not a background (`components/finalize.js`).
+4. Interactivity in preview/export is generated from **data attributes**, not from per-component JS: `data-i="toggle|radio|tab|rate|step|open|pick|slider|peek"`. The runtime is `adsRuntime()` at the top of `js/prototype.js`; it is serialised with `toString()` into the exported HTML, so **it must stay a self-contained function** (no references to `ADS`, no closures over module variables).
+5. Chrome UI classes use the `ui-` prefix; component CSS uses short generic names (`row col surf num menu tab …`). Never reuse a component class name in the chrome, and never use an unprefixed name for chrome (that caused real collisions once: `.board`, `.mi`).
+
+## How to…
+
+### Add a component
+In the right `components/*.js` file:
+```js
+ADS.reg('cards', 'card-recipe', ['כרטיס מתכון', 'بطاقة وصفة'], 340, 200, {
+  p:   { text: ['שם המתכון','اسم الوصفة'], text2: [...], fill: '@surface', radius: 16, shadow: 1 },   // defaults; [he, ar] pairs are resolved on creation
+  ctl: 'text,text2,fill,color,stroke,radius,shadow,opacity,font,size,link',                       // which controls the panel shows
+  f:   { text: 'title', text2: 'subtitle' },                                                      // field labels → locales key f.<name>
+}, (p, c) => `<div class="surf col" style="padding:14px">…${H.t(p.text)}…</div>`);                 // c = {w,h,el,project,mode,lang}
+```
+Rules: escape every user string with `H.t()` / `H.esc()`; size from `c.w/c.h` if it draws SVG; use only brand variables for colour; add any new CSS class to `components/styles.js`; add new field names to **both** locales (`f.<name>`, and `hint.<name>` for multi-line `items`); `nav: true` + per-item `data-li` makes items linkable. `tests/e2e.js` (component test) checks: ≥150, distinct markup, bilingual name, every class has CSS.
+
+### Add a screen template / example
+`templates/templates.js` (`defs[]`, builder `b.add(type, x, y, w, h, props, {link, itemTargets})`, text values as `[he, ar]` pairs) and `examples/examples.js`. Examples build full projects; the e2e test asserts 5 screens, no broken links, nothing unreachable, product info present.
+
+### Add a UI string / language
+Strings in `locales/he.json` + `ar.json` (same keys – `node tests/static-checks.js` enforces parity and that every `t('…')` key exists). To add a language: add it to `ADS.i18n.langs`, a `locales/<code>.json`, component pairs become triples (`pick()` in `js/i18n.js` and the `[he, ar]` convention in `components/` need extending) – this is the biggest piece of work for a third language.
+
+### Change the data model
+Bump `SCHEMA` in `js/state.js`, add the upgrade to `migrate()`, extend `sanitizeProject()`, update docs/DATA-MODEL.md, add a test with an old-version fixture.
+
+### Wire it into "מרעיון למוצר" (not done, needs approval)
+Follow "Mapping from the existing environment" in docs/INTEGRATION.md. Nothing in the studio needs to change except adding the real production origin to `ADS.integration.allowedOrigins` if it differs from `https://taasiyeda.work`.
+
+## Tests
+`node tests/static-checks.js` (instant) · `node tests/e2e.js [--shots]` (≈30 s, Chromium via Playwright; every test also fails on any `pageerror`/`console.error`). Results of the last run: `tests/last-run.json`. A manual QA pass on real phones/tablets and Safari/Firefox is still to be done.
+
+## Open work (priority order)
+1. **Integration approval + wiring** in `idea-to-prd.html` (separate PR, needs explicit approval) and a decision about where the overview image goes in the research poster.
+2. Real-device QA (iOS Safari, Android Chrome, iPad), Firefox + Safari checks; Safari PNG export fallback (e.g. a canvas-drawing renderer for the most common components, or `html-to-image` – license permitting).
+3. Rotation UI, nested groups, drag between screens, text auto-fit, snapping to distribution spacing, rulers/guides the student can place.
+4. Better keyboard model for the canvas (Tab through elements, arrow-key selection between elements, live-region announcements).
+5. Persisted undo history (optional), multiple-project switcher on the main toolbar, duplicate project, project thumbnails in the list.
+6. Component quality pass with a designer: review all 223 default layouts at different sizes, add dark-background variants, more icons.
+7. Teacher features: lock a template, read-only share link (needs a backend decision → out of scope so far), classroom export bundle.
+8. Optional: lazy-load `components/*` per category if load time ever matters (currently ~450 KB of unminified JS in 34 files).
+
+## Gotchas
+* The studio must be served over http(s) (`fetch` of locales). `file://` shows the boot-error card on purpose.
+* `ADS.store.sanitizeProject()` returns `{project, warnings}` – not the project.
+* `history` snapshots exclude `assets` on purpose (append-only; GC only on load).
+* Chromium PNG export needs well-formed XHTML: component HTML is serialised via `XMLSerializer`; quote font names with single quotes inside `style="…"`.
+* Touch: `.canvas-area` scrolls/pans, the phone surface (`.screen-wrap`) has `touch-action:none` so a finger drag on an element moves it; panning the canvas by finger therefore starts outside the phone, and two fingers pinch-zoom (`canvas.js`). Keep that split if you change the layout.

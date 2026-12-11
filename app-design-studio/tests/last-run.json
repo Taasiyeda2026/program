@@ -1,0 +1,122 @@
+{
+ "at": "2026-12-11T11:08:25.271Z",
+ "passed": 23,
+ "total": 23,
+ "results": [
+  {
+   "name": "loads without JS errors and is ready",
+   "ok": true,
+   "ms": 318
+  },
+  {
+   "name": "library has >= 150 distinct editable components (+ CSS coverage)",
+   "ok": true,
+   "ms": 236
+  },
+  {
+   "name": "every icon referenced by components, templates, examples and chrome exists",
+   "ok": true,
+   "ms": 244
+  },
+  {
+   "name": "add component by click, drag from library, move, resize, edit properties, layers, undo/redo",
+   "ok": true,
+   "ms": 1954
+  },
+  {
+   "name": "multi-select, align, group/ungroup, duplicate, delete, z-order, keyboard nudge",
+   "ok": true,
+   "ms": 534
+  },
+  {
+   "name": "5 screens: create, rename, duplicate, reorder, set start, thumbnails, links + preview navigation, broken-link detection",
+   "ok": true,
+   "ms": 2486
+  },
+  {
+   "name": "interactive widgets work in preview (toggle, tabs, radio, rating, stepper, slider)",
+   "ok": true,
+   "ms": 825
+  },
+  {
+   "name": "14 screen templates + 5 example projects (5 linked screens each, no broken links)",
+   "ok": true,
+   "ms": 1186
+  },
+  {
+   "name": "brand: change palette once, all screens follow; per-element override survives; reset",
+   "ok": true,
+   "ms": 853
+  },
+  {
+   "name": "image upload: PNG accepted + re-encoded; hostile SVG sanitised; non-image / fake extension rejected",
+   "ok": true,
+   "ms": 1878
+  },
+  {
+   "name": "autosave + restore after refresh (IndexedDB), schema version stored",
+   "ok": true,
+   "ms": 1025
+  },
+  {
+   "name": "existing \"מרעיון למוצר\" data is never overwritten",
+   "ok": true,
+   "ms": 856
+  },
+  {
+   "name": "storage failures are handled: quota error shows a message and keeps the project dirty; corrupted data does not crash boot",
+   "ok": true,
+   "ms": 1037
+  },
+  {
+   "name": "JSON export → import into a clean browser profile restores the same project (new id, nothing overwritten)",
+   "ok": true,
+   "ms": 3071
+  },
+  {
+   "name": "PNG export: single screen, all screens (ZIP), overview — valid, non-blank, matches editor size",
+   "ok": true,
+   "ms": 1189
+  },
+  {
+   "name": "exported interactive HTML runs standalone from file:// and navigates",
+   "ok": true,
+   "ms": 2160
+  },
+  {
+   "name": "responsive: no horizontal page scroll at desktop / tablet / phone; panels become drawers on phone",
+   "ok": true,
+   "ms": 3555
+  },
+  {
+   "name": "touch: tap selects, finger drag moves an element",
+   "ok": true,
+   "ms": 638
+  },
+  {
+   "name": "Hebrew + Arabic: RTL, all UI keys exist in both locales, switch language at runtime",
+   "ok": true,
+   "ms": 1148
+  },
+  {
+   "name": "accessibility: buttons have names, dialogs trap focus & close on Esc, canvas items keyboard-operable",
+   "ok": true,
+   "ms": 357
+  },
+  {
+   "name": "integration protocol (mock host): init from product+branding, get-outputs, set-brand, errors, origin check",
+   "ok": true,
+   "ms": 1690
+  },
+  {
+   "name": "performance: 600 elements across screens stay responsive (render < 2.5s, interaction < 400ms)",
+   "ok": true,
+   "ms": 366
+  },
+  {
+   "name": "no changes outside app-design-studio/ (idea-to-prd.html untouched)",
+   "ok": true,
+   "ms": 13
+  }
+ ]
+}

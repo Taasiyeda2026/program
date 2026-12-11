@@ -38,6 +38,9 @@
         last = e.s; lastLabel = e.label; lastKey = null;
         restore(last); return true;
       },
+      /* persistence: the entries behind the current state (redo entries are not kept) */
+      export: () => ({ past: past.map((e) => ({ s: e.s, label: e.label })), last, lastLabel }),
+      import(d) { past = d.past.slice(-LIMIT); future = []; last = d.last; lastLabel = d.lastLabel || ''; lastKey = null; },
       canUndo: () => past.length > 0,
       canRedo: () => future.length > 0,
       size: () => past.length,

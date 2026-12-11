@@ -7,6 +7,9 @@
   const LANG_KEY = 'taasiyeda.app-design-studio.lang.v1';
   let booted = false;
 
+  /* a project that was rebuilt from the emergency copy written while the page was closing: save it again right away */
+  const wasRecovered = (p) => !!p && ADS.storage.recovered === p.id;
+
   const App = (ADS.app = {
     /* ---------- boot ---------- */
     async boot() {
@@ -31,7 +34,9 @@
         ADS.integration.init();
         ADS.welcome.init();
         ADS.storage.startAutosave();
-        S().setProject(proj, { dirty: false });
+        S().setProject(proj, { dirty: wasRecovered(proj) });
+        if (wasRecovered(proj)) ADS.toast(t('save.recovered'), 7000);
+        ADS.storage.restoreHistory();
         $('btnLang').textContent = ADS.i18n.lang === 'ar' ? 'ع' : 'עב';
         updateHint(); updateHistoryButtons(); updateToggles();
         booted = true;
@@ -51,9 +56,12 @@
       App.pristine = false;
       ADS.proto.closePreview(); App.setMode('edit', true);
       if (proj.lang !== ADS.i18n.lang) App.setLang(proj.lang, true);
+      // whatever is open right now is on disk before anything else replaces it (also covers callers that forgot to flush)
+      await ADS.storage.saveNow();
+      if (wasRecovered(proj)) { opts = Object.assign({}, opts, { dirty: true }); ADS.toast(t('save.recovered'), 7000); }
       S().setProject(proj, opts);
       if (opts && opts.dirty) await ADS.storage.saveNow();
-      else try { localStorage.setItem(ADS.storage.keys.current, proj.id); } catch (e) { /* ignore */ }
+      else { try { localStorage.setItem(ADS.storage.keys.current, proj.id); } catch (e) { /* ignore */ } ADS.storage.restoreHistory(); }
       ADS.canvas.fit();
     },
     async newProject() {
@@ -97,10 +105,10 @@
     async deleteSaved(id) {
       if (S().project && S().project.id === id) {
         // deleting the open project: continue with a fresh blank one so nothing is left dangling
-        await ADS.storage.remove(id);
+        await ADS.storage.trash(id);
         App.switching = true; try { await App.openProject(S().newProject({ lang: ADS.i18n.lang }), { dirty: false }); } finally { App.switching = false; }
         App.pristine = true;
-      } else await ADS.storage.remove(id);
+      } else await ADS.storage.trash(id);
     },
     /* UI language from the entry screen: a blank project follows it, existing work keeps its own language */
     switchUiLang(lang) {
@@ -111,21 +119,7 @@
         $('btnLang').textContent = lang === 'ar' ? 'ع' : 'עב';
       } finally { App.switching = false; }
     },
-    async openList() {
-      await ADS.storage.saveNow();
-      const list = await ADS.storage.list();
-      const cur = S().project.id;
-      const m = ADS.modal.open({
-        title: t('file.projects'), size: 'md',
-        body: list.length ? '<ul class="ui-plist">' + list.map((x) => '<li><div><b>' + esc(x.name) + '</b><small>' + esc(new Date(x.updatedAt).toLocaleString(ADS.i18n.lang === 'ar' ? 'ar' : 'he-IL')) + ' · ' + t('file.nscreens', { n: x.screens }) + (x.id === cur ? ' · ' + t('file.current') : '') + '</small></div><div class="ui-plist-act"><button type="button" class="ui-btn sm primary" data-open="' + x.id + '"' + (x.id === cur ? ' disabled' : '') + '>' + t('ex.open') + '</button><button type="button" class="ui-btn sm danger ghost" data-del="' + x.id + '"' + (x.id === cur ? ' disabled' : '') + '>' + t('screen.delete') + '</button></div></li>').join('') + '</ul>' : '<p>' + t('file.noprojects') + '</p>',
-        onMount(root) {
-          root.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', async () => { const p = await ADS.storage.loadProject(b.dataset.open); m.close(); if (p) App.openProject(p, { dirty: false }); }));
-          root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
-            if (await ADS.modal.confirm({ title: t('screen.delete'), text: t('file.deleteconfirm'), danger: true })) { await ADS.storage.remove(b.dataset.del); m.close(); App.openList(); }
-          }));
-        },
-      });
-    },
+    openList(tab) { return ADS.projects.open(tab); },
     importFile() { const f = $('fileProject'); f.value = ''; f.click(); },
     /* load a backup file (picked or dropped); an import never overwrites an existing project */
     async importBlob(f) {

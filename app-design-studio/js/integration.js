@@ -50,6 +50,29 @@
     return p;
   };
 
+  /* ---------- the same hand-over must not create the same project again ----------
+     A host that reloads the frame sends `init` / `load-project` again. Each hand-over has a key: payload.externalId when the host gives
+     one, otherwise a hash of the content. A stored project with that key is opened instead of creating a duplicate (the student's
+     edits stay). payload.mode = 'new' forces a new project. */
+  const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+  I.sourceKey = function (pl) {
+    if (pl && pl.externalId != null && String(pl.externalId).trim()) return 'ext:' + String(pl.externalId).trim().slice(0, 100);
+    let src;
+    if (pl.project) { src = Object.assign({}, pl.project); delete src.id; delete src.createdAt; delete src.updatedAt; }
+    else src = pl.product;
+    return (pl.project ? 'prj:' : 'prd:') + fnv(JSON.stringify([src, pl.lang || '', !!pl.starter]));
+  };
+  /* returns { id, screens } of an existing project for this hand-over (now open), or null */
+  async function reuse(pl) {
+    if (pl.mode === 'new') return null;
+    const key = I.sourceKey(pl);
+    await ADS.storage.saveNow();
+    const hit = await ADS.storage.findBySource(key);
+    if (!hit) return null;
+    if (!(ADS.store.project && ADS.store.project.id === hit.id)) await ADS.app.openSaved(hit.id);
+    return { id: hit.id, screens: hit.screens };
+  }
+
   /* ---------- outputs sent back to the host ---------- */
   I.collect = async function (include) {
     const st = ADS.store, p = st.project;
@@ -91,20 +114,25 @@
         case 'init': {
           // a host hands over the product + branding: a NEW project is created, the existing ones stay untouched in storage
           if (!pl || (!pl.product && !pl.project)) return fail('bad-payload', id, 'product or project required');
+          const again = await reuse(pl);
+          if (again) { send('ack', { projectId: again.id, screens: again.screens, reused: true }, id); break; }
           await ADS.storage.saveNow();
           const proj = pl.project ? ADS.store.sanitizeProject(pl.project).project : I.projectFromProduct(pl.product);
           if (pl.project) proj.id = U.uid('prj_');
+          proj.meta.sourceKey = I.sourceKey(pl);
           if (pl.lang === 'he' || pl.lang === 'ar') { proj.lang = pl.lang; ADS.app.setLang(pl.lang, true); }
-          ADS.app.openProject(proj, { dirty: true });
+          await ADS.app.openProject(proj, { dirty: true });
           if (pl.starter && ADS.templates && !pl.project) ADS.app.applyStarter();
           send('ack', { projectId: proj.id, screens: proj.screens.length }, id);
           break;
         }
         case 'load-project': {
           if (!pl || !pl.project) return fail('bad-payload', id, 'project required');
-          const proj = ADS.store.sanitizeProject(pl.project).project; proj.id = U.uid('prj_');
+          const again = await reuse(pl);
+          if (again) { send('ack', { projectId: again.id, reused: true }, id); break; }
+          const proj = ADS.store.sanitizeProject(pl.project).project; proj.id = U.uid('prj_'); proj.meta.sourceKey = I.sourceKey(pl);
           await ADS.storage.saveNow();
-          ADS.app.openProject(proj, { dirty: true });
+          await ADS.app.openProject(proj, { dirty: true });
           send('ack', { projectId: proj.id }, id);
           break;
         }

@@ -30,6 +30,7 @@ Serve it over http(s) – opening `index.html` straight from the disk (`file://`
 | **Branding** | product name, slogan, audience, purpose, logo (upload), 5-colour palette + extra swatches. One change recolours all screens; per-element overrides survive; "reset manual colours" |
 | **Images** | PNG / JPEG / WebP / SVG, type detected from the bytes, raster re-encoded (metadata stripped), SVG sanitised, 10 MB limit, clear errors |
 | **Storage** | autosave to IndexedDB (+ LocalStorage index/fallback), restore after refresh/close, project list, JSON export/import (import never overwrites), quota/error handling. Documented schema v1 with migration hook: [docs/DATA-MODEL.md](docs/DATA-MODEL.md) |
+| **Saving & project management** | writes are queued and clones are taken at the start of each write, so edits made during a save are never lost and the indicator says *dirty* until they are on disk · whatever is open is saved before another project replaces it · a synchronous emergency copy covers a tab that closes mid-save · **undo history survives a reload** · automatic **restore points** (previous versions, restorable as one undoable step or as a copy) · project dialog: open, rename, duplicate, export one project, **recently deleted** (30 days, restorable), delete for good · host hand-overs are idempotent (no duplicate projects when the host reloads) |
 | **Export** | PNG of the current screen · ZIP of all screens · one overview image · standalone interactive HTML · project JSON · "poster pack" (images + prototype map) through the integration API. PNG export renders the same markup + CSS as the editor |
 | **Integration** | `postMessage` protocol v1 (init with product & branding, load project, set brand, get outputs, return to host) with origin allow-list and error codes. Tested with a mock host only |
 | **Languages** | Hebrew (default) and Arabic, both RTL; all UI strings in `locales/*.json`, component names/sample texts bilingual |
@@ -54,7 +55,7 @@ app-design-studio/
 │  ├─ library.js properties.js layers.js screens.js    the four panels
 │  ├─ prototype.js                     links, analysis, link map, preview + shared runtime
 │  ├─ storage.js export.js integration.js              persistence · exports · host protocol
-│  ├─ welcome.js                       entry screen (new / template / example / continue / backup)
+│  ├─ welcome.js projects.js           entry screen · project management dialog (versions, trash)
 │  └─ app.js                           boot, toolbar, shortcuts, brand dialog, projects
 ├─ components/                 registry + one file per category group (navigation, buttons, content, inputs, media, cards, charts, specialty, specialty2, extra), styles.js (CSS shared by editor/preview/export)
 ├─ icons/                      original icon set

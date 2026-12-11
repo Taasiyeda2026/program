@@ -56,7 +56,7 @@
       startScreenId: s.id,
       screens: [s],
       assets: {},
-      meta: { template: '', product: null },
+      meta: { template: '', product: null, sourceKey: '' },
     };
   }
 
@@ -164,6 +164,7 @@
     // meta (example descriptions)
     if (raw.meta && typeof raw.meta === 'object') {
       p.meta.template = str(raw.meta.template, 60);
+      p.meta.sourceKey = str(raw.meta.sourceKey, 120);   // which host hand-over created this project (see integration.js)
       const pr = raw.meta.product;
       if (pr && typeof pr === 'object') {
         p.meta.product = {
@@ -187,8 +188,8 @@
     on(evt, fn) { (listeners[evt] = listeners[evt] || []).push(fn); return () => { listeners[evt] = listeners[evt].filter((f) => f !== fn); }; },
     emit(evt, data) { (listeners[evt] || []).slice().forEach((f) => { try { f(data); } catch (e) { console.error('[store]', evt, e); } }); },
 
-    snapshot() {
-      const p = S.project;
+    snapshot(proj) {
+      const p = proj || S.project;
       return JSON.stringify({ name: p.name, lang: p.lang, brand: p.brand, device: p.device, settings: p.settings, startScreenId: p.startScreenId, screens: p.screens, meta: p.meta });
     },
     restore(json) {

@@ -28,8 +28,8 @@ Why postMessage: works on GitHub Pages, same-origin or cross-origin, no server, 
 | `type` | `payload` | Reply |
 |---|---|---|
 | `hello` | `{}` | `ready` (capabilities) |
-| `init` | `{ product, starter?, lang? }` **or** `{ project, lang? }` — creates a **new** project; the student's other projects stay in storage | `ack {projectId, screens}` |
-| `load-project` | `{ project }` — a project document or an export wrapper; gets a new id | `ack {projectId}` |
+| `init` | `{ product, starter?, lang?, externalId?, mode? }` **or** `{ project, lang?, externalId?, mode? }` — creates a **new** project the first time; the student's other projects stay in storage. Sending the same hand-over again (e.g. after the host reloads the frame) **reopens that project instead of creating a copy** | `ack {projectId, screens, reused?}` |
+| `load-project` | `{ project, externalId?, mode? }` — a project document or an export wrapper; gets a new id the first time, then behaves like `init` | `ack {projectId, reused?}` |
 | `set-brand` | `{ product }` or the product fields directly – updates name/slogan/audience/purpose/palette/logo of the open project (undoable) | `ack` |
 | `get-outputs` | `{ include?: [...] }` | `result` |
 | `ping` | `{}` | `ack {time}` |
@@ -123,3 +123,13 @@ f.addEventListener('load', async () => {
 ## Testing
 
 `node tests/e2e.js` → "integration protocol (mock host)" drives `tests/mock-host.html`: init with mock product, outputs, set-brand, all error codes, return-to-host, and a message from a foreign origin being ignored.
+
+## Reloads and duplicates
+
+`init` / `load-project` are idempotent per *hand-over key*: `payload.externalId` when the host sends one (any string, ≤100 chars — use the id of the idea/course/student record), otherwise a hash of the content (`product` / `project`, `lang`, `starter`).
+The key is stored in the created project (`meta.sourceKey`). A second message with the same key opens the stored project — **with the student's edits** — and answers `ack { reused: true }`; nothing is overwritten and no second project is created.
+
+* Same `externalId`, changed content → still the same project (the host's changes are not merged into the student's work; use `set-brand` for deliberate brand updates).
+* Different `externalId` (or different content when no id is given) → a new project.
+* `mode: "new"` always creates a new project.
+* Deleting a project (it goes to "recently deleted" for 30 days) does not delete its key until it is removed for good; restoring it makes the key match again.

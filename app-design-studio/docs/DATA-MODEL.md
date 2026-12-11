@@ -12,6 +12,12 @@ integration `init`/`load-project`, example builders) goes through it, so the sch
 | Project index, id of the last open project | LocalStorage `taasiyeda.app-design-studio.index.v1`, `…current.v1` | small, convenience only |
 | Fallback copy when IndexedDB is unavailable | LocalStorage `taasiyeda.app-design-studio.project.v1.<id>` | used only if IndexedDB fails |
 | UI language | LocalStorage `taasiyeda.app-design-studio.lang.v1` | `he` / `ar` |
+| Restore points | IndexedDB store `projects`, records `snap:<projectId>:<time>` (last 5 per project, taken at the start of a session's first save and every 15 min; ≤ 3 MB each) | never listed as projects |
+| Undo history | IndexedDB record `hist:<projectId>` (newest entries within a 3 MB budget) | used on the next open only if its "current" state equals the loaded project |
+| Recently deleted | the normal project record with a top-level `deletedAt`; purged after 30 days | not listed as a project |
+| Emergency copy | LocalStorage `taasiyeda.app-design-studio.emergency.v1.<id>` (≤ 2.5 MB, written synchronously when the page is hidden/closed while unsaved) | used on the next start if newer than the database copy, then written back |
+| Entry-screen preference | LocalStorage `taasiyeda.app-design-studio.welcome.v1` = `{show}` | |
+| Library preferences | LocalStorage `taasiyeda.app-design-studio.lib.v1` = `{fav, recent, size, tone}` | |
 
 The studio **never reads or writes** `taasiyeda.idea-to-product.v1` (the existing "מרעיון למוצר" state). This is covered by a test.
 
@@ -114,5 +120,6 @@ History keeps JSON snapshots of `{name, lang, brand, device, settings, startScre
 ### Changes in schema 2
 * `screen.groups` – parent map for **nested groups** (a group can contain groups). `element.group` is still the innermost group. `sanitizeProject()` repairs the map (unknown ids, cycles, empty groups) via `normGroups()`.
 * `props.fit` – text auto-fit flag.
+* `meta.sourceKey` – key of the host hand-over that created the project (see docs/INTEGRATION.md → Reloads and duplicates); empty for projects made in the studio.
 * `props.tone` – `'light'|'dark'`: re-maps the colour tokens (background/surface/text/muted/line) of that one element.
 * Schema-1 documents (no `groups`) load unchanged: the map is derived from `element.group`.

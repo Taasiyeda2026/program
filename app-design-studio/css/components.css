@@ -208,3 +208,9 @@ textarea.ui-input{resize:vertical;line-height:1.4}
   .wl-foot{padding:10px 16px}.wl-foot .ui-btn{flex:1}
 }
 @media (prefers-reduced-motion:reduce){.wl-tile{transition:none}.wl-tile:hover{transform:none}}
+
+/* ===== project management dialog (projects.js) ===== */
+.pj-tabs{margin-bottom:10px}.pj-list li{flex-wrap:wrap}.pj-main{min-width:0;flex:1 1 200px;display:flex;flex-direction:column;gap:2px}
+.pj-main b{overflow-wrap:anywhere}.pj-main small{color:var(--muted);font-size:12px}
+.pj-cur{display:inline-block;align-self:flex-start;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700}
+.pj-act{display:flex;gap:4px;flex-wrap:wrap;align-items:center}

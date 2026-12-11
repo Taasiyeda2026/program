@@ -102,7 +102,7 @@
         return '<div class="wl-ex" style="--c:' + esc(ex.color) + '"><button type="button" data-exid="' + ex.id + '"><span class="wl-logo">' + (svg ? '<img alt="" src="' + esc(U.svgToDataURL(svg)) + '">' : '') + '</span><span class="wl-tx"><b>' + esc(ex.title) + '</b><small>' + esc(pick(ex.tag)) + '</small><em>' + esc(pick(ex.product.need)) + '</em></span></button></div>';
       }).join('') + '</div>';
     } else if (view === 'projects') {
-      body = sub(t('file.projects'), '') + (list.length ? '<ul class="ui-plist wl-plist">' + list.map((x) => '<li><div><b>' + esc(x.name) + '</b><small>' + esc(fmtDate(x.updatedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><button type="button" class="ui-btn sm primary" data-open="' + esc(x.id) + '">' + esc(t('welcome.open')) + '</button><button type="button" class="ui-btn sm ghost danger" data-del="' + esc(x.id) + '" aria-label="' + esc(t('screen.delete') + ': ' + x.name) + '">' + ADS.icon('trash', 16) + '</button></li>').join('') + '</ul>' : '<p class="ui-hint">' + esc(t('welcome.cont.none')) + '</p>');
+      body = sub(t('file.projects'), '') + (list.length ? '<ul class="ui-plist wl-plist">' + list.map((x) => '<li><div><b>' + esc(x.name) + '</b><small>' + esc(fmtDate(x.updatedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><button type="button" class="ui-btn sm primary" data-open="' + esc(x.id) + '">' + esc(t('welcome.open')) + '</button><button type="button" class="ui-btn sm ghost danger" data-del="' + esc(x.id) + '" aria-label="' + esc(t('proj.delete') + ': ' + x.name) + '">' + ADS.icon('trash', 16) + '</button></li>').join('') + '</ul>' : '<p class="ui-hint">' + esc(t('welcome.cont.none')) + '</p>');
     }
     const cur = ADS.store.project;
     root.innerHTML = '<div class="wl-box"><header class="wl-head"><div class="wl-brand"><span class="wl-mark" data-ico="phone2"></span><div><h1 id="wlTitle">' + esc(t('welcome.title')) + '</h1><p>' + esc(t('welcome.sub')) + '</p></div></div>' +
@@ -117,7 +117,7 @@
     root.querySelectorAll('[data-exid]').forEach((b) => b.addEventListener('click', () => guard(() => ADS.app.openExample(b.dataset.exid))));
     root.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => guard(() => ADS.app.openSaved(b.dataset.open))));
     root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
-      if (!(await ADS.modal.confirm({ title: t('screen.delete'), text: t('file.deleteconfirm'), danger: true }))) return;
+      if (!(await ADS.modal.confirm({ title: t('proj.delete'), text: t('proj.trashed'), ok: t('proj.delete'), danger: true }))) return;
       await ADS.app.deleteSaved(b.dataset.del); await refreshList(); if (root) { if (!cache.list.length) view = 'home'; render(); }
     }));
     root.querySelector('#wlAlways').addEventListener('change', (e) => W.pref.set(e.target.checked));

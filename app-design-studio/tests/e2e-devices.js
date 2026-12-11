@@ -123,7 +123,7 @@ module.exports = function (T) {
       await p.context().close();
     });
 
-    await test('B17 canvas fit stays stable across examples, screen strip toggles and viewport changes', async (errs) => {
+    await test('B17 canvas fit and the fixed screen strip stay stable across examples and viewport changes', async (errs) => {
       const p = await newPage({ viewport: { width: 1440, height: 900 } }, errs); await open(p);
       const sample = () => p.evaluate(async () => {
         const stage = document.getElementById('stage'), area = document.getElementById('canvasArea');
@@ -132,6 +132,7 @@ module.exports = function (T) {
           const width = stage.clientWidth, height = stage.clientHeight;
           return {
             id: ADS.store.activeId, zoom: ADS.ui.zoom, width, height,
+            railHeight: document.getElementById('screensBar').offsetHeight,
             phone: [phone.x, phone.y, phone.width, phone.height],
             panels: ['libPanel', 'propPanel'].map(id => {
               const panel = document.getElementById(id);
@@ -150,6 +151,7 @@ module.exports = function (T) {
         const snapshots = await sample(), last = snapshots.at(-1);
         snapshots.slice(-5).forEach(snapshot => eq(snapshot, last, 'layout kept changing after it should have settled'));
         eq(last.id, id, 'active screen changed during fit');
+        eq(last.railHeight, 38, 'the screen strip keeps its fixed height');
         const expected = Math.min(last.width / 442, last.height / 896);
         eq(last.zoom, expected, 'fit uses the stage dimensions');
         ok(last.zoom > .5, 'the phone opened at overview size');
@@ -167,15 +169,7 @@ module.exports = function (T) {
         const thumbnail = p.locator('.ui-scr-thumb').nth(2);
         const selected = await thumbnail.getAttribute('data-open');
         await thumbnail.click();
-        const toggle = p.locator('#scrCompact');
-        const toggleNode = await toggle.elementHandle();
-        const thumbnailNode = await p.locator('.ui-scr-box > .ads-screen').first().elementHandle();
-        for (let i = 0; i < 4; i++) {
-          await toggle.click();
-          await stableFit(selected);
-          ok(await toggleNode.evaluate(el => el.isConnected), 'the strip toggle was replaced during collapse');
-          ok(await thumbnailNode.evaluate(el => el.isConnected), 'the thumbnail was rebuilt during collapse');
-        }
+        eq(await p.locator('.ui-scr-tools button').evaluateAll(buttons => buttons.map(button => button.id)), ['scrAll']);
         for (const width of [1101, 1100, 820, 390, 1440]) {
           await p.setViewportSize({ width, height: 900 });
           await stableFit(selected);
@@ -185,14 +179,15 @@ module.exports = function (T) {
         const after = await stableFit(selected);
         ok(after.phone[3] - before.phone[3] > .5 && after.phone[3] - before.phone[3] < 1.5, 'fit should follow a one-pixel window resize');
         await p.setViewportSize({ width: 1440, height: 900 });
+        await stableFit(selected);
       }
 
-      // Keep the point under the center of the viewport when changing the strip at manual zoom.
+      // Keep the point under the center of the viewport when resizing at manual zoom.
       await p.evaluate(() => {
         ADS.canvas.setZoom(1.5);
         document.getElementById('canvasArea').scrollTop = 220;
       });
-      await p.locator('#scrCompact').click();
+      await p.setViewportSize({ width: 1440, height: 908 });
       await sample();
       eq(await p.evaluate(() => ADS.ui.zoom), 1.5);
       eq(await p.locator('#canvasArea').evaluate(el => el.scrollTop), 216);

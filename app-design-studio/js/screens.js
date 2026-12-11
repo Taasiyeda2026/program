@@ -45,7 +45,6 @@
   M.render = function () {
     if (!bar || !S().project) return;
     const st = S(), p = st.project;
-    const condensed = document.body.classList.contains('screens-condensed');
     const brokenLinks = new Map();
     ADS.proto.analyze(p).broken.forEach(link => { brokenLinks.set(link.from, (brokenLinks.get(link.from) || 0) + 1); });
     const signature = JSON.stringify([p.id, ADS.i18n.lang, st.activeId, p.startScreenId,
@@ -68,9 +67,7 @@
     const zoom = Math.round(ADS.ui.zoom * 100);
     const tools = '<div class="ui-scr-tools"><label class="ui-scr-zoom"><span class="sr-only">' + esc(t('screen.zoom')) + '</span>' +
       '<input id="scrZoom" type="range" min="20" max="250" value="' + zoom + '"></label>' +
-      '<button type="button" id="scrAll" aria-label="' + esc(t('tb.multi')) + '" aria-pressed="' + ADS.ui.multi + '">' + ADS.icon('grid', 20) + '</button>' +
-      '<button type="button" id="scrCompact" aria-label="' + esc(t('screen.condense')) + '" aria-pressed="' + condensed + '" aria-controls="scrList">' +
-      ADS.icon(condensed ? 'chevron-up' : 'chevron-down', 16) + '</button></div>';
+      '<button type="button" id="scrAll" aria-label="' + esc(t('tb.multi')) + '" aria-pressed="' + ADS.ui.multi + '">' + ADS.icon('grid', 20) + '</button></div>';
     const previousScroll = bar.querySelector('#scrList')?.scrollLeft;
     bar.innerHTML = h + tools;
     if (previousScroll) bar.querySelector('#scrList').scrollLeft = previousScroll;
@@ -85,11 +82,6 @@
     bar.querySelector('#scrAdd').addEventListener('click', () => M.add());
     bar.querySelector('#scrZoom').addEventListener('input', event => ADS.canvas.setZoom(Number(event.target.value) / 100));
     bar.querySelector('#scrAll').addEventListener('click', () => ADS.canvas.setMulti(!ADS.ui.multi));
-    bar.querySelector('#scrCompact').addEventListener('click', (event) => {
-      const condensed = document.body.classList.toggle('screens-condensed');
-      event.currentTarget.setAttribute('aria-pressed', condensed);
-      event.currentTarget.innerHTML = ADS.icon(condensed ? 'chevron-up' : 'chevron-down', 16);
-    });
     bar.querySelectorAll('[data-more]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openMenu(b, b.dataset.more); }));
     bar.querySelectorAll('.ui-scr').forEach((c) => {
       const id = c.dataset.sid;

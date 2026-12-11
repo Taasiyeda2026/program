@@ -520,14 +520,6 @@
 }
 .ui-scr-tools button[aria-pressed=true] { border-color: #279bb3; background: #d1f3fc; }
 .ui-scr-zoom input { max-width: 106px; }
-body.screens-condensed #app {
-  --screens-h: 30px;
-  --screen-thumb-width: 8px;
-  --screen-thumb-height: 17px;
-  --screen-thumb-scale: calc(8 / 390);
-}
-body.screens-condensed #app .ui-scr-add { height: 22px; }
-body.screens-condensed .ui-scr-tools button { height: 24px; }
 @media(max-width: 760px) {
   #app .screens-bar { margin-inline: 3px; padding-inline: 4px; gap: 3px; border-radius: 13px; }
   #app .ui-scr-list { gap: 3px; }

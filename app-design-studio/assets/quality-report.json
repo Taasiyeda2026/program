@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "backgrounds": 14,
+    "banners": 16,
+    "category-icons": 20,
+    "graphic-icons": 266,
+    "virtual-assistants": 4
+  },
+  "total": 320,
+  "exact_duplicates_removed": [],
+  "technical_issues": [],
+  "missing_gemini": [
+    "fish",
+    "bee",
+    "turtle",
+    "banana",
+    "strawberry",
+    "salad",
+    "burger",
+    "pizza",
+    "ice-cream",
+    "natural-juice",
+    "sushi",
+    "guitar",
+    "piano",
+    "drums",
+    "easel",
+    "violin",
+    "birthday-cake",
+    "fireworks"
+  ],
+  "localized_names_count": 67
+}

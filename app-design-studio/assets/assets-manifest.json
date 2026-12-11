@@ -1,0 +1,4947 @@
+{
+  "version": 1,
+  "count": 320,
+  "counts": {
+    "backgrounds": 14,
+    "banners": 16,
+    "category-icons": 20,
+    "graphic-icons": 266,
+    "virtual-assistants": 4
+  },
+  "assets": [
+    {
+      "id": "backgrounds--black-gold",
+      "filename": "black-gold.webp",
+      "path": "backgrounds/black-gold.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "שחור וזהב יוקרתי",
+        "ar": "أسود وذهبي فاخر",
+        "en": "Luxury black and gold"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 54334,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--colorful-gradient",
+      "filename": "colorful-gradient.webp",
+      "path": "backgrounds/colorful-gradient.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "גרדיאנט צבעוני מודרני",
+        "ar": "تدرّج لوني عصري",
+        "en": "Modern colorful gradient"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 20514,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--dark-technology",
+      "filename": "dark-technology.webp",
+      "path": "backgrounds/dark-technology.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "טכנולוגי כהה בגוני כחול וטורקיז",
+        "ar": "تقني داكن بالأزرق والفيروزي",
+        "en": "Dark blue and teal technology"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 25752,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--frosted-glass",
+      "filename": "frosted-glass.webp",
+      "path": "backgrounds/frosted-glass.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "זכוכית חלבית בגוני תכלת",
+        "ar": "زجاج مصنفر بدرجات الأزرق الفاتح",
+        "en": "Light blue frosted glass"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 51162,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--green-nature",
+      "filename": "green-nature.webp",
+      "path": "backgrounds/green-nature.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "טבע, צמחייה וירוק",
+        "ar": "طبيعة ونباتات خضراء",
+        "en": "Green nature and foliage"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 132724,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--light-technology",
+      "filename": "light-technology.webp",
+      "path": "backgrounds/light-technology.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "טכנולוגי בהיר ונקי",
+        "ar": "تقني فاتح ونظيف",
+        "en": "Clean light technology"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 50606,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--modern-geometric",
+      "filename": "modern-geometric.webp",
+      "path": "backgrounds/modern-geometric.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "גאומטריה מודרנית ומינימליסטית",
+        "ar": "أشكال هندسية عصرية وبسيطة",
+        "en": "Modern minimalist geometry"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 73166,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--ocean-turquoise",
+      "filename": "ocean-turquoise.webp",
+      "path": "backgrounds/ocean-turquoise.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "ים וטורקיז",
+        "ar": "بحر وفيروز",
+        "en": "Turquoise ocean"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 184290,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--pastel-waves",
+      "filename": "pastel-waves.webp",
+      "path": "backgrounds/pastel-waves.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "גלים מופשטים בצבעי פסטל",
+        "ar": "أمواج تجريدية بألوان الباستيل",
+        "en": "Abstract pastel waves"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 65588,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--pearl-silver",
+      "filename": "pearl-silver.webp",
+      "path": "backgrounds/pearl-silver.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "פנינה וכסף מטאלי",
+        "ar": "لؤلؤ وفضة معدنية",
+        "en": "Pearl and metallic silver"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 41802,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--rose-gold-marble",
+      "filename": "rose-gold-marble.webp",
+      "path": "backgrounds/rose-gold-marble.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "שיש ורוד ורוז־גולד",
+        "ar": "رخام وردي وذهب وردي",
+        "en": "Pink marble and rose gold"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 81840,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--space-galaxy",
+      "filename": "space-galaxy.webp",
+      "path": "backgrounds/space-galaxy.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "חלל וגלקסיה",
+        "ar": "الفضاء والمجرّة",
+        "en": "Space and galaxy"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 69342,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--sports-energy",
+      "filename": "sports-energy.webp",
+      "path": "backgrounds/sports-energy.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "ספורט ואנרגיה בגוני כתום וכחול",
+        "ar": "رياضة وطاقة بالبرتقالي والأزرق",
+        "en": "Orange and blue sports energy"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 287358,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "backgrounds--warm-neutral",
+      "filename": "warm-neutral.webp",
+      "path": "backgrounds/warm-neutral.webp",
+      "category": "backgrounds",
+      "type": "backgrounds",
+      "name": {
+        "he": "שמנת וגוונים טבעיים",
+        "ar": "كريمي وألوان طبيعية محايدة",
+        "en": "Warm cream and natural tones"
+      },
+      "width": 1080,
+      "height": 1920,
+      "bytes": 274742,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "banners--ai-technology-banner",
+      "filename": "ai-technology-banner.webp",
+      "path": "banners/ai-technology-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "בינה מלאכותית וטכנולוגיה",
+        "ar": "ذكاء اصطناعي وتقنية",
+        "en": "Ai Technology Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 74504,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--beauty-banner",
+      "filename": "beauty-banner.webp",
+      "path": "banners/beauty-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "איפור וטיפוח",
+        "ar": "تجميل وعناية",
+        "en": "Beauty Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 55628,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--celebrations-banner",
+      "filename": "celebrations-banner.webp",
+      "path": "banners/celebrations-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "חגיגות ואירועים",
+        "ar": "احتفالات ومناسبات",
+        "en": "Celebrations Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 80822,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--cooking-banner",
+      "filename": "cooking-banner.webp",
+      "path": "banners/cooking-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "מסעדנות ובישול",
+        "ar": "مطاعم وطبخ",
+        "en": "Cooking Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 102000,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--education-science-banner",
+      "filename": "education-science-banner.webp",
+      "path": "banners/education-science-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "חינוך ומדע",
+        "ar": "تعليم وعلوم",
+        "en": "Education Science Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 66484,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--fashion-banner",
+      "filename": "fashion-banner.webp",
+      "path": "banners/fashion-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "אופנה ואקססוריז",
+        "ar": "أزياء وإكسسوارات",
+        "en": "Fashion Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 106660,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--fitness-banner",
+      "filename": "fitness-banner.webp",
+      "path": "banners/fitness-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "ספורט וכושר",
+        "ar": "رياضة ولياقة",
+        "en": "Fitness Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 95280,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--healthcare-banner",
+      "filename": "healthcare-banner.webp",
+      "path": "banners/healthcare-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "בריאות ורפואה",
+        "ar": "صحة وطب",
+        "en": "Healthcare Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 33460,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--healthy-food-banner",
+      "filename": "healthy-food-banner.webp",
+      "path": "banners/healthy-food-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "מזון בריא",
+        "ar": "طعام صحي",
+        "en": "Healthy Food Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 128562,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--jewelry-banner",
+      "filename": "jewelry-banner.webp",
+      "path": "banners/jewelry-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "תכשיטים ויוקרה",
+        "ar": "مجولات وفخامة",
+        "en": "Jewelry Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 73184,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--music-art-banner",
+      "filename": "music-art-banner.webp",
+      "path": "banners/music-art-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "מוזיקה ואמנות",
+        "ar": "موسيقى وفن",
+        "en": "Music Art Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 146450,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--pets-banner",
+      "filename": "pets-banner.webp",
+      "path": "banners/pets-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "בעלי חיים וחיות מחמד",
+        "ar": "حيوانات أليفة",
+        "en": "Pets Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 196786,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--shopping-banner",
+      "filename": "shopping-banner.webp",
+      "path": "banners/shopping-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "קניות ומשלוחים",
+        "ar": "تسوق وتوصيل",
+        "en": "Shopping Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 38216,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--space-banner",
+      "filename": "space-banner.webp",
+      "path": "banners/space-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "חלל ואסטרונומיה",
+        "ar": "فضاء وفلك",
+        "en": "Space Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 118854,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--sustainability-banner",
+      "filename": "sustainability-banner.webp",
+      "path": "banners/sustainability-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "טבע וקיימות",
+        "ar": "طبيعة واستدامة",
+        "en": "Sustainability Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 145652,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "banners--travel-banner",
+      "filename": "travel-banner.webp",
+      "path": "banners/travel-banner.webp",
+      "category": "banners",
+      "type": "banners",
+      "name": {
+        "he": "תיירות וחופשות",
+        "ar": "سفر وعطلات",
+        "en": "Travel Banner"
+      },
+      "width": 1280,
+      "height": 720,
+      "bytes": 102936,
+      "alpha": false,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "category-icons--beauty",
+      "filename": "beauty.webp",
+      "path": "category-icons/beauty.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Beauty",
+        "he": "יופי",
+        "ar": "جمال"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 44094,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--buttons",
+      "filename": "buttons.webp",
+      "path": "category-icons/buttons.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Buttons",
+        "he": "כפתורים",
+        "ar": "أزرار"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 38244,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--cards",
+      "filename": "cards.webp",
+      "path": "category-icons/cards.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Cards",
+        "he": "כרטיסים",
+        "ar": "بطاقات"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 63206,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--content",
+      "filename": "content.webp",
+      "path": "category-icons/content.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Content",
+        "he": "תוכן",
+        "ar": "محتوى"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 32808,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--data",
+      "filename": "data.webp",
+      "path": "category-icons/data.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Data",
+        "he": "נתונים",
+        "ar": "بيانات"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40384,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--food",
+      "filename": "food.webp",
+      "path": "category-icons/food.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Food",
+        "he": "מזון",
+        "ar": "طعام"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 68724,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--health",
+      "filename": "health.webp",
+      "path": "category-icons/health.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Health",
+        "he": "בריאות",
+        "ar": "صحة"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 48024,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--inputs",
+      "filename": "inputs.webp",
+      "path": "category-icons/inputs.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Inputs",
+        "he": "שדות קלט",
+        "ar": "حقول إدخال"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 25578,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--media",
+      "filename": "media.webp",
+      "path": "category-icons/media.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Media",
+        "he": "מדיה",
+        "ar": "وسائط"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 45866,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--menus",
+      "filename": "menus.webp",
+      "path": "category-icons/menus.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Menus",
+        "he": "תפריטים",
+        "ar": "قوائم"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42994,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--nature",
+      "filename": "nature.webp",
+      "path": "category-icons/nature.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Nature",
+        "he": "טבע",
+        "ar": "طبيعة"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 51462,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--navigation",
+      "filename": "navigation.webp",
+      "path": "category-icons/navigation.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Navigation",
+        "he": "ניווט",
+        "ar": "تنقل"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 59528,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--pets",
+      "filename": "pets.webp",
+      "path": "category-icons/pets.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Pets",
+        "he": "חיות מחמד",
+        "ar": "حيوانات أليفة"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 78182,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--safety",
+      "filename": "safety.webp",
+      "path": "category-icons/safety.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Safety",
+        "he": "בטיחות",
+        "ar": "سلامة"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 53988,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--school",
+      "filename": "school.webp",
+      "path": "category-icons/school.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "School",
+        "he": "בית ספר",
+        "ar": "مدرسة"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 65898,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--shopping",
+      "filename": "shopping.webp",
+      "path": "category-icons/shopping.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Shopping",
+        "he": "קניות",
+        "ar": "تسوق"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 45842,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--sport",
+      "filename": "sport.webp",
+      "path": "category-icons/sport.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Sport",
+        "he": "ספורט",
+        "ar": "رياضة"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 41690,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--tech",
+      "filename": "tech.webp",
+      "path": "category-icons/tech.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Tech",
+        "he": "טכנולוגיה",
+        "ar": "تكنولوجيا"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 63502,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--transport",
+      "filename": "transport.webp",
+      "path": "category-icons/transport.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Transport",
+        "he": "תחבורה",
+        "ar": "نقل"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 49256,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "category-icons--work",
+      "filename": "work.webp",
+      "path": "category-icons/work.webp",
+      "category": "category-icons",
+      "type": "category-icons",
+      "name": {
+        "en": "Work",
+        "he": "עבודה",
+        "ar": "عمل"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 70824,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--accessories--gold-sun-hat-with-red-ribbon",
+      "filename": "gold-sun-hat-with-red-ribbon.webp",
+      "path": "graphic-icons/accessories/gold-sun-hat-with-red-ribbon.webp",
+      "category": "accessories",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Sun Hat With Red Ribbon"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37308,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--accessories--red-and-gold-wristwatch",
+      "filename": "red-and-gold-wristwatch.webp",
+      "path": "graphic-icons/accessories/red-and-gold-wristwatch.webp",
+      "category": "accessories",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red And Gold Wristwatch"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 31150,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--accessories--red-handbag",
+      "filename": "red-handbag.webp",
+      "path": "graphic-icons/accessories/red-handbag.webp",
+      "category": "accessories",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Handbag"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40204,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--accessories--red-sunglasses",
+      "filename": "red-sunglasses.webp",
+      "path": "graphic-icons/accessories/red-sunglasses.webp",
+      "category": "accessories",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Sunglasses"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 41142,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--achievements--gold-crown-coin",
+      "filename": "gold-crown-coin.webp",
+      "path": "graphic-icons/achievements/gold-crown-coin.webp",
+      "category": "achievements",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Crown Coin"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 51796,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--achievements--gold-crown",
+      "filename": "gold-crown.webp",
+      "path": "graphic-icons/achievements/gold-crown.webp",
+      "category": "achievements",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Crown"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35434,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--achievements--gold-shield",
+      "filename": "gold-shield.webp",
+      "path": "graphic-icons/achievements/gold-shield.webp",
+      "category": "achievements",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Shield"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 46952,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--achievements--gold-star",
+      "filename": "gold-star.webp",
+      "path": "graphic-icons/achievements/gold-star.webp",
+      "category": "achievements",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Star"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 34358,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--achievements--gold-trophy",
+      "filename": "gold-trophy.webp",
+      "path": "graphic-icons/achievements/gold-trophy.webp",
+      "category": "achievements",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Trophy"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 50776,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--achievements--tilted-gold-coin",
+      "filename": "tilted-gold-coin.webp",
+      "path": "graphic-icons/achievements/tilted-gold-coin.webp",
+      "category": "achievements",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Tilted Gold Coin"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 32522,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--achievements--winged-gold-shield",
+      "filename": "winged-gold-shield.webp",
+      "path": "graphic-icons/achievements/winged-gold-shield.webp",
+      "category": "achievements",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Winged Gold Shield"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 61386,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--cancel",
+      "filename": "cancel.webp",
+      "path": "graphic-icons/actions/cancel.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Cancel"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 122094,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--check",
+      "filename": "check.webp",
+      "path": "graphic-icons/actions/check.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Check"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 85854,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--delete",
+      "filename": "delete.webp",
+      "path": "graphic-icons/actions/delete.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Delete"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 152858,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--download",
+      "filename": "download.webp",
+      "path": "graphic-icons/actions/download.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Download"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 101560,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--duplicate",
+      "filename": "duplicate.webp",
+      "path": "graphic-icons/actions/duplicate.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Duplicate"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 146496,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--edit",
+      "filename": "edit.webp",
+      "path": "graphic-icons/actions/edit.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Edit"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 79794,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--minus",
+      "filename": "minus.webp",
+      "path": "graphic-icons/actions/minus.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Minus"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36184,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--plus",
+      "filename": "plus.webp",
+      "path": "graphic-icons/actions/plus.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Plus"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 107970,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--save",
+      "filename": "save.webp",
+      "path": "graphic-icons/actions/save.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Save"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 216312,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--actions--upload",
+      "filename": "upload.webp",
+      "path": "graphic-icons/actions/upload.webp",
+      "category": "actions",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Upload"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 105466,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--animals--butterfly",
+      "filename": "butterfly.webp",
+      "path": "graphic-icons/animals/butterfly.webp",
+      "category": "animals",
+      "type": "graphic-icons",
+      "name": {
+        "he": "פרפר",
+        "ar": "فراشة",
+        "en": "Butterfly"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 62118,
+      "alpha": true,
+      "source": "Gemini"
+    },
+    {
+      "id": "graphic-icons--animals--cat",
+      "filename": "cat.webp",
+      "path": "graphic-icons/animals/cat.webp",
+      "category": "animals",
+      "type": "graphic-icons",
+      "name": {
+        "he": "חתול",
+        "ar": "قط",
+        "en": "Cat"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 47560,
+      "alpha": true,
+      "source": "Gemini"
+    },
+    {
+      "id": "graphic-icons--animals--dog",
+      "filename": "dog.webp",
+      "path": "graphic-icons/animals/dog.webp",
+      "category": "animals",
+      "type": "graphic-icons",
+      "name": {
+        "he": "כלב",
+        "ar": "كلب",
+        "en": "Dog"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 50058,
+      "alpha": true,
+      "source": "Gemini"
+    },
+    {
+      "id": "graphic-icons--animals--horse",
+      "filename": "horse.webp",
+      "path": "graphic-icons/animals/horse.webp",
+      "category": "animals",
+      "type": "graphic-icons",
+      "name": {
+        "he": "סוס",
+        "ar": "حصان",
+        "en": "Horse"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 50868,
+      "alpha": true,
+      "source": "Gemini"
+    },
+    {
+      "id": "graphic-icons--animals--parrot",
+      "filename": "parrot.webp",
+      "path": "graphic-icons/animals/parrot.webp",
+      "category": "animals",
+      "type": "graphic-icons",
+      "name": {
+        "he": "תוכי",
+        "ar": "ببغاء",
+        "en": "Parrot"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37584,
+      "alpha": true,
+      "source": "Gemini"
+    },
+    {
+      "id": "graphic-icons--animals--rabbit",
+      "filename": "rabbit.webp",
+      "path": "graphic-icons/animals/rabbit.webp",
+      "category": "animals",
+      "type": "graphic-icons",
+      "name": {
+        "he": "ארנב",
+        "ar": "أرنب",
+        "en": "Rabbit"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 61760,
+      "alpha": true,
+      "source": "Gemini"
+    },
+    {
+      "id": "graphic-icons--beauty--red-lipstick-with-gold-cap",
+      "filename": "red-lipstick-with-gold-cap.webp",
+      "path": "graphic-icons/beauty/red-lipstick-with-gold-cap.webp",
+      "category": "beauty",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Lipstick With Gold Cap"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 44616,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-call-button",
+      "filename": "metallic-call-button.webp",
+      "path": "graphic-icons/buttons/metallic-call-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Call Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37196,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-down-arrow-button",
+      "filename": "metallic-down-arrow-button.webp",
+      "path": "graphic-icons/buttons/metallic-down-arrow-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Down Arrow Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35574,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-home-button",
+      "filename": "metallic-home-button.webp",
+      "path": "graphic-icons/buttons/metallic-home-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Home Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35850,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-left-arrow-button",
+      "filename": "metallic-left-arrow-button.webp",
+      "path": "graphic-icons/buttons/metallic-left-arrow-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Left Arrow Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35584,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-mobile-signal-button",
+      "filename": "metallic-mobile-signal-button.webp",
+      "path": "graphic-icons/buttons/metallic-mobile-signal-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Mobile Signal Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 39652,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-power-button",
+      "filename": "metallic-power-button.webp",
+      "path": "graphic-icons/buttons/metallic-power-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Power Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 39264,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-right-arrow-button",
+      "filename": "metallic-right-arrow-button.webp",
+      "path": "graphic-icons/buttons/metallic-right-arrow-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Right Arrow Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35436,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-shopping-cart-button",
+      "filename": "metallic-shopping-cart-button.webp",
+      "path": "graphic-icons/buttons/metallic-shopping-cart-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Shopping Cart Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40744,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--buttons--metallic-up-arrow-button",
+      "filename": "metallic-up-arrow-button.webp",
+      "path": "graphic-icons/buttons/metallic-up-arrow-button.webp",
+      "category": "buttons",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Metallic Up Arrow Button"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 34790,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--celebrations--balloons",
+      "filename": "balloons.webp",
+      "path": "graphic-icons/celebrations/balloons.webp",
+      "category": "celebrations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Balloons"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 106830,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--celebrations--confetti",
+      "filename": "confetti.webp",
+      "path": "graphic-icons/celebrations/confetti.webp",
+      "category": "celebrations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Confetti"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 171076,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--chat",
+      "filename": "chat.webp",
+      "path": "graphic-icons/communication/chat.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Chat"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 48802,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--customer-support",
+      "filename": "customer-support.webp",
+      "path": "graphic-icons/communication/customer-support.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Customer Support"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 45712,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--email",
+      "filename": "email.webp",
+      "path": "graphic-icons/communication/email.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Email"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 30926,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--feedback",
+      "filename": "feedback.webp",
+      "path": "graphic-icons/communication/feedback.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Feedback"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 60152,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--message",
+      "filename": "message.webp",
+      "path": "graphic-icons/communication/message.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Message"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 60814,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--notification",
+      "filename": "notification.webp",
+      "path": "graphic-icons/communication/notification.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Notification"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 38144,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--phone-call",
+      "filename": "phone-call.webp",
+      "path": "graphic-icons/communication/phone-call.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Phone Call"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40146,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--send",
+      "filename": "send.webp",
+      "path": "graphic-icons/communication/send.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Send"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36394,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--share",
+      "filename": "share.webp",
+      "path": "graphic-icons/communication/share.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Share"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35958,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--communication--video-call",
+      "filename": "video-call.webp",
+      "path": "graphic-icons/communication/video-call.webp",
+      "category": "communication",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Video Call"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 48928,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--fast-forward",
+      "filename": "fast-forward.webp",
+      "path": "graphic-icons/controls/fast-forward.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Fast Forward"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 100426,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--pause",
+      "filename": "pause.webp",
+      "path": "graphic-icons/controls/pause.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pause"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 185852,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--play",
+      "filename": "play.webp",
+      "path": "graphic-icons/controls/play.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Play"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 121052,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--power-off",
+      "filename": "power-off.webp",
+      "path": "graphic-icons/controls/power-off.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Power Off"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 123158,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--power-on",
+      "filename": "power-on.webp",
+      "path": "graphic-icons/controls/power-on.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Power On"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 105306,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--restart",
+      "filename": "restart.webp",
+      "path": "graphic-icons/controls/restart.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Restart"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 113266,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--rewind",
+      "filename": "rewind.webp",
+      "path": "graphic-icons/controls/rewind.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Rewind"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 96738,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--skip-next",
+      "filename": "skip-next.webp",
+      "path": "graphic-icons/controls/skip-next.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Skip Next"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 122454,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--skip-previous",
+      "filename": "skip-previous.webp",
+      "path": "graphic-icons/controls/skip-previous.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Skip Previous"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 139786,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--controls--stop",
+      "filename": "stop.webp",
+      "path": "graphic-icons/controls/stop.webp",
+      "category": "controls",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Stop"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 152320,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--chrome-ribbon",
+      "filename": "chrome-ribbon.webp",
+      "path": "graphic-icons/decorations/chrome-ribbon.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "he": "סרט כרום מטאלי מופשט",
+        "ar": "شريط كروم معدني تجريدي",
+        "en": "Abstract chrome ribbon"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 69678,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "graphic-icons--decorations--colorful-crystals",
+      "filename": "colorful-crystals.webp",
+      "path": "graphic-icons/decorations/colorful-crystals.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "he": "קומפוזיציה של גבישים צבעוניים",
+        "ar": "تكوين من بلّورات ملوّنة",
+        "en": "Colorful crystal composition"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 188386,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "graphic-icons--decorations--glass-bubbles",
+      "filename": "glass-bubbles.webp",
+      "path": "graphic-icons/decorations/glass-bubbles.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "he": "אשכול בועות זכוכית צבעוניות",
+        "ar": "عنقود فقاعات زجاجية ملوّنة",
+        "en": "Colorful glass bubble cluster"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 228030,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "graphic-icons--decorations--gold-heart",
+      "filename": "gold-heart.webp",
+      "path": "graphic-icons/decorations/gold-heart.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Heart"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36890,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--gold-hoop",
+      "filename": "gold-hoop.webp",
+      "path": "graphic-icons/decorations/gold-hoop.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Hoop"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 50462,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--gold-puzzle-piece",
+      "filename": "gold-puzzle-piece.webp",
+      "path": "graphic-icons/decorations/gold-puzzle-piece.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Puzzle Piece"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36858,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--holographic-shapes",
+      "filename": "holographic-shapes.webp",
+      "path": "graphic-icons/decorations/holographic-shapes.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "he": "צורות גאומטריות הולוגרפיות",
+        "ar": "أشكال هندسية هولوغرافية",
+        "en": "Holographic geometric shapes"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 162086,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "graphic-icons--decorations--large-gold-sphere",
+      "filename": "large-gold-sphere.webp",
+      "path": "graphic-icons/decorations/large-gold-sphere.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Large Gold Sphere"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26456,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--pearl-gold-spheres",
+      "filename": "pearl-gold-spheres.webp",
+      "path": "graphic-icons/decorations/pearl-gold-spheres.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "he": "כדורי פנינה וזהב",
+        "ar": "كرات لؤلؤية وذهبية",
+        "en": "Pearl and gold spheres"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 189228,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "graphic-icons--decorations--small-gold-bead",
+      "filename": "small-gold-bead.webp",
+      "path": "graphic-icons/decorations/small-gold-bead.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Small Gold Bead"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 21996,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--small-gold-sparkle",
+      "filename": "small-gold-sparkle.webp",
+      "path": "graphic-icons/decorations/small-gold-sparkle.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Small Gold Sparkle"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 39134,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--street-lamp",
+      "filename": "street-lamp.webp",
+      "path": "graphic-icons/decorations/street-lamp.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Street Lamp"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 8588,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--tilted-gold-sparkle",
+      "filename": "tilted-gold-sparkle.webp",
+      "path": "graphic-icons/decorations/tilted-gold-sparkle.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Tilted Gold Sparkle"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 39634,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--decorations--turquoise-glass-waves",
+      "filename": "turquoise-glass-waves.webp",
+      "path": "graphic-icons/decorations/turquoise-glass-waves.webp",
+      "category": "decorations",
+      "type": "graphic-icons",
+      "name": {
+        "he": "גלי זכוכית תלת־ממדיים בטורקיז",
+        "ar": "أمواج زجاجية فيروزية ثلاثية الأبعاد",
+        "en": "Turquoise 3D glass waves"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 71726,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-08-backgrounds-decorations.zip"
+    },
+    {
+      "id": "graphic-icons--delivery--pink-delivery-scooter",
+      "filename": "pink-delivery-scooter.webp",
+      "path": "graphic-icons/delivery/pink-delivery-scooter.webp",
+      "category": "delivery",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Delivery Scooter"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 31334,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--delivery--taped-cardboard-box",
+      "filename": "taped-cardboard-box.webp",
+      "path": "graphic-icons/delivery/taped-cardboard-box.webp",
+      "category": "delivery",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Taped Cardboard Box"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 15586,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--delivery--yellow-delivery-van",
+      "filename": "yellow-delivery-van.webp",
+      "path": "graphic-icons/delivery/yellow-delivery-van.webp",
+      "category": "delivery",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Yellow Delivery Van"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26736,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--desk-globe",
+      "filename": "desk-globe.webp",
+      "path": "graphic-icons/education/desk-globe.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Desk Globe"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 32768,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--drawing-compass-with-pencil",
+      "filename": "drawing-compass-with-pencil.webp",
+      "path": "graphic-icons/education/drawing-compass-with-pencil.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Drawing Compass With Pencil"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 21228,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--graduation-cap-and-diploma",
+      "filename": "graduation-cap-and-diploma.webp",
+      "path": "graphic-icons/education/graduation-cap-and-diploma.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Graduation Cap And Diploma"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 20428,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--laboratory-microscope",
+      "filename": "laboratory-microscope.webp",
+      "path": "graphic-icons/education/laboratory-microscope.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Laboratory Microscope"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26102,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--paint-palette-and-brush",
+      "filename": "paint-palette-and-brush.webp",
+      "path": "graphic-icons/education/paint-palette-and-brush.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Paint Palette And Brush"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 32718,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--pink-alarm-clock",
+      "filename": "pink-alarm-clock.webp",
+      "path": "graphic-icons/education/pink-alarm-clock.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Alarm Clock"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 30480,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--stacked-school-books",
+      "filename": "stacked-school-books.webp",
+      "path": "graphic-icons/education/stacked-school-books.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Stacked School Books"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 24706,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--yellow-school-backpack",
+      "filename": "yellow-school-backpack.webp",
+      "path": "graphic-icons/education/yellow-school-backpack.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Yellow School Backpack"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 31242,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--education--yellow-school-bus",
+      "filename": "yellow-school-bus.webp",
+      "path": "graphic-icons/education/yellow-school-bus.webp",
+      "category": "education",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Yellow School Bus"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26924,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--electric-car",
+      "filename": "electric-car.webp",
+      "path": "graphic-icons/energy-environment/electric-car.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Electric Car"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36884,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--ev-charging-station",
+      "filename": "ev-charging-station.webp",
+      "path": "graphic-icons/energy-environment/ev-charging-station.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Ev Charging Station"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 33638,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--greenhouse",
+      "filename": "greenhouse.webp",
+      "path": "graphic-icons/energy-environment/greenhouse.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Greenhouse"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 66500,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--recycling-bin",
+      "filename": "recycling-bin.webp",
+      "path": "graphic-icons/energy-environment/recycling-bin.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Recycling Bin"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 28346,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--seedling-pot",
+      "filename": "seedling-pot.webp",
+      "path": "graphic-icons/energy-environment/seedling-pot.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Seedling Pot"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 46800,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--solar-panel",
+      "filename": "solar-panel.webp",
+      "path": "graphic-icons/energy-environment/solar-panel.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Solar Panel"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 65204,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--water-turbine",
+      "filename": "water-turbine.webp",
+      "path": "graphic-icons/energy-environment/water-turbine.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Water Turbine"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 62822,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--energy-environment--wind-turbine",
+      "filename": "wind-turbine.webp",
+      "path": "graphic-icons/energy-environment/wind-turbine.webp",
+      "category": "energy-environment",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Wind Turbine"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 20532,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--3d-printer",
+      "filename": "3d-printer.webp",
+      "path": "graphic-icons/engineering/3d-printer.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "3D Printer"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 44864,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--caliper",
+      "filename": "caliper.webp",
+      "path": "graphic-icons/engineering/caliper.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Caliper"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42348,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--drill",
+      "filename": "drill.webp",
+      "path": "graphic-icons/engineering/drill.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Drill"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40630,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--hammer",
+      "filename": "hammer.webp",
+      "path": "graphic-icons/engineering/hammer.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hammer"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 33102,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--pliers",
+      "filename": "pliers.webp",
+      "path": "graphic-icons/engineering/pliers.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pliers"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 24662,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--robotic-arm",
+      "filename": "robotic-arm.webp",
+      "path": "graphic-icons/engineering/robotic-arm.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Robotic Arm"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 49482,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--screwdriver",
+      "filename": "screwdriver.webp",
+      "path": "graphic-icons/engineering/screwdriver.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Screwdriver"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37332,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--soldering-iron",
+      "filename": "soldering-iron.webp",
+      "path": "graphic-icons/engineering/soldering-iron.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Soldering Iron"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 29380,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--engineering--wrench",
+      "filename": "wrench.webp",
+      "path": "graphic-icons/engineering/wrench.webp",
+      "category": "engineering",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Wrench"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26718,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--boots",
+      "filename": "boots.webp",
+      "path": "graphic-icons/fashion/boots.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Boots"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 159262,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--button-shirt",
+      "filename": "button-shirt.webp",
+      "path": "graphic-icons/fashion/button-shirt.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Button Shirt"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 144838,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--coat",
+      "filename": "coat.webp",
+      "path": "graphic-icons/fashion/coat.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Coat"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 99816,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--dress-form",
+      "filename": "dress-form.webp",
+      "path": "graphic-icons/fashion/dress-form.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Dress Form"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 48270,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--evening-suit",
+      "filename": "evening-suit.webp",
+      "path": "graphic-icons/fashion/evening-suit.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Evening Suit"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 137878,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--hanger",
+      "filename": "hanger.webp",
+      "path": "graphic-icons/fashion/hanger.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hanger"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40954,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--jacket",
+      "filename": "jacket.webp",
+      "path": "graphic-icons/fashion/jacket.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Jacket"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 124408,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--jeans",
+      "filename": "jeans.webp",
+      "path": "graphic-icons/fashion/jeans.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Jeans"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 92574,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--measuring-tape",
+      "filename": "measuring-tape.webp",
+      "path": "graphic-icons/fashion/measuring-tape.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Measuring Tape"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 284738,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--red-bow-bra",
+      "filename": "red-bow-bra.webp",
+      "path": "graphic-icons/fashion/red-bow-bra.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Bow Bra"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 38198,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--red-dress-with-gold-belt",
+      "filename": "red-dress-with-gold-belt.webp",
+      "path": "graphic-icons/fashion/red-dress-with-gold-belt.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Dress With Gold Belt"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 31774,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--red-high-heel",
+      "filename": "red-high-heel.webp",
+      "path": "graphic-icons/fashion/red-high-heel.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red High Heel"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 31056,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--sandals",
+      "filename": "sandals.webp",
+      "path": "graphic-icons/fashion/sandals.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Sandals"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 113122,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--sewing-machine",
+      "filename": "sewing-machine.webp",
+      "path": "graphic-icons/fashion/sewing-machine.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Sewing Machine"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 130362,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--skirt",
+      "filename": "skirt.webp",
+      "path": "graphic-icons/fashion/skirt.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Skirt"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 143288,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--sweater",
+      "filename": "sweater.webp",
+      "path": "graphic-icons/fashion/sweater.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Sweater"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 224006,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--fashion--wardrobe",
+      "filename": "wardrobe.webp",
+      "path": "graphic-icons/fashion/wardrobe.webp",
+      "category": "fashion",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Wardrobe"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 125358,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--food--avocado",
+      "filename": "avocado.webp",
+      "path": "graphic-icons/food/avocado.webp",
+      "category": "food",
+      "type": "graphic-icons",
+      "name": {
+        "he": "אבוקדו",
+        "ar": "أفوكادو",
+        "en": "Avocado"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 43206,
+      "alpha": true,
+      "source": "Gemini"
+    },
+    {
+      "id": "graphic-icons--hair-care--hair-brush",
+      "filename": "hair-brush.webp",
+      "path": "graphic-icons/hair-care/hair-brush.webp",
+      "category": "hair-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hair Brush"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 99060,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--hair-care--hair-clip",
+      "filename": "hair-clip.webp",
+      "path": "graphic-icons/hair-care/hair-clip.webp",
+      "category": "hair-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hair Clip"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 157204,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--hair-care--hair-curler",
+      "filename": "hair-curler.webp",
+      "path": "graphic-icons/hair-care/hair-curler.webp",
+      "category": "hair-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hair Curler"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 47650,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--hair-care--hair-dryer",
+      "filename": "hair-dryer.webp",
+      "path": "graphic-icons/hair-care/hair-dryer.webp",
+      "category": "hair-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hair Dryer"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 94900,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--hair-care--hair-straightener",
+      "filename": "hair-straightener.webp",
+      "path": "graphic-icons/hair-care/hair-straightener.webp",
+      "category": "hair-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hair Straightener"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 69396,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--hair-care--shampoo",
+      "filename": "shampoo.webp",
+      "path": "graphic-icons/hair-care/shampoo.webp",
+      "category": "hair-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Shampoo"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 83516,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--ambulance",
+      "filename": "ambulance.webp",
+      "path": "graphic-icons/health/ambulance.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Ambulance"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 52340,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--blood-pressure-monitor",
+      "filename": "blood-pressure-monitor.webp",
+      "path": "graphic-icons/health/blood-pressure-monitor.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Blood Pressure Monitor"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 46708,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--blue-bathroom-scale",
+      "filename": "blue-bathroom-scale.webp",
+      "path": "graphic-icons/health/blue-bathroom-scale.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Blue Bathroom Scale"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 41398,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--first-aid-kit",
+      "filename": "first-aid-kit.webp",
+      "path": "graphic-icons/health/first-aid-kit.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "First Aid Kit"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 23388,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--hearing-aid",
+      "filename": "hearing-aid.webp",
+      "path": "graphic-icons/health/hearing-aid.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hearing Aid"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 49254,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--pink-heart-with-pulse",
+      "filename": "pink-heart-with-pulse.webp",
+      "path": "graphic-icons/health/pink-heart-with-pulse.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Heart With Pulse"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35220,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--red-apple",
+      "filename": "red-apple.webp",
+      "path": "graphic-icons/health/red-apple.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Apple"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 31930,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--supplement-bottle-and-capsules",
+      "filename": "supplement-bottle-and-capsules.webp",
+      "path": "graphic-icons/health/supplement-bottle-and-capsules.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Supplement Bottle And Capsules"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 23542,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--health--wheelchair",
+      "filename": "wheelchair.webp",
+      "path": "graphic-icons/health/wheelchair.webp",
+      "category": "health",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Wheelchair"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 53784,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--black-and-gold-cufflinks",
+      "filename": "black-and-gold-cufflinks.webp",
+      "path": "graphic-icons/jewelry/black-and-gold-cufflinks.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Black And Gold Cufflinks"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 33120,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--diamond-gold-ring",
+      "filename": "diamond-gold-ring.webp",
+      "path": "graphic-icons/jewelry/diamond-gold-ring.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Diamond Gold Ring"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 44948,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--double-strand-pearl-necklace",
+      "filename": "double-strand-pearl-necklace.webp",
+      "path": "graphic-icons/jewelry/double-strand-pearl-necklace.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Double Strand Pearl Necklace"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 58726,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--emerald-and-diamond-necklace",
+      "filename": "emerald-and-diamond-necklace.webp",
+      "path": "graphic-icons/jewelry/emerald-and-diamond-necklace.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Emerald And Diamond Necklace"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 49516,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--emerald-gold-ring",
+      "filename": "emerald-gold-ring.webp",
+      "path": "graphic-icons/jewelry/emerald-gold-ring.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Emerald Gold Ring"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 52932,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--gold-tassel-earrings",
+      "filename": "gold-tassel-earrings.webp",
+      "path": "graphic-icons/jewelry/gold-tassel-earrings.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gold Tassel Earrings"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 33214,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--layered-gold-chains",
+      "filename": "layered-gold-chains.webp",
+      "path": "graphic-icons/jewelry/layered-gold-chains.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Layered Gold Chains"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 60602,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--oval-emerald-earrings",
+      "filename": "oval-emerald-earrings.webp",
+      "path": "graphic-icons/jewelry/oval-emerald-earrings.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Oval Emerald Earrings"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 50104,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--pearl-bracelet",
+      "filename": "pearl-bracelet.webp",
+      "path": "graphic-icons/jewelry/pearl-bracelet.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pearl Bracelet"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40186,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--pearl-drop-earrings",
+      "filename": "pearl-drop-earrings.webp",
+      "path": "graphic-icons/jewelry/pearl-drop-earrings.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pearl Drop Earrings"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 41068,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--pearl-drop-pendant",
+      "filename": "pearl-drop-pendant.webp",
+      "path": "graphic-icons/jewelry/pearl-drop-pendant.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pearl Drop Pendant"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 27610,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--pearl-gold-ring",
+      "filename": "pearl-gold-ring.webp",
+      "path": "graphic-icons/jewelry/pearl-gold-ring.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pearl Gold Ring"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 46104,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--plain-gold-band",
+      "filename": "plain-gold-band.webp",
+      "path": "graphic-icons/jewelry/plain-gold-band.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Plain Gold Band"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 34610,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--ruby-gold-ring",
+      "filename": "ruby-gold-ring.webp",
+      "path": "graphic-icons/jewelry/ruby-gold-ring.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Ruby Gold Ring"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 45538,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--jewelry--wide-gold-collar-necklace",
+      "filename": "wide-gold-collar-necklace.webp",
+      "path": "graphic-icons/jewelry/wide-gold-collar-necklace.webp",
+      "category": "jewelry",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Wide Gold Collar Necklace"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 29992,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--lifestyle--flower-bouquet",
+      "filename": "flower-bouquet.webp",
+      "path": "graphic-icons/lifestyle/flower-bouquet.webp",
+      "category": "lifestyle",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Flower Bouquet"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 177636,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--lifestyle--gift-box",
+      "filename": "gift-box.webp",
+      "path": "graphic-icons/lifestyle/gift-box.webp",
+      "category": "lifestyle",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Gift Box"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 227670,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--lifestyle--lighted-makeup-mirror",
+      "filename": "lighted-makeup-mirror.webp",
+      "path": "graphic-icons/lifestyle/lighted-makeup-mirror.webp",
+      "category": "lifestyle",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Lighted Makeup Mirror"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 105554,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--lifestyle--scented-candle",
+      "filename": "scented-candle.webp",
+      "path": "graphic-icons/lifestyle/scented-candle.webp",
+      "category": "lifestyle",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Scented Candle"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 175740,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--blush",
+      "filename": "blush.webp",
+      "path": "graphic-icons/makeup/blush.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Blush"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 138504,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--bronzer",
+      "filename": "bronzer.webp",
+      "path": "graphic-icons/makeup/bronzer.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Bronzer"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 163630,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--concealer",
+      "filename": "concealer.webp",
+      "path": "graphic-icons/makeup/concealer.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Concealer"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 78336,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--eyeliner",
+      "filename": "eyeliner.webp",
+      "path": "graphic-icons/makeup/eyeliner.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Eyeliner"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 46504,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--false-eyelashes",
+      "filename": "false-eyelashes.webp",
+      "path": "graphic-icons/makeup/false-eyelashes.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "False Eyelashes"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 130322,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--foundation",
+      "filename": "foundation.webp",
+      "path": "graphic-icons/makeup/foundation.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Foundation"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 78702,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--makeup-bag",
+      "filename": "makeup-bag.webp",
+      "path": "graphic-icons/makeup/makeup-bag.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Makeup Bag"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 211484,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--makeup-brush",
+      "filename": "makeup-brush.webp",
+      "path": "graphic-icons/makeup/makeup-brush.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Makeup Brush"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 90436,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--makeup-sponge",
+      "filename": "makeup-sponge.webp",
+      "path": "graphic-icons/makeup/makeup-sponge.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Makeup Sponge"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 199548,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--makeup--mascara",
+      "filename": "mascara.webp",
+      "path": "graphic-icons/makeup/mascara.webp",
+      "category": "makeup",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Mascara"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 96298,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--nail-care--decorated-nails",
+      "filename": "decorated-nails.webp",
+      "path": "graphic-icons/nail-care/decorated-nails.webp",
+      "category": "nail-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Decorated Nails"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 83822,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--nail-care--nail-clipper",
+      "filename": "nail-clipper.webp",
+      "path": "graphic-icons/nail-care/nail-clipper.webp",
+      "category": "nail-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Nail Clipper"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 93120,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--nail-care--nail-file",
+      "filename": "nail-file.webp",
+      "path": "graphic-icons/nail-care/nail-file.webp",
+      "category": "nail-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Nail File"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 106366,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--nail-care--nail-polish",
+      "filename": "nail-polish.webp",
+      "path": "graphic-icons/nail-care/nail-polish.webp",
+      "category": "nail-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Nail Polish"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 87022,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--nail-care--uv-nail-lamp",
+      "filename": "uv-nail-lamp.webp",
+      "path": "graphic-icons/nail-care/uv-nail-lamp.webp",
+      "category": "nail-care",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Uv Nail Lamp"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 107418,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--arrow-back",
+      "filename": "arrow-back.webp",
+      "path": "graphic-icons/navigation/arrow-back.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Arrow Back"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 94572,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--arrow-down",
+      "filename": "arrow-down.webp",
+      "path": "graphic-icons/navigation/arrow-down.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Arrow Down"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 82340,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--arrow-forward",
+      "filename": "arrow-forward.webp",
+      "path": "graphic-icons/navigation/arrow-forward.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Arrow Forward"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 94394,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--arrow-left",
+      "filename": "arrow-left.webp",
+      "path": "graphic-icons/navigation/arrow-left.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Arrow Left"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 83146,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--arrow-right",
+      "filename": "arrow-right.webp",
+      "path": "graphic-icons/navigation/arrow-right.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Arrow Right"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 83472,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--arrow-up",
+      "filename": "arrow-up.webp",
+      "path": "graphic-icons/navigation/arrow-up.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Arrow Up"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 83342,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--collapse",
+      "filename": "collapse.webp",
+      "path": "graphic-icons/navigation/collapse.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Collapse"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 55268,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--double-arrow-left",
+      "filename": "double-arrow-left.webp",
+      "path": "graphic-icons/navigation/double-arrow-left.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Double Arrow Left"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 106478,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--double-arrow-right",
+      "filename": "double-arrow-right.webp",
+      "path": "graphic-icons/navigation/double-arrow-right.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Double Arrow Right"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 118490,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--expand",
+      "filename": "expand.webp",
+      "path": "graphic-icons/navigation/expand.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Expand"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 85270,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--navigation--red-location-pin",
+      "filename": "red-location-pin.webp",
+      "path": "graphic-icons/navigation/red-location-pin.webp",
+      "category": "navigation",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Location Pin"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 25456,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--alarm-clock",
+      "filename": "alarm-clock.webp",
+      "path": "graphic-icons/scheduling/alarm-clock.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Alarm Clock"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42628,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--appointment",
+      "filename": "appointment.webp",
+      "path": "graphic-icons/scheduling/appointment.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Appointment"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 50306,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--calendar",
+      "filename": "calendar.webp",
+      "path": "graphic-icons/scheduling/calendar.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Calendar"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 34236,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--clock",
+      "filename": "clock.webp",
+      "path": "graphic-icons/scheduling/clock.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Clock"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42734,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--date-picker",
+      "filename": "date-picker.webp",
+      "path": "graphic-icons/scheduling/date-picker.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Date Picker"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 30362,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--queue",
+      "filename": "queue.webp",
+      "path": "graphic-icons/scheduling/queue.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Queue"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 54554,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--reminder",
+      "filename": "reminder.webp",
+      "path": "graphic-icons/scheduling/reminder.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Reminder"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40798,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--scheduled-task",
+      "filename": "scheduled-task.webp",
+      "path": "graphic-icons/scheduling/scheduled-task.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Scheduled Task"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 19714,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--scheduling",
+      "filename": "scheduling.webp",
+      "path": "graphic-icons/scheduling/scheduling.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Scheduling"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 60500,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--scheduling--stopwatch",
+      "filename": "stopwatch.webp",
+      "path": "graphic-icons/scheduling/stopwatch.webp",
+      "category": "scheduling",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Stopwatch"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42636,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--atom",
+      "filename": "atom.webp",
+      "path": "graphic-icons/science/atom.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Atom"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 53368,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--dna",
+      "filename": "dna.webp",
+      "path": "graphic-icons/science/dna.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Dna"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 49150,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--lab-bottle",
+      "filename": "lab-bottle.webp",
+      "path": "graphic-icons/science/lab-bottle.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Lab Bottle"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26070,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--magnet",
+      "filename": "magnet.webp",
+      "path": "graphic-icons/science/magnet.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Magnet"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 48204,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--molecule",
+      "filename": "molecule.webp",
+      "path": "graphic-icons/science/molecule.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Molecule"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 55770,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--petri-dish",
+      "filename": "petri-dish.webp",
+      "path": "graphic-icons/science/petri-dish.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Petri Dish"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 67096,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--pipette",
+      "filename": "pipette.webp",
+      "path": "graphic-icons/science/pipette.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pipette"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 24394,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--safety-goggles",
+      "filename": "safety-goggles.webp",
+      "path": "graphic-icons/science/safety-goggles.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Safety Goggles"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35864,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--science--test-tube",
+      "filename": "test-tube.webp",
+      "path": "graphic-icons/science/test-tube.webp",
+      "category": "science",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Test Tube"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 31640,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--shopping--kraft-shopping-bag",
+      "filename": "kraft-shopping-bag.webp",
+      "path": "graphic-icons/shopping/kraft-shopping-bag.webp",
+      "category": "shopping",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Kraft Shopping Bag"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 20512,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--shopping--mobile-storefront",
+      "filename": "mobile-storefront.webp",
+      "path": "graphic-icons/shopping/mobile-storefront.webp",
+      "category": "shopping",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Mobile Storefront"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 24720,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--shopping--paper-grocery-bag",
+      "filename": "paper-grocery-bag.webp",
+      "path": "graphic-icons/shopping/paper-grocery-bag.webp",
+      "category": "shopping",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Paper Grocery Bag"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 23302,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--shopping--shopping-cart-with-boxes",
+      "filename": "shopping-cart-with-boxes.webp",
+      "path": "graphic-icons/shopping/shopping-cart-with-boxes.webp",
+      "category": "shopping",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Shopping Cart With Boxes"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 50188,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--shopping--yellow-shopping-basket",
+      "filename": "yellow-shopping-basket.webp",
+      "path": "graphic-icons/shopping/yellow-shopping-basket.webp",
+      "category": "shopping",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Yellow Shopping Basket"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 22592,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--cleansing-gel",
+      "filename": "cleansing-gel.webp",
+      "path": "graphic-icons/skincare/cleansing-gel.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Cleansing Gel"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 147412,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--exfoliator",
+      "filename": "exfoliator.webp",
+      "path": "graphic-icons/skincare/exfoliator.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Exfoliator"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 159808,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--face-mask",
+      "filename": "face-mask.webp",
+      "path": "graphic-icons/skincare/face-mask.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Face Mask"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 203782,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--face-roller",
+      "filename": "face-roller.webp",
+      "path": "graphic-icons/skincare/face-roller.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Face Roller"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 86934,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--face-serum",
+      "filename": "face-serum.webp",
+      "path": "graphic-icons/skincare/face-serum.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Face Serum"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 67480,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--moisturizer",
+      "filename": "moisturizer.webp",
+      "path": "graphic-icons/skincare/moisturizer.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Moisturizer"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 121074,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--sunscreen",
+      "filename": "sunscreen.webp",
+      "path": "graphic-icons/skincare/sunscreen.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Sunscreen"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 79050,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--toner",
+      "filename": "toner.webp",
+      "path": "graphic-icons/skincare/toner.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Toner"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 53896,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--skincare--under-eye-patches",
+      "filename": "under-eye-patches.webp",
+      "path": "graphic-icons/skincare/under-eye-patches.webp",
+      "category": "skincare",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Under Eye Patches"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 215968,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--smart-home--motion-sensor",
+      "filename": "motion-sensor.webp",
+      "path": "graphic-icons/smart-home/motion-sensor.webp",
+      "category": "smart-home",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Motion Sensor"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40376,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--smart-home--robot-vacuum",
+      "filename": "robot-vacuum.webp",
+      "path": "graphic-icons/smart-home/robot-vacuum.webp",
+      "category": "smart-home",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Robot Vacuum"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 43954,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--smart-home--security-camera",
+      "filename": "security-camera.webp",
+      "path": "graphic-icons/smart-home/security-camera.webp",
+      "category": "smart-home",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Security Camera"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 34282,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--smart-home--smart-bulb",
+      "filename": "smart-bulb.webp",
+      "path": "graphic-icons/smart-home/smart-bulb.webp",
+      "category": "smart-home",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Smart Bulb"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 27948,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--smart-home--smart-speaker",
+      "filename": "smart-speaker.webp",
+      "path": "graphic-icons/smart-home/smart-speaker.webp",
+      "category": "smart-home",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Smart Speaker"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 61638,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--smart-home--smoke-detector",
+      "filename": "smoke-detector.webp",
+      "path": "graphic-icons/smart-home/smoke-detector.webp",
+      "category": "smart-home",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Smoke Detector"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42366,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--astronaut",
+      "filename": "astronaut.webp",
+      "path": "graphic-icons/space/astronaut.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Astronaut"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 68716,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--meteor",
+      "filename": "meteor.webp",
+      "path": "graphic-icons/space/meteor.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Meteor"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 70362,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--moon",
+      "filename": "moon.webp",
+      "path": "graphic-icons/space/moon.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Moon"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 52238,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--satellite",
+      "filename": "satellite.webp",
+      "path": "graphic-icons/space/satellite.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Satellite"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 51380,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--saturn",
+      "filename": "saturn.webp",
+      "path": "graphic-icons/space/saturn.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Saturn"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 51648,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--space-antenna",
+      "filename": "space-antenna.webp",
+      "path": "graphic-icons/space/space-antenna.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Space Antenna"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37884,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--space-rover",
+      "filename": "space-rover.webp",
+      "path": "graphic-icons/space/space-rover.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Space Rover"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 53602,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--space-station",
+      "filename": "space-station.webp",
+      "path": "graphic-icons/space/space-station.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Space Station"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 69654,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--space--telescope",
+      "filename": "telescope.webp",
+      "path": "graphic-icons/space/telescope.webp",
+      "category": "space",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Telescope"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 43920,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--basketball",
+      "filename": "basketball.webp",
+      "path": "graphic-icons/sports/basketball.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Basketball"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 90458,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--blue-fitness-water-bottle",
+      "filename": "blue-fitness-water-bottle.webp",
+      "path": "graphic-icons/sports/blue-fitness-water-bottle.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Blue Fitness Water Bottle"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 17170,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--green-exercise-ball",
+      "filename": "green-exercise-ball.webp",
+      "path": "graphic-icons/sports/green-exercise-ball.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Green Exercise Ball"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 41862,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--pink-handled-jump-rope",
+      "filename": "pink-handled-jump-rope.webp",
+      "path": "graphic-icons/sports/pink-handled-jump-rope.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Handled Jump Rope"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 47124,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--red-stopwatch",
+      "filename": "red-stopwatch.webp",
+      "path": "graphic-icons/sports/red-stopwatch.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Red Stopwatch"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 43026,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--running-shoes",
+      "filename": "running-shoes.webp",
+      "path": "graphic-icons/sports/running-shoes.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Running Shoes"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 73686,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--silver-dumbbell",
+      "filename": "silver-dumbbell.webp",
+      "path": "graphic-icons/sports/silver-dumbbell.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Silver Dumbbell"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 16286,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--soccer-ball",
+      "filename": "soccer-ball.webp",
+      "path": "graphic-icons/sports/soccer-ball.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Soccer Ball"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36676,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--tennis-racket",
+      "filename": "tennis-racket.webp",
+      "path": "graphic-icons/sports/tennis-racket.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Tennis Racket"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 52290,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--sports--yoga-mat",
+      "filename": "yoga-mat.webp",
+      "path": "graphic-icons/sports/yoga-mat.webp",
+      "category": "sports",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Yoga Mat"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 54778,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--error",
+      "filename": "error.webp",
+      "path": "graphic-icons/system/error.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Error"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40350,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--filter",
+      "filename": "filter.webp",
+      "path": "graphic-icons/system/filter.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Filter"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 32422,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--lock",
+      "filename": "lock.webp",
+      "path": "graphic-icons/system/lock.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Lock"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35244,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--search",
+      "filename": "search.webp",
+      "path": "graphic-icons/system/search.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Search"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 29242,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--settings",
+      "filename": "settings.webp",
+      "path": "graphic-icons/system/settings.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Settings"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 49358,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--success",
+      "filename": "success.webp",
+      "path": "graphic-icons/system/success.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Success"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 65138,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--unlock",
+      "filename": "unlock.webp",
+      "path": "graphic-icons/system/unlock.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Unlock"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 46196,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--visibility-off",
+      "filename": "visibility-off.webp",
+      "path": "graphic-icons/system/visibility-off.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Visibility Off"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 49096,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--visibility",
+      "filename": "visibility.webp",
+      "path": "graphic-icons/system/visibility.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Visibility"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 44014,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--system--warning",
+      "filename": "warning.webp",
+      "path": "graphic-icons/system/warning.webp",
+      "category": "system",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Warning"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 52138,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--black-ai-chip",
+      "filename": "black-ai-chip.webp",
+      "path": "graphic-icons/technology-ai/black-ai-chip.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Black Ai Chip"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 48570,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--blue-computer-monitor",
+      "filename": "blue-computer-monitor.webp",
+      "path": "graphic-icons/technology-ai/blue-computer-monitor.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Blue Computer Monitor"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 12870,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--blue-padlock-with-check",
+      "filename": "blue-padlock-with-check.webp",
+      "path": "graphic-icons/technology-ai/blue-padlock-with-check.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Blue Padlock With Check"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 23300,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--blue-tech-briefcase",
+      "filename": "blue-tech-briefcase.webp",
+      "path": "graphic-icons/technology-ai/blue-tech-briefcase.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Blue Tech Briefcase"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 29856,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--pink-ai-robot",
+      "filename": "pink-ai-robot.webp",
+      "path": "graphic-icons/technology-ai/pink-ai-robot.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Ai Robot"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 35990,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--pink-chat-bubble",
+      "filename": "pink-chat-bubble.webp",
+      "path": "graphic-icons/technology-ai/pink-chat-bubble.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Chat Bubble"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 25532,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--pink-graduate-robot",
+      "filename": "pink-graduate-robot.webp",
+      "path": "graphic-icons/technology-ai/pink-graduate-robot.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Graduate Robot"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 30790,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--pink-headset-robot",
+      "filename": "pink-headset-robot.webp",
+      "path": "graphic-icons/technology-ai/pink-headset-robot.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Headset Robot"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 40020,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--technology-ai--pink-interlocking-gears",
+      "filename": "pink-interlocking-gears.webp",
+      "path": "graphic-icons/technology-ai/pink-interlocking-gears.webp",
+      "category": "technology-ai",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Pink Interlocking Gears"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 41374,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--travel--hotel",
+      "filename": "hotel.webp",
+      "path": "graphic-icons/travel/hotel.webp",
+      "category": "travel",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Hotel"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 53332,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--travel--passport",
+      "filename": "passport.webp",
+      "path": "graphic-icons/travel/passport.webp",
+      "category": "travel",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Passport"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 67972,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--travel--suitcase",
+      "filename": "suitcase.webp",
+      "path": "graphic-icons/travel/suitcase.webp",
+      "category": "travel",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Suitcase"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 28190,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--travel--tent",
+      "filename": "tent.webp",
+      "path": "graphic-icons/travel/tent.webp",
+      "category": "travel",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Tent"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42036,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--wellbeing--anger",
+      "filename": "anger.webp",
+      "path": "graphic-icons/wellbeing/anger.webp",
+      "category": "wellbeing",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Anger"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 205652,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--wellbeing--joy",
+      "filename": "joy.webp",
+      "path": "graphic-icons/wellbeing/joy.webp",
+      "category": "wellbeing",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Joy"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 211910,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--wellbeing--love",
+      "filename": "love.webp",
+      "path": "graphic-icons/wellbeing/love.webp",
+      "category": "wellbeing",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Love"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 140404,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--wellbeing--sadness",
+      "filename": "sadness.webp",
+      "path": "graphic-icons/wellbeing/sadness.webp",
+      "category": "wellbeing",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Sadness"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 202656,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--wellbeing--thinking",
+      "filename": "thinking.webp",
+      "path": "graphic-icons/wellbeing/thinking.webp",
+      "category": "wellbeing",
+      "type": "graphic-icons",
+      "name": {
+        "en": "Thinking"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 186360,
+      "alpha": true,
+      "source": "original-library"
+    },
+    {
+      "id": "virtual-assistants--ai-robot-assistant",
+      "filename": "ai-robot-assistant.webp",
+      "path": "virtual-assistants/ai-robot-assistant.webp",
+      "category": "virtual-assistants",
+      "type": "virtual-assistants",
+      "name": {
+        "he": "רובוט AI חכם",
+        "ar": "روبوت ذكاء اصطناعي",
+        "en": "Ai Robot Assistant"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 52586,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "virtual-assistants--female-virtual-assistant",
+      "filename": "female-virtual-assistant.webp",
+      "path": "virtual-assistants/female-virtual-assistant.webp",
+      "category": "virtual-assistants",
+      "type": "virtual-assistants",
+      "name": {
+        "he": "עוזרת וירטואלית",
+        "ar": "مساعدة افتراضية",
+        "en": "Female Virtual Assistant"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36466,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "virtual-assistants--floating-ai-assistant",
+      "filename": "floating-ai-assistant.webp",
+      "path": "virtual-assistants/floating-ai-assistant.webp",
+      "category": "virtual-assistants",
+      "type": "virtual-assistants",
+      "name": {
+        "he": "עוזר דיגיטלי מרחף",
+        "ar": "مساعد رقمي طائر",
+        "en": "Floating Ai Assistant"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 58380,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    },
+    {
+      "id": "virtual-assistants--male-virtual-assistant",
+      "filename": "male-virtual-assistant.webp",
+      "path": "virtual-assistants/male-virtual-assistant.webp",
+      "category": "virtual-assistants",
+      "type": "virtual-assistants",
+      "name": {
+        "he": "עוזר וירטואלי",
+        "ar": "مساعد افتراضي",
+        "en": "Male Virtual Assistant"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37548,
+      "alpha": true,
+      "source": "taasiyeda-assets-pack-09-banners-assistants.zip"
+    }
+  ]
+}

@@ -252,6 +252,12 @@ function workspace() {
     login();
     await client.closeBiomimicryProject();
   });
+  async function leave(event) {
+    event.preventDefault();
+    const href = event.currentTarget.href;
+    if (client.navigateProject) return client.navigateProject(href, () => autosave.flush());
+    if (await autosave.flush()) location.assign(href);
+  }
   const process = at('[data-process]');
   const processLabels = [
     ['research','חקר הטבע','بحث الطبيعة'], ['product','אפיון מוצר','توصيف المنتج'],
@@ -264,16 +270,13 @@ function workspace() {
     if (id === 'research') { link.href = location.href; link.setAttribute('aria-current','page'); link.addEventListener('click', event => event.preventDefault()); }
     else {
       link.href = client.posterWorkspaceUrl(posterHub, getLang(), id);
-      link.addEventListener('click', async event=>{event.preventDefault();if(await autosave.flush()) location.assign(link.href);});
+      link.addEventListener('click', leave);
     }
     process.append(link);
   }
   const next = at('[data-next]');
   next.href = client.posterWorkspaceUrl(posterHub, getLang());
-  next.addEventListener('click', async event => {
-    event.preventDefault();
-    if (await autosave.flush()) location.assign(next.href);
-  });
+  next.addEventListener('click', leave);
 }
 
 const requestedLanguage = new URLSearchParams(location.search).get('lang');

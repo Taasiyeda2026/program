@@ -158,9 +158,46 @@
   I.ruler = '<path d="m4 16.500 12.500-12.500 3.500 3.500L7.500 20z"/><path d="m8 12.500 2 2M11 9.500l1.500 1.500M14 6.500l2 2"/>';
 
   ADS.iconNames = Object.keys(I);
+  // Self-contained dimensional SVGs: no external assets, same rendering in exports.
+  const tones = {
+    home:['#c9b8ff','#6744cc','#3f268e'],book:['#b9a4fa','#7454c7','#47358f'],graduation:['#a9b9ff','#515bb3','#303879'],
+    calendar:['#ffc7d8','#d85a83','#a32c55'],clipboard:['#d1c1ff','#755ad4','#493593'],check:['#9cf2c8','#269c70','#146444'],
+    bag:['#ffd0b6','#de8264','#a94336'],cart:['#9ce5df','#399b9b','#216d75'],lipstick:['#ffc8db','#d65788','#9b285b'],
+    paw:['#ffdb9c','#c98940','#915623'],dog:['#ffdcac','#c99158','#86522c'],cat:['#ffd5aa','#c48c6d','#895541'],
+    shield:['#c0f3d9','#3db689','#1a765b'],leaf:['#b3ec9c','#62ab56','#306d3d'],dumbbell:['#b5def9','#4b91bb','#325a93'],
+    heart:['#ffb5cb','#e45d91','#ad3569'],star:['#fff2a7','#e7aa32','#a66b19'],trophy:['#fff1a3','#e8ad32','#a36b17'],
+    gift:['#ffcfda','#d86b9c','#a13c72'],image:['#a9e5dc','#50a99b','#337a82'],camera:['#d6ddeb','#879bb4','#485d7b'],
+    user:['#c7c5ff','#7775cf','#48438e'],users:['#c7c5ff','#7775cf','#48438e'],pin:['#ffb9b7','#dd676a','#a7434d'],
+    'bar-chart':['#a5eadb','#3db598','#22766a'],clock:['#c7d8ff','#6586cf','#405c99'],folder:['#ffe5a4','#e4ae52','#a97526'],
+    palette:['#ffcce2','#a27bd7','#75529f'],search:['#c5dcf7','#7397c2','#3e628e'],bell:['#ffe4a2','#d7a44c','#926923'],
+    food:['#ffddad','#db9260','#9f583c'],coffee:['#f1d0b0','#bb8a63','#80573b'],cpu:['#a6e6e0','#3fa29d','#246a71']
+  };
+  const art={
+    home:'<path d="M3 11.2 12 3l9 8.2v1.9h-2v8H5v-8H3z" fill="G" stroke="D"/><path d="M9 21v-7h6v7" fill="D" stroke="none"/><path d="M4 11.4 12 4l8 7.4" stroke="#fff" opacity=".6" fill="none"/>',
+    book:'<path d="M3 5q5-2 9 1v15q-4-3-9-1z" fill="G" stroke="D"/><path d="M21 5q-5-2-9 1v15q4-3 9-1z" fill="G" stroke="D"/><path d="M5 7q4-1 6 1v10q-3-2-6-1zm14 0q-4-1-6 1v10q3-2 6-1z" fill="#fff" stroke="none" opacity=".91"/><path d="M6 10h3m-3 3h3m6-3h3m-3 3h3" stroke="D" opacity=".5"/>',
+    graduation:'<path d="M5 11v6q7 5 14 0v-6" fill="G" stroke="D"/><path d="m1 9 11-6 11 6-11 6z" fill="G" stroke="D"/><path d="m12 9 8 3v6" stroke="#eab85e" stroke-width="1.7" fill="none"/><circle cx="20" cy="19" r="1.3" fill="#eab85e" stroke="none"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="D"/><path d="M3 8q0-3 3-3h12q3 0 3 3v3H3z" fill="G" stroke="none"/><path d="M8 3v5m8-5v5" stroke="D" stroke-width="2"/><path d="M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2m3 0h1" stroke="D" opacity=".6"/>',
+    bag:'<path d="M5 8h14l2 13H3z" fill="G" stroke="D"/><path d="M8 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="D" stroke-width="2"/><path d="M6 11 5 18" stroke="#fff" opacity=".55"/>',
+    heart:'<path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z" fill="G" stroke="D"/><path d="M5 8q1-3 4-2" stroke="#fff" opacity=".7" fill="none"/>',
+    star:'<path d="m12 2 3.1 6.4 7.1 1-5.1 5 1.2 7.1-6.3-3.4-6.3 3.4 1.2-7.1-5.1-5 7.1-1z" fill="G" stroke="D"/><path d="m12 4-2.5 5.5-5.4.8" stroke="#fff" opacity=".6" fill="none"/>',
+    shield:'<path d="M12 2 21 6v7c0 5-5 8-9 10-4-2-9-5-9-10V6z" fill="G" stroke="D"/><path d="m7 12 3.4 3.4 6.5-7" stroke="#fff" stroke-width="2.6" fill="none"/>',
+    leaf:'<path d="M3 19C1 6 12 3 22 2c-1 12-5 20-16 19z" fill="G" stroke="D"/><path d="M3 22 17 7M9 16l-1-5m5 1 5 1" fill="none" stroke="#fff" opacity=".75"/>',
+    paw:'<path d="M5 18c0-3 4-7 7-7s7 4 7 7-3 4-7 2c-4 2-7 1-7-2z" fill="G" stroke="D"/><ellipse cx="4.5" cy="9" rx="2.6" ry="3.5" fill="G" stroke="D"/><ellipse cx="10" cy="5.5" rx="2.5" ry="3.6" fill="G" stroke="D"/><ellipse cx="15.5" cy="5.5" rx="2.5" ry="3.6" fill="G" stroke="D"/><ellipse cx="20.3" cy="9.5" rx="2.4" ry="3.3" fill="G" stroke="D"/>',
+    'bar-chart':'<rect x="3" y="13" width="5" height="9" rx="1.2" fill="G" stroke="D"/><rect x="10" y="8" width="5" height="14" rx="1.2" fill="G" stroke="D"/><rect x="17" y="3" width="5" height="19" rx="1.2" fill="G" stroke="D"/><path d="M5 15v5m7-10v10m7-15v15" stroke="#fff" opacity=".5"/>',
+    user:'<circle cx="12" cy="7" r="5" fill="G" stroke="D"/><path d="M3 21v-2c0-4 4-7 9-7s9 3 9 7v2z" fill="G" stroke="D"/><path d="M9 4q-2 1-2 3" stroke="#fff" opacity=".6" fill="none"/>',
+    lipstick:'<rect x="7" y="14" width="10" height="8" rx="2" fill="G" stroke="D"/><rect x="8" y="11" width="8" height="4" rx="1" fill="#e4c697" stroke="#a48155"/><path d="M9 11V5l6-3v9z" fill="G" stroke="D"/><path d="M10 6v4" stroke="#fff" opacity=".5"/>',
+    dumbbell:'<rect x="6" y="10" width="12" height="4" rx="2" fill="G" stroke="D"/><rect x="2" y="5" width="5" height="14" rx="2" fill="G" stroke="D"/><rect x="17" y="5" width="5" height="14" rx="2" fill="G" stroke="D"/><path d="M4 7v10m15-10v10" stroke="#fff" opacity=".5"/>',
+    dog:'<ellipse cx="5" cy="9" rx="3" ry="6" fill="D" stroke="none"/><ellipse cx="19" cy="9" rx="3" ry="6" fill="D" stroke="none"/><rect x="5" y="4" width="14" height="17" rx="6" fill="G" stroke="D"/><ellipse cx="12" cy="16" rx="5" ry="4" fill="#fff1da" stroke="none"/><circle cx="9" cy="10" r="1.2" fill="#493227" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="#493227" stroke="none"/><ellipse cx="12" cy="14" rx="2" ry="1.3" fill="#493227" stroke="none"/>',
+    cat:'<path d="m4 3 5 4h6l5-4v11q0 7-8 7t-8-7z" fill="G" stroke="D"/><path d="m6 6 3 3H6m12-3-3 3h3" fill="#f6b5bb" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="#46352e" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="#46352e" stroke="none"/><path d="m10 15 2 2 2-2" fill="none" stroke="D"/>'
+  };
+  let seq=0;
   ADS.icon = function (name, size, extra) {
-    const body = I[name] || I.star;
-    size = size || 20;
-    return '<svg class="ico" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + body + '</svg>';
+    const body=I[name]||I.star, p=tones[name]||['#d9e7fa','#809ac4','#4b6596'];
+    const id='adsicon'+(++seq), g='url(#'+id+')';
+    size=size||20;
+    const defs='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="'+p[0]+'"/><stop offset=".55" stop-color="'+p[1]+'"/><stop offset="1" stop-color="'+p[2]+'"/></linearGradient></defs>';
+    const custom=art[name];
+    const shape=custom?custom.replaceAll('fill="G"','fill="'+g+'"').replaceAll('stroke="D"','stroke="'+p[2]+'"').replaceAll('fill="D"','fill="'+p[2]+'"'):'<g transform="translate(0 .7)" stroke="'+p[2]+'" stroke-width="2.7" opacity=".36">'+body+'</g><g stroke="'+g+'" stroke-width="2.4">'+body+'</g><g transform="translate(0 -.45)" stroke="'+p[0]+'" stroke-width=".65" opacity=".8">'+body+'</g>';
+    return '<svg class="ico" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(extra||'')+'>'+defs+shape+'</svg>';
   };
 })();

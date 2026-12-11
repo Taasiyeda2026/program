@@ -198,8 +198,8 @@ function workspace() {
         <div data-questions></div>
         <p data-complete-status role="status"></p>
         <div class="research-actions">
-          <button class="btn" type="button" data-complete>${L('סיימנו את מפגש החקר', 'أنهينا لقاء البحث')}</button>
-          <a class="btn" data-next rel="noreferrer">${L('למפגש 8 – ממציא נולד', 'إلى اللقاء ٨ – وُلد مخترع')}</a>
+          <button class="btn" type="button" data-complete>${L('סיימנו את חקר הטבע', 'أنهينا بحث الطبيعة')}</button>
+          <a class="btn" data-next rel="noreferrer">${L('לאפיון מוצר', 'إلى توصيف المنتج')}</a>
         </div>
       </section>
       <aside id="research-info" aria-labelledby="information-tab"></aside>

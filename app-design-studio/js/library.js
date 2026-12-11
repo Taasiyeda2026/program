@@ -40,7 +40,7 @@
   L.setTab = function (tab) { L.tab = tab; L.render(); };
 
   L.refreshVars = function () {
-    const vars = R.paletteVars(S().project.brand.palette);
+    
     if (L.tab === 'components') L.render();
   };
 
@@ -121,7 +121,7 @@
         for (const d of items) {
           const boxH = large ? Math.round(Math.max(64, Math.min(168, d.h * Math.min(1, (boxW - 12) / d.w) + 14))) : 84;
           const fav = L.isFav(d.id), pp = previewProject(d);
-          h += '<div class="ui-item-wrap" role="listitem"><button type="button" class="ui-item" data-type="' + d.id + '" title="' + esc(name(d)) + '"><span class="ui-prev tone-' + (tone || 'auto') + '" style="height:' + boxH + 'px;' + R.paletteVars(p.brand.palette) + '">' + previewHTML(d, p, boxW, boxH, tone) + '</span><span class="ui-item-name">' + esc(name(d)) + '</span></button>' +
+          h += '<div class="ui-item-wrap" role="listitem"><button type="button" class="ui-item" data-type="' + d.id + '" title="' + esc(name(d)) + '"><span class="ui-prev tone-' + (tone || 'auto') + '" style="height:' + boxH + 'px;' + R.paletteVars(pp.brand.palette) + '">' + previewHTML(d, pp, boxW, boxH, tone) + '</span><span class="ui-item-name">' + esc(name(d)) + '</span></button>' +
             '<button type="button" class="ui-fav' + (fav ? ' on' : '') + '" data-fav="' + d.id + '" aria-pressed="' + fav + '" aria-label="' + esc(t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(d) })) + '" title="' + esc(t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(d) })) + '">' + ADS.icon('star', 16) + '</button></div>';
         }
         h += '</div>';

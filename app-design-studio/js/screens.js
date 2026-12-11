@@ -7,7 +7,7 @@
   const M = (ADS.screens = {});
   let bar, railSignature = '', dragSid = null, dropSid = null;
   const sigs = new Map();
-  const THUMB_COMPACT = 22, THUMB_COLLAPSED = 14;
+  const THUMB_COMPACT = 12, THUMB_COLLAPSED = 8;
 
   M.init = function (el) {
     bar = el;

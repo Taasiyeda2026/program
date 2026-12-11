@@ -49,7 +49,7 @@
     const props = Object.assign(R.defaultProps(def, project.lang), overrides);
     if (tone) props.tone = tone;
     const el = { id: 'p', type: def.id, x: 0, y: 0, w: def.w, h: def.h, props, link: null, itemTargets: [] };
-    const k = Math.max(.05, Math.min(1, (w - 12) / def.w, (h - 12) / def.h));
+    const k = Math.max(.05, Math.min(1, (w - 8) / def.w, (h - 8) / def.h));
     const html = R.elementHTML(el, { project, mode: 'static', lang: project.lang });
     return '<div class="ui-prev-in" style="width:' + def.w + 'px;height:' + def.h + 'px;transform:translate(-50%,-50%) scale(' + k.toFixed(3) + ')"><div class="ads-screen ui-ps" style="position:relative;width:' + def.w + 'px;height:' + def.h + 'px;overflow:visible">' + html + '</div></div>';
   }
@@ -71,7 +71,7 @@
     const p = S().project, esc = U.esc, large = L.size === 'large';
     const q = L.query.trim().toLowerCase();
     L._w = body.clientWidth;
-    const inner = Math.max(200, (body.clientWidth || 320) - 20);
+    const inner = Math.max(200, (body.clientWidth || 320) - 16);
     const tone = L.tone;
     const colors = ['#087d9a', '#187d72', '#a64577', '#a66429', '#355f9b', '#5a4b91'];
     const previews = new Map();
@@ -88,7 +88,7 @@
     const sections = [];
     const basic = L.basic && !q && L.cat === 'all';
     const columns = large && !basic ? 1 : 2;
-    const boxW = Math.floor((inner - (columns - 1) * 8) / columns) - 14;
+    const boxW = Math.floor((inner - (columns - 1) * 6) / columns) - 10;
     const favItems = L.fav.map((id) => R.get(id)).filter((d) => d && matches(d, q));
     const recItems = L.recent.map((id) => R.get(id)).filter((d) => d && matches(d, q));
     if (L.cat === 'all') {
@@ -113,7 +113,11 @@
       chip('__recent', ADS.icon('clock', 14) + t('lib.recent'), L.cat === '__recent') + '</div>';
     h += '<div class="ui-catrow"><label class="ui-catsel"><span class="sr-only">' + t('lib.catselect') + '</span><select id="libCat" class="ui-input" aria-label="' + esc(t('lib.catselect')) + '"><option value="all"' + (L.cat === 'all' || L.cat[0] === '_' ? ' selected' : '') + '>' + esc(t('lib.cats.all')) + '</option>' +
       '<optgroup label="' + esc(t('lib.cats.general')) + '">' + R.cats.filter((c) => !c.domain).map(opt).join('') + '</optgroup><optgroup label="' + esc(t('lib.cats.domain')) + '">' + R.cats.filter((c) => c.domain).map(opt).join('') + '</optgroup></select></label>' + '<button type="button" class="ui-ib sm" id="libToggleAll" title="' + esc(t(L.allOpen ? 'lib.collapse' : 'lib.expand')) + '" aria-label="' + esc(t(L.allOpen ? 'lib.collapse' : 'lib.expand')) + '">' + ADS.icon(L.allOpen ? 'chevron-up' : 'chevron-down', 16) + '</button></div>';
-    h += '<div class="ui-cat-visual">' + R.cats.map(c => '<button type="button" data-category-tile="' + c.id + '" aria-pressed="' + (L.cat === c.id) + '">' + category(c, 28) + '<span class="ui-cat-example">' + previewHTML(R.byCat(c.id)[0], previewProject(R.byCat(c.id)[0]), 66, 38, tone) + '</span></button>').join('') + '</div>';
+    h += '<div class="ui-cat-visual">' + R.cats.map(c => {
+      const specimen = R.byCat(c.id)[0];
+      return '<button type="button" data-category-tile="' + c.id + '" aria-pressed="' + (L.cat === c.id) + '">' +
+        category(c, 20) + '<span class="ui-cat-example">' + previewHTML(specimen, previewProject(specimen), 55, 26, tone) + '</span></button>';
+    }).join('') + '</div>';
     h += '<div class="ui-seg lib-level" role="group"><button type="button" data-level="basic" aria-pressed="' + L.basic + '">' + t('lib.basic') + '</button><button type="button" data-level="all" aria-pressed="' + !L.basic + '">' + t('lib.all') + '</button></div>';
     h += '<div class="ui-libopts">' +
       '<div class="ui-seg sm" role="group" aria-label="' + esc(t('lib.size')) + '">' + ['large', 'compact'].map((k) => '<button type="button" class="' + (L.size === k ? 'on' : '') + '" data-size="' + k + '" aria-pressed="' + (L.size === k) + '" title="' + esc(t('lib.size') + ': ' + t('lib.size.' + k)) + '">' + ADS.icon(k === 'large' ? 'image' : 'grid', 14) + t('lib.size.' + k) + '</button>').join('') + '</div>' +
@@ -136,7 +140,7 @@
         if (!items.length) h += '<p class="ui-empty sm">' + esc(sec.empty) + '</p>';
         h += '<div class="ui-grid ' + (columns === 1 ? 'large' : 'compact') + '" id="libsec-' + sec.id + '" role="list">';
         for (const d of items) {
-          const boxH = columns === 1 ? Math.round(Math.max(64, Math.min(168, d.h * Math.min(1, (boxW - 12) / d.w) + 14))) : 84;
+          const boxH = columns === 1 ? Math.round(U.clamp(d.h * Math.min(1, (boxW - 12) / d.w) * .72 + 10, 46, 120)) : 56;
           const fav = L.isFav(d.id), pp = previewProject(d);
           h += '<div class="ui-item-wrap" role="listitem"><button type="button" class="ui-item" data-type="' + d.id + '" title="' + esc(name(d)) + '"><span class="ui-prev tone-' + (tone || 'auto') + '" style="height:' + boxH + 'px;' + R.paletteVars(pp.brand.palette) + '">' + previewHTML(d, pp, boxW, boxH, tone) + '</span><span class="ui-item-name">' + esc(name(d)) + '</span></button>' +
             '<button type="button" class="ui-fav' + (fav ? ' on' : '') + '" data-fav="' + d.id + '" aria-pressed="' + fav + '" aria-label="' + esc(t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(d) })) + '" title="' + esc(t(fav ? 'lib.fav.remove' : 'lib.fav.add', { name: name(d) })) + '">' + ADS.icon('star', 16) + '</button></div>';
@@ -161,7 +165,7 @@
     const preview = (definition, props, label, size, height, className) => '<button type="button" class="ui-item ui-feature ' + className + '" data-featured="' + definition.id + '"'
       + (props.icon ? ' data-featured-icon="' + props.icon + '"' : '') + (Object.keys(props).length ? ' data-featured-props="' + U.esc(JSON.stringify(props)) + '"' : '') + ' title="' + U.esc(label) + '" aria-label="' + U.esc(label) + '"><span class="ui-prev" style="height:' + height + 'px;'
       + R.paletteVars(project.brand.palette) + '">' + previewHTML(definition, project, size, height, tone, props) + '</span></button>';
-    const badges = featuredIcons.map((icon, i) => preview(badge, { icon }, featuredNames[ADS.i18n.lang][i], (width - 40) / 5, 70, 'ui-feature-icon'));
+    const badges = featuredIcons.map((icon, i) => preview(badge, { icon }, featuredNames[ADS.i18n.lang][i], (width - 40) / 5, 52, 'ui-feature-icon'));
     const sample = (id, props, size, height) => {
       const definition = R.get(id);
       return preview(definition, props, name(definition), size, height, 'ui-feature-wide');
@@ -172,11 +176,11 @@
       ['bell','הודעות','الإشعارات'], ['settings','הגדרות','الإعدادات'], ['search','חיפוש','بحث']
     ];
     const quick = quickIcons.map(([icon, he, ar]) =>
-      preview(R.get('btn-icon-square'), { icon, finish: 'pearl', fill: '@surface' }, ADS.i18n.pick([he,ar]), (width - 40) / 6, 36, 'ui-feature-icon')).join('');
+      preview(R.get('btn-icon-square'), { icon, finish: 'pearl', fill: '@surface' }, ADS.i18n.pick([he,ar]), (width - 40) / 6, 27, 'ui-feature-icon')).join('');
     return '<div class="ui-featured">' + badges.slice(0, 10).join('') + '</div><div class="ui-featured-wide">' +
-      sample('carousel', {}, half, 86) + sample('data-goal', {}, half, 86) + '</div><div class="ui-featured-actions">' +
-      sample('btn-continue', { fill: '@text', finish: 'metal' }, width * .46, 39) +
-      sample('btn-outline', { finish: 'pearl' }, width * .38, 39) + sample('btn-icon-square', { icon: 'plus', fill: '@surface', finish: 'pearl' }, 45, 39) +
+      sample('carousel', {}, half, 64) + sample('data-goal', {}, half, 64) + '</div><div class="ui-featured-actions">' +
+      sample('btn-continue', { fill: '@text', finish: 'metal' }, width * .46, 30) +
+      sample('btn-outline', { finish: 'pearl' }, width * .38, 30) + sample('btn-icon-square', { icon: 'plus', fill: '@surface', finish: 'pearl' }, 38, 30) +
       '</div><div class="ui-featured-quick">' + quick + '</div><div class="ui-featured">' + badges.slice(10).join('') + '</div>';
   }
   function chip(id, html, on) { return '<button type="button" class="ui-chip' + (on ? ' on' : '') + '" data-cat="' + id + '" aria-pressed="' + on + '">' + html + '</button>'; }
@@ -292,7 +296,7 @@
       const scr = T.build(tp.id, p);
       const title = tp.name[ADS.i18n.lang] || tp.name.he;
       const titleHTML = '<span class="ui-gallery-label">' + ADS.icon(tp.icon, 22) + '<b>' + U.esc(title) + '</b></span>';
-      h += '<div class="ui-tpl"><button type="button" class="ui-tpl-prev" data-tpl="' + tp.id + '" aria-label="' + U.esc(t('tpl.add') + ': ' + title) + '">' + T.previewHTML(scr, p, .27) + titleHTML +
+      h += '<div class="ui-tpl"><button type="button" class="ui-tpl-prev" data-tpl="' + tp.id + '" aria-label="' + U.esc(t('tpl.add') + ': ' + title) + '">' + T.previewHTML(scr, p, .205) + titleHTML +
         '</button><div class="ui-tpl-act"><button type="button" class="ui-btn sm" data-tpl-add="' + tp.id + '">' + t('tpl.add') + '</button><button type="button" class="ui-btn sm ghost" data-tpl-replace="' + tp.id + '">' + t('tpl.replace') + '</button></div></div>';
     }
     h += '</div>';
@@ -308,7 +312,7 @@
     for (const ex of ADS.examples.list) {
       const ep = ADS.examples.build(ex.id, lang);
       const logo = ep.brand.logo;
-      const previews = ep.screens.slice(0, 3).map(screen => ADS.templates.previewHTML(screen, ep, .21)).join('');
+      const previews = ep.screens.slice(0, 3).map(screen => ADS.templates.previewHTML(screen, ep, .165)).join('');
       h += '<article class="ui-ex" style="--example-color:' + ex.color + '"><header class="ui-ex-top">' +
         (logo ? '<img alt="" src="' + U.esc(U.svgToDataURL(logo.svg)) + '">' : '') +
         '<div><h3><bdi>' + U.esc(ex.title) + '</bdi></h3><p class="ui-ex-sub">' + U.esc(ex.tag[lang] || ex.tag.he) + '</p></div></header>' +

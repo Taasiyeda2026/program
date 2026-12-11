@@ -42,6 +42,7 @@ async function open(opts = {}) {
   if (opts.seed) await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ['taasiyeda.idea-to-product.v1', JSON.stringify(opts.seed)]);
   await page.goto(BASE); if (opts.start !== false) await page.click('[data-start-work]');
 }
+const activity = async (k,i) => { await page.locator(`[data-l="ws:tab"][data-k="${k}"][data-i="${i}"]`).first().click(); await page.waitForTimeout(80); };
 async function test(name, fn) {
   if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return;
   try { await fn(); if (errors.length) throw new Error('console errors: ' + errors.slice(0, 3).join(' | ')); results.push([name, true]); console.log('  ok   ' + name); }
@@ -63,16 +64,16 @@ const A = { team: 'فريق الأمل', members: 'نور، دانة، مها', 
   });
 
   await test('A2 research step in Arabic', async () => {
-    await page.fill('#f-team', A.team); await page.fill('#f-opening', A.opening); await page.fill('#f-members', A.members);
+    await page.fill('#f-team', A.team); await page.fill('#f-members', A.members);
     await noHebrew('step1 empty');
     await page.click('[data-l="res:domain"][data-v="pets"]'); await noHebrew('step1 domain');
     await page.click('[data-l="res:addSug"] >> nth=0'); await page.fill('#pbNew', A.problem); await page.click('[data-l="res:addProblem"]');
     await page.click('[data-l="res:main"] >> nth=0');
-    for (const k of ['ages', 'places', 'needs', 'challenges']) await page.click(`[data-l="res:tag"][data-k="${k}"] >> nth=0`);
-    await page.click('[data-l="res:addCmp"]'); await page.fill('[data-li="res:cmp"][data-k="name"]', A.cmp); await page.fill('[data-li="res:cmp"][data-k="missing"]', A.missing);
-    await page.fill('#ideaNew', A.idea1); await page.click('[data-l="res:addIdea"]'); await page.fill('#ideaNew', A.idea2); await page.click('[data-l="res:addIdea"]');
-    for (const k of ['p', 'u', 'f', 'w']) await page.click(`[data-l="res:rate"][data-k="${k}"][data-n="3"] >> nth=0`);
-    await page.click('[data-l="res:lead"] >> nth=0'); await page.fill('#f-idea_reason', A.reason);
+    await activity('research',1); await page.fill('[data-li="res:plabel"]','أصحاب الحيوانات الأليفة'); for (const k of ['ages','needs']) await page.click(`[data-l="res:tag"][data-k="${k}"] >> nth=0`);
+    await activity('research',2); await page.locator('[data-li="res:cmp"][data-k="name"]').first().fill(A.cmp); await page.locator('[data-li="res:cmp"][data-k="missing"]').first().fill(A.missing);
+    await activity('research',3); await page.fill('#ideaNew', A.idea1); await page.click('[data-l="res:addIdea"]'); await page.fill('#ideaNew', A.idea2); await page.click('[data-l="res:addIdea"]');
+    await activity('research',4);
+    await page.click('[data-l="res:lead"] >> nth=0'); await page.fill('#f-idea_reason', A.reason); await page.click('[data-l="res:kind"][data-v="אפליקציה"]');
     await state(() => document.querySelectorAll('.l-sum-i').forEach((d) => { d.open = true; }));
     await noHebrew('step1 filled'); await shot('ar-02-research');
     const f = await state(() => state.fields); ok(f.r_problem && f.r_audience && f.r_existing && f.idea, 'answers written');
@@ -80,17 +81,17 @@ const A = { team: 'فريق الأمل', members: 'نور، دانة، مها', 
 
   await test('A3 identity in Arabic', async () => {
     await goStep(3); await page.fill('#f-name', A.name); await page.fill('#f-slogan', A.slogan);
-    await page.click('.l-style-card >> nth=1'); await page.click('.l-style-card >> nth=2');
-    for (const k of ['feeling', 'visuals', 'color_reason']) await page.fill('#f-' + k, A.reason);
+    await activity('identity',1); await page.click('.l-style-card >> nth=1'); await page.click('.l-style-card >> nth=2');
+    await noHebrew('step3 styles'); await activity('identity',2);
     await page.click('.brand-preset >> nth=3');
     await noHebrew('step3'); await shot('ar-03-identity');
   });
 
   await test('A4 spec and journey in Arabic', async () => {
-    await goStep(4); await page.click('.l-kind >> nth=0');
+    await goStep(4); await activity('journey',0);
     await page.click('.l-sug[data-k="actions"] >> nth=0'); await page.click('.l-sug[data-k="actions"] >> nth=0');
     await page.fill('#spc-add-benefits', 'يوفّر الوقت'); await page.press('#spc-add-benefits', 'Enter');
-    await page.click('.l-sug[data-k="unique"] >> nth=0'); await page.fill('#f-appearance', 'واجهة نظيفة');
+    await page.click('.l-sug[data-k="unique"] >> nth=0'); await activity('journey',1); await page.fill('#f-appearance', 'واجهة نظيفة'); await activity('journey',2);
     await page.click('[data-l="jr:tpl"]'); await page.click('.l-step-ic >> nth=1');
     await noHebrew('step4 icon picker'); await page.click('.l-icon-opt[data-n="cart"]');
     await noHebrew('step4'); await shot('ar-04-journey');
@@ -98,11 +99,11 @@ const A = { team: 'فريق الأمل', members: 'نور، دانة، مها', 
 
   await test('A5 prompt and visualisation in Arabic', async () => {
     await goStep(5);
-    await noHebrew('step5 before'); await page.click('.l-opt.mock-3d'); await page.click('.l-opt.type >> nth=1'); await page.click('.l-chip >> nth=0');
-    await page.click('[data-l="prm:gen"]');
-    await page.setInputFiles('#imageInput', { name: 'v.png', mimeType: 'image/png', buffer: PNG }); await page.waitForFunction(() => !!state.image);
-    await page.click('.l-plan input >> nth=0'); await page.click('.l-check:nth-child(1) .l-seg button >> nth=1');
-    await page.click('[data-l="prm:revise"]');
+    await activity('prompt',0);await noHebrew('step5 before');await page.click('.l-opt.mock-3d');await page.click('.l-opt.type >> nth=1');
+    ok(await page.locator('[data-l="prm:copy"]').isEnabled(),'copy ready');
+    await activity('prompt',1);await page.setInputFiles('#imageInput',{name:'v.png',mimeType:'image/png',buffer:PNG});await page.waitForFunction(()=>!!state.image);
+    await activity('prompt',2);for(const k of ['ai_match','ai_features','ai_design','ai_usage'])await page.click('[data-l="prm:ans"][data-k="'+k+'"][data-v="כן"]');
+    await page.click('[data-l="prm:approve"]');
     await noHebrew('step5 after'); await shot('ar-05-prompt');
   });
 
@@ -115,16 +116,14 @@ const A = { team: 'فريق الأمل', members: 'نور، دانة، مها', 
 
   await test('A7 pitch, presentation mode and rehearsal in Arabic', async () => {
     await goStep(6); await noHebrew('step6');
-    const keys = ['pitch_open', 'pitch_problem', 'pitch_audience', 'pitch_solution', 'pitch_demo', 'pitch_innovation', 'pitch_end'], spk = ['نور', 'دانة', 'مها'];
+    await activity('pitch',1); const keys = ['pitch_open', 'pitch_problem', 'pitch_audience', 'pitch_solution', 'pitch_demo', 'pitch_innovation', 'pitch_end'], spk = ['نور', 'دانة', 'مها'];
     for (let i = 0; i < 7; i++) await page.selectOption('#f-speaker_' + keys[i], spk[i % 3]);
     await noHebrew('step6 speakers');
-    await page.click('[data-l="pt:present"]'); await page.waitForTimeout(150); await noHebrew('presentation'); await page.keyboard.press('Escape');
+    await activity('pitch',2); await page.click('[data-l="pt:present"]'); await page.waitForTimeout(150); await noHebrew('presentation'); await page.keyboard.press('Escape');
     await goStep(7); await noHebrew('step7');
-    for (let i = 0; i < 6; i++) await page.click(`.l-mchk input[data-check="model${i}"]`);
-    await page.click('[data-l="pt:self"][data-i="0"][data-v="good"]'); await page.click('[data-l="pt:deck"][data-d="1"]');
+    await activity('rehearse',0);for(let i=0;i<6;i++)await page.click(`[data-l="pt:self"][data-i="${i}"][data-v="good"]`);await activity('rehearse',1);
     for (const k of ['all_present', 'transitions', 'practice']) await page.check(`[data-check="${k}"]`);
-    for (const k of ['demo_compare', 'demo_difference', 'demo_model']) await page.fill('#f-' + k, 'إجابة');
-    await page.click('.l-chip >> nth=0');
+    await activity('rehearse',2);await page.click('[data-l="pt:fb"][data-f="rehearse_good"] >> nth=0');
     await noHebrew('step7 filled'); await shot('ar-07-rehearsal');
   });
 

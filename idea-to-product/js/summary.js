@@ -19,7 +19,7 @@
   };
 
   /* ---------- the outputs gallery on the summary page ---------- */
-  const trim = (t, n) => { t = (t || '').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  
   function tile(title, step, ok, inner, cls) {
     return `<article class="l-out ${ok ? 'ok' : ''} ${cls || ''}"><header><b>${ok ? ic('check') : ''}${title}</b><button type="button" class="btn small ghost" data-go="${step}">${ok ? 'עריכה' : 'להשלמה'} ${ic('left')}</button></header><div class="l-out-b">${inner}</div></article>`;
   }
@@ -31,10 +31,20 @@
         ${tile('פוסטר חקר', 2, has('p_problem') && has('p_solution'), `<div class="l-thumb">${posterMarkup()}</div>`, 'wide')}
         ${tile('הדמיית המוצר', 5, !!state.image, state.image ? `<img class="l-out-img" src="${state.image}" alt="הדמיית המוצר">` : L.empty('image', 'עדיין לא הועלתה הדמיה'))}
         ${tile('מסע המשתמש', 4, journeyReady(), j.length ? `<ol class="l-path">${j.map((x) => `<li><span class="l-path-dot">${ic(x.icon || 'hand')}</span><b>${esc(x.title)}</b></li>`).join('')}</ol>` : L.empty('route', 'עדיין לא תוכנן מסע'))}
-        ${tile('פרומפט', 5, has('prompt'), has('prompt') ? `<p class="l-out-t">${esc(trim(val('prompt'), 260))}</p>` : L.empty('code', 'עדיין לא נכתב פרומפט'))}
         ${tile('הפיץ׳', 6, complete(6), `<p class="l-out-t">${words} מילים · כ-${Math.round(words / 115 * 60)} שניות · ${sp}/7 תפקידים חולקו</p><div class="actions"><button type="button" class="btn small primary" data-l="pt:present">${ic('screen')} מצב הצגה</button></div>`)}
       </div></section>`;
   }
-  L.pages = L.pages || {};
+  // The public report and printed/exported documents must not expose the hidden AI instructions.
+  const oldReportSections = window.reportSections;
+  window.reportSections = function () {
+    return oldReportSections().map(section => {
+      if (section.go !== 5) return section;
+      const body = '<p>' + esc(L.s('הדמיית המוצר ותוצאות הבדיקה','تصور المنتج ونتائج المراجعة')) + '</p>' +
+        (state.image ? '<img class="uploaded-image" src="' + state.image + '" alt="' + esc(L.s('הדמיית המוצר','تصور المنتج')) + '">' : '<p class="empty">' + esc(L.s('טרם הועלתה הדמיה','لم يُرفع تصور بعد')) + '</p>') +
+        (val('p_feedback') ? '<p>' + esc(val('p_feedback')) + '</p>' : '');
+      return {...section, title:L.s('הדמיה ומשוב','التصور والملاحظات'),body};
+    });
+  };
+    L.pages = L.pages || {};
   L.pages.summary = () => { const h = summary(), k = h.indexOf('</section>') + 10; return h.slice(0, k) + outputs() + h.slice(k); };
 })();

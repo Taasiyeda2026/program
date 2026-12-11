@@ -4,7 +4,7 @@
   const ADS = (window.ADS = window.ADS || {});
   const U = ADS.util, R = ADS.registry, C = ADS.canvas;
   const S = () => ADS.store, t = (k, v) => ADS.i18n.t(k, v);
-  const L = (ADS.library = { query: '', cat: 'all', tab: 'components', open: {}, size: 'large', tone: '', fav: [], recent: [] });
+  const L = (ADS.library = { query: '', cat: 'all', tab: 'components', open: {}, size: 'compact', basic: true, tone: '', fav: [], recent: [] });
   let body;
   const PREF_KEY = 'taasiyeda.app-design-studio.lib.v1';
 
@@ -13,12 +13,12 @@
     try {
       const o = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
       const ok = (a) => (Array.isArray(a) ? a.filter((id) => typeof id === 'string' && R.get(id)) : []);
-      L.fav = ok(o.fav).slice(0, 60); L.recent = ok(o.recent).slice(0, 12);
+      L.basic = o.basic !== false; L.fav = ok(o.fav).slice(0, 60); L.recent = ok(o.recent).slice(0, 12);
       if (o.size === 'compact' || o.size === 'large') L.size = o.size;
       if (o.tone === 'light' || o.tone === 'dark') L.tone = o.tone;
     } catch (e) { /* ignore */ }
   }
-  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ fav: L.fav, recent: L.recent, size: L.size, tone: L.tone })); } catch (e) { /* ignore */ } }
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ fav: L.fav, recent: L.recent, size: L.size, tone: L.tone, basic: L.basic })); } catch (e) { /* ignore */ } }
   L.isFav = (id) => L.fav.includes(id);
   L.toggleFav = function (id) { L.fav = L.isFav(id) ? L.fav.filter((x) => x !== id) : [id].concat(L.fav).slice(0, 60); savePrefs(); };
   /* called by ADS.actions.add: a component was used */
@@ -76,18 +76,20 @@
 
     // ---- sections to show ----
     const sections = [];
+    const basic = L.basic && !q && L.cat === 'all';
     const favItems = L.fav.map((id) => R.get(id)).filter((d) => d && matches(d, q));
     const recItems = L.recent.map((id) => R.get(id)).filter((d) => d && matches(d, q));
     if (L.cat === 'all') {
-      if (!q) { sections.push({ id: '__recent', items: recItems, empty: t('lib.recent.empty') }); sections.push({ id: '__fav', items: favItems, empty: t('lib.fav.empty') }); }
-      else { if (recItems.length) sections.push({ id: '__recent', items: recItems }); if (favItems.length) sections.push({ id: '__fav', items: favItems }); }
-      R.cats.forEach((c) => sections.push({ id: c.id, items: R.byCat(c.id).filter((d) => matches(d, q)) }));
+      if (!q && !basic) { sections.push({ id: '__recent', items: recItems, empty: t('lib.recent.empty') }); sections.push({ id: '__fav', items: favItems, empty: t('lib.fav.empty') }); }
+      else if (!basic) { if (recItems.length) sections.push({ id: '__recent', items: recItems }); if (favItems.length) sections.push({ id: '__fav', items: favItems }); }
+      R.cats.filter(c => !basic || !c.domain).forEach((c) => sections.push({ id: c.id, items: R.byCat(c.id).filter((d) => matches(d, q)) }));
     } else if (L.cat === '__fav') sections.push({ id: '__fav', items: favItems, empty: t('lib.fav.empty') });
     else if (L.cat === '__recent') sections.push({ id: '__recent', items: recItems, empty: t('lib.recent.empty') });
     else sections.push({ id: L.cat, items: R.byCat(L.cat).filter((d) => matches(d, q)) });
 
     // ---- header: search, quick filters, category select, view options ----
-    let h = '<div class="ui-search"><span data-ico="search"></span><input id="libSearch" type="search" value="' + esc(L.query) + '" placeholder="' + esc(t('lib.search')) + '" aria-label="' + esc(t('lib.search')) + '"></div>';
+    const ar = ADS.i18n.lang === 'ar';
+    let h = '<div class="ui-seg lib-level" role="group" aria-label="'+(ar?'مستوى المكتبة':'רמת הספרייה')+'"><button type="button" data-level="basic" aria-pressed="'+L.basic+'" class="'+(L.basic?'on':'')+'">'+(ar?'العناصر الأساسية':'רכיבים בסיסיים')+'</button><button type="button" data-level="all" aria-pressed="'+!L.basic+'" class="'+(!L.basic?'on':'')+'">'+(ar?'جميع العناصر':'כל הרכיבים')+'</button></div><div class="ui-search"><span data-ico="search"></span><input id="libSearch" type="search" value="' + esc(L.query) + '" placeholder="' + esc(t('lib.search')) + '" aria-label="' + esc(t('lib.search')) + '"></div>';
     h += '<div class="ui-chips" role="group" aria-label="' + esc(t('lib.filter')) + '">' +
       chip('all', t('lib.all') + ' <small>' + R.list.length + '</small>', L.cat === 'all') +
       chip('__fav', ADS.icon('star', 14) + t('lib.fav') + ' <small>' + L.fav.length + '</small>', L.cat === '__fav') +
@@ -95,7 +97,7 @@
     const opt = (c) => '<option value="' + c.id + '"' + (L.cat === c.id ? ' selected' : '') + '>' + esc(catName(c.id)) + ' (' + R.byCat(c.id).length + ')</option>';
     h += '<div class="ui-catrow"><label class="ui-catsel"><span class="sr-only">' + t('lib.catselect') + '</span><select id="libCat" class="ui-input" aria-label="' + esc(t('lib.catselect')) + '"><option value="all"' + (L.cat === 'all' || L.cat[0] === '_' ? ' selected' : '') + '>' + esc(t('lib.cats.all')) + '</option>' +
       '<optgroup label="' + esc(t('lib.cats.general')) + '">' + R.cats.filter((c) => !c.domain).map(opt).join('') + '</optgroup><optgroup label="' + esc(t('lib.cats.domain')) + '">' + R.cats.filter((c) => c.domain).map(opt).join('') + '</optgroup></select></label>' + '<button type="button" class="ui-ib sm" id="libToggleAll" title="' + esc(t(L.allOpen ? 'lib.collapse' : 'lib.expand')) + '" aria-label="' + esc(t(L.allOpen ? 'lib.collapse' : 'lib.expand')) + '">' + ADS.icon(L.allOpen ? 'chevron-up' : 'chevron-down', 16) + '</button>' + '</div>';
-    h += '<div class="ui-libopts">' +
+    h += '<div class="ui-libopts"'+(basic?' hidden':'')+'>' +
       '<div class="ui-seg sm" role="group" aria-label="' + esc(t('lib.size')) + '">' + ['large', 'compact'].map((k) => '<button type="button" class="' + (L.size === k ? 'on' : '') + '" data-size="' + k + '" aria-pressed="' + (L.size === k) + '" title="' + esc(t('lib.size') + ': ' + t('lib.size.' + k)) + '">' + ADS.icon(k === 'large' ? 'image' : 'grid', 14) + t('lib.size.' + k) + '</button>').join('') + '</div>' +
       '<div class="ui-seg sm" role="group" aria-label="' + esc(t('lib.tone')) + '" title="' + esc(t('lib.tone.note')) + '">' + [['', 'auto'], ['light', 'light'], ['dark', 'dark']].map((x) => '<button type="button" class="' + (tone === x[0] ? 'on' : '') + '" data-tone="' + x[0] + '" aria-pressed="' + (tone === x[0]) + '">' + t('lib.tone.' + x[1]) + '</button>').join('') + '</div>' +
 '</div>';
@@ -137,6 +139,7 @@
 
   function bindComponents() {
     const keepFocus = (sel) => { const n = body.querySelector(sel); if (n) n.focus(); };
+    body.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click',()=>{L.basic=b.dataset.level==='basic';L.cat='all';L.query='';savePrefs();renderComponents();keepFocus('[data-level="'+b.dataset.level+'"]')}));
     const search = body.querySelector('#libSearch');
     search.addEventListener('input', () => { L.query = search.value; const pos = search.selectionStart; renderComponents(); const s2 = body.querySelector('#libSearch'); s2.focus(); s2.setSelectionRange(pos, pos); });
     body.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.cat; L.cat = L.cat === id && id !== 'all' ? 'all' : id; renderComponents(); keepFocus('[data-cat="' + id + '"]'); }));

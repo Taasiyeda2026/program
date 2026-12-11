@@ -58,7 +58,7 @@
   C.fit = function () {
     if (!area) return;
     const n = ui.multi ? S().project.screens.length : 1;
-    const w = n * frameW() + (n - 1) * GAP + 48, h = frameH() + TITLE_H + 48;
+    const w = n * frameW() + (n - 1) * GAP + 24, h = frameH() + TITLE_H + 24;
     const z = Math.min((area.clientWidth || 800) / w, (area.clientHeight || 600) / h);
     ui.zoom = U.clamp(Math.floor(z * 100) / 100, ui.minZoom, 1.2);
     updateBoardSize(); C.reveal(true);
@@ -69,7 +69,7 @@
   function updateBoardSize() {
     if (!inner) return;
     const n = C.frames.size || 1;
-    const iw = n * frameW() + (n - 1) * GAP + 48, ih = frameH() + TITLE_H + 48;
+    const iw = n * frameW() + (n - 1) * GAP + 24, ih = frameH() + TITLE_H + 24;
     inner.style.width = iw + 'px'; inner.style.height = ih + 'px';
     inner.style.transform = 'scale(' + ui.zoom + ')';
     inner.style.setProperty('--iz', String(1 / ui.zoom));

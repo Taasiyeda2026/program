@@ -53,6 +53,7 @@
       <button class="tb-btn text" id="btnFile" aria-haspopup="true" aria-expanded="false" type="button"><span data-ico="download"></span><span class="hide-m" data-i18n="tb.file"></span></button>
       <div class="dropdown" id="fileMenu" hidden role="menu"></div>
     </div>
+    <button class="tb-btn text" id="btnOutcome" type="button" title="התוצר שלי" aria-label="התוצר שלי">✓ <span class="hide-m">התוצר שלי</span></button>
     <button class="tb-btn" id="btnGuide" type="button" aria-label="מדריך לסטודיו" title="מדריך לסטודיו">?</button>
     <button class="tb-btn hide-m" id="btnFull" data-i18n-aria="tb.fullscreen" data-i18n-title="tb.fullscreen" type="button"><span data-ico="expand"></span></button>
     <button class="tb-btn text hide-m" id="btnLang" data-i18n-aria="tb.language" data-i18n-title="tb.language" type="button">עב</button>
@@ -191,5 +192,34 @@
  addEventListener('resize',mark);document.addEventListener('keydown',e=>{if(panel&&e.key==='Escape'){e.preventDefault();close()}});new MutationObserver(()=>{b.title=lang()==='ar'?'دليل الاستوديو':'מדריך לסטודיו';b.setAttribute('aria-label',b.title);if(panel)render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
+
+<script>
+(function(){
+ const b=document.getElementById('btnOutcome');
+ const ar=()=>document.documentElement.lang==='ar';
+ const tr=(h,a)=>ar()?a:h;
+ function label(){b.title=tr('התוצר שלי','منتجي');b.setAttribute('aria-label',b.title);b.querySelector('span').textContent=b.title}
+ new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});label();
+ b.addEventListener('click',()=>{
+ const p=ADS.store.project;if(!p)return;
+ const a=ADS.proto.analyze(p), e=ADS.util.esc;
+ const filled=p.screens.filter(s=>s.elements.some(x=>!x.hidden)).length;
+ const checks=[
+ [!!String(p.brand.name||'').trim(),tr('שם האפליקציה','اسم التطبيق')],
+ [!!(p.brand.logo||p.brand.logoSpec),tr('לוגו האפליקציה','شعار التطبيق')],
+ [p.screens.length>=4&&p.screens.length<=5,tr('4–5 מסכים (מומלץ)','٤–٥ شاشات (موصى به)')],
+ [filled===p.screens.length,tr('תוכן בכל המסכים','محتوى في جميع الشاشات')],
+ [a.links.length>0&&!a.broken.length&&!a.unreachable.length,tr('ניווט בין כל המסכים','التنقل بين جميع الشاشات')]
+ ];
+ const html='<div class="outcome-summary"><h2>'+e(p.brand.name||p.name)+'</h2><p>'+e(tr('בדקו את התוצר לפני ההצגה. אפשר לחזור לעריכה ולשפר בכל שלב.','راجعوا المنتج قبل العرض. يمكنكم العودة إلى التحرير والتحسين في أي مرحلة.'))+'</p>'+checks.map(c=>'<div class="outcome-check"><span class="'+(c[0]?'done':'pending')+'" aria-hidden="true">'+(c[0]?'✓':'○')+'</span><span>'+e(c[1])+'</span><small>'+e(c[0]?tr('מוכן','جاهز'):tr('להשלמה','للاستكمال'))+'</small></div>').join('')+'<p class="ui-hint">'+e(tr('בדקו גם קריאות, אחידות עיצובית והתאמה לקהל היעד.','تحققوا أيضاً من سهولة القراءة واتساق التصميم وملاءمته للجمهور.'))+'</p><div class="outcome-actions">'+[['preview',tr('הצגת האפליקציה','عرض التطبيق')],['links',tr('בדיקת ניווט','فحص التنقل')],['overview',tr('תמונת כל המסכים','صورة جميع الشاشات')],['html',tr('הורדת אפליקציה אינטראקטיבית','تنزيل تطبيق تفاعلي')],['json',tr('שמירת עותק לעריכה','حفظ نسخة للتحرير')]].map(x=>'<button class="ui-btn" data-out="'+x[0]+'" type="button">'+e(x[1])+'</button>').join('')+'</div></div>';
+ const modal=ADS.modal.open({title:tr('התוצר שלי','منتجي'),size:'lg',body:html,buttons:[{label:tr('חזרה לעריכה','العودة للتحرير'),primary:true}]});
+ modal.body.querySelectorAll('[data-out]').forEach(x=>x.addEventListener('click',()=>{const k=x.dataset.out;if(k==='preview'||k==='links'){const wrap=x.closest('.ui-modal');const close=wrap&&wrap.querySelector('header .ui-x');if(close)close.click();else {const footer=wrap&&wrap.querySelector('footer button');footer&&footer.click()}if(k==='preview')ADS.app.setMode('preview');else ADS.proto.openMap()}else ADS.exporter.run(k)}));
+ });
+})();
+</script>
+<style>
+.outcome-summary h2{font-size:22px;color:#183a61;margin:0 0 8px}.outcome-check{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d6e1ed;border-radius:10px;padding:10px;margin:6px 0;box-shadow:0 2px 5px #1734510c}.outcome-check span:nth-child(2){flex:1;font-weight:700}.outcome-check small{color:#52677d}.outcome-check .done{color:#187448;font-size:20px}.outcome-check .pending{color:#947123;font-size:20px}.outcome-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.lib-level{display:flex;width:100%;margin-bottom:9px}.lib-level button{flex:1}.ui-libopts[hidden]{display:none!important}
+@media(max-width:500px){.outcome-actions{grid-template-columns:1fr}}
+</style>
 </body>
 </html>

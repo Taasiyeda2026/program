@@ -431,3 +431,21 @@ body.work-mode{--ink:#142d49;--muted:#526b80;--line:#cdd7df;--paper:#f5f3ef;back
 @media(max-width:1100px){.l-poster-workspace{grid-template-columns:minmax(0,1fr)}.l-poster-workspace aside{position:static}.work-mode .l-out-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.work-mode #side{padding:0}.work-mode .l-out-grid,.l-gallery-hero,.work-mode .l-mcards{grid-template-columns:1fr}.l-story-board{grid-template-columns:repeat(2,minmax(0,1fr))}.l-workspace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.l-gallery-main-image{min-height:160px}.work-mode .l-cmp-row{grid-template-columns:minmax(0,1fr) 30px}.l-cmp-row>.hint{grid-column:1/-1}.l-speaker-row{grid-template-columns:1fr}}
 @media print{.l-poster-toolbar,.l-workspace-tabs,.l-workspace-controls,.l-gallery-actions{display:none!important}.l-report-value{break-inside:avoid}}
+
+/* Distinct inspiration studies and compact value workspace; no changes to the learner's own brand palette. */
+.l-style-art{width:100%;height:auto;max-height:130px;display:block;filter:drop-shadow(0 3px 3px #233b4e22);border-radius:12px}
+.work-mode .l-style-card{min-width:0;padding:10px;gap:6px;background:linear-gradient(155deg,#fff,#edf1f3);border:1px solid #becbd4;box-shadow:0 3px 9px #142d4912}
+.work-mode .l-style-card.selected{background:#e2f2f3;border:2px solid #168d91}
+.work-mode .l-style-card b{color:#142d49}
+.work-mode .l-style-card small{line-height:1.35}
+.work-mode .l-spec-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.l-value-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;background:#e8f1f4;border:1px solid #c5d4dd;border-radius:14px}
+.l-value-group>h3{grid-column:1/-1;margin:0;color:#142d49}
+.l-value-group>.l-spec-col{min-width:0;background:#fdfcfb}
+.l-brand-preview-sample{margin-top:12px}
+.work-mode .l-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;align-items:stretch}
+.work-mode .l-step-wrap{min-width:0}
+.work-mode .l-jstep{height:auto}
+.work-mode .l-step-arrow{display:none}
+.work-mode .l-seg button{white-space:normal;min-height:36px}
+@media(max-width:760px){.l-value-group{grid-template-columns:1fr}.work-mode .l-steps{grid-template-columns:1fr}}

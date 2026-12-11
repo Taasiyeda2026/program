@@ -32,6 +32,7 @@
   window.footer = function(i) {
     return '<div class="task-footer"><button class="btn" data-go="'+prev(i)+'">'+ic('arrow')+' '+S('חזרה','رجوع')+'</button><span class="completion" id="completion"></span><button class="btn primary" data-go="'+next(i)+'">'+(i===7?S('לסיכום ולתוצרים','إلى الملخص والنواتج'):S('לשלב הבא','إلى المرحلة التالية'))+' '+ic('left')+'</button></div>';
   };
+  window.firstIncomplete=()=>order.slice(1,8).find(i=>!complete(i))||8;
   const oldSidebar = window.sidebar;
   window.sidebar = function() {
     oldSidebar();

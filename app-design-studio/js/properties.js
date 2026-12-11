@@ -35,7 +35,7 @@
     opts = opts || {};
     const pal = S().project.brand.palette;
     let sw = TOKEN_LABELS.map((tk) => '<button type="button" class="ui-sw' + (cur === '@' + tk ? ' on' : '') + '" data-ck="' + key + '" data-cv="@' + tk + '" style="background:' + pal[tk] + '" title="' + esc(t('brand.' + tk)) + '" aria-label="' + esc(label + ': ' + t('brand.' + tk)) + '"></button>').join('');
-    const extra = (S().project.brand.extra || []).map((c) => '<button type="button" class="ui-sw' + (cur === c ? ' on' : '') + '" data-ck="' + key + '" data-cv="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('');
+    const extra = [...new Set([...(S().project.brand.extra || []),'#ffffff','#23243d','#7453b8','#168477','#b45b78','#b66b37','#476b92','#e9d5a5'])].map((c) => '<button type="button" class="ui-sw' + (cur === c ? ' on' : '') + '" data-ck="' + key + '" data-cv="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('');
     const auto = opts.auto ? '<button type="button" class="ui-sw auto' + (cur === undefined ? ' on' : '') + '" data-ck="' + key + '" data-cv="" title="' + esc(t('prop.auto')) + '" aria-label="' + esc(label + ': ' + t('prop.auto')) + '">A</button>' : '';
     const none = opts.none ? '<button type="button" class="ui-sw none' + (!cur || cur === 'transparent' ? ' on' : '') + '" data-ck="' + key + '" data-cv="none" title="' + esc(t('prop.none')) + '" aria-label="' + esc(label + ': ' + t('prop.none')) + '"></button>' : '';
     return field(label, '<div class="ui-swatches">' + auto + none + sw + extra + '<label class="ui-sw custom" title="' + esc(t('prop.custom')) + '"><input type="color" data-color="' + key + '" value="' + colorHex(cur || (opts.fallback || '#888888')) + '" aria-label="' + esc(label + ': ' + t('prop.custom')) + '"></label></div>');
@@ -47,6 +47,20 @@
     return field(label, multi ? '<textarea class="ui-input" rows="4" data-text="' + key + '">' + esc(v) + '</textarea>' : '<input class="ui-input" type="text" data-text="' + key + '" value="' + esc(v) + '">');
   }
 
+
+  function itemEditor(raw) {
+    const ar=ADS.i18n.lang==='ar', rows=String(raw||'').split('\n');
+    const icons=new Set(ADS.iconNames);
+    const label=(i)=>ar?'عنصر '+(i+1):'פריט '+(i+1);
+    return '<div class="ui-items-visual" id="visualItems">'+rows.map((row,i)=>{
+      const parts=row.split('|');
+      return '<div class="ui-item-edit" data-row="'+i+'"><span class="ui-item-index">'+label(i)+'</span><div class="ui-item-fields">'+parts.map((v,j)=>{
+        if(icons.has(v)&&parts.length>1)return '<button type="button" class="ui-item-symbol" data-item-icon="'+j+'" data-value="'+esc(v)+'" aria-label="'+esc(t('prop.icon'))+'">'+ADS.icon(v,24)+'</button>';
+        if(/^#[0-9a-f]{6}$/i.test(v))return '<input type="color" data-item-part="'+j+'" value="'+esc(v)+'" aria-label="'+esc(t('prop.fill'))+'">';
+        return '<input class="ui-input" type="text" data-item-part="'+j+'" value="'+esc(v)+'" aria-label="'+label(i)+' / '+(j+1)+'">';
+      }).join('')+'</div><button type="button" class="ui-ib" data-item-delete="'+i+'" aria-label="'+(ar?'حذف':'מחיקה')+'">'+ADS.icon('trash',16)+'</button></div>';
+    }).join('')+'<button type="button" class="ui-btn sm" id="itemAdd">'+ADS.icon('plus',16)+(ar?'إضافة عنصر':'הוספת פריט')+'</button></div><details class="ui-items-raw"><summary>'+(ar?'تحرير النص الكامل':'עריכת הטקסט המלא')+'</summary><textarea class="ui-input" rows="4" data-text="items">'+esc(raw||'')+'</textarea></details>';
+  }
   /* ---- render ---- */
   P.render = function () {
     if (!body) return;
@@ -60,25 +74,17 @@
     // quick actions row
     h += '<div class="ui-qa" role="group" aria-label="' + esc(t('prop.actions')) + '">' +
       qa('to-front', 'act.front') + qa('up1', 'act.forward') + qa('down1', 'act.backward') + qa('to-back', 'act.back') + qa(first.locked ? 'lock' : 'unlock', 'act.lock', els.every((e) => e.locked)) + qa(els.every((e) => e.hidden) ? 'eye-off' : 'eye', 'act.hide') + qa('copy', 'tb.duplicate', false, 'duplicate') + qa('trash', 'tb.delete', false, 'delete') + '</div>';
-    // align
-    h += '<div class="ui-section"><h4>' + t('prop.align') + '</h4><div class="ui-qa" role="group">' + ['left', 'center', 'right', 'top', 'middle', 'bottom'].map((m) => '<button type="button" class="ui-ib" data-align="' + m + '" title="' + esc(t('align.' + m)) + '" aria-label="' + esc(t('align.' + m)) + '">' + ADS.icon('align-' + m, 18) + '</button>').join('') + '</div>';
-    if (els.length >= 2) h += '<div class="ui-qa" role="group">' + ['h', 'v'].map((a) => '<button type="button" class="ui-ib" data-dist="' + a + '" title="' + esc(t('dist.' + a)) + '" aria-label="' + esc(t('dist.' + a)) + '"' + (els.length < 3 ? ' disabled' : '') + '>' + ADS.icon('dist-' + a, 18) + '</button>').join('') +
-      '<label class="ui-gap">' + t('prop.gap') + '<input type="number" id="gapVal" value="12" min="0" max="400"></label><button type="button" class="ui-btn sm" data-gap="h">' + t('dist.h') + '</button><button type="button" class="ui-btn sm" data-gap="v">' + t('dist.v') + '</button></div>';
-    const units = st.units(st.screen(), st.sel, st.focus);
-    h += '<div class="ui-qa" role="group">' + '<button type="button" class="ui-btn sm" data-group="1"' + (units.length < 2 ? ' disabled' : '') + '>' + ADS.icon('group', 16) + t('act.group') + '</button><button type="button" class="ui-btn sm" data-group="0"' + (units.some((u) => u.group) ? '' : ' disabled') + '>' + ADS.icon('ungroup', 16) + t('act.ungroup') + '</button>' +
-      (units.length === 1 && units[0].group ? '<button type="button" class="ui-btn sm" data-enter="1">' + t('act.enter') + '</button>' : '') + (st.focus ? '<button type="button" class="ui-btn sm" data-exit="1">' + t('act.exit') + '</button>' : '') + '</div>' + (st.focus ? '<small class="ui-note">' + t('group.in') + '</small>' : '') + '</div>';
-
     // content
     let content = '';
     if (single) {
       for (const k of ['text', 'text2', 'text3']) if (has(k) && (first.props[k] !== undefined || def.p[k] !== undefined)) content += textField(k, t('f.' + (def.f[k] || (k === 'text' ? 'text' : k))), resolveText(val(first, def, k)), (String(resolveText(val(first, def, k))).length > 40 || String(resolveText(val(first, def, k))).includes('\n')));
-      if (has('items')) content += field(t('f.' + (def.f.items || 'items')), '<textarea class="ui-input mono" rows="5" data-text="items">' + esc(resolveText(val(first, def, 'items'))) + '</textarea><small class="ui-note">' + t('hint.' + (def.f.items || 'items')) + '</small>');
+      if (has('items')) content += field(t('f.' + (def.f.items || 'items')), itemEditor(resolveText(val(first, def, 'items'))));
       if (has('value') && def.p.value !== undefined) {
         const percent = def.f.value === 'percent';
         const v = val(first, def, 'value');
         content += field(t('f.' + (def.f.value || 'value')), '<div class="ui-range">' + (percent ? '<input type="range" data-num="value" min="0" max="100" step="1" value="' + v + '" aria-label="' + esc(t('f.value')) + '">' : '') + '<input type="number" class="ui-input num" data-num="value" value="' + v + '" min="-9999" max="9999"><output>' + (percent ? v + '%' : '') + '</output></div>');
       }
-      if (has('icon') && def.p.icon !== undefined) content += field(t('prop.icon'), '<button type="button" class="ui-btn icon-pick" id="pickIcon">' + ADS.icon(val(first, def, 'icon'), 20) + '<span>' + esc(val(first, def, 'icon')) + '</span></button>');
+      if (has('icon') && def.p.icon !== undefined) content += field(t('prop.icon'), '<button type="button" class="ui-btn icon-pick" id="pickIcon">' + ADS.icon(val(first, def, 'icon'), 20) + '<span>' + esc(t('prop.icon')) + '</span></button>');
       if (has('image')) content += field(t('prop.image'), '<div class="ui-imgctl"><button type="button" class="ui-btn sm primary" id="pickImage">' + ADS.icon('upload', 16) + t('prop.upload') + '</button>' + (first.props.imageId ? '<button type="button" class="ui-btn sm ghost" id="clearImage">' + t('prop.removeimg') + '</button>' : '') + '</div><small class="ui-note">' + t('prop.imgnote') + '</small>');
     }
     if (content) h += '<div class="ui-section"><h4>' + t('prop.content') + '</h4>' + content + '</div>';
@@ -110,6 +116,14 @@
       style += field(t('prop.tone'), '<div class="ui-seg" role="group" aria-label="' + esc(t('prop.tone')) + '">' + [['', 'auto'], ['light', 'light'], ['dark', 'dark']].map((x) => '<button type="button" class="' + (tone === x[0] ? 'on' : '') + '" data-tone="' + x[0] + '" aria-pressed="' + (tone === x[0]) + '">' + t('lib.tone.' + x[1]) + '</button>').join('') + '</div><small class="ui-note">' + t('prop.tone.note') + '</small>');
     }
     if (style) h += '<div class="ui-section"><h4>' + t('prop.style') + '</h4>' + style + '</div>';
+
+    // align
+    h += '<div class="ui-section"><h4>' + t('prop.align') + '</h4><div class="ui-qa" role="group">' + ['left', 'center', 'right', 'top', 'middle', 'bottom'].map((m) => '<button type="button" class="ui-ib" data-align="' + m + '" title="' + esc(t('align.' + m)) + '" aria-label="' + esc(t('align.' + m)) + '">' + ADS.icon('align-' + m, 18) + '</button>').join('') + '</div>';
+    if (els.length >= 2) h += '<div class="ui-qa" role="group">' + ['h', 'v'].map((a) => '<button type="button" class="ui-ib" data-dist="' + a + '" title="' + esc(t('dist.' + a)) + '" aria-label="' + esc(t('dist.' + a)) + '"' + (els.length < 3 ? ' disabled' : '') + '>' + ADS.icon('dist-' + a, 18) + '</button>').join('') +
+      '<label class="ui-gap">' + t('prop.gap') + '<input type="number" id="gapVal" value="12" min="0" max="400"></label><button type="button" class="ui-btn sm" data-gap="h">' + t('dist.h') + '</button><button type="button" class="ui-btn sm" data-gap="v">' + t('dist.v') + '</button></div>';
+    const units = st.units(st.screen(), st.sel, st.focus);
+    h += '<div class="ui-qa" role="group">' + '<button type="button" class="ui-btn sm" data-group="1"' + (units.length < 2 ? ' disabled' : '') + '>' + ADS.icon('group', 16) + t('act.group') + '</button><button type="button" class="ui-btn sm" data-group="0"' + (units.some((u) => u.group) ? '' : ' disabled') + '>' + ADS.icon('ungroup', 16) + t('act.ungroup') + '</button>' +
+      (units.length === 1 && units[0].group ? '<button type="button" class="ui-btn sm" data-enter="1">' + t('act.enter') + '</button>' : '') + (st.focus ? '<button type="button" class="ui-btn sm" data-exit="1">' + t('act.exit') + '</button>' : '') + '</div>' + (st.focus ? '<small class="ui-note">' + t('group.in') + '</small>' : '') + '</div>';
 
     // rotation (all selections) and moving to another screen
     {
@@ -200,6 +214,19 @@
       if (!live) P.render();
     });
     body.querySelectorAll('[data-text]').forEach((i) => i.addEventListener('input', () => apply(() => A.setProp(ids, i.dataset.text, i.value.slice(0, 4000)))));
+
+    const visual=body.querySelector('#visualItems');
+    if(visual){
+      const read=()=>Array.from(visual.querySelectorAll('[data-row]')).map(r=>Array.from(r.querySelectorAll('[data-item-part],[data-item-icon]')).map(n=>n.hasAttribute('data-item-icon')?n.dataset.value:n.value).join('|'));
+      const save=(rows,refresh)=>{apply(()=>A.setProp(ids,'items',rows.join('\n').slice(0,4000)));const raw=body.querySelector('[data-text="items"]');if(raw)raw.value=rows.join('\n');if(refresh)P.render()};
+      visual.addEventListener('input',e=>{if(e.target.matches('[data-item-part]'))save(read(),false)});
+      visual.addEventListener('click',e=>{
+        const del=e.target.closest('[data-item-delete]'),add=e.target.closest('#itemAdd'),ico=e.target.closest('[data-item-icon]');
+        if(del){const r=read();r.splice(Number(del.dataset.itemDelete),1);save(r,true)}
+        else if(add){const r=read(), sample=(r.find(x=>x.includes('|'))||'').split('|');r.push(sample.map((x,j)=>ADS.iconNames.includes(x)?x:/^#[0-9a-f]{6}$/i.test(x)?x:'').join('|'));save(r,true)}
+        else if(ico){const ar=ADS.i18n.lang==='ar';const m=ADS.modal.open({title:t('prop.icon'),size:'md',body:'<div class="ui-icon-grid">'+ADS.iconNames.map(n=>'<button type="button" class="ui-icon-b" data-choice="'+esc(n)+'" aria-label="'+esc((ar?'رمز ':'סמל ')+n)+'">'+ADS.icon(n,28)+'</button>').join('')+'</div>'});m.body.addEventListener('click',ev=>{const choice=ev.target.closest('[data-choice]');if(!choice)return;ico.dataset.value=choice.dataset.choice;save(read(),true);m.close()})}
+      });
+    }
     body.querySelectorAll('[data-num]').forEach((i) => i.addEventListener('input', () => {
       const k = i.dataset.num; let v = parseFloat(i.value); if (!isFinite(v)) return;
       if (k === 'opacity') v = v / 100;

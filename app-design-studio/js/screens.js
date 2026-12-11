@@ -7,7 +7,7 @@
   const M = (ADS.screens = {});
   let bar, dragSid = null, dropSid = null;
   const sigs = new Map();
-  const TW = 46, TH = Math.round(46 * 844 / 390);   // thumbnail box
+  const TW = 28, TH = Math.round(28 * 844 / 390);   // thumbnail box
 
   M.init = function (el) {
     bar = el;

@@ -120,4 +120,20 @@
   L.domain = (id) => L.DOMAINS.find((d) => d[0] === id);
   L.ICONS = ['home', 'search', 'user', 'phone', 'screen', 'cart', 'bag', 'gift', 'heart', 'star', 'bell', 'camera', 'chat', 'map', 'pin', 'clock', 'check', 'book', 'bulb', 'spark', 'pencil', 'image', 'bar', 'lock', 'wifi', 'bolt', 'flag2', 'hand', 'walk', 'globe', 'team', 'mic'];
   L.ICON_LABELS = { home: 'בית', search: 'חיפוש', user: 'משתמש', phone: 'טלפון', screen: 'מסך', cart: 'עגלה', bag: 'קנייה', gift: 'מתנה', heart: 'אהבתי', star: 'מועדפים', bell: 'התראה', camera: 'צילום', chat: 'שיחה', map: 'מפה', pin: 'מיקום', clock: 'זמן', check: 'אישור', book: 'למידה', bulb: 'רעיון', spark: 'המלצה', pencil: 'כתיבה', image: 'תמונה', bar: 'נתונים', lock: 'פרטיות', wifi: 'חיבור', bolt: 'מהיר', flag2: 'יעד', hand: 'פעולה', walk: 'בדרך', globe: 'עולם', team: 'קהילה', mic: 'קול' };
+
+  // Each workspace has one active activity; saved project data remains in the existing state model.
+  const workspaceTabs = Object.create(null);
+  L.workspace = (key, tabs) => {
+    const index = Math.min(tabs.length-1, Math.max(0, workspaceTabs[key] || 0));
+    return '<section class="l-workspace"><nav class="l-workspace-tabs" aria-label="'+esc(L.s('פעילויות בשלב','أنشطة المرحلة'))+'">'+
+      tabs.map((t,i)=>'<button type="button" class="l-workspace-tab '+(index===i?'on':'')+'" data-l="ws:tab" data-k="'+esc(key)+'" data-i="'+i+'" aria-pressed="'+(index===i)+'">'+ic(t[1])+'<span>'+esc(t[0])+'</span></button>').join('')+
+      '</nav><div class="l-workspace-body">'+tabs[index][2]()+'</div><div class="l-workspace-controls">'+
+      (index>0?'<button type="button" class="btn small" data-l="ws:tab" data-k="'+esc(key)+'" data-i="'+(index-1)+'">'+L.s('הפעילות הקודמת','النشاط السابق')+'</button>':'')+
+      '<span>'+L.s('פעילות','نشاط')+' '+(index+1)+' / '+tabs.length+'</span>'+
+      (index<tabs.length-1?'<button type="button" class="btn primary small" data-l="ws:tab" data-k="'+esc(key)+'" data-i="'+(index+1)+'">'+L.s('הפעילות הבאה','النشاط التالي')+' '+ic('left')+'</button>':'')+
+      '</div></section>';
+  };
+  L.on('ws:tab', b=>{workspaceTabs[b.dataset.k]=Number(b.dataset.i)||0; render(true);});
+  L.productKinds = [['אפליקציה','phone'],['אתר או מערכת דיגיטלית','screen'],['מוצר פיזי','bag'],['מוצר אחר','bulb']];
+  L.isDigital = () => ['אפליקציה','אתר או מערכת דיגיטלית'].includes(val('kind'));
 })();

@@ -55,7 +55,6 @@
     // the state loaded at start-up did not know about `learn`: read it from the same stored object
     try { const raw = JSON.parse(localStorage.getItem(key)); state.learn = L.cleanAll(raw && raw.learn); if (raw && Array.isArray(raw.journey) && raw.journey.length === state.journey.length) raw.journey.forEach((j, i) => { state.journey[i].icon = L.pick(j && j.icon, L.ICONS || [], ''); }); }
     catch (e) { state.learn = L.blankAll(); }
-    for (const [k] of [['icon']]) void k;
   };
 
   /* ---------- auto-filled fields: a board may fill a field until the learner edits it by hand ---------- */

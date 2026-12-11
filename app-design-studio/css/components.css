@@ -699,3 +699,8 @@ textarea.ui-input{resize:vertical;line-height:1.4}
 @media(min-width:1366px){#app .panel-lib{width:300px}}
 @media(max-width:900px){#app .main{gap:0;padding:0}#app .panel{border-radius:0}}
 @media(max-width:760px){#app{--screens-h:82px}#app .screens-bar{margin:3px 0 0}#app .canvas-area{border-radius:0}}
+
+#app .board-inner{padding:12px}
+#app .frame-title{font-size:15px}
+#app .panel-body{padding:9px}
+#app .stage-hint{bottom:3px;max-width:85%;font-size:10px}

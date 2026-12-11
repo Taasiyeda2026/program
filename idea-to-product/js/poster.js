@@ -84,7 +84,7 @@
   });
 
   L.pages = L.pages || {};
-  L.pages.poster = () => { if (L.syncProcess) { L.syncProcess(); L.syncFeedback(); } return header(2) + L.zone('pst-tasks', tasks) +
+  L.pages.poster = () => { if (L.syncProcess) { L.syncProcess(); L.syncFeedback(); save(); } return header(2) + L.zone('pst-tasks', tasks) +
     call('פוסטר חקר מספר את הסיפור של המיזם', 'הפוסטר נבנה מכל מה שאספתן במהלך העבודה — כל בלוק מתעדכן לבד. אפשר לערוך כל בלוק, והעריכה שלכן נשמרת.') +
     example(5, 'המצגת מדגימה פוסטר למיזם התאמת מוצרי איפור. שימו לב לחלוקה לנושאים, לכותרות ולתמונה — לא לתחום המוצר.') +
     `<div class="split"><div>${L.panel('בלוקים של הפוסטר', 'poster', `<p class="hint">כל בלוק מתמלא ממה שכבר מילאתן. התחילו לערוך — והטקסט שלכן יישמר גם כשהמידע במקור משתנה.</p>${L.zone('pst-edit', editor)}`, 'מה כבר מופיע בפוסטר, ומאיפה זה בא.')}

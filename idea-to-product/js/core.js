@@ -52,8 +52,8 @@
       if (Array.isArray(raw.journey) && raw.journey.length >= 1 && raw.journey.length <= 20 && raw.journey.length === v.journey.length) raw.journey.forEach((j, i) => { v.journey[i].icon = L.pick(j && j.icon, L.ICONS || [], 'hand'); });
       return v;
     };
-    // the state loaded at start-up did not know about `learn`: read it from the same stored object
-    try { const raw = JSON.parse(localStorage.getItem(key)); state.learn = L.cleanAll(raw && raw.learn); if (raw && Array.isArray(raw.journey) && raw.journey.length === state.journey.length) raw.journey.forEach((j, i) => { state.journey[i].icon = L.pick(j && j.icon, L.ICONS || [], 'hand'); }); }
+    // the state loaded at start-up ran before the boards registered their field keys / `learn`: clean the stored copy again
+    try { const raw = JSON.parse(localStorage.getItem(key)); if (raw && typeof raw === 'object') { const c = window.clean(raw); state.learn = c.learn; state.fields = c.fields; state.journey = c.journey; } else state.learn = L.blankAll(); }
     catch (e) { state.learn = L.blankAll(); }
   };
 

@@ -142,7 +142,7 @@
   window.imageBox = function () { const r = _ib(); if (inZone) return r; setTimeout(() => { if (document.querySelector('[data-zone="pr-compare"]')) { syncFeedback(); L.refresh('pr-compare', 'pr-tasks', 'pr-improve'); } }, 0); return r; };
 
   L.pages = L.pages || {};
-  L.pages.prompt = () => { syncBlocks(); syncProcess(); regen(); return header(5) + L.zone('pr-tasks', tasks) +
+  L.pages.prompt = () => { syncBlocks(); syncProcess(); regen(); save(); return header(5) + L.zone('pr-tasks', tasks) +
     L.panel('מאפיון להדמיה', 'image', `<div class="mini-flow" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['design', 'אפיון המוצר', 'התכנון שלכן'], ['spark', 'כלי AI', 'הנחיה מדויקת'], ['image', 'הדמיה', 'המחשה חזותית']].map(([i, t, d]) => `<div class="flow-node">${ic(i)}<b>${t}</b><small>${d}</small></div>`).join('')}</div><p class="smalltext muted">הדמיה אינה מוצר פעיל. ככל שהאפיון מפורט יותר, גדל הסיכוי לתוצאה שתתאים לרעיון.</p>`, 'מהאפיון, דרך הנחיה מדויקת, אל תמונה של המוצר.') +
     example(11, 'כך המצגת ממחישה את המעבר מתשובות האפיון דרך כלי AI לתמונה של מוצר. אפשר ליישם את התהליך בכל תחום.') +
     L.panel('ארבעת המרכיבים של פרומפט', 'code', `<p class="hint">פרומפט הוא הנחיה ברורה ומפורטת שנותנות לבינה המלאכותית. ארבעת הכרטיסים מתמלאים מהאפיון שלכן, ואפשר לתקן כל אחד.</p>${L.zone('pr-quad', quad)}`) +

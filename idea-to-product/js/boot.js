@@ -4,7 +4,7 @@
   'use strict';
   const L = window.L2P;
   L.install();
-  const map = { 1: 'research', 3: 'spec', 4: 'journey', 5: 'prompt', 2: 'poster', 6: 'pitch', 7: 'rehearse' };
+  const map = { 1: 'research', 3: 'spec', 4: 'journey', 5: 'prompt', 2: 'poster', 6: 'pitch', 7: 'rehearse', 8: 'summary' };
   for (const [i, name] of Object.entries(map)) if (L.pages && L.pages[name]) pages[i] = L.pages[name];
 
   const _ul = window.updateLive;

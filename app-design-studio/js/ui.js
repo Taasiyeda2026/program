@@ -12,6 +12,9 @@
   /* ---------- toast ---------- */
   ADS.toast = function (msg, ms) {
     const root = document.getElementById('toastRoot');
+    // identical messages replace each other; at most 3 stacked
+    Array.from(root.children).forEach((c) => { if (c.textContent === msg) c.remove(); });
+    while (root.children.length >= 3) root.firstChild.remove();
     const n = document.createElement('div');
     n.className = 'ui-toast'; n.textContent = msg;
     root.appendChild(n);

@@ -396,9 +396,9 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     // bad files
     for (const [name, content, code] of [['bad.json', '{{{', 'parse'], ['other.json', JSON.stringify({ hello: 1 }), 'invalid'], ['future.json', JSON.stringify({ schema: 99, screens: [{}] }), 'newer']]) {
       const f = path.join(TMP, name); fs.writeFileSync(f, content);
-      const cnt = await q.locator('.ui-toast').count();
+      await q.evaluate(() => { document.getElementById('toastRoot').innerHTML = ''; });
       await q.locator('#fileProject').setInputFiles(f); await q.waitForTimeout(400);
-      ok(await q.locator('.ui-toast').count() > cnt, name + ': no error toast');
+      ok(await q.locator('.ui-toast').count() > 0, name + ': no error toast');
     }
     eq((await proj(q)).id, imp.id, 'bad import replaced the project');
     // hostile JSON is sanitised

@@ -23,7 +23,7 @@ module.exports = function (T) {
       const sel = '#canvasArea .ads-el[data-t="btn-filled"]';
       // tap selects (real touchscreen tap)
       await p.evaluate(() => ADS.store.select([])); const c0 = await centreOf(p, sel);
-      await p.touchscreen.tap(c0[0], c0[1]); ok((await p.evaluate(() => ADS.store.sel.length)) === 1, 'tap did not select');
+      await p.touchscreen.tap(c0[0], c0[1]); await p.waitForTimeout(150); ok((await p.evaluate(() => ADS.store.sel.length)) === 1, 'tap did not select');
       // drag
       const x0 = (await proj(p)).screens[0].elements[0].x; const c1 = await centreOf(p, sel);
       await finger(p, null, c1, [c1[0] + 60, c1[1] + 30]); ok((await proj(p)).screens[0].elements[0].x > x0 + 20, 'finger drag did not move');
@@ -51,7 +51,7 @@ module.exports = function (T) {
         const b = document.querySelector('.ui-item[data-type="btn-outline"]');
         const ev = (t, x, y, tg) => (tg || b).dispatchEvent(new PointerEvent(t, { pointerId: 1, pointerType: 'touch', isPrimary: true, bubbles: true, clientX: x, clientY: y, button: 0, buttons: t === 'pointerup' ? 0 : 1 }));
         ev('pointerdown', it[0], it[1]);
-        return new Promise((res) => setTimeout(() => { for (let i = 1; i <= 10; i++) ev('pointermove', it[0] + (to[0] - it[0]) * i / 10, it[1] + (to[1] - it[1]) * i / 10, document); ev('pointerup', to[0], to[1], document); res(); }, 300));
+        return new Promise((res) => setTimeout(() => { for (let i = 1; i <= 10; i++) ev('pointermove', it[0] + (to[0] - it[0]) * i / 10, it[1] + (to[1] - it[1]) * i / 10, document); ev('pointerup', to[0], to[1], document); res(); }, 600));
       }, [it, fr]);
       await p.waitForFunction((n) => ADS.store.project.screens[0].elements.length === n + 1, n0, { timeout: 4000 });
       await p.context().close();

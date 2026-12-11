@@ -171,6 +171,11 @@ let browser;
     const html = fs.readFileSync(await dl.path(), 'utf8'); ok(html.includes('.lp-strip') && html.includes('פטקר'), 'exported poster');
     await state(() => { set('p_audience', 'קהל'); set('p_market', 'שוק'); set('p_solution', 'פתרון'); set('p_new', 'חדש'); save(); });
     await shot('06-poster');
+    // Editing the source must invalidate a previously approved visual; re-confirm after review.
+    ok(await state(()=>!complete(5)), 'source change invalidates image approval');
+    await goStep(5); await activity('prompt',2);
+    await page.click('[data-l="prm:approve"]');
+    ok(await state(()=>complete(5)), 'image approval restored after review');
   });
 
   /* ---------- 6. pitch + rehearsal ---------- */

@@ -11,7 +11,7 @@ const read = (f) => fs.readFileSync(f, 'utf8');
 
 console.log('Static checks');
 check('required structure exists', () => {
-  const need = ['index.html', 'README.md', 'HANDOFF.md', 'css/base.css', 'css/studio.css', 'css/components.css', 'css/responsive.css', 'js/state.js', 'js/canvas.js', 'js/drag-resize.js', 'js/properties.js', 'js/layers.js', 'js/screens.js', 'js/history.js', 'js/prototype.js', 'js/storage.js', 'js/integration.js', 'js/export.js', 'js/app.js', 'components/registry.js', 'templates/templates.js', 'examples/examples.js', 'locales/he.json', 'locales/ar.json', 'docs/DATA-MODEL.md', 'docs/INTEGRATION.md', 'docs/LICENSES.md', 'tests/e2e.js', 'tests/mock-host.html'];
+  const need = ['index.html', 'README.md', 'HANDOFF.md', 'css/base.css', 'css/studio.css', 'css/components.css', 'css/responsive.css', 'js/state.js', 'js/canvas.js', 'js/drag-resize.js', 'js/properties.js', 'js/layers.js', 'js/screens.js', 'js/history.js', 'js/prototype.js', 'js/storage.js', 'js/integration.js', 'js/export.js', 'js/app.js', 'js/welcome.js', 'examples/art.js', 'components/registry.js', 'templates/templates.js', 'examples/examples.js', 'locales/he.json', 'locales/ar.json', 'docs/DATA-MODEL.md', 'docs/INTEGRATION.md', 'docs/LICENSES.md', 'tests/e2e.js', 'tests/mock-host.html'];
   const miss = need.filter((f) => !fs.existsSync(path.join(ROOT, f))); if (miss.length) throw new Error('missing: ' + miss.join(', '));
 });
 check('every .js file parses', () => { const bad = []; files.filter((f) => f.endsWith('.js')).forEach((f) => { try { new vm.Script(read(f), { filename: f }); } catch (e) { bad.push(rel(f) + ': ' + e.message); } }); if (bad.length) throw new Error(bad.join('\n')); });

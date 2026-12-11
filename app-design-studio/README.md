@@ -20,6 +20,7 @@ Serve it over http(s) – opening `index.html` straight from the disk (`file://`
 
 | Area | Details |
 |---|---|
+| **Entry screen** | on a normal start the studio opens on an entry screen with five ways in: **new project · start from a template (or the 3-screen starter kit) · open an example · continue existing work · load a backup** (pick a file or drop it on the screen). "Show on every start" can be switched off; it is skipped automatically when the studio is embedded in a host frame (`?welcome=1` / `?welcome=0` override). Reopen it from the File menu |
 | **Workspace** | top toolbar · right component library · centre canvas with a realistic phone frame · left properties/layers panel · bottom screens strip with real thumbnails |
 | **Components** | **270** distinct editable components in 20 categories: navigation, menus, buttons, text & content, inputs, media, cards, data & progress + 12 domains (beauty, shopping, school, pets, safety, transport, work, sport, health, nature, food, tech/AI). Searchable, category select, favourites & recently used, large/compact previews in the current brand colours and in light/dark versions |
 | **Editing engine** | drag from the library (mouse/touch) or click to add · free move · 8-handle resize · precise x/y/w/h · single & multi-select (marquee, Shift) · duplicate/copy/cut/paste · delete · z-order · lock/hide · **rotation** (handle, Shift = 15° steps, numeric field, 90° buttons; rotated resize) · group/ungroup with **nested groups** (double-click enters a group, Esc leaves) · **move elements to another screen** (properties menu, drop on a screen thumbnail, drag across frames in the all-screens view) · **text auto-fit** · align & distribute (rotation- and group-aware) · smart guides (edges, centres, **equal spacing with distance labels**) + grid snapping · keyboard nudge/resize/rotate · inline text editing (double-click) · zoom (buttons, Ctrl+wheel, pinch) · fit · all-screens view · undo/redo (100 steps) |
@@ -53,6 +54,7 @@ app-design-studio/
 │  ├─ library.js properties.js layers.js screens.js    the four panels
 │  ├─ prototype.js                     links, analysis, link map, preview + shared runtime
 │  ├─ storage.js export.js integration.js              persistence · exports · host protocol
+│  ├─ welcome.js                       entry screen (new / template / example / continue / backup)
 │  └─ app.js                           boot, toolbar, shortcuts, brand dialog, projects
 ├─ components/                 registry + one file per category group (navigation, buttons, content, inputs, media, cards, charts, specialty, specialty2, extra), styles.js (CSS shared by editor/preview/export)
 ├─ icons/                      original icon set

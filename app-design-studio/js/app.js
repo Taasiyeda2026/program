@@ -17,7 +17,7 @@
         let proj = null;
         try { proj = await ADS.storage.loadCurrent(); } catch (e) { console.error('[boot] load', e); }
         if (proj) ADS.i18n.set(proj.lang);
-        else proj = S().newProject({ lang: ADS.i18n.lang });
+        else { proj = S().newProject({ lang: ADS.i18n.lang }); App.pristine = true; }
         const app = $('app'); app.hidden = false;
         ADS.decorate(document);
         ADS.i18n.apply(document);
@@ -29,6 +29,7 @@
         ADS.screens.init($('screensBar'));
         wireToolbar(); wireShortcuts(); wirePanels(); wireStore();
         ADS.integration.init();
+        ADS.welcome.init();
         ADS.storage.startAutosave();
         S().setProject(proj, { dirty: false });
         $('btnLang').textContent = ADS.i18n.lang === 'ar' ? 'ع' : 'עב';
@@ -36,6 +37,7 @@
         booted = true;
         App.ready = true;
         document.documentElement.setAttribute('data-ads-ready', '1');
+        if (ADS.welcome.shouldShow()) ADS.welcome.show();
       } catch (e) {
         console.error('[boot]', e);
         const be = $('bootError');
@@ -46,6 +48,7 @@
 
     /* ---------- projects ---------- */
     async openProject(proj, opts) {
+      App.pristine = false;
       ADS.proto.closePreview(); App.setMode('edit', true);
       if (proj.lang !== ADS.i18n.lang) App.setLang(proj.lang, true);
       S().setProject(proj, opts);
@@ -67,14 +70,46 @@
       ADS.toast(t('ex.opened'), 4200);
       if (ADS.util.isMobile()) App.closePanels();
     },
-    applyStarter() {
-      const p = S().project;
+    /* fill a (new, single-screen) project with the starter kit: splash, home, login */
+    fillStarter(p) {
       ['splash', 'home', 'login'].forEach((id, i) => {
         const tp = ADS.templates.build(id, p);
         if (i === 0) { p.screens[0].name = tp.name; p.screens[0].elements = tp.elements; }
         else { const s = S().newScreen(tp.name); s.elements = tp.elements; p.screens.push(s); }
       });
-      S().commit('starter', { scope: 'all' });
+    },
+    applyStarter() { App.fillStarter(S().project); S().commit('starter', { scope: 'all' }); },
+    /* new project whose first screen is a template ('__starter' = the three-screen starter kit) */
+    async newFromTemplate(id) {
+      await ADS.storage.saveNow();
+      const p = S().newProject({ lang: ADS.i18n.lang });
+      if (id === '__starter') App.fillStarter(p);
+      else { const tp = ADS.templates.build(id, p); p.screens[0].name = tp.name; p.screens[0].elements = tp.elements; }
+      await App.openProject(p, { dirty: true });
+    },
+    async openSaved(id) {
+      await ADS.storage.saveNow();
+      if (S().project && S().project.id === id) { if (ADS.welcome.isOpen) ADS.welcome.hide(); return; }
+      const p = await ADS.storage.loadProject(id);
+      if (!p) { ADS.toast(t('import.invalid'), 5000); return; }
+      await App.openProject(p, { dirty: false });
+    },
+    async deleteSaved(id) {
+      if (S().project && S().project.id === id) {
+        // deleting the open project: continue with a fresh blank one so nothing is left dangling
+        await ADS.storage.remove(id);
+        App.switching = true; try { await App.openProject(S().newProject({ lang: ADS.i18n.lang }), { dirty: false }); } finally { App.switching = false; }
+        App.pristine = true;
+      } else await ADS.storage.remove(id);
+    },
+    /* UI language from the entry screen: a blank project follows it, existing work keeps its own language */
+    switchUiLang(lang) {
+      App.switching = true;
+      try {
+        if (App.pristine) { App.setLang(lang, true); S().setProject(S().newProject({ lang }), { dirty: false }); App.pristine = true; }
+        else App.setLang(lang, true);
+        $('btnLang').textContent = lang === 'ar' ? 'ع' : 'עב';
+      } finally { App.switching = false; }
     },
     async openList() {
       await ADS.storage.saveNow();
@@ -92,6 +127,17 @@
       });
     },
     importFile() { const f = $('fileProject'); f.value = ''; f.click(); },
+    /* load a backup file (picked or dropped); an import never overwrites an existing project */
+    async importBlob(f) {
+      try {
+        if (f.size > 40 * 1024 * 1024) throw Object.assign(new Error('too-large'), { code: 'invalid' });
+        const p = ADS.storage.parseImport(await U.readAsText(f));
+        p.id = U.uid('prj_');
+        await ADS.storage.saveNow();
+        await App.openProject(p, { dirty: true });
+        ADS.toast(t('import.ok'));
+      } catch (err) { ADS.toast(t('import.' + (['parse', 'invalid', 'newer', 'empty'].includes(err.code) ? err.code : 'invalid')), 6000); }
+    },
 
     /* ---------- language / mode / panels ---------- */
     setLang(lang, silent) {
@@ -102,6 +148,7 @@
       ADS.decorate(document);
       if (S().project && S().project.lang !== lang && !silent) S().change('lang', (p) => { p.lang = lang; }, { scope: 'all' });
       if (S().project) { ADS.library.render(); ADS.props.render(); ADS.layers.render(); ADS.screens.render(); updateHint(); S().emit('save', { status: ADS.storage.status, error: ADS.storage.lastError }); }
+      document.dispatchEvent(new CustomEvent('ads:lang', { detail: lang }));
     },
     setMode(mode, quiet) {
       const ui = ADS.ui;
@@ -171,7 +218,7 @@
   function wireStore() {
     const st = S();
     st.on('project', () => { $('projectName').value = st.project.name; updateToggles(); updateHint(); });
-    st.on('change', () => { if (document.activeElement !== $('projectName')) $('projectName').value = st.project.name; updateHint(); updateToggles(); });
+    st.on('change', (info) => { if (!(info && info.loaded)) App.pristine = false; if (document.activeElement !== $('projectName')) $('projectName').value = st.project.name; updateHint(); updateToggles(); });
     st.on('active', updateHint);
     st.on('history', updateHistoryButtons);
     st.on('ui', () => { $('btnZoomVal').textContent = Math.round(ADS.ui.zoom * 100) + '%'; updateToggles(); });
@@ -222,17 +269,7 @@
     on('btnPropToggle', () => (document.body.classList.contains('prop-open') ? App.closePanels() : App.openPanel('prop')));
     on('scrim', App.closePanels);
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', App.closePanels));
-    $('fileProject').addEventListener('change', async (e) => {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
-      try {
-        if (f.size > 40 * 1024 * 1024) throw Object.assign(new Error('too-large'), { code: 'invalid' });
-        const p = ADS.storage.parseImport(await U.readAsText(f));
-        p.id = U.uid('prj_'); // an import never overwrites an existing project
-        await ADS.storage.saveNow();
-        await App.openProject(p, { dirty: true });
-        ADS.toast(t('import.ok'));
-      } catch (err) { ADS.toast(t('import.' + (['parse', 'invalid', 'newer', 'empty'].includes(err.code) ? err.code : 'invalid')), 6000); }
-    });
+    $('fileProject').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) App.importBlob(f); });
     // panel tabs
     document.querySelectorAll('#libPanel .ptab').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('#libPanel .ptab').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
@@ -252,6 +289,7 @@
       { label: t('file.rename'), icon: 'pencil', run: async () => { const n = await ADS.modal.prompt({ title: t('file.rename'), label: t('tb.projectname'), value: S().project.name, max: 80 }); if (n !== null && n.trim()) S().change('rename', (p) => { p.name = n.trim().slice(0, 80); }, { scope: 'name' }); } },
       { label: t('file.new'), icon: 'plus', run: () => App.newProject() },
       { label: t('file.projects'), icon: 'folder', run: () => App.openList() },
+      { label: t('welcome.open.menu'), icon: 'home', run: () => ADS.welcome.show() },
       { label: t('file.import'), icon: 'upload', run: () => App.importFile() },
       { sep: true },
       { label: t('file.exportjson'), icon: 'download', run: () => X.run('json') },

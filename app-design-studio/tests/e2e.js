@@ -26,7 +26,9 @@ function serve() {
 
 const results = []; let browser, base;
 async function newPage(opts, errs) {
-  const ctx = await browser.newContext(Object.assign({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, deviceScaleFactor: 1 }, opts || {}));
+  opts = Object.assign({}, opts || {}); const welcome = !!opts.welcome; delete opts.welcome; // welcome:true = keep the entry screen (default off so tests go straight to the studio)
+  const ctx = await browser.newContext(Object.assign({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, deviceScaleFactor: 1 }, opts));
+  if (!welcome) await ctx.addInitScript(() => { try { if (!localStorage.getItem('taasiyeda.app-design-studio.welcome.v1')) localStorage.setItem('taasiyeda.app-design-studio.welcome.v1', '{"show":false}'); } catch (e) { /* ignore */ } });
   const page = await ctx.newPage();
   page.errs = errs || [];
   page.on('pageerror', (e) => page.errs.push('pageerror: ' + e.message));
@@ -573,6 +575,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   /* ---------- 17. repo hygiene ---------- */
   await require('./e2e-editing')({ test, newPage, open, eq, ok, shot, proj, centre })();
   await require('./e2e-examples')({ test, newPage, open, eq, ok, shot, proj, centre })();
+  await require('./e2e-entry')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
 
   await test('no changes outside app-design-studio/ (idea-to-prd.html untouched)', async () => {
     let out = ''; try { out = execSync('git status --porcelain', { cwd: ROOT }).toString(); } catch (e) { out = ''; }

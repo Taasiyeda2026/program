@@ -261,7 +261,7 @@ function workspace() {
   for (const [id,he,ar] of processLabels) {
     const link = document.createElement('a');
     link.textContent = L(he,ar);
-    if (id === 'research') { link.href = location.href; link.setAttribute('aria-current','page'); }
+    if (id === 'research') { link.href = location.href; link.setAttribute('aria-current','page'); link.addEventListener('click', event => event.preventDefault()); }
     else {
       link.href = client.posterWorkspaceUrl(posterHub, getLang(), id);
       link.addEventListener('click', async event=>{event.preventDefault();if(await autosave.flush()) location.assign(link.href);});

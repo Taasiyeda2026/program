@@ -50,7 +50,7 @@ export function renderHeader(data, { current = '', back = null } = {}) {
           <ul class="hab-menu-list" id="hab-menu-list" role="menu" hidden>${items}</ul>
         </div>
         <a class="btn nav-all${current === 'all' ? ' is-current' : ''}" href="habitat.html" title="${esc(t('navAll'))}"${current === 'all' ? ' aria-current="page"' : ''}>${icon('search')}<span>${esc(t('navAll'))}</span></a>
-        ${researchWorkspace.enabled ? `<a class="btn${current === 'research' ? ' is-current' : ''}" href="${esc(research.pathname + research.search)}"${current === 'research' ? ' aria-current="page"' : ''}>${getLang() === 'ar' ? 'أسئلة البحث' : 'שאלות חקר'}</a>` : ''}
+        ${researchWorkspace.enabled ? `<a class="btn${current === 'research' ? ' is-current' : ''}" href="${esc(research.pathname + research.search)}"${current === 'research' ? ' aria-current="page"' : ''}>${getLang() === 'ar' ? 'بحث الطبيعة' : 'חקר הטבע'}</a>` : ''}
       </nav>
       <button class="btn btn-lang" type="button" lang="${otherLang()}" aria-label="${esc(t('switchLang'))}">${icon('globe')}<span>${esc((data.ui[otherLang()] || {}).langName || '')}</span></button>
     </div>`;

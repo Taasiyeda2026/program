@@ -164,7 +164,17 @@ export function renderQuestions(form, info, data, state, edit) {
   };
   function checks(label, key, choices) {
     const group = node('fieldset', { className: 'research-choice-grid' }, [node('legend', { textContent: label })]);
-    const other = field(key + 'Other', 'פרטו את הבחירה הנוספת', 'وضّحوا الاختيار الآخر');
+    const otherKey = key + 'Other';
+    function updateLabels() {
+      (state.choiceLabels ??= {})[key] = Object.fromEntries(
+        ['he', 'ar'].map((lang, i) => [lang, (state[key] ?? []).map(value =>
+          value === 'other' ? state[otherKey]?.trim() || choices[value]?.[i] : choices[value]?.[i]
+        ).filter(Boolean).join(', ')]));
+    }
+    const other = textField(L('פרטו את הבחירה הנוספת', 'وضّحوا الاختيار الآخر'), otherKey, state, () => {
+      updateLabels();
+      edit();
+    });
     other.hidden = !(state[key] ?? []).includes('other');
     for (const [id, title] of list(choices)) {
       const input = node('input', { type: 'checkbox', name: key, value: id, checked: (state[key] ?? []).includes(id) });
@@ -174,8 +184,7 @@ export function renderQuestions(form, info, data, state, edit) {
         else selected.delete(id);
         state[key] = [...selected];
         other.hidden = !selected.has('other');
-        (state.choiceLabels ??= {})[key] = Object.fromEntries(
-          ['he', 'ar'].map((lang, i) => [lang, state[key].map(value => choices[value]?.[i]).filter(Boolean).join(', ')]));
+        updateLabels();
         edit();
       });
       group.append(node('label', {}, [input, node('span', { textContent: title })]));

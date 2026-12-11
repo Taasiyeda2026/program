@@ -231,29 +231,40 @@ module.exports = function (T) {
     await test('B7 library: category select, favourites + recents persist, large/compact previews, light/dark versions, new styles all render', async (errs) => {
       const p = await newPage({}, errs); await open(p);
       const total = await p.evaluate(() => ADS.registry.list.length); ok(total >= 260, 'component count ' + total);
-      // category select lists every category incl. the new "menus" one
-      const cats = await p.locator('#libCat option').allTextContents(); ok(cats.some((c) => c.includes('תפריטים')), 'menus category present');
-      await p.locator('.ui-library-tools summary').click();
-      await p.locator('#libCat').selectOption('menus');
+      eq(await p.locator('.lib-category').count(), 20, 'all categories have tiles');
+      eq(await p.locator('#libList [data-type]').count(), total, 'all registered components are available');
+      const cats = await p.locator('.lib-category').allTextContents(); ok(cats.some(c => c.includes('תפריטים')), 'menus category present');
+      await p.locator('[data-cat="menus"]').click();
       ok(await p.locator('.ui-item[data-type="menu-dropdown"]').count() === 1 && await p.locator('.ui-item[data-type="btn-filled"]').count() === 0, 'category filter');
-      // previews: large = one column and clearly bigger than the old 128×84 box
-      const pb = await p.locator('.ui-item[data-type="menu-dropdown"] .ui-prev').boundingBox(); ok(pb.width > 200, 'large preview width ' + pb.width);
-      await p.locator('[data-size="compact"]').click(); const pc = await p.locator('.ui-item').first().locator('.ui-prev').boundingBox(); ok(pc.width < pb.width - 60, 'compact is smaller'); await p.locator('[data-size="large"]').click();
+      const search = p.locator('#libSearch');
+      await search.fill('btn-filled');
+      eq(await p.locator('#libList [data-type]').count(), 0, 'search within the selected category');
+      await p.locator('[data-cat="all"]').click();
+      eq(await p.locator('#libList [data-type]').count(), 1, 'search all categories');
+      await search.fill('');
+      await p.locator('[data-cat="menus"]').click();
+      await p.locator('.lib-options summary').click();
+      const menu = p.locator('.ui-item[data-type="menu-dropdown"] .ui-prev');
+      await p.locator('[data-size="large"]').click();
+      const pb = await menu.boundingBox();
+      await p.locator('[data-size="compact"]').click();
+      const pc = await menu.boundingBox();
+      ok(pc.height < pb.height && pc.width === pb.width, 'preview size changes without changing columns');
       // favourite
       await p.locator('[data-fav="menu-dropdown"]').click();
       eq(await p.locator('[data-fav="menu-dropdown"]').getAttribute('aria-pressed'), 'true');
       await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item').count(), 1, 'favourites filter');
       // recents: adding a component records it; both lists survive a reload
-      await p.locator('[data-cat="all"]').click(); await p.locator('#libCat').selectOption('buttons');
+      await p.locator('[data-cat="buttons"]').click();
       await p.locator('.ui-item[data-type="btn-neo"]').focus(); await p.keyboard.press('Enter');
       await p.reload(); await p.waitForSelector('html[data-ads-ready="1"]');
-      await p.locator('.ui-library-tools summary').click();
       await p.locator('[data-cat="__recent"]').click(); eq(await p.locator('.ui-item[data-type]').first().getAttribute('data-type'), 'btn-neo', 'recent item after reload');
       await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item[data-type]').first().getAttribute('data-type'), 'menu-dropdown', 'favourite after reload');
       // light / dark version: previews and inserted elements carry the tone
-      await p.locator('[data-cat="all"]').click(); await p.locator('[data-tone="dark"]').click();
+      await p.locator('[data-cat="buttons"]').click(); await p.locator('.lib-options summary').click();
+      await p.locator('#libPanel [data-tone="dark"]').click();
       ok(await p.locator('.ui-prev.tone-dark').count() > 0, 'dark preview background');
-      await p.locator('#libCat').selectOption('buttons'); await p.locator('.ui-item[data-type="btn-outline"]').click();
+      await p.locator('.ui-item[data-type="btn-outline"]').click();
       eq((await elOf(p, (await proj(p)).screens[0].elements.length - 1)).props.tone, 'dark', 'inserted element is dark');
       const styleAttr = await p.locator('.frame.active .ads-el').last().locator('.ads-c').getAttribute('style'); ok(styleAttr.includes('--surface:#1d2740'), 'tone variables applied');
       await p.locator('#propBody [data-tone="light"]').click(); eq((await elOf(p, (await proj(p)).screens[0].elements.length - 1)).props.tone, 'light');
@@ -262,6 +273,27 @@ module.exports = function (T) {
       const bad = await p.evaluate(() => { const out = []; const proj = ADS.store.project; for (const d of ADS.registry.list) for (const tone of [undefined, 'light', 'dark']) { for (const lang of ['he', 'ar']) { const props = ADS.registry.defaultProps(d, lang); if (tone) props.tone = tone; const html = ADS.registry.elementHTML({ id: 'z', type: d.id, x: 0, y: 0, w: d.w, h: d.h, props, link: null, itemTargets: [] }, { project: proj, mode: 'static', lang }); if (!html || html.includes('c-err')) out.push(d.id + ':' + lang + ':' + tone); } } return out; });
       eq(bad, [], 'components failing to render');
       await shot(p, '16-library');
+
+      const panel = p.locator('#libBody');
+      const readLayout = () => panel.evaluate(el => ({ width: el.clientWidth, overflow: el.scrollWidth - el.clientWidth }));
+      const layout = await readLayout();
+      const scroll = amount => panel.evaluate((el, y) => {
+        if (y !== undefined) el.scrollTop = y;
+        return el.scrollTop;
+      }, amount);
+      const tab = id => p.locator('#libPanel [data-tab="' + id + '"]').click();
+      const positions = [['components', await scroll(155)]];
+      for (const id of ['templates', 'examples']) {
+        await tab(id);
+        eq(await scroll(), 0, id + ' starts at the top');
+        eq(await readLayout(), layout, id + ' should use the same width as the library');
+        positions.push([id, await scroll(130)]);
+      }
+      for (const [id, position] of positions) {
+        ok(position > 0, id + ' has scrollable content');
+        await tab(id);
+        eq(await scroll(), position, id + ' restores its independent scroll position');
+      }
       await p.context().close();
     });
   };

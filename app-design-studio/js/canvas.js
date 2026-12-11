@@ -58,7 +58,7 @@
   C.fit = function () {
     if (!area) return;
     const n = ui.multi ? S().project.screens.length : 1;
-    const w = n * frameW() + (n - 1) * GAP + 24, h = frameH() + TITLE_H + 24;
+    const w = n * frameW() + (n - 1) * GAP + 24, h = frameH() + (ui.multi ? TITLE_H : 0) + 24;
     const z = Math.min((area.clientWidth || 800) / w, (area.clientHeight || 600) / h);
     ui.zoom = U.clamp(Math.floor(z * 100) / 100, ui.minZoom, 1.2);
     updateBoardSize(); C.reveal(true);
@@ -69,7 +69,8 @@
   function updateBoardSize() {
     if (!inner) return;
     const n = C.frames.size || 1;
-    const iw = n * frameW() + (n - 1) * GAP + 24, ih = frameH() + TITLE_H + 24;
+    inner.classList.toggle('is-multi', ui.multi);
+    const iw = n * frameW() + (n - 1) * GAP + 24, ih = frameH() + (ui.multi ? TITLE_H : 0) + 24;
     inner.style.width = iw + 'px'; inner.style.height = ih + 'px';
     inner.style.transform = 'scale(' + ui.zoom + ')';
     inner.style.setProperty('--iz', String(1 / ui.zoom));
@@ -77,7 +78,8 @@
     board.style.height = Math.max(ih * ui.zoom, area.clientHeight) + 'px';
     // centre the content when smaller than the viewport
     const ox = Math.max(0, (area.clientWidth - iw * ui.zoom) / 2), oy = Math.max(0, (area.clientHeight - ih * ui.zoom) / 2);
-    inner.style.left = ox + 'px'; inner.style.top = oy + 'px';
+    const shift = !ui.multi && innerWidth >= 1366 ? Math.min(32, ox) : 0;
+    inner.style.left = (ox + shift) + 'px'; inner.style.top = oy + 'px';
   }
 
   C.reveal = function (center) {

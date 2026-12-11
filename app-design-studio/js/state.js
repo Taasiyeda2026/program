@@ -9,6 +9,7 @@
   const LIMITS = { screens: 30, elements: 800, text: 2000, items: 4000, name: 80 };
   const FONTS = ['sans', 'serif', 'rounded', 'mono'];
   const TOKENS = ['primary', 'secondary', 'text', 'bg', 'button', 'surface', 'tint', 'muted', 'line', 'accent'];
+  const FINISHES = ['plain', 'pearl', 'glass', 'metal'];
   const LINK_TYPES = ['none', 'screen', 'back', 'next', 'prev', 'start'];
 
   const DEFAULT_PALETTE = { primary: '#6947B5', secondary: '#E1D7F5', text: '#23243D', bg: '#F9F8FC', button: '#6947B5' };
@@ -20,7 +21,7 @@
   /* ---- property validators: anything not listed here is dropped on load ---- */
   const PROPS = {
     text: (v) => str(v, LIMITS.text), text2: (v) => str(v, LIMITS.text), text3: (v) => str(v, LIMITS.text), items: (v) => str(v, LIMITS.items),
-    fill: (v) => (isColor(v) ? v : undefined), color: (v) => (isColor(v) ? v : undefined), stroke: (v) => (isColor(v) ? v : undefined),
+    fill: (v) => (v === 'transparent' || isColor(v) ? v : undefined), color: (v) => (isColor(v) ? v : undefined), stroke: (v) => (isColor(v) ? v : undefined),
     strokeW: (v) => (typeof v === 'number' && isFinite(v) ? U.clamp(v, 0, 24) : undefined),
     radius: (v) => (typeof v === 'number' && isFinite(v) ? U.clamp(v, 0, 400) : undefined),
     opacity: (v) => (typeof v === 'number' && isFinite(v) ? U.clamp(v, 0, 1) : undefined),
@@ -34,6 +35,7 @@
     value: (v) => (typeof v === 'number' && isFinite(v) ? U.clamp(v, -100000, 100000) : undefined),
     sel: (v) => (Number.isInteger(v) ? U.clamp(v, 0, 50) : undefined),
     fit: (v) => (typeof v === 'boolean' ? v : undefined),
+    finish: (v) => (FINISHES.includes(v) ? v : undefined),
     tone: (v) => (v === 'light' || v === 'dark' ? v : undefined),
   };
   ADS.PROP_KEYS = Object.keys(PROPS);
@@ -139,7 +141,7 @@
       if (!rs || typeof rs !== 'object') continue;
       let id = idOk(rs.id) && !seen.has(rs.id) ? rs.id : U.uid('scr_');
       seen.add(id);
-      const s = { id, name: str(rs.name, LIMITS.name) || ADS.i18n.t('screen.default'), bg: isColor(rs.bg) ? rs.bg : '@bg', elements: [], groups: {} };
+      const s = { id, name: str(rs.name, LIMITS.name) || ADS.i18n.t('screen.default'), bg: isColor(rs.bg) ? rs.bg : '@bg', ...(FINISHES.includes(rs.finish) ? { finish: rs.finish } : {}), elements: [], groups: {} };
       for (const re of (Array.isArray(rs.elements) ? rs.elements : []).slice(0, LIMITS.elements)) {
         if (!re || typeof re !== 'object') continue;
         if (!ADS.registry || !ADS.registry.get(re.type)) { warnings.push('type:' + re.type); continue; }
@@ -184,7 +186,7 @@
   /* ---------- store ---------- */
   const listeners = {};
   const S = (ADS.store = {
-    SCHEMA, FORMAT, DEFAULT_PALETTE, LIMITS, FONTS, TOKENS,
+    SCHEMA, FORMAT, DEFAULT_PALETTE, LIMITS, FONTS, TOKENS, FINISHES,
     project: null, sel: [], activeId: null, dirty: false,
     newProject, newScreen, sanitizeProject, normGroups,
     focus: null,   // group the user has "entered" (null = top level)

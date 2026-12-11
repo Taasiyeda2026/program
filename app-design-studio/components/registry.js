@@ -73,8 +73,18 @@
     });
   };
   H.attr = (o) => Object.keys(o).map((k) => ' ' + k + '="' + esc(o[k]) + '"').join('');
-  H.placeholderImg = function (seed) {
-    return '<svg class="phimg" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="80" fill="var(--tint)"/><circle cx="36" cy="26" r="9" fill="var(--secondary)"/><path d="M0 80V58l30-22 24 18 18-12 48 30v8z" fill="var(--secondary)"/><path d="M0 80V66l34-20 26 20 22-14 38 22v6z" fill="var(--primary)" opacity=".45"/></svg>';
+  let artSequence = 0;
+  H.placeholderImg = function () {
+    const id = 'mountain' + (++artSequence);
+    return '<svg class="phimg" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="' + id + 'sky" x2="0" y2="1"><stop stop-color="#69bce3"/><stop offset=".66" stop-color="#c8f3ff"/><stop offset="1" stop-color="#3386ad"/></linearGradient>' +
+      '<linearGradient id="' + id + 'mount" x2=".6" y2="1"><stop stop-color="#72bfdc"/><stop offset=".6" stop-color="#236a97"/><stop offset="1" stop-color="#105474"/></linearGradient>' +
+      '<radialGradient id="' + id + 'light"><stop stop-color="#f8ffff"/><stop offset="1" stop-color="#eeffff" stop-opacity="0"/></radialGradient></defs>' +
+      '<path d="M0 0h200v100H0z" fill="url(#' + id + 'sky)"/><ellipse cx="56" cy="26" rx="62" ry="34" fill="url(#' + id + 'light)"/>' +
+      '<path d="M0 69C20 57 43 60 64 47l21-13 22 12 12-8 19 20c21 17 43 9 62-6v48H0Z" fill="#5398ba"/>' +
+      '<path d="M0 49C23 56 36 72 65 48l20-14 14 25c21 23 52 25 101-5v46H0Z" fill="url(#' + id + 'mount)"/>' +
+      '<path d="M0 78c37 3 49 14 82 4 44-14 62-7 118-16v34H0Z" fill="#b0e8f3" opacity=".65"/>' +
+      '<path d="M0 83c42-10 61 14 111 2 52-13 62-4 89-7v22H0Z" fill="#2c759d" opacity=".74"/></svg>';
   };
   /* <img> for an uploaded asset (or the placeholder illustration) */
   H.img = function (p, c, cls) {
@@ -124,6 +134,15 @@
   };
 
   const SHADOWS = ['none', '0 1px 3px rgba(20,40,70,.18)', '0 6px 16px rgba(20,40,70,.18)', '0 14px 32px rgba(20,40,70,.26)'];
+  R.shadow = (level) => SHADOWS[level] || SHADOWS[0];
+  R.finish = function (finish, color) {
+    const mix = (withColor, amount) => 'color-mix(in srgb,' + color + ',' + withColor + ' ' + amount + '%)';
+    if (finish === 'pearl') return 'linear-gradient(145deg,' + mix('white', 26) + ',' + color + ' 58%,' + mix('#698aa9', 24) + ')';
+    if (finish === 'glass') return 'linear-gradient(151deg,' + mix('white', 28) + ' 2%,' + color + ' 43%,' + mix('white', 18) + ' 45%,' + mix('#144261', 28) + ' 98%)';
+    if (finish === 'metal') return 'linear-gradient(155deg,' + mix('#768ba7', 54) + ',' + color + ' 38%,' + mix('#15283c', 39) + ')';
+    return color;
+  };
+
 
   /* ---------- element rendering ---------- */
   /* ---- text auto-fit: the largest font size at which nothing of the component overflows or is truncated ---- */
@@ -195,6 +214,7 @@
     let s = (p.tone === 'dark' || p.tone === 'light') ? R.toneVars(p.tone, ctx && ctx.project) : '';
     s += '--fill:' + (fill || 'transparent') + ';--ft:' + ft + ';--tc:' + tc + ';';
     if (def.acc) s += '--bgc:var(--surface);--ac:var(--fill);';
+    if (p.finish && p.finish !== 'plain') s += '--finish:' + R.finish(p.finish, def.acc ? 'var(--surface)' : (fill || 'var(--surface)')) + ';';
     s += '--stroke:' + (strokeRaw ? R.color(strokeRaw) : 'transparent') + ';--sw:' + (strokeRaw ? (sw == null ? 1 : sw) : 0) + 'px;';
     let rad = radius == null ? 12 : radius;
     if ((p.radius === undefined || p.radius === d.radius) && brand && brand.corners && brand.corners !== 'soft' && rad < 100) rad = brand.corners === 'sharp' ? Math.round(rad * 0.3) : Math.min(28, Math.round(rad * 1.7 + 2));
@@ -237,12 +257,12 @@
   };
 
   R.screenStyle = function (screen, project) {
-    return R.paletteVars(project.brand.palette) + ';background:' + R.color(screen.bg || '@bg') + ';color:var(--text)';
+    return R.paletteVars(project.brand.palette) + ';background:' + R.finish(screen.finish, R.color(screen.bg || '@bg')) + ';color:var(--text)';
   };
 
   R.statusBarHTML = function (project) {
     if (!project.device.statusBar) return '';
-    return '<div class="ads-status" aria-hidden="true"><span>9:41</span><span class="ads-status-r">' + ADS.icon('wifi', 14) + ADS.icon('battery', 16) + '</span></div><div class="ads-homebar" aria-hidden="true"></div>';
+    return '<div class="ads-status" aria-hidden="true"><span>9:41</span><span class="ads-status-r">' + '<i class="ads-reception"><b></b><b></b><b></b><b></b></i>' + ADS.icon('wifi', 14) + ADS.icon('battery', 16) + '</span></div><div class="ads-homebar" aria-hidden="true"></div>';
   };
 
   /* full screen content (inside the 390x844 surface) */

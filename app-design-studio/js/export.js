@@ -124,7 +124,7 @@
 
   /* ---------- standalone interactive HTML prototype ---------- */
   const PLAYER_CSS = 'html,body{margin:0;height:100%}body{background:radial-gradient(circle at 50% 0,#1d3f6e,#0c1a2e 70%);color:#fff;font-family:Arial,"Noto Sans Hebrew","Noto Sans Arabic",sans-serif;display:flex;flex-direction:column;overflow:hidden}' +
-    '.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(0,0,0,.28);min-height:48px}.bar b{font-size:15px}.bar .note{flex:1;font-size:12px;opacity:.85;text-align:center}' +
+    '.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(0,0,0,.28);min-height:48px}.bar b{font-size:15px}' +
     '.bar button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 12px;cursor:pointer}.bar button:hover,.bar button[aria-pressed=true]{background:rgba(255,255,255,.25)}' +
     '.stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:10px}.fit{position:relative}' +
     '.dev{position:absolute;left:0;top:0;transform-origin:0 0;width:418px;height:872px;padding:14px;border-radius:60px;background:linear-gradient(145deg,#323a45,#11151b);box-shadow:0 30px 70px rgba(0,0,0,.5);box-sizing:border-box}' +
@@ -140,11 +140,12 @@
     const json = JSON.stringify(cfg).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     const title = U.esc(project.brand.name || project.name);
     return '<!doctype html>\n<html lang="' + lang + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title>' +
-      '<style>' + ADS.elementCSS + '\n' + PLAYER_CSS + '</style></head><body>' +
-      '<div class="bar"><b>' + title + '</b><button id="rs" type="button">' + U.esc(tt('pv.restart')) + '</button><button id="hs" type="button" aria-pressed="false">' + U.esc(tt('pv.hotspots')) + '</button><span class="note">' + U.esc(tt('pv.note')) + '</span></div>' +
-      '<div class="stage" id="stg"><div class="fit" id="fit"><div class="dev" id="dev"><div class="scr"><div class="root" id="root"></div><div class="island"></div></div></div></div></div>' +
+      '<style>' + ADS.elementCSS + '\n' + PLAYER_CSS + '\n' + ADS.proto.playerCSS + '</style></head><body class="player-theme">' +
+      '<div class="bar player-bar"><b class="player-title">' + title + '</b><button id="rs" type="button">' + U.esc(tt('pv.restart')) + '</button><button id="hs" type="button" aria-pressed="false">' + U.esc(tt('pv.hotspots')) + '</button><span class="player-current" id="playerWhere" aria-live="polite"></span></div>' +
+      '<div class="stage player-stage" id="stg"><div class="fit" id="fit"><div class="dev player-device" id="dev"><div class="scr"><div class="root" id="root"></div><div class="island player-island"></div></div></div></div></div>' +
       '<script>\n' + ADS.proto.runtimeSource + '\n' +
       '(function(){var cfg=' + json + ';cfg.reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;' +
+      'cfg.onChange=function(id){document.getElementById("playerWhere").textContent=(cfg.screens[id]||{}).name||""};' +
       'var rt=adsRuntime(document.getElementById("root"),cfg);' +
       'document.getElementById("rs").onclick=function(){rt.restart()};' +
       'var hs=document.getElementById("hs");hs.onclick=function(){var on=hs.getAttribute("aria-pressed")!=="true";hs.setAttribute("aria-pressed",on);document.getElementById("root").classList.toggle("show-hs",on)};' +
@@ -178,6 +179,37 @@
     },
     /* the SVG of a screen (opens in any browser, scales without loss) – the fallback when PNG cannot be produced */
     svgBlob(project, screen) { return new Blob([screenSVG(project, screen, W, H)], { type: 'image/svg+xml' }); },
+    open() {
+      const options = [
+        ['html', 'play', 'interactive'], ['png', 'image', 'screen'], ['zip', 'images', 'bundle'],
+        ['overview', 'layers', 'overview'], ['json', 'folder', 'project']
+      ];
+      const titles = { html: 'file.exporthtml', png: 'file.exportpng', zip: 'file.exportzip', overview: 'file.exportoverview', json: 'file.exportjson' };
+      const esc = U.esc;
+      const project = ADS.store.project;
+      const cards = options.map(([kind, icon, detail]) => '<button type="button" class="ui-export-card" data-export-kind="' + kind + '">' +
+        '<span class="ui-export-icon">' + ADS.icon(icon, 33) + '</span><span class="ui-export-text"><b>' + esc(t(titles[kind])) +
+        '</b><small>' + esc(t('export.detail.' + detail)) + '</small></span>' + ADS.icon('download', 16) + '</button>').join('');
+      const dialog = ADS.modal.open({
+        size: 'lg', title: t('export.title'),
+        body: '<div class="ui-export-summary"><span>' + ADS.icon('phone2', 25) + '<b>' + esc(project.brand.name || project.name) +
+          '</b></span><small>' + esc(t('file.nscreens', { n: project.screens.length })) + '</small></div><div class="ui-export-grid">' + cards + '</div>',
+        buttons: [{ label: t('common.close'), ghost: true }]
+      });
+      const buttons = Array.from(dialog.body.querySelectorAll('[data-export-kind]'));
+      buttons.forEach((button) => button.addEventListener('click', async () => {
+        buttons.forEach(item => { item.disabled = true; });
+        dialog.body.setAttribute('aria-busy', 'true');
+        try { await X.run(button.dataset.exportKind); } finally {
+          if (dialog.el.isConnected) {
+            buttons.forEach(item => { item.disabled = false; });
+            dialog.body.removeAttribute('aria-busy');
+            button.focus({ preventScroll: true });
+          }
+        }
+      }));
+      return dialog;
+    },
     async run(kind) {
       const st = ADS.store, p = st.project, base = U.safeName(p.name);
       try {

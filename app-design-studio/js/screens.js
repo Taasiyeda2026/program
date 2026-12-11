@@ -5,19 +5,40 @@
   const U = ADS.util, R = ADS.registry;
   const S = () => ADS.store, t = (k, v) => ADS.i18n.t(k, v), esc = U.esc;
   const M = (ADS.screens = {});
-  let bar, dragSid = null, dropSid = null;
+  let bar, railSignature = '', dragSid = null, dropSid = null;
   const sigs = new Map();
-  const TW = 28, TH = Math.round(28 * 844 / 390);   // thumbnail box
+  const THUMB_WIDE = 44, THUMB_COMPACT = 26;
+  const narrow = matchMedia('(max-width: 760px)');
 
   M.init = function (el) {
     bar = el;
     const st = S();
     const upd = U.debounce(M.render, 60);
-    st.on('project', () => { sigs.clear(); M.render(); });
+    st.on('project', () => { sigs.clear(); railSignature = ''; M.render(); });
     st.on('change', upd); st.on('active', M.render); st.on('live', U.debounce(M.render, 200));
+    st.on('ui', () => {
+      const scale = bar.querySelector('#scrZoom');
+      if (scale) scale.value = Math.round(ADS.ui.zoom * 100);
+      const all = bar.querySelector('#scrAll');
+      if (all) all.setAttribute('aria-pressed', ADS.ui.multi);
+    });
+    narrow.addEventListener('change', M.render);
   };
 
-  function sig(s, p) { return JSON.stringify([s, p.brand.palette, p.device.statusBar, p.lang]); }
+  function updateThumbnails(project, width) {
+    const screens = new Map(project.screens.map((screen) => [screen.id, screen]));
+    const styles = JSON.stringify([project.brand, project.device.statusBar, project.lang, width]);
+    const scale = width / 390;
+    bar.querySelectorAll('[data-thumb]').forEach((box) => {
+      const screen = screens.get(box.dataset.thumb);
+      const signature = JSON.stringify(screen) + styles;
+      if (sigs.get(screen.id) === signature && box.firstElementChild) return;
+      sigs.set(screen.id, signature);
+      box.innerHTML = '<span class="ads-screen" style="' + esc(R.screenStyle(screen, project)) + ';transform:scale(' + scale +
+        ');transform-origin:0 0;direction:rtl">' + R.screenHTML(screen, project, { mode: 'static' }) + '</span>';
+    });
+    sigs.forEach((_, id) => { if (!screens.has(id)) sigs.delete(id); });
+  }
 
   /* highlight the thumbnail a dragged selection is hovering over (see drag-resize.js) */
   M.setDrop = function (sid) {
@@ -28,22 +49,37 @@
   M.render = function () {
     if (!bar || !S().project) return;
     const st = S(), p = st.project;
-    let h = '<div class="ui-scr-list" id="scrList" role="list">';
+    const condensed = narrow.matches || document.body.classList.contains('screens-condensed');
+    const TW = condensed ? THUMB_COMPACT : THUMB_WIDE, TH = Math.round(TW * 844 / 390);
+    const brokenLinks = new Map();
+    ADS.proto.analyze(p).broken.forEach(link => { brokenLinks.set(link.from, (brokenLinks.get(link.from) || 0) + 1); });
+    const signature = JSON.stringify([p.id, ADS.i18n.lang, condensed, st.activeId, p.startScreenId,
+      p.screens.map(s => [s.id, s.name, brokenLinks.get(s.id)])]);
+    if (signature === railSignature) {
+      updateThumbnails(p, TW);
+      return;
+    }
+    railSignature = signature;
+    let h = '<strong class="ui-scr-heading">' + ADS.icon('layers', 24) + esc(t('screen.strip', { n: p.screens.length })) + '</strong>' +
+      '<div class="ui-scr-list" id="scrList" role="list">';
     p.screens.forEach((s, i) => {
       const active = s.id === st.activeId, start = s.id === p.startScreenId;
-      const broken = ADS.proto ? ADS.proto.brokenCount(s) : 0;
+      const broken = brokenLinks.get(s.id) || 0;
       h += '<div class="ui-scr' + (active ? ' on' : '') + '" role="listitem" draggable="true" data-sid="' + s.id + '">' +
-        '<button type="button" class="ui-scr-thumb" data-open="' + s.id + '" aria-label="' + esc(t('screen.open', { name: s.name })) + '" aria-current="' + active + '"><span class="ui-scr-box" style="width:' + TW + 'px;height:' + TH + 'px" data-thumb="' + s.id + '"></span>' + (start ? '<span class="ui-scr-flag" title="' + esc(t('screen.start')) + '">★</span>' : '') + (broken ? '<span class="ui-scr-warn" title="' + esc(t('links.brokencount', { n: broken })) + '">!</span>' : '') + '</button>' +
+        '<button type="button" class="ui-scr-thumb" data-open="' + s.id + '" aria-label="' + esc(t('screen.open', { name: s.name })) + '" aria-current="' + active + '"><span class="ui-scr-box" style="width:' + TW + 'px;height:' + TH + 'px" data-thumb="' + s.id + '"></span>' + (start ? '<span class="ui-scr-flag" title="' + esc(t('screen.start')) + '">' + ADS.icon('star', 11) + '</span>' : '') + (broken ? '<span class="ui-scr-warn" title="' + esc(t('links.brokencount', { n: broken })) + '">!</span>' : '') + '</button>' +
         '<div class="ui-scr-meta"><span class="ui-scr-num">' + (i + 1) + '</span><span class="ui-scr-name">' + esc(s.name) + '</span><button type="button" class="ui-scr-more" data-more="' + s.id + '" aria-haspopup="true" aria-label="' + esc(t('screen.menu', { name: s.name })) + '">' + ADS.icon('dots', 16) + '</button></div></div>';
     });
     h += '<button type="button" class="ui-scr-add" id="scrAdd" aria-label="' + esc(t('screen.add')) + '">' + ADS.icon('plus', 22) + '<span>' + t('screen.add') + '</span></button></div>';
-    bar.innerHTML = h;
-    // thumbnails (real renders of the screens)
-    bar.querySelectorAll('[data-thumb]').forEach((box) => {
-      const s = p.screens.find((x) => x.id === box.dataset.thumb); if (!s) return;
-      const k = TW / 390;
-      box.innerHTML = '<span class="ads-screen" style="' + R.screenStyle(s, p) + ';transform:scale(' + k + ');transform-origin:0 0;direction:rtl">' + R.screenHTML(s, p, { mode: 'static' }) + '</span>';
-    });
+    const zoom = Math.round(ADS.ui.zoom * 100);
+    const tools = '<div class="ui-scr-tools"><label class="ui-scr-zoom"><span class="sr-only">' + esc(t('screen.zoom')) + '</span>' +
+      '<input id="scrZoom" type="range" min="20" max="250" value="' + zoom + '"></label>' +
+      '<button type="button" id="scrAll" aria-label="' + esc(t('tb.multi')) + '" aria-pressed="' + ADS.ui.multi + '">' + ADS.icon('grid', 20) + '</button>' +
+      '<button type="button" id="scrCompact" aria-label="' + esc(t('screen.condense')) + '" aria-pressed="' + document.body.classList.contains('screens-condensed') + '">' +
+      ADS.icon(condensed ? 'chevron-up' : 'chevron-down', 16) + '</button></div>';
+    const previousScroll = bar.querySelector('#scrList')?.scrollLeft;
+    bar.innerHTML = h + tools;
+    if (previousScroll) bar.querySelector('#scrList').scrollLeft = previousScroll;
+    updateThumbnails(p, TW);
     bind();
     if (dropSid) M.setDrop(dropSid);
   };
@@ -52,6 +88,14 @@
     const st = S();
     bar.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => st.setActive(b.dataset.open)));
     bar.querySelector('#scrAdd').addEventListener('click', () => M.add());
+    bar.querySelector('#scrZoom').addEventListener('input', event => ADS.canvas.setZoom(Number(event.target.value) / 100));
+    bar.querySelector('#scrAll').addEventListener('click', () => ADS.canvas.setMulti(!ADS.ui.multi));
+    bar.querySelector('#scrCompact').addEventListener('click', () => {
+      document.body.classList.toggle('screens-condensed');
+      M.render();
+      ADS.canvas.fit();
+      bar.querySelector('#scrCompact').focus();
+    });
     bar.querySelectorAll('[data-more]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openMenu(b, b.dataset.more); }));
     bar.querySelectorAll('.ui-scr').forEach((c) => {
       const id = c.dataset.sid;
@@ -92,6 +136,7 @@
     const scr = st.newScreen(opts && opts.name || nextName());
     if (opts && opts.elements) scr.elements = opts.elements;
     if (opts && opts.bg) scr.bg = opts.bg;
+    if (opts && opts.finish) scr.finish = opts.finish;
     const at = p.screens.findIndex((s) => s.id === st.activeId);
     st.change('add screen', () => { p.screens.splice(at + 1, 0, scr); }, { scope: 'screens' });
     st.setActive(scr.id);
@@ -154,12 +199,12 @@
   /* ---------- templates ---------- */
   M.addTemplate = function (tid) {
     const tp = ADS.templates.build(tid, S().project);
-    const scr = M.add({ name: tp.name, elements: tp.elements, bg: tp.bg });
+    const scr = M.add(tp);
     if (scr) ADS.toast(t('toast.tpladded'));
   };
   M.replaceWithTemplate = function (tid) {
     const st = S(), scr = st.screen();
-    const apply = () => { const tp = ADS.templates.build(tid, st.project); st.change('template', () => { scr.elements = tp.elements; scr.groups = {}; scr.bg = tp.bg; }, { scope: 'elements' }); st.select([]); };
+    const apply = () => { const tp = ADS.templates.build(tid, st.project); st.change('template', () => { scr.elements = tp.elements; scr.groups = {}; scr.bg = tp.bg; scr.finish = tp.finish; }, { scope: 'elements' }); st.select([]); };
     if (scr.elements.length) ADS.modal.confirm({ title: t('tpl.replace'), text: t('tpl.replaceconfirm'), ok: t('tpl.replace') }).then((y) => y && apply());
     else apply();
   };

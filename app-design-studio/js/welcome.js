@@ -32,6 +32,7 @@
     async show(startView) {
       if (root) { W.go(startView || 'home'); return; }
       prevFocus = document.activeElement;
+      document.getElementById('app').inert = true;
       root = document.createElement('div');
       root.className = 'ui-welcome'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'wlTitle');
       document.body.appendChild(root);
@@ -48,6 +49,7 @@
       if (!root) return;
       document.removeEventListener('keydown', onKey, true);
       root.remove(); root = null; document.body.classList.remove('welcome-open');
+      document.getElementById('app').inert = false;
       if (!(opts && opts.noFocus) && prevFocus && prevFocus.isConnected && prevFocus.focus) try { prevFocus.focus(); } catch (e) { /* ignore */ }
       else { const c = document.getElementById('canvasArea'); c && c.focus && c.focus({ preventScroll: true }); }
     },
@@ -112,24 +114,34 @@
     } else if (view === 'settings') {
       body = sub(words().settings,'') + '<label class="wl-chk"><input type="checkbox" id="wlAlways"' + (W.pref.get()?' checked':'') + '> <span>' + esc(t('welcome.always')) + '</span></label>';
     } else if (view === 'tpl') {
-      const p = ADS.store.newProject({ lang }); const T = ADS.templates, R = ADS.registry, k = 0.3;
+      const p = ADS.store.newProject({ lang }); const T = ADS.templates;
       body = sub(t('welcome.tpl'), t('welcome.tpl.hint')) + '<div class="wl-tpls">' +
         '<div class="wl-tpl"><button type="button" data-tplid="__starter"><span class="wl-tbox wl-starter"><b>' + esc(t('welcome.starter')) + '</b><small>' + esc(t('welcome.starter.d')) + '</small></span><span class="wl-tname">' + esc(t('welcome.starter')) + '</span></button></div>' +
         T.screens.map((tp) => {
           const scr = T.build(tp.id, p);
-          return '<div class="wl-tpl"><button type="button" data-tplid="' + tp.id + '" aria-label="' + esc(pick(tp.name)) + '"><span class="wl-tbox" style="width:' + (390 * k) + 'px;height:' + (844 * k) + 'px"><span class="ads-screen" style="' + R.screenStyle(scr, p) + ';transform:scale(' + k + ');transform-origin:0 0;direction:rtl">' + R.screenHTML(scr, p, { mode: 'static' }) + '</span></span><span class="wl-tname">' + esc(pick(tp.name)) + '</span></button></div>';
+          const title = pick(tp.name);
+          return '<div class="wl-tpl"><button type="button" data-tplid="' + tp.id + '" aria-label="' + esc(title) + '">' +
+            T.previewHTML(scr, p, .27) + '<span class="ui-gallery-label">' + ADS.icon(tp.icon, 22) + '<b>' + esc(title) + '</b></span></button></div>';
         }).join('') + '</div>';
     } else if (view === 'ex') {
-      body = sub(t('welcome.ex'), t('ex.hint')) + '<div class="wl-exs">' + ADS.examples.list.map((ex) => {
-        const svg = ADS.examples.logoSVG(ex.id);
-        return '<div class="wl-ex" style="--c:' + esc(ex.color) + '"><button type="button" data-exid="' + ex.id + '"><span class="wl-logo">' + (svg ? '<img alt="" src="' + esc(U.svgToDataURL(svg)) + '">' : '') + '</span><span class="wl-tx"><b>' + esc(ex.title) + '</b><small>' + esc(pick(ex.tag)) + '</small><em>' + esc(pick(ex.product.need)) + '</em></span></button></div>';
+      body = sub(words().names[2], '') + '<div class="wl-inspiration">' + ADS.examples.list.map((ex) => {
+        const project = ADS.examples.build(ex.id, lang);
+        const logo = project.brand.logo;
+        const previews = project.screens.slice(0, 2).map((screen) => ADS.templates.previewHTML(screen, project, .21)).join('');
+        return '<article class="wl-inspiration-card" style="--example-color:' + esc(ex.color) + '">' +
+          '<div class="wl-inspiration-phones">' + previews + '</div>' +
+          '<div class="wl-inspiration-info"><header><span class="wl-logo">' +
+          (logo ? '<img alt="" src="' + esc(U.svgToDataURL(logo.svg)) + '">' : '') + '</span><div><h3><bdi>' + esc(ex.title) +
+          '</bdi></h3><small>' + esc(pick(ex.tag)) + '</small></div></header><p>' + esc(project.meta.product.need) +
+          '</p><button class="ui-btn primary" type="button" data-exid="' + ex.id + '">' + ADS.icon('phone2', 16) + esc(t('ex.edit')) +
+          '</button></div></article>';
       }).join('') + '</div>';
     } else if (view === 'projects') {
-      body = sub(t('file.projects'), '') + (list.length ? '<ul class="ui-plist wl-plist">' + list.map((x) => '<li><div><b>' + esc(x.name) + '</b><small>' + esc(fmtDate(x.updatedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><button type="button" class="ui-btn sm primary" data-open="' + esc(x.id) + '">' + esc(t('welcome.open')) + '</button><button type="button" class="ui-btn sm ghost danger" data-del="' + esc(x.id) + '" aria-label="' + esc(t('proj.delete') + ': ' + x.name) + '">' + ADS.icon('trash', 16) + '</button></li>').join('') + '</ul>' : '<p class="ui-hint">' + esc(t('welcome.cont.none')) + '</p>');
+      body = sub(t('file.projects'), '') + (list.length ? '<ul class="ui-plist wl-plist">' + list.map((x) => '<li><span class="pj-badge" aria-hidden="true">' + ADS.icon('folder', 25) + '</span><div class="pj-main"><b>' + esc(x.name) + '</b><small>' + esc(fmtDate(x.updatedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><button type="button" class="ui-btn sm primary" data-open="' + esc(x.id) + '">' + esc(t('welcome.open')) + '</button><button type="button" class="ui-btn sm ghost danger" data-del="' + esc(x.id) + '" aria-label="' + esc(t('proj.delete') + ': ' + x.name) + '">' + ADS.icon('trash', 16) + '</button></li>').join('') + '</ul>' : '<p class="ui-hint">' + esc(t('welcome.cont.none')) + '</p>');
     }
-    const cur = ADS.store.project;
-    root.innerHTML = '<div class="wl-box'+(view==='home'?' wl-home':'')+'"><header class="wl-head"><div class="wl-brand"><span class="wl-mark wl-org-logo"><img src="../pictures/logo.png" alt="תעשיידע"></span><div><h1 id="wlTitle">' + esc(t('welcome.title')) + '</h1><p>' + esc(words().slogan) + '</p></div></div>' +
-      '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? 'עברית' : 'العربية') + '</button><button type="button" class="ui-btn sm" data-act="settings">'+esc(words().settings)+'</button></div></header>' +
+    const focusedAction = root.contains(document.activeElement) && document.activeElement.dataset.act;
+    root.innerHTML = '<div class="wl-box'+(view==='home'?' wl-home':'')+'"><header class="wl-head"><div class="wl-brand"><span class="wl-mark wl-org-logo"><img src="assets/taasiyeda-logo.png" lang="he" alt="תעשיידע"></span><div><h1 id="wlTitle" tabindex="-1">' + esc(t('welcome.title')) + '</h1><p>' + esc(words().slogan) + '</p></div></div>' +
+      '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? '<span lang="he">עברית</span>' : '<span lang="ar">العربية</span>') + '</button><button type="button" class="ui-btn sm" data-act="settings">'+esc(words().settings)+'</button>' + (view === 'home' ? '<button type="button" class="ui-btn sm wl-enter" data-act="enter">' + ADS.icon('arrow-left', 16) + esc(t('welcome.enter')) + '</button>' : '') + '</div></header>' +
       '<main class="wl-body" id="wlBody">' + (view==='home' ? '<div class="wl-split">'+body+heroArt()+'</div>' : body) + '</main>' +
       '</div>';
     ADS.decorate(root);
@@ -143,8 +155,9 @@
       await ADS.app.deleteSaved(b.dataset.del); await refreshList(); if (root) { if (!cache.list.length) view = 'home'; render(); }
     }));
     root.querySelector('#wlAlways')?.addEventListener('change', (e) => W.pref.set(e.target.checked));
-    // focus: first actionable control of the current view
-    const f = root.querySelector('.wl-body button:not([disabled])') || root.querySelector('footer .primary'); f && f.focus();
+    const focusTarget = focusedAction === 'lang' ? root.querySelector('[data-act="lang"]') :
+      view === 'home' ? root.querySelector('#wlTitle') : root.querySelector('[data-back]');
+    focusTarget?.focus({ preventScroll: true });
   }
   const sub = (title, hint) => '<div class="wl-sub"><button type="button" class="ui-btn sm" data-back="1">' + ADS.icon('arrow-right', 16) + ' ' + esc(t('welcome.back')) + '</button><h2>' + esc(title) + '</h2></div>' + (hint ? '<p class="ui-hint">' + esc(hint) + '</p>' : '');
   /* a project that was never edited or saved: the blank one the studio creates when nothing is stored */

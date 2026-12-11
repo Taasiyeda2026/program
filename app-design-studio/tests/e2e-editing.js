@@ -122,7 +122,9 @@ module.exports = function (T) {
       let pr = await proj(p); eq(pr.screens[0].elements.length, 1); eq(pr.screens[1].elements.length, 1); eq(pr.screens[1].elements[0].id, a);
       await p.evaluate(() => ADS.store.undo()); pr = await proj(p); eq(pr.screens[0].elements.length, 2, 'undo moves it back'); eq(pr.screens[1].elements.length, 0);
       // 2. drag onto the thumbnail of screen 2
-      const pt = await toPage(p, 180, 224); const th = await p.locator('.ui-scr[data-sid="' + s2 + '"] .ui-scr-thumb').boundingBox();
+      const pt = await toPage(p, 180, 224);
+      const thumb = p.locator('.ui-scr[data-sid="' + s2 + '"] .ui-scr-thumb');
+      await thumb.waitFor(); const th = await thumb.boundingBox();
       await p.mouse.move(pt.x, pt.y); await p.mouse.down(); await p.mouse.move(pt.x + 20, pt.y + 60, { steps: 4 });
       await p.mouse.move(th.x + th.width / 2, th.y + th.height / 2, { steps: 8 });
       ok(await p.locator('.ui-scr[data-sid="' + s2 + '"].drop').count() === 1, 'thumbnail highlights as drop target');
@@ -178,7 +180,7 @@ module.exports = function (T) {
       await p.evaluate((id) => ADS.store.select([id]), mid);
       const pt = await toPage(p, 180, 220);
       await p.mouse.move(pt.x, pt.y); await p.mouse.down();
-      await p.mouse.move(pt.x - 4 * pt.k, pt.y, { steps: 3 });
+      await p.mouse.move(pt.x - 14 * pt.k, pt.y, { steps: 4 });
       await p.mouse.move(pt.x - 7 * pt.k, pt.y, { steps: 3 });
       ok(await p.locator('.frame.active .gm.eq').count() === 2, 'two equal-gap labels while dragging');
       const labels = await p.locator('.frame.active .gm b').allTextContents(); eq(labels, ['30', '30']);
@@ -231,6 +233,7 @@ module.exports = function (T) {
       const total = await p.evaluate(() => ADS.registry.list.length); ok(total >= 260, 'component count ' + total);
       // category select lists every category incl. the new "menus" one
       const cats = await p.locator('#libCat option').allTextContents(); ok(cats.some((c) => c.includes('תפריטים')), 'menus category present');
+      await p.locator('.ui-library-tools summary').click();
       await p.locator('#libCat').selectOption('menus');
       ok(await p.locator('.ui-item[data-type="menu-dropdown"]').count() === 1 && await p.locator('.ui-item[data-type="btn-filled"]').count() === 0, 'category filter');
       // previews: large = one column and clearly bigger than the old 128×84 box
@@ -244,8 +247,9 @@ module.exports = function (T) {
       await p.locator('[data-cat="all"]').click(); await p.locator('#libCat').selectOption('buttons');
       await p.locator('.ui-item[data-type="btn-neo"]').focus(); await p.keyboard.press('Enter');
       await p.reload(); await p.waitForSelector('html[data-ads-ready="1"]');
-      await p.locator('[data-cat="__recent"]').click(); eq(await p.locator('.ui-item').first().getAttribute('data-type'), 'btn-neo', 'recent item after reload');
-      await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item').first().getAttribute('data-type'), 'menu-dropdown', 'favourite after reload');
+      await p.locator('.ui-library-tools summary').click();
+      await p.locator('[data-cat="__recent"]').click(); eq(await p.locator('.ui-item[data-type]').first().getAttribute('data-type'), 'btn-neo', 'recent item after reload');
+      await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item[data-type]').first().getAttribute('data-type'), 'menu-dropdown', 'favourite after reload');
       // light / dark version: previews and inserted elements carry the tone
       await p.locator('[data-cat="all"]').click(); await p.locator('[data-tone="dark"]').click();
       ok(await p.locator('.ui-prev.tone-dark').count() > 0, 'dark preview background');

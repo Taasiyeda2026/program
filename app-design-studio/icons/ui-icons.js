@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const I = window.ADS.icons;
-  I.undo = '<path d="M9 7 4.500 11.500 9 16"/><path d="M5 11.500h9a5 5 0 0 1 0 10h-3"/>'.replace('0 10h-3', '0 0 1 0 0h-3');
+  I['studio-cube'] = '<path d="m12 2 9 5-9 5-9-5z" fill="#a5f0ff" stroke="none"/><path d="m3 7 9 5v10l-9-5z" fill="#2987ac" stroke="none"/><path d="m21 7-9 5v10l9-5z" fill="#63b6d5" stroke="none"/>';
+  I['studio-cloud'] = '<path d="M7 19h11a4 4 0 0 0 .5-8A6.5 6.5 0 0 0 6 9.5 4.8 4.8 0 0 0 7 19Z" fill="currentColor" fill-opacity=".25"/><path d="M12 17v-6m-2.5 2.5L12 11l2.5 2.5"/>';
   I.undo = '<path d="M8.500 6.500 4 11l4.500 4.500"/><path d="M4.500 11H15a4.500 4.500 0 0 1 0 9h-4"/>';
   I.redo = '<path d="m15.500 6.500 4.500 4.500-4.500 4.500"/><path d="M19.500 11H9a4.500 4.500 0 0 0 0 9h4"/>';
   I.expand = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
@@ -38,4 +39,5 @@
   I.dup = '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>';
   I.home2 = I.home;
   I.warning = I.alert;
+  window.ADS.iconNames = Object.keys(I);
 })();

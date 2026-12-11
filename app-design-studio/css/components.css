@@ -200,6 +200,7 @@ textarea.ui-input{resize:vertical;line-height:1.4}
 .wl-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-top:1px solid var(--line)}
 .wl-chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}.wl-chk input{width:18px;height:18px;accent-color:var(--accent)}
 .ui-welcome button:focus-visible,.ui-welcome input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#wlTitle:focus{outline:none}
 @media (max-width:820px){.wl-grid{grid-template-columns:repeat(2,1fr)}.wl-grid .wl-tile,.wl-grid .wl-tile:nth-child(n+4){grid-column:auto}.wl-exs{grid-template-columns:1fr}}
 @media (max-width:560px){
   .ui-welcome{padding:0;place-items:stretch}.wl-box{max-height:none;height:100%;border-radius:0}

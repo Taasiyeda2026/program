@@ -34,7 +34,13 @@ async function newPage(opts, errs) {
   const page = await ctx.newPage();
   page.errs = errs || [];
   page.on('pageerror', (e) => page.errs.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/Image corrupt or truncated/.test(m.text())) page.errs.push('console: ' + m.text()); });   // Firefox logs the deliberately broken test image
+  page.on('console', (m) => {
+    // Firefox reports the deliberately corrupted image in the upload test.
+    if (m.type() === 'error' && !/Image corrupt or truncated/.test(m.text())) {
+      const { url } = m.location();
+      page.errs.push('console: ' + m.text() + (url ? ' (' + url + ')' : ''));
+    }
+  });
   return page;
 }
 async function open(page, query) {
@@ -48,7 +54,7 @@ async function test(name, fn) {
     await fn(errs);
     if (errs.length) throw new Error('JS errors during test:\n  ' + errs.join('\n  '));
     results.push({ name, ok: true, ms: Date.now() - t0 }); console.log('  ✓ ' + name + ' (' + (Date.now() - t0) + 'ms)');
-  } catch (e) { results.push({ name, ok: false, err: e.message }); console.log('  ✗ ' + name + '\n      ' + String(e.message).split('\n').join('\n      ')); }
+  } catch (e) { results.push({ name, ok: false, err: e.message }); console.log('  ✗ ' + name + '\n      ' + String(e.stack || e.message).split('\n').join('\n      ')); }
 }
 const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || 'not equal') + ': ' + JSON.stringify(a) + ' !== ' + JSON.stringify(b)); };
 const ok = (c, m) => { if (!c) throw new Error(m || 'assertion failed'); };
@@ -126,9 +132,9 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     await p.locator('.ui-item[data-type="btn-filled"]').click();
     let pr = await proj(p); eq(pr.screens[0].elements.length, 1); eq(pr.screens[0].elements[0].type, 'btn-filled');
     // drag from library onto the phone
-    await p.locator('#libCat').selectOption('cards'); const item = p.locator('.ui-item[data-type="card-task"]'); await item.scrollIntoViewIfNeeded(); const ib = await centre(item);
+    await p.locator('.ui-chips [data-cat="cards"]').click(); const item = p.locator('.ui-item[data-type="card-task"]'); await item.scrollIntoViewIfNeeded(); const ib = await centre(item);
     const scr = await centre(p.locator('#canvasArea .screen-wrap').first());
-    await p.mouse.move(ib.x, ib.y); await p.mouse.down(); await p.mouse.move(ib.x - 40, ib.y + 40, { steps: 4 }); await p.mouse.move(scr.x, scr.y - 100, { steps: 8 });
+    await p.mouse.move(ib.x, ib.y); await p.mouse.down(); await p.mouse.move(ib.x - 40, ib.y + 40, { steps: 4 }); await p.mouse.move(scr.x, scr.y + scr.b.height * .11, { steps: 8 });
     await p.mouse.up();
     pr = await proj(p); eq(pr.screens[0].elements.length, 2, 'library drag did not add');
     const dropped = pr.screens[0].elements[1]; ok(dropped.type === 'card-task' && dropped.y > 100 && dropped.y < 500, 'dropped at odd position ' + dropped.y);
@@ -224,7 +230,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     await p.locator('#btnModePreview').click(); await p.waitForSelector('#pvRoot .ads-screen');
     await p.locator('#pvRoot .ads-el[data-t="btn-filled"]').click(); await p.waitForTimeout(400);
     eq(await p.locator('#pvRoot .ads-screen').last().getAttribute('data-sid'), ids[2], 'link did not navigate');
-    ok(await p.locator('#pvNote').innerText().then((t) => t.length > 10), 'simulation note missing');
+    eq(await p.locator('#pvNote').count(), 0, 'internal simulation note appears in preview');
     await shot(p, '03-preview');
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     eq(await p.evaluate(() => ADS.ui.mode), 'edit', 'Esc leaves preview');

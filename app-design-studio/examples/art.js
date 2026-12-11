@@ -36,12 +36,19 @@
       '<path d="M68 70l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#c2185b"/><path d="M330 220l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff"/>', SLICE),
 
     /* ===== StudyFlow ===== */
-    'study-hero': svg('0 0 390 260',
-      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e7ff"/><stop offset="1" stop-color="#c5cae9"/></linearGradient></defs>' +
-      '<rect width="390" height="260" fill="url(#g)"/><circle cx="330" cy="50" r="46" fill="#ffca28"/><circle cx="60" cy="230" r="80" fill="#fff" fill-opacity="0.6"/>' +
-      '<rect x="70" y="150" width="190" height="34" rx="6" fill="#3f51b5"/><rect x="86" y="118" width="170" height="34" rx="6" fill="#7986cb"/><rect x="62" y="86" width="180" height="34" rx="6" fill="#303f9f"/>' +
-      '<path d="M80 100h70M100 134h60M86 168h90" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
-      '<rect x="270" y="150" width="14" height="80" rx="3" fill="#ffca28"/><path d="M270 150l7-22 7 22z" fill="#ef9a9a"/>', SLICE),
+    'study-hero': svg('0 0 390 285',
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9d6ee"/><stop offset=".58" stop-color="#f2f9ff"/><stop offset="1" stop-color="#cceff6"/></linearGradient>' +
+      '<linearGradient id="wave" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39b9cb"/><stop offset=".48" stop-color="#b5f0fa"/><stop offset="1" stop-color="#50b4d8"/></linearGradient>' +
+      '<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#c1a988"/></linearGradient></defs>' +
+      '<rect width="390" height="285" fill="url(#g)"/><ellipse cx="197" cy="144" rx="159" ry="99" fill="#ffffff" fill-opacity=".31"/>' +
+      '<path d="M0 140c46-25 87 26 114 52s83 36 128 19c49-19 97-61 148-43v117H0Z" fill="url(#wave)"/>' +
+      '<path d="M0 218c64 12 83-13 137-8 31 3 48 23 86 23 73 0 83-55 167-55v107H0Z" fill="#80d2ea" fill-opacity=".76"/>' +
+      '<path d="M0 244c64-32 85-13 129-6s88 22 133 5 78-41 128-31v73H0Z" fill="#d6f7ff" fill-opacity=".76"/>' +
+      '<path d="M381 190c-10-41-41-65-68-69 10 36 40 58 68 69Zm5-27c-2-35-21-58-50-67 1 32 23 54 50 67Z" fill="#52a160" fill-opacity=".73"/>' +
+      '<path d="M383 194c-13-36-25-53-55-65m58 40c-8-26-17-45-38-59" fill="none" stroke="#387a4a" stroke-width="2"/>' +
+      '<g transform="translate(-8 202) rotate(9)"><rect x="0" y="5" width="73" height="20" rx="4" fill="#244d83"/><path d="M8 9h64v11H8q-6-5 0-11Z" fill="url(#paper)"/>' +
+      '<rect x="0" y="-18" width="71" height="22" rx="4" fill="#5da1c7"/><path d="M6-14h64v13H6q-6-5 0-13Z" fill="url(#paper)"/>' +
+      '<rect x="1" y="-42" width="65" height="21" rx="4" fill="#b58255"/><path d="M9-38h57v12H9q-6-5 0-12Z" fill="url(#paper)"/></g>', SLICE),
     'study-notebook': svg('0 0 340 120',
       '<rect width="340" height="120" fill="#e3e7ff"/><circle cx="300" cy="20" r="60" fill="#c5cae9"/><circle cx="20" cy="120" r="50" fill="#fff" fill-opacity="0.6"/>' +
       '<rect x="40" y="22" width="110" height="82" rx="10" fill="#3f51b5"/><rect x="48" y="22" width="102" height="82" rx="9" fill="#5c6bc0"/>' +

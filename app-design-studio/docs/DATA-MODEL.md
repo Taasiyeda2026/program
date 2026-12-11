@@ -59,7 +59,7 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
 ### Screen
 
 ```jsonc
-{ "id": "scr_…", "name": "Home", "bg": "@bg", "elements": [ Element, … ],     // array order = z-order (last = front)
+{ "id": "scr_…", "name": "Home", "bg": "@bg", "finish": "pearl", "elements": [ Element, … ],     // array order = z-order (last = front)
   "groups": { "grp_inner": "grp_outer", "grp_outer": null } }                   // nested groups: group id → parent group id (null = top level). Added in schema 2
 ```
 
@@ -78,15 +78,17 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
 }
 ```
 
+Screen and element surfaces accept an optional `finish` of `plain`, `pearl`, `glass`, or `metal`. Older projects load with their original surfaces when the field is absent.
+
 **Props whitelist** (anything else is dropped on load):
-`text text2 text3 items` (strings, size-limited) · `fill color stroke` (hex `#rrggbb` or a brand token) · `strokeW radius opacity shadow(0–3) fontSize value sel` (numbers, clamped) · `fit` (boolean: font size computed so the text fits the component) · `tone` (`light`|`dark`) ·
+`text text2 text3 items` (strings, size-limited) · `fill color stroke` (hex `#rrggbb` or a brand token) · `strokeW radius opacity shadow(0–3) fontSize value sel` (numbers, clamped) · `fit` (boolean: font size computed so the text fits the component) · `tone` (`light`|`dark`) · `finish` (surface style) ·
 `font` (`sans|serif|rounded|mono`) · `bold` · `align` (`start|center|end`) · `icon` (`[a-z0-9-]{1,30}`) · `imageId` (asset id).
 `items` is a multi-line string whose line format depends on the component (documented in the property panel hint, e.g. `icon|label`).
 
 **Colour values** are either a hex colour (a deliberate per-element override) or a **brand token**:
 `@primary @secondary @text @bg @button` (the palette) and the derived `@surface @tint @muted @line @accent`.
 Changing the palette therefore recolours every element that still uses tokens, on all screens; elements with a hex override keep it.
-Brand dialog → "reset manual colours" removes hex overrides.
+The `fill` property also accepts `transparent`. Brand dialog → "reset manual colours" removes hex overrides.
 
 **Links** – `screen` needs a `target` that exists; otherwise the link is *broken* (shown in the screen strip, the link map and the preview).
 `back` goes to the previously visited screen, `next`/`prev` follow screen order, `start` goes to `startScreenId`.

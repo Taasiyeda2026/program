@@ -9,27 +9,35 @@
   const fmt = (iso) => { try { return new Date(iso).toLocaleString(ADS.i18n.lang === 'ar' ? 'ar' : 'he-IL', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } };
   const ib = (a, ico, label, cls) => '<button type="button" class="ui-btn sm ' + (cls || 'ghost') + '" data-a="' + a + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + ADS.icon(ico, 16) + '</button>';
 
+  function projectBadge(icon) {
+    return '<span class="pj-badge" aria-hidden="true">' + ADS.icon(icon, 27) + '</span>';
+  }
   const P = (ADS.projects = {
     async open(startTab) {
-      await ADS.storage.saveNow();
-      let tab = startTab === 'trash' ? 'trash' : 'live', modal = null;
+      if (P._opening || P._modal?.el.isConnected) return P._modal;
+      P._opening = true;
+      try { await ADS.storage.saveNow(); } finally { P._opening = false; }
+      let tab = startTab === 'trash' ? 'trash' : 'live', modal = null, renderVersion = 0;
       async function render() {
         if (!modal || !modal.el.isConnected) return;
+        const version = ++renderVersion;
+        const selected = modal.body.contains(document.activeElement) && document.activeElement.dataset.tab;
         const [live, trash] = await Promise.all([ADS.storage.list(), ADS.storage.listTrash()]);
+        if (!modal.el.isConnected || version !== renderVersion) return;
         const cur = S().project && S().project.id;
         let h = '<div class="pj-tabs"><div class="ui-seg" role="tablist">' +
-          '<button type="button" role="tab" data-tab="live" aria-selected="' + (tab === 'live') + '" class="' + (tab === 'live' ? 'on' : '') + '">' + esc(t('proj.tab.live')) + ' (' + live.length + ')</button>' +
-          '<button type="button" role="tab" data-tab="trash" aria-selected="' + (tab === 'trash') + '" class="' + (tab === 'trash' ? 'on' : '') + '">' + esc(t('proj.tab.trash', { n: trash.length })) + '</button></div></div>';
+          '<button type="button" role="tab" data-tab="live" aria-selected="' + (tab === 'live') + '" class="' + (tab === 'live' ? 'on' : '') + '">' + ADS.icon('folder', 17) + esc(t('proj.tab.live')) + ' (' + live.length + ')</button>' +
+          '<button type="button" role="tab" data-tab="trash" aria-selected="' + (tab === 'trash') + '" class="' + (tab === 'trash' ? 'on' : '') + '">' + ADS.icon('trash', 17) + esc(t('proj.tab.trash', { n: trash.length })) + '</button></div></div>';
         if (tab === 'live') {
           h += live.length ? '<ul class="ui-plist pj-list">' + live.map((x) =>
-            '<li data-id="' + esc(x.id) + '"><div class="pj-main"><b>' + esc(x.name) + '</b>' + (x.id === cur ? ' <span class="pj-cur">' + esc(t('proj.current')) + '</span>' : '') +
+            '<li data-id="' + esc(x.id) + '">' + projectBadge(x.id === cur ? 'phone2' : 'folder') + '<div class="pj-main"><b>' + esc(x.name) + '</b>' + (x.id === cur ? ' <span class="pj-cur">' + esc(t('proj.current')) + '</span>' : '') +
             '<small>' + esc(fmt(x.updatedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><div class="pj-act">' +
             '<button type="button" class="ui-btn sm primary" data-a="open">' + esc(t('proj.open')) + '</button>' +
             ib('rename', 'pencil', t('proj.rename')) + ib('dup', 'copy', t('proj.dup')) + ib('export', 'download', t('proj.export')) + ib('ver', 'clock', t('proj.versions')) + ib('del', 'trash', t('proj.delete'), 'ghost danger') + '</div></li>').join('') + '</ul>'
             : '<p class="ui-hint">' + esc(t('proj.empty')) + '</p>';
         } else {
           h += '<p class="ui-hint">' + esc(t('proj.trash.hint')) + '</p>' + (trash.length ? '<ul class="ui-plist pj-list">' + trash.map((x) =>
-            '<li data-id="' + esc(x.id) + '"><div class="pj-main"><b>' + esc(x.name) + '</b><small>' + esc(fmt(x.deletedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><div class="pj-act">' +
+            '<li data-id="' + esc(x.id) + '">' + projectBadge('trash') + '<div class="pj-main"><b>' + esc(x.name) + '</b><small>' + esc(fmt(x.deletedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><div class="pj-act">' +
             '<button type="button" class="ui-btn sm primary" data-a="untrash">' + esc(t('proj.restore')) + '</button>' +
             '<button type="button" class="ui-btn sm ghost danger" data-a="purge">' + ADS.icon('trash', 16) + ' ' + esc(t('proj.purge')) + '</button></div></li>').join('') + '</ul>'
             : '<p class="ui-hint">' + esc(t('proj.trash.empty')) + '</p>');
@@ -39,6 +47,7 @@
         modal.body.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
         modal.body.querySelectorAll('li [data-a]').forEach((b) => b.addEventListener('click', () => run(b.dataset.a, b.closest('li').dataset.id, live.concat(trash).find((x) => x.id === b.closest('li').dataset.id))));
         ADS.decorate(modal.body);
+        if (selected) modal.body.querySelector('[data-tab="' + tab + '"]')?.focus({ preventScroll: true });
       }
       async function run(a, id, info) {
         const App = ADS.app;
@@ -78,8 +87,9 @@
       const isCur = () => S().project && S().project.id === pid;
       async function render() {
         const list = await ADS.storage.snapshots(pid);
+        if (!m?.el.isConnected) return;
         let h = '<p class="ui-hint">' + esc(t('ver.hint')) + '</p>' + (isCur() ? '<p><button type="button" class="ui-btn sm" data-a="make">' + ADS.icon('plus', 16) + ' ' + esc(t('ver.make')) + '</button></p>' : '');
-        h += list.length ? '<ul class="ui-plist pj-list">' + list.map((x) => '<li data-id="' + esc(x.id) + '"><div class="pj-main"><b>' + esc(fmt(x.at)) + '</b><small>' + esc(t('ver.reason.' + (['auto', 'session', 'manual'].includes(x.reason) ? x.reason : 'auto'))) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><div class="pj-act">' +
+        h += list.length ? '<ul class="ui-plist pj-list">' + list.map((x) => '<li data-id="' + esc(x.id) + '">' + projectBadge('clock') + '<div class="pj-main"><b>' + esc(fmt(x.at)) + '</b><small>' + esc(t('ver.reason.' + (['auto', 'session', 'manual'].includes(x.reason) ? x.reason : 'auto'))) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><div class="pj-act">' +
           (isCur() ? '<button type="button" class="ui-btn sm primary" data-a="here">' + esc(t('ver.here')) + '</button>' : '') +
           '<button type="button" class="ui-btn sm' + (isCur() ? '' : ' primary') + '" data-a="copy">' + esc(t('ver.copy')) + '</button></div></li>').join('') + '</ul>' : '<p class="ui-hint">' + esc(t('ver.none')) + '</p>';
         m.body.innerHTML = h;

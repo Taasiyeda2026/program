@@ -60,7 +60,25 @@
   }
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
-  const tint = (svg, l) => { const k = svg.replace(/@/g, l.color); return l.fill === 'solid' ? k.replace(/fill-opacity=".25"/g, 'fill-opacity="1"') : l.fill === 'line' ? k.replace(/fill-opacity=".25"/g, 'fill-opacity="0"') : k; };
+  function tint(svg, layer) {
+    if (layer.fill !== 'tone') {
+      return svg.replace(/@/g, layer.color).replace(/fill-opacity=".25"/g, layer.fill === 'solid' ? 'fill-opacity="1"' : 'fill-opacity="0"');
+    }
+    const id = 'tone' + hash(layer.id + layer.color);
+    const light = U.mix(layer.color, '#ffffff', .34), dark = U.mix(layer.color, '#19354e', .32);
+    const gradient = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + light +
+      '"/><stop offset=".54" stop-color="' + layer.color + '"/><stop offset="1" stop-color="' + dark + '"/></linearGradient></defs>';
+    const shaded = svg.replace(/fill="@"/g, 'fill="url(#' + id + ')"').replace(/stroke="@"/g, 'stroke="' + layer.color + '"').replace(/fill-opacity=".25"/g, 'fill-opacity=".7"');
+    return gradient + shaded;
+  }
+  const tileColors = ['#af3e71','#996226','#327763','#2a668f','#427a9c','#5556a2','#54778f','#ba6b27','#087d9a','#ad4857','#487c47','#3a769c','#ac6743','#7961a0','#31728e'];
+  function symbolTile(symbol, size) {
+    const index = SYM().cats.findIndex((category) => category.id === symbol.cat);
+    const color = tileColors[index] || tileColors[tileColors.length - 1];
+    return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+      tint(symbol.svg, { id: symbol.id, fill: 'tone', color }) + '</svg>';
+  }
+
   /* the square mark (viewBox 0 0 100 100) as markup; opts.edit adds data-i hooks used by the editor */
   function markInner(spec, opts) {
     opts = opts || {};
@@ -179,7 +197,7 @@
     });
 
     function swatches(id, cur) {
-      return '<div class="lg-sw" role="group" aria-label="' + esc(t('logo.color')) + '">' + swatchColors().map((c) => '<button type="button" class="lg-swb' + (c === (cur || '').toLowerCase() ? ' on' : '') + '" data-sw="' + id + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') +
+      return '<div class="lg-sw" role="group" aria-label="' + esc(t('logo.color')) + '">' + swatchColors().map((c, index) => '<button type="button" class="lg-swb' + (c === (cur || '').toLowerCase() ? ' on' : '') + '" data-sw="' + id + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + esc(t('prop.colorNumber', { n: index + 1 })) + '"></button>').join('') +
         '<label class="lg-swb lg-custom" title="' + esc(t('logo.custom')) + '"><input type="color" data-cc="' + id + '" value="' + (isHex(cur) ? cur : '#2f5bd6') + '" aria-label="' + esc(t('logo.custom')) + '"></label></div>';
     }
     const range = (id, label, v, a, b, step) => '<label class="lg-rg"><span>' + esc(label) + '</span><input type="range" data-rg="' + id + '" min="' + a + '" max="' + b + '" step="' + (step || 1) + '" value="' + v + '"><output>' + Math.round(v) + '</output></label>';
@@ -192,7 +210,7 @@
     }
     function layersHTML() {
       const sym = SYM();
-      return spec.layers.map((l, i) => '<button type="button" class="lg-chip' + (i === sel ? ' on' : '') + '" data-layer="' + i + '" aria-pressed="' + (i === sel) + '" aria-label="' + esc(symName(sym.byId[l.id])) + '"><svg viewBox="0 0 48 48" width="24" height="24">' + sym.byId[l.id].svg.replace(/@/g, '#1f3a8a') + '</svg></button>').join('') +
+      return spec.layers.map((l, i) => '<button type="button" class="lg-chip' + (i === sel ? ' on' : '') + '" data-layer="' + i + '" aria-pressed="' + (i === sel) + '" aria-label="' + esc(symName(sym.byId[l.id])) + '">' + symbolTile(sym.byId[l.id], 26) + '</button>').join('') +
         (spec.layers.length < MAX_LAYERS ? '<button type="button" class="lg-chip add" data-a="add" aria-label="' + esc(t('logo.add')) + '">' + ADS.icon('plus', 18) + '</button>' : '');
     }
     function symbolsPanel() {
@@ -202,7 +220,7 @@
       return '<div class="ui-search"><span data-ico="search"></span><input id="lgQ" type="search" value="' + esc(query) + '" placeholder="' + esc(t('logo.search')) + '" aria-label="' + esc(t('logo.search')) + '"></div>' +
         '<div class="lg-cats" role="group" aria-label="' + esc(t('logo.cats')) + '"><button type="button" class="lg-cat' + (cat === 'all' ? ' on' : '') + '" data-cat="all" aria-pressed="' + (cat === 'all') + '">' + esc(t('logo.cat.all')) + '</button>' +
         sym.cats.map((c) => '<button type="button" class="lg-cat' + (cat === c.id ? ' on' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (cat === c.id) + '">' + esc(c[lang()] || c.he) + '</button>').join('') + '</div>' +
-        '<div class="lg-grid" role="list">' + (list.length ? list.map((s) => '<button type="button" role="listitem" class="lg-sym' + (s.id === cur ? ' on' : '') + '" data-sym="' + s.id + '" title="' + esc(symName(s)) + '" aria-label="' + esc(symName(s)) + '" aria-pressed="' + (s.id === cur) + '"><svg viewBox="0 0 48 48" width="34" height="34">' + s.svg.replace(/@/g, '#1f3a8a') + '</svg></button>').join('') : '<p class="ui-hint">' + esc(t('logo.empty')) + '</p>') + '</div>';
+        '<div class="lg-grid" role="list">' + (list.length ? list.map((s) => '<button type="button" role="listitem" class="lg-sym' + (s.id === cur ? ' on' : '') + '" data-sym="' + s.id + '" title="' + esc(symName(s)) + '" aria-label="' + esc(symName(s)) + '" aria-pressed="' + (s.id === cur) + '">' + symbolTile(s, 39) + '</button>').join('') : '<p class="ui-hint">' + esc(t('logo.empty')) + '</p>') + '</div>';
     }
     function stylePanel() {
       const l = spec.layers[sel];
@@ -234,7 +252,7 @@
       body.innerHTML = '<div class="lg-stage"><div class="lg-canvas" id="lgCanvas" tabindex="0" aria-label="' + esc(t('logo.canvas')) + '">' + stageHTML() + '</div><p class="lg-hint">' + esc(t('logo.hint')) + '</p>' +
         '<div class="lg-layers" role="group" aria-label="' + esc(t('logo.layers')) + '">' + layersHTML() + '</div>' +
         '<div class="lg-row"><button type="button" class="ui-btn sm" data-a="rand">' + ADS.icon('sparkles', 15) + ' ' + esc(t('logo.surprise')) + '</button></div></div>' +
-        '<div class="lg-side"><div class="ui-seg lg-tabs" role="tablist">' + ['symbols', 'style', 'export'].map((k) => '<button type="button" role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-tab="' + k + '">' + esc(t('logo.tab.' + k)) + '</button>').join('') + '</div><div class="lg-panel" role="tabpanel">' + panels[tab]() + '</div></div>';
+        '<div class="lg-side"><div class="ui-seg lg-tabs" role="tablist">' + ['symbols', 'style', 'export'].map((k) => '<button type="button" role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-tab="' + k + '">' + ADS.icon({symbols:'sparkles',style:'sliders',export:'download'}[k],18) + esc(t('logo.tab.' + k)) + '</button>').join('') + '</div><div class="lg-panel" role="tabpanel">' + panels[tab]() + '</div></div>';
       ADS.decorate(body); wire();
     }
     function redrawStage() {

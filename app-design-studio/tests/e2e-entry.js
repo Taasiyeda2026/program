@@ -7,15 +7,20 @@ module.exports = function (T) {
   const proj = (p) => p.evaluate(() => JSON.parse(JSON.stringify(ADS.store.project)));
   const saved = (p) => p.evaluate(async () => { await ADS.storage.saveNow(); return ADS.storage.list(); });
   return async function run() {
-    await test('B9 entry screen: five ways in, template/example/continue/backup work, Esc + focus trap, preference, embedded host skips it', async (errs) => {
+    await test('B9 entry screen: six actions, templates/examples/projects/backup/guide, Esc + focus trap, preference, embedded host skips it', async (errs) => {
       const p = await newPage({ welcome: true }, errs); await open(p);
       const dlg = p.locator('.ui-welcome');
+      await dlg.locator('.wl-grid').waitFor();
       ok(await dlg.count() === 1, 'entry screen shown on a first visit');
       eq(await dlg.getAttribute('role'), 'dialog'); eq(await dlg.getAttribute('aria-modal'), 'true');
       ok((await p.locator('#wlTitle').textContent()).length > 5, 'labelled by its title');
-      for (const id of ['new', 'tpl', 'ex', 'cont', 'backup']) eq(await p.locator('.wl-tile[data-tile="' + id + '"]').count(), 1, 'tile ' + id);
-      ok(await p.locator('[data-act="cont"]').isDisabled(), 'nothing to continue yet');
+      for (const id of ['new', 'tpl', 'ex', 'cont', 'backup', 'guide']) eq(await p.locator('.wl-tile[data-tile="' + id + '"]').count(), 1, 'tile ' + id);
+      ok(await p.locator('.wl-org-logo img').evaluate((img) => img.decode().then(() => img.naturalWidth > 0)), 'studio logo loads');
+      await p.locator('[data-act="cont"]').click(); eq(await p.locator('.wl-plist li').count(), 0, 'no saved projects');
+      await p.keyboard.press('Escape');
       ok(await p.evaluate(() => document.querySelector('.ui-welcome').contains(document.activeElement)), 'focus moves into the dialog');
+      ok(await p.locator('#app').evaluate((app) => app.inert), 'workspace is inactive behind the welcome screen');
+      await p.keyboard.press('p'); eq(await p.evaluate(() => ADS.ui.mode), 'edit', 'keyboard shortcuts do not send the workspace into preview');
       // every control has an accessible name; Tab stays inside
       const unnamed = await p.locator('.ui-welcome button').evaluateAll((a) => a.filter((b) => !(b.textContent || '').trim() && !b.getAttribute('aria-label')).length); eq(unnamed, 0, 'unnamed buttons');
       for (let i = 0; i < 14; i++) await p.keyboard.press('Tab');
@@ -23,6 +28,7 @@ module.exports = function (T) {
       await shot(p, '18-entry-screen');
       // Esc closes; the file menu brings it back
       await p.keyboard.press('Escape'); eq(await dlg.count(), 0, 'Esc closes');
+      eq(await p.locator('#app').evaluate((app) => app.inert), false, 'workspace is active again');
       await p.locator('#btnFile').click(); await p.locator('.ui-menu-i', { hasText: /מסך פתיחה/ }).click(); eq(await dlg.count(), 1, 'menu reopens it'); await p.keyboard.press('Escape');
 
       // new project
@@ -51,12 +57,12 @@ module.exports = function (T) {
       await p.evaluate(() => localStorage.removeItem('taasiyeda.app-design-studio.welcome.v1')); // back to the default (show)
       await p.reload(); await p.waitForSelector('html[data-ads-ready="1"]'); await p.waitForSelector('.ui-welcome');
       ok(!(await p.locator('[data-act="cont"]').isDisabled()), 'continue is available');
-      ok(/petcare|PetCare/i.test(await p.locator('[data-tile="cont"] small').textContent()), 'names the latest project: ' + await p.locator('[data-tile="cont"] small').textContent());
       const listed = (await saved(p)).length; ok(listed >= 4, 'projects saved: ' + listed);
-      await p.locator('[data-act="projects"]').click(); eq(await p.locator('.wl-plist li').count(), listed, 'all projects listed'); await p.keyboard.press('Escape'); // back to home view
+      await p.locator('[data-act="cont"]').click(); eq(await p.locator('.wl-plist li').count(), listed, 'all projects listed'); await p.keyboard.press('Escape');
       ok(await p.locator('.wl-grid').count() === 1, 'Esc inside a sub view goes back first');
-      await p.locator('[data-act="cont"]').click(); await p.waitForFunction(() => !document.querySelector('.ui-welcome'));
-      pr = await proj(p); eq(pr.id, petId, 'continue opens the latest'); eq(pr.screens.length, 5);
+      await p.locator('[data-act="cont"]').click(); await p.locator('[data-open="' + petId + '"]').click();
+      await p.waitForFunction(() => !document.querySelector('.ui-welcome'));
+      pr = await proj(p); eq(pr.id, petId, 'opens the selected project'); eq(pr.screens.length, 5);
       eq((await saved(p)).length, listed, 'no duplicate project was created');
 
       // backup file through the tile (file chooser)
@@ -69,9 +75,13 @@ module.exports = function (T) {
       fs.unlinkSync(file);
 
       // preference: "show on every start" off → no entry screen; ?welcome=1 forces it
-      await p.evaluate(() => ADS.welcome.show()); await p.locator('#wlAlways').uncheck(); await p.keyboard.press('Escape');
+      await p.evaluate(() => ADS.welcome.show()); await p.locator('[data-act="settings"]').click();
+      await p.locator('#wlAlways').uncheck(); await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
       await p.reload(); await p.waitForSelector('html[data-ads-ready="1"]'); await p.waitForTimeout(250); eq(await dlg.count(), 0, 'preference respected');
-      await open(p, '?welcome=1'); await p.waitForSelector('.ui-welcome'); ok(await p.locator('#wlAlways').isChecked() === false, 'checkbox reflects the stored preference');
+      await open(p, '?welcome=1'); await p.locator('[data-act="settings"]').click(); eq(await p.locator('#wlAlways').isChecked(), false, 'checkbox reflects the stored preference');
+      await p.keyboard.press('Escape'); await p.locator('[data-act="guide"]').click();
+      eq(await dlg.count(), 0, 'guide enters the workspace');
+      ok(await p.locator('.studio-guide').isVisible(), 'contextual guide opens');
       await p.context().close();
 
       // delete from the list, and language switch on a blank start

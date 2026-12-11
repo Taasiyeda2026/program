@@ -6,10 +6,12 @@
 <meta name="theme-color" content="#14325c">
 <meta name="robots" content="noindex">
 <title>סטודיו לעיצוב אפליקציות | תעשיידע</title>
+<link rel="icon" type="image/png" href="assets/taasiyeda-logo.png">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/studio.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/reference.css">
 </head>
 <body>
 <noscript><p style="padding:24px;font-family:Arial">הסטודיו דורש JavaScript.</p></noscript>
@@ -17,56 +19,70 @@
 <div id="app" class="app" hidden>
   <!-- ===== top toolbar ===== -->
   <header class="topbar" id="topbar" role="toolbar" aria-label="סרגל כלים עליון">
-    <button class="tb-btn only-mobile" id="btnLibToggle" data-i18n-aria="tb.library" data-i18n-title="tb.library" type="button"><span data-ico="panel"></span></button>
-    <div class="brand-mark" aria-hidden="true"><span data-ico="phone2"></span></div>
-    <label class="project-name"><span class="sr-only" data-i18n="tb.projectname"></span><input id="projectName" type="text" maxlength="80" autocomplete="off" data-i18n-ph="tb.projectname" data-i18n-aria="tb.projectname"></label>
-    <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
-    <div class="tb-group" role="group" aria-label="undo">
+    <div class="studio-masthead">
+      <a class="studio-identity" href="?welcome=1" id="studioHome">
+        <span class="studio-cube" data-ico="studio-cube"></span>
+        <span><strong data-i18n="tb.studio"></strong><small data-i18n="tb.studio.subtitle"></small></span>
+      </a>
+      <nav class="studio-nav" data-i18n-aria="tb.workspace">
+        <button class="tb-btn" id="btnProjects" data-i18n-aria="file.projects" type="button"><span data-ico="folder"></span><span data-i18n="file.projects"></span></button>
+        <button class="tb-btn" id="btnLogic" data-i18n-aria="tb.logic" type="button"><span data-ico="layers"></span><span data-i18n="tb.logic"></span></button>
+        <button class="tb-btn studio-nav-current" aria-current="page" id="btnDesign" data-i18n-aria="tb.design" type="button"><span data-ico="pencil"></span><span data-i18n="tb.design"></span></button>
+        <button class="tb-btn" id="btnOutcome" type="button"><i data-ico="rocket"></i><span class="hide-m">התוצר שלי</span></button>
+      </nav>
+      <div class="studio-account">
+        <label class="project-name"><span class="sr-only" data-i18n="tb.projectname"></span><input id="projectName" type="text" maxlength="80" autocomplete="off" data-i18n-ph="tb.projectname" data-i18n-aria="tb.projectname"></label>
+        <button class="tb-btn" id="btnGuide" type="button" aria-label="מדריך לסטודיו" title="מדריך לסטודיו"><span data-ico="help"></span></button>
+        <button class="tb-btn hide-m" id="btnFull" data-i18n-aria="tb.fullscreen" data-i18n-title="tb.fullscreen" type="button"><span data-ico="expand"></span></button>
+        <button class="tb-btn text hide-m" id="btnLang" data-i18n-aria="tb.language" data-i18n-title="tb.language" type="button">עב</button>
+      </div>
+    </div>
+    <div class="studio-tools">
+      <div class="menu-wrap">
+        <button class="tb-btn text studio-publish" id="btnFile" aria-haspopup="true" aria-expanded="false" data-i18n-aria="tb.file" type="button"><span data-ico="studio-cloud"></span><span data-i18n="tb.publish"></span></button>
+        <div class="dropdown" id="fileMenu" hidden role="menu"></div>
+      </div>
+      <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+      <button class="tb-btn only-mobile" id="btnLibToggle" aria-controls="libPanel" aria-expanded="false" data-i18n-aria="tb.library" data-i18n-title="tb.library" type="button"><span data-ico="panel"></span></button>
+    <div class="tb-group studio-clipboard" role="group">
+      <button class="tb-btn" id="btnDelete" data-i18n-aria="tb.delete" data-i18n-title="tb.delete" type="button"><span data-ico="trash"></span></button>
+      <button class="tb-btn" id="btnDup" data-i18n-aria="tb.duplicate" data-i18n-title="tb.duplicate" type="button"><span data-ico="dup"></span></button>
+      <button class="tb-btn" id="btnCopy" data-i18n-aria="tb.copy" data-i18n-title="tb.copy" type="button"><span data-ico="copy"></span></button>
+      <button class="tb-btn" id="btnPaste" data-i18n-aria="tb.paste" data-i18n-title="tb.paste" type="button"><span data-ico="paste"></span></button>
+    </div>
+    <div class="tb-group studio-history" role="group">
       <button class="tb-btn" id="btnUndo" data-i18n-aria="tb.undo" data-i18n-title="tb.undo" type="button"><span data-ico="undo"></span></button>
       <button class="tb-btn" id="btnRedo" data-i18n-aria="tb.redo" data-i18n-title="tb.redo" type="button"><span data-ico="redo"></span></button>
     </div>
-    <div class="tb-group hide-m" role="group">
-      <button class="tb-btn" id="btnCopy" data-i18n-aria="tb.copy" data-i18n-title="tb.copy" type="button"><span data-ico="copy"></span></button>
-      <button class="tb-btn" id="btnPaste" data-i18n-aria="tb.paste" data-i18n-title="tb.paste" type="button"><span data-ico="paste"></span></button>
-      <button class="tb-btn" id="btnDup" data-i18n-aria="tb.duplicate" data-i18n-title="tb.duplicate" type="button"><span data-ico="dup"></span></button>
-      <button class="tb-btn" id="btnDelete" data-i18n-aria="tb.delete" data-i18n-title="tb.delete" type="button"><span data-ico="trash"></span></button>
-    </div>
-    <div class="tb-group" role="group">
-      <button class="tb-btn" id="btnZoomOut" data-i18n-aria="tb.zoomout" data-i18n-title="tb.zoomout" type="button"><span data-ico="zoom-out"></span></button>
-      <button class="tb-btn zoom-val" id="btnZoomVal" data-i18n-aria="tb.zoomreset" data-i18n-title="tb.zoomreset" type="button">80%</button>
+    <div class="tb-group studio-zoom" role="group">
       <button class="tb-btn" id="btnZoomIn" data-i18n-aria="tb.zoomin" data-i18n-title="tb.zoomin" type="button"><span data-ico="zoom-in"></span></button>
+      <button class="tb-btn zoom-val" id="btnZoomVal" data-i18n-aria="tb.zoomreset" data-i18n-title="tb.zoomreset" type="button">80%</button>
+      <button class="tb-btn" id="btnZoomOut" data-i18n-aria="tb.zoomout" data-i18n-title="tb.zoomout" type="button"><span data-ico="zoom-out"></span></button>
       <button class="tb-btn" id="btnFit" data-i18n-aria="tb.fit" data-i18n-title="tb.fit" type="button"><span data-ico="fit"></span></button>
     </div>
-    <div class="tb-group hide-m" role="group">
+    <div class="tb-group studio-layout" role="group">
       <button class="tb-btn toggle" id="btnMulti" aria-pressed="false" data-i18n-aria="tb.multi" data-i18n-title="tb.multi" type="button"><span data-ico="layers"></span></button>
       <button class="tb-btn toggle" id="btnGrid" aria-pressed="false" data-i18n-aria="tb.grid" data-i18n-title="tb.grid" type="button"><span data-ico="grid"></span></button>
       <button class="tb-btn toggle" id="btnSnap" aria-pressed="true" data-i18n-aria="tb.snap" data-i18n-title="tb.snap" type="button"><span data-ico="magnet"></span></button>
     </div>
-    <div class="tb-spacer"></div>
-    <div class="mode-switch" role="group" aria-label="mode">
-      <button class="mode-btn on" id="btnModeEdit" aria-pressed="true" type="button"><span data-ico="pencil"></span><span data-i18n="tb.edit"></span></button>
-      <button class="mode-btn" id="btnModePreview" aria-pressed="false" type="button"><span data-ico="play"></span><span data-i18n="tb.preview"></span></button>
+      <div class="studio-tools-space"></div>
+      <button class="tb-btn hide-m" id="btnLinks" data-i18n-aria="tb.links" data-i18n-title="tb.links" type="button"><span data-ico="network"></span></button>
+      <button class="tb-btn" id="btnBrand" data-i18n-aria="tb.brand" data-i18n-title="tb.brand" type="button"><span data-ico="palette"></span></button>
+      <div class="mode-switch" role="group" data-i18n-aria="tb.workspace">
+        <button class="mode-btn on" id="btnModeEdit" aria-pressed="true" type="button"><span data-ico="pencil"></span><span data-i18n="tb.edit"></span></button>
+        <button class="mode-btn" id="btnModePreview" aria-pressed="false" type="button"><span data-ico="play"></span><span data-i18n="tb.preview"></span></button>
+      </div>
+      <button class="tb-btn only-mobile" id="btnPropToggle" aria-controls="propPanel" aria-expanded="false" data-i18n-aria="tb.properties" data-i18n-title="tb.properties" type="button"><span data-ico="sliders"></span></button>
     </div>
-    <button class="tb-btn hide-m" id="btnLinks" data-i18n-aria="tb.links" data-i18n-title="tb.links" type="button"><span data-ico="network"></span></button>
-    <button class="tb-btn" id="btnBrand" data-i18n-aria="tb.brand" data-i18n-title="tb.brand" type="button"><span data-ico="palette"></span></button>
-    <div class="menu-wrap">
-      <button class="tb-btn text" id="btnFile" aria-haspopup="true" aria-expanded="false" type="button"><span data-ico="download"></span><span class="hide-m" data-i18n="tb.file"></span></button>
-      <div class="dropdown" id="fileMenu" hidden role="menu"></div>
-    </div>
-    <button class="tb-btn text" id="btnOutcome" type="button" title="התוצר שלי" aria-label="התוצר שלי">✓ <span class="hide-m">התוצר שלי</span></button>
-    <button class="tb-btn" id="btnGuide" type="button" aria-label="מדריך לסטודיו" title="מדריך לסטודיו">?</button>
-    <button class="tb-btn hide-m" id="btnFull" data-i18n-aria="tb.fullscreen" data-i18n-title="tb.fullscreen" type="button"><span data-ico="expand"></span></button>
-    <button class="tb-btn text hide-m" id="btnLang" data-i18n-aria="tb.language" data-i18n-title="tb.language" type="button">עב</button>
-    <button class="tb-btn only-mobile" id="btnPropToggle" data-i18n-aria="tb.properties" data-i18n-title="tb.properties" type="button"><span data-ico="sliders"></span></button>
   </header>
 
   <div class="main" id="main">
     <!-- ===== right: component library ===== -->
-    <aside class="panel panel-lib" id="libPanel" aria-label="library">
+    <aside class="panel panel-lib" id="libPanel" data-i18n-aria="tb.library">
       <div class="panel-tabs" role="tablist">
-        <button class="ptab on" role="tab" aria-selected="true" data-tab="components" type="button" data-i18n="lib.components"></button>
-        <button class="ptab" role="tab" aria-selected="false" data-tab="templates" type="button" data-i18n="lib.templates"></button>
-        <button class="ptab" role="tab" aria-selected="false" data-tab="examples" type="button" data-i18n="lib.examples"></button>
+        <button class="ptab on" role="tab" aria-selected="true" data-tab="components" type="button"><span data-ico="grid"></span><span data-i18n="lib.components"></span></button>
+        <button class="ptab" role="tab" aria-selected="false" data-tab="templates" type="button"><span data-ico="layers"></span><span data-i18n="lib.templates"></span></button>
+        <button class="ptab" role="tab" aria-selected="false" data-tab="examples" type="button"><span data-ico="sparkles"></span><span data-i18n="lib.examples"></span></button>
         <button class="panel-close only-mobile" data-close="lib" type="button" data-i18n-aria="common.close"><span data-ico="close"></span></button>
       </div>
       <div class="panel-body" id="libBody"></div>
@@ -80,10 +96,10 @@
     </main>
 
     <!-- ===== left: properties + layers ===== -->
-    <aside class="panel panel-prop" id="propPanel" aria-label="properties">
+    <aside class="panel panel-prop" id="propPanel" data-i18n-aria="tb.properties">
       <div class="panel-tabs" role="tablist">
-        <button class="ptab on" role="tab" aria-selected="true" data-tab="props" type="button" data-i18n="prop.tab"></button>
-        <button class="ptab" role="tab" aria-selected="false" data-tab="layers" type="button" data-i18n="layers.tab"></button>
+        <button class="ptab on" role="tab" aria-selected="true" data-tab="props" type="button"><span data-ico="sliders"></span><span data-i18n="prop.tab"></span></button>
+        <button class="ptab" role="tab" aria-selected="false" data-tab="layers" type="button"><span data-ico="layers"></span><span data-i18n="layers.tab"></span></button>
         <button class="panel-close only-mobile" data-close="prop" type="button" data-i18n-aria="common.close"><span data-ico="close"></span></button>
       </div>
       <div class="panel-body" id="propBody"></div>

@@ -27,11 +27,13 @@
       },
       screens: [
         { name: ['ברוכים הבאים', 'أهلاً بك'], draw(b, ids) {
-          b.add('img-banner-wide', 0, 0, 390, 250, { radius: 0, imageId: 'art:beauty-hero' });
-          b.add('brand-logo', 125, 190, 140, 140, { fill: '@bg', radius: 40, stroke: '@bg', strokeW: 6, shadow: 2 });
-          b.add('text-title', 25, 368, 340, 52, { text: ['BeautyMe', 'BeautyMe'], align: 'center', fontSize: 36 });
-          b.add('text-paragraph', 45, 424, 300, 70, { text: ['שגרת טיפוח שמתאימה בדיוק לעור שלך', 'روتين عناية يناسب بشرتك تماماً'], align: 'center', fontSize: 17 });
-          b.add('btn-cta-big', 25, 620, 340, 70, { text: ['בואו נכיר את העור שלכם', 'لنتعرف على بشرتك'], text2: ['לוקח פחות מדקה', 'يستغرق أقل من دقيقة'], icon: 'sparkles' }, next);
+          b.add('img-banner-wide', 0, 0, 390, 376, { radius: 0, imageId: 'art:beauty-hero' });
+          b.add('shape-rect', 20, 283, 350, 455, { fill: '@surface', radius: 38, finish: 'pearl', shadow: 2 });
+          b.add('brand-logo', 147, 235, 96, 96, { fill: '@surface', radius: 48, stroke: '@bg', strokeW: 3, shadow: 2 });
+          b.add('text-title', 39, 360, 312, 60, { text: ['BeautyMe', 'BeautyMe'], align: 'center', font: 'serif', fontSize: 42 });
+          b.add('text-paragraph', 45, 429, 300, 73, { text: ['שגרת טיפוח שמתאימה בדיוק לעור שלך', 'روتين عناية يناسب بشرتك تماماً'], align: 'center', fontSize: 17 });
+          b.add('tag-chips', 48, 526, 294, 42, { items: ['שגרת בוקר\nטיפוח עדין\nגוונים', 'روتين صباحي\nعناية لطيفة\nدرجات'] });
+          b.add('btn-cta-big', 39, 622, 312, 72, { text: ['בואו נכיר את העור שלכם', 'لنتعرف على بشرتك'], text2: ['לוקח פחות מדקה', 'يستغرق أقل من دقيقة'], icon: 'sparkles', radius: 34, finish: 'glass' }, next);
         } },
         { name: ['שאלון עור', 'استبيان البشرة'], draw(b, ids) {
           top(b, ['איזה עור יש לכם?', 'ما نوع بشرتك؟'], ids[0]);
@@ -67,9 +69,9 @@
       ],
     },
     {
-      id: 'studyflow', title: ['StudyFlow', 'StudyFlow'], color: '#3f51b5', tag: { he: 'לימודים', ar: 'دراسة' },
-      logo: { shape: 'squircle', bg: '#3f51b5', bg2: '#7986cb', layers: [{ id: 'book', fill: 'tone', x: 50, y: 54, size: 58, rot: 0, color: '#ffffff' }, { id: 'idea', fill: 'solid', x: 50, y: 24, size: 24, rot: 0, color: '#ffe082' }] },
-      palette: { primary: '#3f51b5', secondary: '#e3e7ff', text: '#1b2240', bg: '#f7f8ff', button: '#3f51b5' },
+      id: 'studyflow', title: ['StudyFlow', 'StudyFlow'], color: '#147f9f', tag: { he: 'לימודים', ar: 'دراسة' },
+      logo: { shape: 'none', bg: '#126486', bg2: null, layers: [{ id: 'grad-cap', fill: 'tone', x: 50, y: 52, size: 91, rot: 0, color: '#285783' }] },
+      palette: { primary: '#087a9d', secondary: '#b8edf6', text: '#10283e', bg: '#e1eff9', button: '#087a9d' },
       brand: { name: 'StudyFlow', slogan: ['לומדים בקצב שלכם, צעד אחרי צעד', 'نتعلم بإيقاعك خطوة بخطوة'], audience: ['תלמידי חטיבה ותיכון שרוצים לארגן שיעורי בית ומבחנים', 'طلاب المرحلة الإعدادية والثانوية الذين يريدون تنظيم الواجبات والامتحانات'] },
       product: {
         need: ['תלמידים מאבדים עקבות אחרי שיעורי בית, מבחנים ומערכת השעות', 'يفقد الطلاب تتبع الواجبات والامتحانات والجدول'],
@@ -79,13 +81,23 @@
       },
       screens: [
         { name: ['בית', 'الرئيسية'], draw(b, ids) {
-          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
-          b.add('text-title', 25, 112, 340, 44, { text: ['בוקר טוב, יובל', 'صباح الخير، يوفال'], fontSize: 26 });
-          b.add('school-streak', 25, 164, 340, 110, {});
-          b.add('school-subjects', 25, 290, 340, 230, {}, { itemTargets: ['', ids[1]] });
-          b.add('card-task', 25, 536, 340, 84, {}, { link: { type: 'screen', target: ids[2] } });
-          b.add('btn-filled', 25, 650, 340, 52, { text: ['לתרגול יומי', 'إلى التدريب اليومي'] }, { link: { type: 'screen', target: ids[3] } });
-          bottom(b, [ids[0], ids[1], ids[2], ids[4]], 0, ['home|בית\ncalendar|מערכת\ncheck|משימות\nbar-chart|התקדמות', 'home|الرئيسية\ncalendar|الجدول\ncheck|المهام\nbar-chart|التقدم']);
+          b.add('img-banner-wide', 0, 44, 390, 295, { radius: 0, imageId: 'art:study-hero' });
+          b.add('btn-icon-circle', 19, 64, 48, 48, { icon: 'bell', fill: '@surface', finish: 'pearl' }, { link: { type: 'screen', target: ids[2] } });
+          b.add('btn-icon-circle', 323, 64, 48, 48, { icon: 'user', fill: '@surface', finish: 'pearl' }, { link: { type: 'screen', target: ids[4] } });
+          b.add('brand-logo', 134, 83, 122, 92, { fill: 'transparent', radius: 0, strokeW: 0, shadow: 0 });
+          b.add('text-title', 24, 169, 342, 50, { text: ['יומן תלמיד', 'دفتر الطالب'], align: 'center', fontSize: 37 });
+          b.add('text-caption', 51, 220, 288, 36, { text: ['כל הלימודים במקום אחד', 'جميع دروسك في مكان واحد'], align: 'center', fontSize: 17, bold: true });
+          const tiles = [
+            ['clipboard','משימות','المهام',2], ['book','שיעורי\nבית','الواجبات',2], ['calendar','מערכת\nשעות','الجدول',1],
+            ['users','קבוצה\nכיתתית','المجموعة',3], ['bar-chart','מעקב\nהתקדמות','التقدم',4], ['trophy','הישגים','الإنجازات',4]
+          ];
+          tiles.forEach(([icon, he, ar, target], i) => b.add('btn-tile', 16 + (2 - i % 3) * 120, 298 + Math.floor(i / 3) * 142, 114, 117,
+            { icon, text: [he, ar], fill: '@surface', finish: 'pearl', radius: 21, shadow: 2, fontSize: 16 }, { link: { type: 'screen', target: ids[target] } }));
+          b.add('btn-cta-big', 16, 588, 358, 83, { text: ['מטרת השבוע', 'هدف الأسبوع'], text2: ['להשלים את כל המשימות', 'إكمال جميع المهام'], icon: 'target', fill: '@secondary', radius: 24, finish: 'pearl' }, { link: { type: 'screen', target: ids[4] } });
+          b.add('nav-bottombar-fab', 0, 709, 390, 113, {
+            fill: '@surface', finish: 'pearl', radius: 26, fontSize: 13,
+            items: ['home|בית\nclipboard|משימות\nplus|הוספה\nbell|הודעות\nuser|פרופיל','home|الرئيسية\nclipboard|المهام\nplus|إضافة\nbell|الإشعارات\nuser|الملف']
+          }, { itemTargets: [ids[0], ids[2], ids[3], ids[1], ids[4]] });
         } },
         { name: ['מערכת שעות', 'الجدول'], draw(b, ids) {
           top(b, ['מערכת השעות', 'جدول الحصص'], ids[0]);
@@ -134,12 +146,14 @@
       },
       screens: [
         { name: ['בית', 'الرئيسية'], draw(b, ids) {
-          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
-          b.add('input-search', 20, 106, 350, 50, {});
-          b.add('banner-promo', 20, 172, 350, 120, {});
-          b.add('nav-categories', 0, 300, 390, 92, {});
-          b.add('card-product', 25, 408, 165, 235, { imageId: 'art:shop-headphones', text: ['אוזניות אלחוטיות', 'سماعات لاسلكية'], text2: ['ביטול רעשים', 'عزل الضوضاء'], text3: ['₪89', '₪89'] }, { link: { type: 'screen', target: ids[1] } });
-          b.add('card-product', 200, 408, 165, 235, { imageId: 'art:shop-charger', text: ['מטען מהיר', 'شاحن سريع'], text2: ['טעינה ב-30 דקות', 'شحن خلال 30 دقيقة'], text3: ['₪49', '₪49'] }, { link: { type: 'screen', target: ids[1] } });
+          b.add('brand-lockup', 24, 57, 303, 49, { fontSize: 24 });
+          b.add('btn-icon-square', 321, 57, 48, 48, { icon: 'cart', fill: '@surface', finish: 'pearl' }, { link: { type: 'screen', target: ids[2] } });
+          b.add('input-search', 20, 122, 350, 50, { fill: '@secondary', radius: 27 });
+          b.add('carousel', 20, 191, 350, 181, { text: ['מציאות השבוע', 'عروض الأسبوع'], imageId: 'art:shop-banner', radius: 25, shadow: 2 }, { link: { type: 'screen', target: ids[1] } });
+          b.add('nav-categories', 0, 386, 390, 90, {});
+          b.add('text-subtitle', 25, 491, 340, 34, { text: ['קונים חכם', 'تسوّق بذكاء'], fontSize: 24 });
+          b.add('card-product', 25, 536, 164, 206, { imageId: 'art:shop-headphones', text: ['אוזניות אלחוטיות', 'سماعات لاسلكية'], text2: ['ביטול רעשים', 'عزل الضوضاء'], text3: ['₪89', '₪89'], finish: 'pearl' }, { link: { type: 'screen', target: ids[1] } });
+          b.add('card-product', 201, 536, 164, 206, { imageId: 'art:shop-charger', text: ['מטען מהיר', 'شاحن سريع'], text2: ['טעינה ב-30 דקות', 'شحن خلال 30 دقيقة'], text3: ['₪49', '₪49'], finish: 'pearl' }, { link: { type: 'screen', target: ids[1] } });
           bottom(b, [ids[0], ids[1], ids[2], ids[4]], 0, ['home|בית\nsearch|חיפוש\ncart|עגלה\npackage|הזמנות', 'home|الرئيسية\nsearch|بحث\ncart|السلة\npackage|طلباتي']);
         } },
         { name: ['מוצר', 'المنتج'], draw(b, ids) {
@@ -194,12 +208,14 @@
       },
       screens: [
         { name: ['בית', 'الرئيسية'], draw(b, ids) {
-          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
-          b.add('safety-alert', 25, 112, 340, 130, {});
-          b.add('safety-sos', 115, 256, 160, 160, {}, { link: { type: 'screen', target: ids[3] } });
-          b.add('safety-risk', 35, 432, 320, 92, {});
-          b.add('btn-outline', 25, 546, 340, 50, { text: ['לדווח על מפגע', 'الإبلاغ عن خطر'], icon: 'flag' }, { link: { type: 'screen', target: ids[1] } });
-          b.add('btn-filled', 25, 610, 340, 54, { text: ['לתכנן מסלול בטוח', 'تخطيط مسار آمن'], icon: 'map' }, { link: { type: 'screen', target: ids[4] } });
+          b.add('brand-lockup', 23, 55, 344, 57, { fontSize: 27 });
+          b.add('safety-alert', 24, 135, 342, 109, {}, { link: { type: 'screen', target: ids[1] } });
+          b.add('img-frame', 24, 261, 342, 207, { imageId: 'art:safe-hero', radius: 27, shadow: 2 }, { link: { type: 'screen', target: ids[4] } });
+          b.add('safety-sos', 255, 416, 102, 102, {}, { link: { type: 'screen', target: ids[3] } });
+          b.add('text-subtitle', 24, 486, 219, 37, { text: ['להגיע בבטחה', 'الوصول بأمان'], fontSize: 22 });
+          b.add('safety-risk', 25, 539, 340, 85, { finish: 'pearl' });
+          b.add('btn-outline', 25, 650, 166, 60, { text: ['דיווח על מפגע', 'الإبلاغ عن خطر'], icon: 'flag', radius: 17, finish: 'pearl' }, { link: { type: 'screen', target: ids[1] } });
+          b.add('btn-filled', 200, 650, 165, 60, { text: ['מסלול בטוח', 'مسار آمن'], icon: 'map', radius: 17, finish: 'glass' }, { link: { type: 'screen', target: ids[4] } });
           bottom(b, [ids[0], ids[1], ids[2], ids[3]], 0, ['home|בית\nflag|דיווח\ncheck|בדיקה\nusers|קשר', 'home|الرئيسية\nflag|إبلاغ\ncheck|تحقق\nusers|اتصال']);
         } },
         { name: ['דיווח', 'إبلاغ'], draw(b, ids) {
@@ -251,11 +267,15 @@
       },
       screens: [
         { name: ['הפרופיל של לולו', 'ملف لولو'], draw(b, ids) {
-          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
-          b.add('pet-card', 105, 112, 180, 250, { imageId: 'art:pet-dog' });
-          b.add('pet-type', 25, 376, 340, 110, {});
-          b.add('pet-health', 25, 500, 340, 130, {});
-          b.add('btn-filled', 25, 650, 340, 52, { text: ['לתזמון האכלה', 'إلى جدولة الإطعام'], icon: 'utensils' }, next);
+          b.add('brand-lockup', 23, 56, 342, 55, { fontSize: 24 });
+          b.add('shape-rect', 18, 133, 354, 285, { fill: '@secondary', radius: 32, finish: 'pearl' });
+          b.add('pet-card', 33, 149, 165, 244, { imageId: 'art:pet-dog', finish: 'pearl' });
+          b.add('icon-plain', 259, 158, 64, 64, { icon: 'paw' });
+          b.add('text-title', 207, 234, 145, 47, { text: ['היי לולו!', 'أهلاً لولو!'], fontSize: 27, align: 'center' });
+          b.add('text-paragraph', 212, 292, 140, 63, { text: ['כל הטיפול במקום אחד', 'كل العناية في مكان واحد'], fontSize: 17, align: 'center' });
+          b.add('pet-type', 25, 438, 340, 105, {});
+          b.add('pet-health', 25, 558, 340, 111, { finish: 'pearl' });
+          b.add('btn-filled', 25, 696, 340, 51, { text: ['לתזמון האכלה', 'إلى جدولة الإطعام'], icon: 'utensils', radius: 22, finish: 'glass' }, next);
           bottom(b, [ids[0], ids[1], ids[2], ids[3]], 0, ['paw|פרופיל\nutensils|האכלה\nshield|חיסונים\ncalendar|תור', 'paw|الملف\nutensils|الإطعام\nshield|التطعيمات\ncalendar|موعد']);
         } },
         { name: ['האכלה', 'الإطعام'], draw(b, ids) {
@@ -336,7 +356,7 @@
       Object.assign(p.brand.palette, d.palette);
       p.meta.template = d.id;
       p.meta.product = { need: L(d.product.need), audience: L(d.brand.audience), goal: L(d.product.goal), actions: d.product.actions.map(L), journey: d.product.journey.map(L) };
-      p.screens = d.screens.map((s) => ({ id: U.uid('scr_'), name: L(s.name), bg: '@bg', elements: [], groups: {} }));
+      p.screens = d.screens.map((s) => ({ id: U.uid('scr_'), name: L(s.name), bg: '@bg', finish: 'pearl', elements: [], groups: {} }));
       p.startScreenId = p.screens[0].id;
       const ids = p.screens.map((s) => s.id);
       d.screens.forEach((s, i) => { const b = ADS.build(p); b.project = p; s.draw(b, ids, i); p.screens[i].elements = b.els; });

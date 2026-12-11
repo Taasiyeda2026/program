@@ -214,6 +214,55 @@ function adsRuntime(root, cfg) {
     return cfg;
   };
 
+  P.playerCSS = `
+.player-theme.player-theme { background: #d9e6f3; color: #112b43; }
+.player-theme .player-bar {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap; flex: none; min-width: 0;
+  min-height: 56px; height: auto; padding: 8px clamp(9px, 2vw, 25px); box-sizing: border-box;
+  background: linear-gradient(164deg,#304c62,#142a3e 55%,#0d1d2d);
+  border-bottom: 1px solid #a9c7df; box-shadow: 0 3px 9px #142d5570;
+  color: #f2f8ff;
+}
+.player-theme .player-bar button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px;
+  border-radius: 11px; padding: 6px 10px; color: #fff; border: 1px solid #99b6cc75;
+  background: linear-gradient(155deg,#567087,#243e54 47%,#13263a);
+  box-shadow: inset 0 1px 1px #c9ebff73,0 3px 5px #0a152468;
+  cursor: pointer;
+}
+.player-theme .player-bar button:hover { filter: brightness(1.17); }
+.player-theme .player-bar button[aria-pressed=true] {
+  background: linear-gradient(155deg,#86dce9,#2585a2 53%,#145675);
+  border-color: #95eaff;
+}
+.player-theme .player-bar button:focus-visible { outline: 2px solid #a4f3ff; outline-offset: 2px; }
+.player-theme .player-title { color: #fff; font-size: 17px; overflow-wrap: anywhere; }
+.player-theme .player-current { margin-inline-start: auto; color: #d2e8f8; }
+.player-theme .player-stage {
+  background: radial-gradient(ellipse 84% 74% at 44% 21%,#f8fdffd9,transparent 74%),
+    linear-gradient(138deg,#abc5da 10%,#f8fcff 37%,#bbd6ea 52%,#e6f4fa 71%,#9bbbd4 98%);
+}
+.player-theme .player-device {
+  background: linear-gradient(165deg,#ffffffe1,transparent 16%,transparent 84%,#fff8),
+    linear-gradient(110deg,#172230,#c6d1e0 3%,#243246 5%,#0b1522 90%,#b9ccdf 95%,#536578 98%,#172230);
+  box-shadow: inset 0 0 0 2px #c8d9ea,inset 0 0 0 4px #586b81,inset 0 0 0 7px #a3b6c8,
+    inset 0 0 0 10px #172635,0 21px 45px #19446d6e,0 5px 11px #12345173;
+}
+.player-theme .player-island {
+  background: radial-gradient(circle at 85% 50%, #1a698b 0 2%, #0c2c43 3% 6%, transparent 8%),#040609;
+  box-shadow: inset 0 -1px 1px #fff3;
+}
+@media(max-width:500px) {
+  .player-theme .player-bar { gap: 5px; }
+  .player-theme .player-title { font-size: 14px; }
+  .player-theme .player-current { margin-inline-start: 0; flex-basis: 100%; font-size: 12px; }
+  .player-theme .player-bar button { padding: 4px 6px; font-size: 12px; }
+}
+`;
+  const playerStyle = document.createElement('style');
+  playerStyle.textContent = P.playerCSS;
+  document.head.appendChild(playerStyle);
+
   /* ---------- live preview mode ---------- */
   let pv = null;
   P.openPreview = function (opts) {
@@ -221,16 +270,42 @@ function adsRuntime(root, cfg) {
     P.closePreview();
     const st = S(), p = st.project, layer = document.getElementById('previewLayer');
     const a = P.analyze(p);
+    const editor = document.getElementById('app');
+    const previousFocus = document.activeElement;
+    const editorInert = editor.inert;
+    editor.inert = true;
     layer.hidden = false;
-    layer.innerHTML = '<div class="pv-bar"><button type="button" class="tb-btn text" id="pvBack">' + ADS.icon('arrow-right', 18) + t('pv.back') + '</button><button type="button" class="tb-btn" id="pvRestart" title="' + esc(t('pv.restart')) + '" aria-label="' + esc(t('pv.restart')) + '">' + ADS.icon('refresh', 18) + '</button><button type="button" class="tb-btn toggle" id="pvHs" aria-pressed="false">' + ADS.icon('target', 18) + t('pv.hotspots') + '</button><span class="pv-note" aria-hidden="true"></span><span class="pv-where" id="pvWhere"></span></div><div class="pv-stage" id="pvStage"><div class="pv-fit" id="pvFit"><div class="pv-device" id="pvDevice"><div class="pv-screen"><div class="pv-root" id="pvRoot" style="position:absolute;inset:0"></div><div class="island"></div></div></div></div></div>';
+    layer.classList.add('player-theme');
+    layer.setAttribute('aria-labelledby', 'pvTitle');
+    layer.innerHTML = '<div class="pv-bar player-bar"><strong class="player-title" id="pvTitle">' + esc(p.brand.name || p.name) + '</strong>' +
+      '<button type="button" class="tb-btn text" id="pvBack">' + ADS.icon('arrow-right', 18) + t('pv.back') + '</button>' +
+      '<button type="button" class="tb-btn" id="pvRestart" title="' + esc(t('pv.restart')) + '" aria-label="' + esc(t('pv.restart')) + '">' + ADS.icon('refresh', 18) + '</button>' +
+      '<button type="button" class="tb-btn toggle" id="pvHs" aria-pressed="false">' + ADS.icon('target', 18) + t('pv.hotspots') + '</button>' +
+      '<span class="pv-where player-current" id="pvWhere" aria-live="polite"></span></div>' +
+      '<div class="pv-stage player-stage" id="pvStage"><div class="pv-fit" id="pvFit"><div class="pv-device player-device" id="pvDevice"><div class="pv-screen">' +
+      '<div class="pv-root" id="pvRoot" style="position:absolute;inset:0"></div><div class="island player-island"></div></div></div></div></div>';
     const root = layer.querySelector('#pvRoot'), where = layer.querySelector('#pvWhere');
     const cfg = P.runtimeConfig(p, { from: opts.from });
     cfg.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     cfg.onChange = (id) => { where.textContent = (cfg.screens[id] || {}).name || ''; };
     cfg.onBroken = () => ADS.toast(t('pv.broken'));
     const rt = adsRuntime(root, cfg);
-    pv = { rt, layer, key: (e) => { if (e.key === 'Escape') ADS.app.setMode('edit'); }, ro: null };
-    document.addEventListener('keydown', pv.key);
+    const key = (event) => {
+      if (document.querySelector('#modalRoot .ui-modal-wrap')) return;
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        ADS.app.setMode('edit');
+      } else if (event.key === 'Tab') {
+        const controls = Array.from(layer.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')).filter((node) => node.offsetParent);
+        const boundary = event.shiftKey ? controls[0] : controls.at(-1);
+        if (document.activeElement === boundary) {
+          event.preventDefault();
+          (event.shiftKey ? controls.at(-1) : controls[0])?.focus();
+        }
+      }
+    };
+    pv = { rt, layer, key, editor, editorInert, previousFocus };
+    document.addEventListener('keydown', pv.key, true);
     layer.querySelector('#pvBack').addEventListener('click', () => ADS.app.setMode('edit'));
     layer.querySelector('#pvRestart').addEventListener('click', () => rt.restart());
     const hs = layer.querySelector('#pvHs');
@@ -241,14 +316,16 @@ function adsRuntime(root, cfg) {
       dev.style.transform = 'scale(' + k + ')'; box.style.width = 418 * k + 'px'; box.style.height = 872 * k + 'px';
     };
     fit(); window.addEventListener('resize', fit); pv.fit = fit;
-    root.querySelectorAll('.ads-screen').forEach(() => {});
     if (a.broken.length) ADS.toast(t('pv.brokenwarn', { n: a.broken.length }), 4500);
     layer.querySelector('#pvBack').focus();
   };
   P.closePreview = function () {
     if (!pv) return;
-    document.removeEventListener('keydown', pv.key); window.removeEventListener('resize', pv.fit);
-    pv.rt.destroy(); pv.layer.hidden = true; pv.layer.innerHTML = ''; pv = null;
+    document.removeEventListener('keydown', pv.key, true); window.removeEventListener('resize', pv.fit);
+    pv.rt.destroy(); pv.layer.hidden = true; pv.layer.innerHTML = '';
+    pv.editor.inert = pv.editorInert;
+    if (pv.previousFocus?.isConnected) pv.previousFocus.focus({ preventScroll: true });
+    pv = null;
   };
   P.isPreviewing = () => !!pv;
 })();

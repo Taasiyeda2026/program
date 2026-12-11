@@ -6,6 +6,7 @@
   const S = () => ADS.store, t = (k, v) => ADS.i18n.t(k, v), $ = (id) => document.getElementById(id);
   const LANG_KEY = 'taasiyeda.app-design-studio.lang.v1';
   let booted = false;
+  const drawerMedia = matchMedia('(max-width: 900px)');
 
   /* a project that was rebuilt from the emergency copy written while the page was closing: save it again right away */
   const wasRecovered = (p) => !!p && ADS.storage.recovered === p.id;
@@ -82,8 +83,8 @@
     fillStarter(p) {
       ['splash', 'home', 'login'].forEach((id, i) => {
         const tp = ADS.templates.build(id, p);
-        if (i === 0) { p.screens[0].name = tp.name; p.screens[0].elements = tp.elements; }
-        else { const s = S().newScreen(tp.name); s.elements = tp.elements; p.screens.push(s); }
+        if (i === 0) Object.assign(p.screens[0], tp);
+        else p.screens.push(Object.assign(S().newScreen(tp.name), tp));
       });
     },
     applyStarter() { App.fillStarter(S().project); S().commit('starter', { scope: 'all' }); },
@@ -92,7 +93,7 @@
       await ADS.storage.saveNow();
       const p = S().newProject({ lang: ADS.i18n.lang });
       if (id === '__starter') App.fillStarter(p);
-      else { const tp = ADS.templates.build(id, p); p.screens[0].name = tp.name; p.screens[0].elements = tp.elements; }
+      else Object.assign(p.screens[0], ADS.templates.build(id, p));
       await App.openProject(p, { dirty: true });
     },
     async openSaved(id) {
@@ -157,10 +158,16 @@
       ADS.canvas.refresh(); S().emit('selection', S().sel);
       if (!quiet) S().emit('ui', 'mode');
     },
-    closePanels() { document.body.classList.remove('lib-open', 'prop-open'); $('scrim').hidden = true; },
+    closePanels() {
+      const focused = document.activeElement;
+      const returnTo = $('libPanel').contains(focused) ? $('btnLibToggle') : $('propPanel').contains(focused) ? $('btnPropToggle') : null;
+      showPanel(null);
+      if (drawerMedia.matches) returnTo?.focus({ preventScroll: true });
+    },
     openPanel(which) {
-      document.body.classList.toggle('lib-open', which === 'lib'); document.body.classList.toggle('prop-open', which === 'prop');
-      $('scrim').hidden = false;
+      if (!drawerMedia.matches) return;
+      showPanel(which);
+      document.querySelector('#' + which + 'Panel .panel-close')?.focus({ preventScroll: true });
     },
     pickImage(cb) {
       const f = $('fileImage'); f.value = '';
@@ -254,6 +261,10 @@
     on('btnSnap', () => st.change('snap', (p) => { p.settings.snap = !p.settings.snap; }, { scope: 'name' }));
     on('btnModeEdit', () => App.setMode('edit')); on('btnModePreview', () => App.setMode('preview'));
     on('btnLinks', () => ADS.proto.openMap());
+    on('btnLogic', () => ADS.proto.openMap());
+    on('btnProjects', () => App.openList());
+    on('btnDesign', () => { App.setMode('edit'); $('canvasArea').focus(); });
+    $('studioHome').addEventListener('click', (e) => { e.preventDefault(); ADS.welcome.show(); });
     on('btnBrand', () => openBrand());
     on('btnLang', () => App.setLang(ADS.i18n.lang === 'he' ? 'ar' : 'he'));
     on('btnFile', () => fileMenu($('btnFile')));
@@ -275,11 +286,24 @@
       if (b.dataset.tab === 'layers') ADS.layers.render();
     }));
   }
-  function wirePanels() { /* drawers are driven by body classes (see css/responsive.css) */ }
+  function showPanel(which) {
+    for (const [name, toggle] of [['lib', 'btnLibToggle'], ['prop', 'btnPropToggle']]) {
+      document.body.classList.toggle(name + '-open', which === name);
+      $(name + 'Panel').inert = drawerMedia.matches && which !== name;
+      $(toggle).setAttribute('aria-expanded', which === name);
+    }
+    $('scrim').hidden = which === null;
+  }
+  function wirePanels() {
+    showPanel(null);
+    drawerMedia.addEventListener('change', () => showPanel(null));
+  }
 
   function fileMenu(anchor) {
     const X = ADS.exporter;
     const items = [
+      { label: t('export.title'), icon: 'studio-cloud', run: () => X.open() },
+      { sep: true },
       { label: t('file.rename'), icon: 'pencil', run: async () => { const n = await ADS.modal.prompt({ title: t('file.rename'), label: t('tb.projectname'), value: S().project.name, max: 80 }); if (n !== null && n.trim()) S().change('rename', (p) => { p.name = n.trim().slice(0, 80); }, { scope: 'name' }); } },
       { label: t('file.new'), icon: 'plus', run: () => App.newProject() },
       { label: t('file.projects'), icon: 'folder', run: () => App.openList() },
@@ -303,15 +327,14 @@
       { label: t('screen.duplicate'), icon: 'copy', disabled: !S().sel.length, run: () => ADS.actions.duplicate() });
     items.push({ sep: true }, { label: t('keys.open'), icon: 'help', run: () => App.keysHelp() }, { label: t('tb.links'), icon: 'network', run: () => ADS.proto.openMap() }, { label: t('tb.language'), icon: 'language', run: () => App.setLang(ADS.i18n.lang === 'he' ? 'ar' : 'he') });
     if (ADS.integration.embedded) { items.push({ label: t('file.return'), icon: 'arrow-right', run: () => ADS.integration.returnToHost() }); }
-    ADS.menu.open(anchor, items);
-    const m = document.querySelector('.ui-menu'); if (m) { const r = anchor.getBoundingClientRect(); m.style.top = r.bottom + 6 + 'px'; }
+    ADS.menu.open(anchor, items, { below: true });
   }
 
   /* ---------- shortcuts ---------- */
   function wireShortcuts() {
     const A = ADS.actions, st = S();
     document.addEventListener('keydown', (e) => {
-      if (!booted) return;
+      if (!booted || ADS.welcome.isOpen) return;
       const tg = e.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
       if (document.querySelector('.ui-modal-wrap')) return;
       const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
@@ -374,7 +397,7 @@
       '<div class="ui-imgctl" style="margin-top:6px"><button type="button" class="ui-btn sm" id="bLogoSvg">' + ADS.icon('download', 14) + ' ' + t('logo.exp.svg') + '</button><button type="button" class="ui-btn sm" id="bLogoPng">' + ADS.icon('download', 14) + ' ' + t('logo.exp.png') + '</button></div></div>' +
       '<div class="ui-field"><label class="ui-label" for="bFont">' + t('brand.font') + '</label><select class="ui-input" id="bFont">' + ['sans', 'serif', 'rounded', 'mono'].map((f) => '<option value="' + f + '"' + (b.font === f ? ' selected' : '') + '>' + esc(t('font.' + f)) + '</option>').join('') + '</select></div>' +
       '<div class="ui-field"><span class="ui-label">' + t('brand.corners') + '</span><div class="ui-seg" role="radiogroup" aria-label="' + esc(t('brand.corners')) + '">' + ['sharp', 'soft', 'round'].map((k) => '<button type="button" role="radio" aria-checked="' + (b.corners === k) + '" class="' + (b.corners === k ? 'on' : '') + '" data-corners="' + k + '">' + esc(t('brand.corners.' + k)) + '</button>').join('') + '</div><p class="ui-hint">' + esc(t('brand.style.note')) + '</p></div></div>' +
-      '<div class="ui-brand-col"><span class="ui-label">' + t('brand.palette') + '</span><div class="ui-palette">' + keys.map((k) => '<label class="ui-pal"><input type="color" id="pal_' + k + '" value="' + b.palette[k] + '" aria-label="' + esc(t('brand.' + k)) + '"><span>' + t('brand.' + k) + '</span><code id="palv_' + k + '">' + b.palette[k] + '</code></label>').join('') + '</div>' +
+      '<div class="ui-brand-col"><span class="ui-label">' + t('brand.palette') + '</span><div class="ui-palette">' + keys.map((k) => '<label class="ui-pal"><input type="color" id="pal_' + k + '" value="' + b.palette[k] + '" aria-label="' + esc(t('brand.' + k)) + '"><span>' + t('brand.' + k) + '</span></label>').join('') + '</div>' +
       '<div class="ui-field"><span class="ui-label">' + t('brand.extra') + '</span><div class="ui-extra" id="bExtra"></div></div>' +
       '<p class="ui-note">' + t('brand.note') + '</p><button type="button" class="ui-btn sm" id="bReset">' + t('brand.reset') + '</button></div></div>';
     const m = ADS.modal.open({
@@ -391,7 +414,6 @@
         }));
         keys.forEach((k) => $$('#pal_' + k).addEventListener('input', (e) => {
           st.change('palette', (pr) => { pr.brand.palette[k] = e.target.value; }, { key: 'pal-' + k, scope: 'brand' });
-          $$('#palv_' + k).textContent = e.target.value;
         }));
         const extra = () => {
           const ex = st.project.brand.extra || [];

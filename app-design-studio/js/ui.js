@@ -23,6 +23,19 @@
 
   /* ---------- modal ---------- */
   const stack = [];
+  const blocked = new Map();
+  function syncModals() {
+    if (stack.length) {
+      document.querySelectorAll('#app, #previewLayer, .ui-welcome').forEach((node) => {
+        if (!blocked.has(node)) blocked.set(node, node.inert);
+        node.inert = true;
+      });
+      stack.forEach((item, index) => { item.el.inert = index !== stack.length - 1; });
+    } else {
+      blocked.forEach((inert, node) => { node.inert = inert; });
+      blocked.clear();
+    }
+  }
   const focusable = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
   const modal = (ADS.modal = {
     open(o) {
@@ -40,8 +53,9 @@
           if (!wrap.isConnected) return;
           wrap.remove();
           const i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
+          syncModals();
           document.removeEventListener('keydown', onKey, true);
-          if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch (e) { /* ignore */ }
+          if (prevFocus?.isConnected) try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
           o.onClose && o.onClose(result);
         },
       };
@@ -68,7 +82,7 @@
           f.appendChild(btn);
         });
       }
-      root.appendChild(wrap); stack.push(api);
+      root.appendChild(wrap); stack.push(api); syncModals();
       document.addEventListener('keydown', onKey, true);
       ADS.decorate(wrap);
       o.onMount && o.onMount(bodyEl, api);
@@ -93,34 +107,57 @@
   });
 
   /* ---------- popup menu ---------- */
-  let openMenu = null;
+  let openMenu = null, menuAnchor = null;
   ADS.menu = {
-    close() { if (openMenu) { openMenu.remove(); openMenu = null; document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keys, true); } },
-    open(anchor, items) {
+    close(restoreFocus) {
+      if (!openMenu) return;
+      const anchor = menuAnchor;
+      openMenu.remove();
+      openMenu = menuAnchor = null;
+      if (anchor?.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && anchor?.isConnected) anchor.focus({ preventScroll: true });
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', keys, true);
+    },
+    open(anchor, items, opts = {}) {
       ADS.menu.close();
       const m = document.createElement('div');
       m.className = 'ui-menu'; m.setAttribute('role', 'menu');
       m.innerHTML = items.map((it, i) => it.sep ? '<hr>' : '<button type="button" role="menuitem" class="ui-menu-i' + (it.danger ? ' danger' : '') + '" data-i="' + i + '"' + (it.disabled ? ' disabled' : '') + '>' + (it.icon ? ADS.icon(it.icon, 16) : '') + '<span>' + esc(it.label) + '</span></button>').join('');
       document.body.appendChild(m);
-      const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
-      let x = r.left + r.width / 2 - mw / 2, y = r.top - mh - 6;
-      if (y < 8) y = r.bottom + 6;
-      x = U.clamp(x, 8, window.innerWidth - mw - 8);
-      m.style.left = x + 'px'; m.style.top = y + 'px';
-      m.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const it = items[Number(b.dataset.i)]; ADS.menu.close(); it.run && it.run(); });
+      const r = anchor.getBoundingClientRect(), mw = m.offsetWidth;
+      const spaceAbove = r.top - 14, spaceBelow = innerHeight - r.bottom - 14;
+      const below = opts.below || m.offsetHeight > spaceAbove && spaceBelow >= spaceAbove;
+      const available = Math.max(46, below ? spaceBelow : spaceAbove);
+      m.style.maxHeight = available + 'px';
+      const y = below ? r.bottom + 6 : r.top - m.offsetHeight - 6;
+      m.style.left = U.clamp(r.left + (r.width - mw) / 2, 8, innerWidth - mw - 8) + 'px';
+      m.style.top = U.clamp(y, 8, innerHeight - m.offsetHeight - 8) + 'px';
+      m.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-i]');
+        if (!button) return;
+        const item = items[Number(button.dataset.i)];
+        ADS.menu.close(true);
+        item.run?.();
+      });
       openMenu = m;
-      setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keys, true); }, 0);
-      const f = m.querySelector('button:not([disabled])'); f && f.focus();
+      menuAnchor = anchor;
+      if (anchor.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'true');
+      document.addEventListener('pointerdown', outside, true);
+      document.addEventListener('keydown', keys, true);
+      m.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
     },
   };
   function outside(e) { if (openMenu && !openMenu.contains(e.target)) ADS.menu.close(); }
   function keys(e) {
     if (!openMenu) return;
-    if (e.key === 'Escape') { e.stopPropagation(); ADS.menu.close(); }
+    if (e.key === 'Escape') { e.stopPropagation(); ADS.menu.close(true); }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const b = Array.from(openMenu.querySelectorAll('button:not([disabled])')); const i = b.indexOf(document.activeElement);
-      b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus();
+      const buttons = Array.from(openMenu.querySelectorAll('button:not([disabled])'));
+      if (!buttons.length) return;
+      const i = buttons.indexOf(document.activeElement);
+      buttons[(i + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus();
     }
   }
 })();

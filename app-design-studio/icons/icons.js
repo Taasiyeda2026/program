@@ -157,22 +157,41 @@
   I.timer = '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 1.500M9.500 3h5M12 3v3"/>';
   I.ruler = '<path d="m4 16.500 12.500-12.500 3.500 3.500L7.500 20z"/><path d="m8 12.500 2 2M11 9.500l1.500 1.500M14 6.500l2 2"/>';
 
+  I.rocket = '<path d="M12 19l-4-4c1-7 7-13 13-12 1 6-5 12-9 16z"/><circle cx="15.5" cy="8.5" r="2"/><path d="m8 10-4 1-2 4 6-.3m6 2.5-.3 5 4-2 1-4M5 18l-3 4 4-2"/>';
+  I['credit-card'] = '<rect x="2" y="5" width="20" height="14" rx="3" fill="currentColor" fill-opacity=".18"/><path d="M3 10h18M6 15h5m4 0h3"/>';
+  I.images = '<path d="M3 17V5q0-2 2-2h12" fill="none"/><rect x="6" y="6" width="15" height="15" rx="3" fill="currentColor" fill-opacity=".12"/><path d="m7 17 4-4 3 3 2-2 4 4"/><circle cx="16.5" cy="10.5" r="1.4" fill="#eab35c" stroke="none"/>';
+  I.laptop = '<rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 16h16l2 4H2z"/>';
+  I.headphones = '<path d="M4 14v-3a8 8 0 1 1 16 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>';
+  I.books = '<rect x="4" y="5" width="15" height="5" rx="1"/><rect x="5" y="10" width="15" height="5" rx="1"/><rect x="3" y="15" width="16" height="5" rx="1"/>';
+  I.stethoscope = '<path d="M5 3v5a5 5 0 0 0 10 0V3M10 13v3a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="12" r="3" fill="#82d6df"/><path d="M4 3h3m6 0h3" stroke-width="2.1"/>';
   ADS.iconNames = Object.keys(I);
   // Self-contained dimensional SVGs: no external assets, same rendering in exports.
   const tones = {
-    home:['#c9b8ff','#6744cc','#3f268e'],book:['#b9a4fa','#7454c7','#47358f'],graduation:['#a9b9ff','#515bb3','#303879'],
-    calendar:['#ffc7d8','#d85a83','#a32c55'],clipboard:['#d1c1ff','#755ad4','#493593'],check:['#9cf2c8','#269c70','#146444'],
-    bag:['#ffd0b6','#de8264','#a94336'],cart:['#9ce5df','#399b9b','#216d75'],lipstick:['#ffc8db','#d65788','#9b285b'],
+    play:['#ffe0cf','#ee8d8f','#b84469'],
+    home:['#cff6ff','#3588a6','#164763'],book:['#b9a4fa','#7454c7','#47358f'],graduation:['#9ed0ff','#365c8c','#152744'],
+    calendar:['#ffc5b4','#ec614d','#9e3447'],clipboard:['#d1c1ff','#755ad4','#493593'],check:['#9cf2c8','#269c70','#146444'],
+    bag:['#fff4b1','#ffb53e','#a8561b'],cart:['#9ce5df','#399b9b','#216d75'],lipstick:['#ffc8db','#d65788','#9b285b'],
     paw:['#ffdb9c','#c98940','#915623'],dog:['#ffdcac','#c99158','#86522c'],cat:['#ffd5aa','#c48c6d','#895541'],
     shield:['#c0f3d9','#3db689','#1a765b'],leaf:['#b3ec9c','#62ab56','#306d3d'],dumbbell:['#b5def9','#4b91bb','#325a93'],
     heart:['#ffb5cb','#e45d91','#ad3569'],star:['#fff2a7','#e7aa32','#a66b19'],trophy:['#fff1a3','#e8ad32','#a36b17'],
     gift:['#ffcfda','#d86b9c','#a13c72'],image:['#a9e5dc','#50a99b','#337a82'],camera:['#d6ddeb','#879bb4','#485d7b'],
     user:['#c7c5ff','#7775cf','#48438e'],users:['#c7c5ff','#7775cf','#48438e'],pin:['#ffb9b7','#dd676a','#a7434d'],
-    'bar-chart':['#a5eadb','#3db598','#22766a'],clock:['#c7d8ff','#6586cf','#405c99'],folder:['#ffe5a4','#e4ae52','#a97526'],
+    'bar-chart':['#a8f5fd','#16aac8','#126f99'],clock:['#c7d8ff','#6586cf','#405c99'],folder:['#ffe5a4','#e4ae52','#a97526'],
     palette:['#ffcce2','#a27bd7','#75529f'],search:['#c5dcf7','#7397c2','#3e628e'],bell:['#ffe4a2','#d7a44c','#926923'],
     food:['#ffddad','#db9260','#9f583c'],coffee:['#f1d0b0','#bb8a63','#80573b'],cpu:['#a6e6e0','#3fa29d','#246a71']
   };
   const art={
+    target:'<circle cx="11" cy="13" r="9" fill="#e46c95" stroke="#9f4365"/><circle cx="11" cy="13" r="6.4" fill="#fff3f8" stroke="#b84c70"/><circle cx="11" cy="13" r="3.5" fill="#ed8bae" stroke="#c04f73"/><path d="m11 13 8-8 2 .5-1-3.5-2 1-1 2a1 1 0 0 0 1 1" stroke="#f4b54a" stroke-width="2" fill="none"/>',
+    users:'<circle cx="5" cy="8" r="3" fill="#b394e9" stroke="#7353b1"/><circle cx="19" cy="8" r="3" fill="#b394e9" stroke="#7353b1"/><path d="M1 19v-3a4 4 0 0 1 8 0v3zm14 0v-3a4 4 0 0 1 8 0v3z" fill="#9064c7" stroke="#7353b1"/><circle cx="12" cy="7" r="4" fill="#7ee3f7" stroke="#2a85b5"/><path d="M6 21v-4a6 6 0 0 1 12 0v4Z" fill="#45b2e1" stroke="#2a85b5"/>',
+    laptop:'<rect x="4" y="3" width="16" height="13" rx="2" fill="#588ec5" stroke="#2c5687"/><rect x="6" y="5" width="12" height="9" rx="1" fill="#b7eaff" stroke="none"/><path d="M4 16h16l2 4H2z" fill="#b4bed3" stroke="#536f8c"/><path d="M8 18h8" stroke="#e8f7ff"/>',
+    headphones:'<path d="M4 14v-3a8 8 0 1 1 16 0v3" stroke="#6e61b7" stroke-width="3"/><path d="M6 11a6 6 0 1 1 12 0" stroke="#b5a4ea" stroke-width="1"/><rect x="3" y="12" width="5" height="9" rx="2" fill="#8972c6" stroke="#50438f"/><rect x="16" y="12" width="5" height="9" rx="2" fill="#a385dc" stroke="#50438f"/>',
+    books:'<path d="M4 7l10-3 7 3-11 4-6-2z" fill="#d8a5e5" stroke="#8b639c"/><path d="M4 11l10-3 7 4-11 4-6-2z" fill="#85bce8" stroke="#4b81b3"/><path d="M3 16l10-3 8 4-11 4-7-3z" fill="#fed179" stroke="#9b7139"/><path d="m4 17 6 2 9-3" stroke="#fff4d9"/>',
+    bulb:'<path d="M7 15c-2-2-3-4-3-6a8 8 0 0 1 16 0c0 2-1 4-3 6l-2 3H9z" fill="#f9cc59" stroke="#c18227"/><path d="M7 9a5 5 0 0 1 4-5" stroke="#fff2be" stroke-width="2"/><rect x="8" y="17" width="8" height="4" rx="1" fill="#596c98" stroke="#364972"/><path d="M10 22h4" stroke="#364972" stroke-width="1.6"/>',
+    stethoscope:'<path d="M5 3v5a5 5 0 0 0 10 0V3M10 13v3a5 5 0 0 0 10 0v-1" stroke="#264f6f" stroke-width="2.8"/><path d="M5 4v4a5 5 0 0 0 10 0V4M10 14v2a5 5 0 0 0 10 0v-1" stroke="#79c4d8" stroke-width="1.7"/><circle cx="20" cy="12" r="2.6" fill="#b1e6ef" stroke="#317993"/><path d="M4 3h3m6 0h3" stroke="#4a6d8d" stroke-width="2.1"/>',
+    trophy:'<path d="M6 5H3v3q0 4 5 5m10-8h3v3q0 4-5 5" stroke="D" stroke-width="2.4"/><path d="M6 3h12v5q0 6-5 7v3h3l2 3H6l2-3h3v-3Q6 14 6 8Z" fill="G" stroke="D"/><path d="M8 5v3q0 3 2 4M8 19h8" stroke="#fff5bc" stroke-width="1.4"/>',
+    image:'<rect x="2" y="4" width="20" height="16" rx="3.5" fill="G" stroke="D"/><circle cx="16.8" cy="8.5" r="2.4" fill="#ffe595" stroke="none"/><path d="m3 17 6-6 5 5 3-2 4 4q-1 2-3 2H6q-2 0-3-3Z" fill="#187d82" stroke="none"/><path d="m4 17 5-5 5 5" stroke="#92f0df" stroke-width="1.3"/>',
+    play:'<circle cx="12" cy="12" r="9.4" fill="G" stroke="D"/><path d="M10 8.1l6 3.9-6 3.9z" fill="#fff3ee" stroke="none"/><path d="M5 10a7 7 0 0 1 7-5" stroke="#fff5e9" opacity=".75"/>',
+    rocket:'<path d="M11 16l-4-4c1-5 7-10 14-10 0 7-5 13-10 14Z" fill="#b3ebf4" stroke="#34648d"/><path d="M15 3l6-1-1 6z" fill="#dd6938" stroke="none"/><circle cx="14.5" cy="8.5" r="2" fill="#367ba3" stroke="#d3f7ff"/><path d="m8 11-5 2-1 3 5-.5m6 0 .5 5 3-1 2-5" fill="#79c6d8" stroke="#367ba3"/><path d="m7 17-4 1-2 5 5-2z" fill="#ffbc49" stroke="none"/>',
     home:'<path d="M3 11.2 12 3l9 8.2v1.9h-2v8H5v-8H3z" fill="G" stroke="D"/><path d="M9 21v-7h6v7" fill="D" stroke="none"/><path d="M4 11.4 12 4l8 7.4" stroke="#fff" opacity=".6" fill="none"/>',
     book:'<path d="M3 5q5-2 9 1v15q-4-3-9-1z" fill="G" stroke="D"/><path d="M21 5q-5-2-9 1v15q4-3 9-1z" fill="G" stroke="D"/><path d="M5 7q4-1 6 1v10q-3-2-6-1zm14 0q-4-1-6 1v10q3-2 6-1z" fill="#fff" stroke="none" opacity=".91"/><path d="M6 10h3m-3 3h3m6-3h3m-3 3h3" stroke="D" opacity=".5"/>',
     graduation:'<path d="M5 11v6q7 5 14 0v-6" fill="G" stroke="D"/><path d="m1 9 11-6 11 6-11 6z" fill="G" stroke="D"/><path d="m12 9 8 3v6" stroke="#eab85e" stroke-width="1.7" fill="none"/><circle cx="20" cy="19" r="1.3" fill="#eab85e" stroke="none"/>',

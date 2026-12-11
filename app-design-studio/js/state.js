@@ -11,7 +11,7 @@
   const TOKENS = ['primary', 'secondary', 'text', 'bg', 'button', 'surface', 'tint', 'muted', 'line', 'accent'];
   const LINK_TYPES = ['none', 'screen', 'back', 'next', 'prev', 'start'];
 
-  const DEFAULT_PALETTE = { primary: '#2f5bd6', secondary: '#dbe5ff', text: '#172b40', bg: '#ffffff', button: '#2f5bd6' };
+  const DEFAULT_PALETTE = { primary: '#6947B5', secondary: '#E1D7F5', text: '#23243D', bg: '#F9F8FC', button: '#6947B5' };
 
   const isColor = (c) => typeof c === 'string' && (U.isHex(c) || (/^@[a-z]+$/.test(c) && TOKENS.includes(c.slice(1))));
   const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');

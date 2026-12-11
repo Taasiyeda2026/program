@@ -9,13 +9,17 @@
 
   const STYLES = [['ממשק נקי ומודרני', 'mock-ui'], ['איור שטוח וצבעוני', 'mock-flat'], ['תלת־ממד רך', 'mock-3d'], ['צילום מוצר מקצועי', 'mock-photo'], ['סקיצה בעיפרון', 'mock-sketch'], ['מינימליסטי', 'mock-min']];
   const TYPES = [['מסך אפליקציה אחד', 'phone'], ['כמה מסכים זה לצד זה', 'screen'], ['מוצר בשימוש אמיתי', 'hand'], ['מוקאפ בטלפון על שולחן', 'image'], ['שער / פוסטר פרסומי', 'poster'], ['לוגו ומיתוג', 'palette']];
+  const EXTRA_TYPES=[['תצוגת מוצר','bag','عرض المنتج'],['מבט על רכיבי המוצר','design','عرض مكونات المنتج'],['מסך ראשי','screen','الشاشة الرئيسية'],['כמה עמודים','book','عدة صفحات'],['תצוגה במחשב','screen','عرض على الحاسوب'],['המחשה כללית','image','تصور عام']];
+  const allTypes=[...TYPES,...EXTRA_TYPES];
+  const availableTypes=()=>{const k=val('kind'), ids=k==='אפליקציה'?[0,1,3]:k==='אתר או מערכת דיגיטלית'?[8,9,10]:k==='מוצר פיזי'?[6,2,7]:[11,6,2];return ids.map(i=>allTypes[i]);};
+  const typeLabel=n=>{const x=allTypes.find(x=>x[0]===n);return x&&x[2]?L.s(n,x[2]):L.tr(n);};
   const ATTRS = ['רקע בהיר', 'רקע כהה', 'פינות מעוגלות', 'אייקונים גדולים', 'הרבה מרווחים', 'טקסט בעברית', 'ללא טקסט בתמונה', 'צבעים חיים', 'צבעים רגועים', 'מותאם לילדים', 'מותאם למבוגרים'];
   const CHECKS = [['ai_match', 'האם ההדמיה משקפת את הרעיון שלנו?'], ['ai_features', 'האם כל המאפיינים החשובים מופיעים בה?'], ['ai_design', 'האם העיצוב מתאים לקהל היעד?'], ['ai_usage', 'האם אפשר להבין כיצד משתמשים במוצר?']];
 
   L.register('prompt', {
     blank: () => ({ style: '', type: '', attrs: [], gen: false, seen: {}, imageKey: '', approved: false, approvalKey: '' }),
     clean(r) { const o = L.mods.prompt.blank(); if (!r || typeof r !== 'object') return o;
-      o.style = STYLES.some((x) => x[0] === r.style) ? r.style : ''; o.type = TYPES.some((x) => x[0] === r.type) ? r.type : '';
+      o.style = STYLES.some((x) => x[0] === r.style) ? r.style : ''; o.type = allTypes.some((x) => x[0] === r.type) ? r.type : '';
       o.attrs = L.list(r.attrs, 8, (a) => (ATTRS.includes(a) ? a : null)); o.gen = r.gen === true; o.imageKey = L.str(r.imageKey, 80); o.approvalKey = L.str(r.approvalKey,80); o.approved = r.approved === true && !!o.imageKey && !!o.approvalKey;
       if (r.seen && typeof r.seen === 'object') for (const k of Object.keys(r.seen).slice(0, 30)) if (/^[a-z0-9_]{1,24}$/.test(k)) o.seen[k] = r.seen[k] === true;
       return o; },
@@ -28,9 +32,9 @@
     const lead = (L.learn().research.ideas || []).find((d) => d.id === L.learn().research.lead);
     return {
       pq_what: [val('name'), val('kind'), (lead && lead.title) || val('idea')].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' — '),
-      pq_who: val('audience') || val('r_audience'),
-      pq_why: [val('r_problem'), val('goal')].filter(Boolean).join('\n'),
-      pq_how: [val('features') && 'פעולות: ' + SP().actions.map((a) => a.text).join(', '), val('appearance'), val('style') && 'סגנון ' + val('style'), state.palette.slice(0, 5).map((c,i) => ['צבע מרכזי','צבע משני','צבע טקסט','רקע','צבע פעולה'][i] + ': ' + c).join(', ')].filter(Boolean).join(' · '),
+      pq_who: val('r_audience') || val('audience'),
+      pq_why: val('r_problem') || val('goal'),
+      pq_how: [val('features') && L.s('פעולות: ','الوظائف: ') + (SP().actions.length?SP().actions.map((a) => a.text).join(', '):val('features')), val('appearance'), val('style') && L.s('סגנון ','الأسلوب ') + L.tr(val('style')), state.palette.slice(0, 5).map((c,i) => L.s(['צבע מרכזי','צבע משני','צבע טקסט','רקע','צבע פעולה'][i],['اللون الأساسي','اللون الثانوي','لون النص','الخلفية','لون الإجراء'][i]) + ': ' + c).join(', ')].filter(Boolean).join(' · '),
     };
   }
   function syncBlocks() { const b = blocks(); for (const k of Object.keys(b)) L.sync(k, b[k]); }
@@ -42,8 +46,7 @@
   function choices() {
     const p = P();
     return `<h3 class="l-h3">סגנון ההדמיה</h3><div class="l-opts">${STYLES.map(([n, c]) => `<button type="button" class="l-opt ${c}${p.style === n ? ' on' : ''}" data-l="prm:style" data-v="${n}" aria-pressed="${p.style === n}"><i></i><span>${n}</span></button>`).join('')}</div>
-      <h3 class="l-h3">מה ליצור?</h3><div class="l-opts types">${TYPES.map(([n, i]) => `<button type="button" class="l-opt type${p.type === n ? ' on' : ''}" data-l="prm:type" data-v="${n}" aria-pressed="${p.type === n}">${ic(i)}<span>${n}</span></button>`).join('')}</div>
-      <h3 class="l-h3">מאפייני עיצוב <small>(עד 8)</small></h3><div class="l-chips">${ATTRS.map((a) => L.chip(a, p.attrs.includes(a), `data-l="prm:attr" data-v="${a}"`)).join('')}</div>`;
+      <h3 class="l-h3">מה ליצור?</h3><div class="l-opts types">${availableTypes().map(([n, i]) => `<button type="button" class="l-opt type${p.type === n ? ' on' : ''}" data-l="prm:type" data-v="${n}" aria-pressed="${p.type === n}">${ic(i)}<span>${typeLabel(n)}</span></button>`).join('')}</div>`;
   }
 
   /* ---------- building the prompt (the page's own text plus the learner's visual choices) ---------- */
@@ -58,15 +61,15 @@
       [L.s('חדשנות וערך','الابتكار والقيمة'), val('unique')],
       [L.s('סלוגן','الشعار اللفظي'), val('slogan')],
       [L.s('סגנון ההדמיה','أسلوب التصور'), L.tr(p.style)],
-      [L.s('סוג ההדמיה','نوع التصور'), L.tr(p.type)],
-      [L.s('מאפייני המחשה נוספים','خصائص توضيحية إضافية'), p.attrs.map(a => L.tr(a)).join(', ')],
+      [L.s('סוג ההדמיה','نوع التصور'), typeLabel(p.type)],
+      
       state.logo.enabled ? L.s('שלב את שם המוצר והלוגו בהתאם לזהות המותג.','أدرج اسم المنتج وشعاره وفق هوية العلامة.') : '',
       L.s('שמור על מאפייני המוצר; ההדמיה אינה מוצר פעיל.','حافظ على خصائص المنتج؛ التصور ليس منتجًا يعمل بالفعل.')
     ];
     return rows.map(x => Array.isArray(x) ? (text(x[1]) ? x[0] + ': ' + text(x[1]) : '') : x).filter(Boolean).join('\n\n');
   }
   function missing() {
-    const need = [['שם המוצר', has('name')], ['קהל יעד', has('audience') || has('r_audience')], ['בעיה ומטרה', has('r_problem') || has('goal')], ['פעולות מרכזיות', has('features')], ['מראה', has('appearance')], ['סגנון הדמיה', !!P().style], ['סוג הדמיה', !!P().type]];
+    const need = [['שם המוצר', has('name')], ['סוג מוצר',has('kind')], ['רעיון',has('idea')], ['קהל יעד', has('audience') || has('r_audience')], ['בעיה ומטרה', has('r_problem') || has('goal')], ['פעולות מרכזיות', has('features')], ['מראה', has('appearance')], ['סגנון הדמיה', !!P().style], ['סוג הדמיה', availableTypes().some(([n])=>n===P().type)]];
     return need.filter((x) => !x[1]).map((x) => x[0]);
   }
   function regen() {
@@ -116,20 +119,16 @@
     if (!L.isEdited('ai_improve')) L.unlock('ai_improve');
     if (!L.isEdited('p_feedback')) L.unlock('p_feedback');
   }
+  function uploadPanel(){return '<input class="file-hidden" type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" aria-label="'+L.s('העלאת הדמיה','رفع التصور')+'"><div class="upload-box" id="uploadBox">'+boxHTML()+'</div>';}
   function compare() {
     ensureImageReview();
-    const seen = P().seen, items = planItems(), hit = items.filter(([k]) => seen[k]).length;
-    return `<div class="l-cmp"><div class="l-cmp-img"><div class="upload-box" id="uploadBox">${boxHTML()}</div></div>
-      <div class="l-cmp-plan"><h3 class="l-h3">מה תכננו — ומה רואים בהדמיה?</h3>
-        <p class="hint">${state.image ? 'סמנו מה מופיע בפועל בתמונה.' : 'אחרי העלאת התמונה אפשר לסמן מה מופיע בה.'}</p>
-        <ul class="l-plan">${items.map(([k, t]) => `<li><label><input type="checkbox" data-lc="prm:seen" data-k="${k}" ${seen[k] ? 'checked' : ''} ${state.image ? '' : 'disabled'}><span>${esc(t)}</span></label>${k === 'colors' ? `<span class="l-sw">${state.palette.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>` : ''}</li>`).join('')}</ul>
-        ${state.image ? `<p class="l-hit"><b>${hit}</b> מתוך ${items.length} פריטים מהתכנון מופיעים בהדמיה</p>` : ''}</div></div>
-      <div class="l-checks">${CHECKS.map(([k, q]) => `<div class="l-check"><b>${q}</b><div class="l-seg" role="group" aria-label="${q}">${['כן', 'חלקית', 'לא'].map((o) => `<button type="button" class="${val(k) === o ? 'on' : ''}" data-l="prm:ans" data-k="${k}" data-v="${o}" aria-pressed="${val(k) === o}" ${state.image ? '' : 'disabled'}>${o}</button>`).join('')}</div></div>`).join('')}</div><div class="actions"><button type="button" class="btn primary" data-l="prm:approve" ${state.image && L.promptReady() && CHECKS.every(([k]) => has(k)) ? '' : 'disabled'}>${ic('check')} ${L.promptComplete() ? L.s('ההדמיה אושרה','تم اعتماد التصور') : L.s('אישור ההדמיה','اعتماد التصور')}</button></div>`;
+    return '<div class="l-cmp"><div class="l-cmp-plan"><h3>'+L.s('התכנון שלנו','تخطيطنا')+'</h3><p>'+esc(val('name'))+'</p><p>'+esc(val('appearance'))+'</p><p>'+esc(val('features'))+'</p><span class="l-sw">'+state.palette.slice(0,5).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></div><div class="l-cmp-img">'+uploadPanel()+'</div></div>'+
+      '<div class="l-checks">'+CHECKS.map(([k,q])=>'<div class="l-check"><b>'+esc(q)+'</b><div class="l-seg">'+['כן','חלקית','לא'].map(o=>'<button type="button" class="'+(val(k)===o?'on':'')+'" data-l="prm:ans" data-k="'+k+'" data-v="'+o+'" aria-pressed="'+(val(k)===o)+'" '+(state.image?'':'disabled')+'>'+L.tr(o)+'</button>').join('')+'</div></div>').join('')+'</div>'+
+      '<div class="actions"><button type="button" class="btn primary" data-l="prm:approve" '+(state.image&&L.promptReady()&&CHECKS.every(([k])=>has(k))?'':'disabled')+'>'+ic('check')+' '+(L.promptComplete()?L.s('ההדמיה אושרה','تم اعتماد التصور'):L.s('אישור ההדמיה','اعتماد التصور'))+'</button></div>';
   }
   function improve() {
-    const items = planItems(), seen = P().seen, miss = state.image ? items.filter(([k]) => !seen[k]).map((x) => x[1]) : [];
-    const bad = CHECKS.filter(([k]) => val(k) === 'לא' || val(k) === 'חלקית').map(([, q]) => q.replace(/^האם /, '').replace(/\?$/, ''));
-    return [miss.length ? 'חסרים בהדמיה: ' + miss.join(', ') + '.' : '', bad.length ? 'לא מספיק ברור: ' + bad.join('; ') + '.' : ''].filter(Boolean).join('\n');
+    const bad=CHECKS.filter(([k])=>val(k)==='לא'||val(k)==='חלקית').map(([,q])=>q.replace(/^האם /,'').replace(/\?$/,''));
+    return bad.length?L.s('נושאים לשיפור: ','مواضيع للتحسين: ')+bad.map(q=>L.tr(q)).join('; '):'';
   }
   function feedbackText() {
     const ans = CHECKS.filter(([k]) => has(k)).map(([k, q]) => `${q.replace(/^האם /, '').replace(/\?$/, '')} — ${val(k)}`);
@@ -151,7 +150,7 @@
     return L.tasks([['ארבעת המרכיבים', ['pq_what','pq_who','pq_why','pq_how'].every(has)], ['סגנון וסוג הדמיה', !!P().style && !!P().type], ['פרומפט מוכן', L.promptReady()], ['העלאת הדמיה', !!state.image], ['בדיקה ואישור', L.promptComplete()]]);
   }
   L.zones['pr-tasks'] = tasks; L.zones['pr-quad'] = quad; L.zones['pr-choices'] = choices; L.zones['pr-prompt'] = promptZone; L.zones['pr-compare'] = compare;
-  const all = () => L.refresh('pr-tasks', 'pr-prompt', 'pr-choices', 'pr-compare', 'pr-improve');
+  const all = () => L.refresh('pr-tasks', 'pr-prompt', 'pr-choices', 'pr-compare', 'pr-improve', 'pr-upload');
   const update = () => { regen(); syncProcess(); syncFeedback(); save(); all(); updateProgress(); };
 
   L.on('prm:style', (b) => { P().style = P().style === b.dataset.v ? '' : b.dataset.v; update(); });
@@ -172,18 +171,14 @@
   // refresh the comparison area whenever the image changes (the page's own upload code replaces the upload box)
   const _ib = window.imageBox;
   let inZone = false;
-  window.imageBox = function () { const r = _ib(); if (inZone) return r; setTimeout(() => { if (document.querySelector('[data-zone="pr-compare"]')) { syncFeedback(); save(); L.refresh('pr-compare', 'pr-tasks', 'pr-improve'); } }, 0); return r; };
+  window.imageBox = function () { const r = _ib(); if (inZone) return r; setTimeout(() => { if (document.querySelector('[data-zone="pr-compare"],[data-zone="pr-upload"]')) { syncFeedback(); save(); L.refresh('pr-compare', 'pr-tasks', 'pr-improve', 'pr-upload'); } }, 0); return r; };
 
   L.pages = L.pages || {};
-  L.pages.prompt = () => { syncBlocks(); syncFeedback(); regen(); syncProcess(); save(); return header(5) + L.zone('pr-tasks', tasks) +
-    L.panel('מאפיון להדמיה', 'image', `<div class="mini-flow" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['design', 'אפיון המוצר', 'התכנון שלכן'], ['spark', 'כלי AI', 'הנחיה מדויקת'], ['image', 'הדמיה', 'המחשה חזותית']].map(([i, t, d]) => `<div class="flow-node">${ic(i)}<b>${t}</b><small>${d}</small></div>`).join('')}</div><p class="smalltext muted">הדמיה אינה מוצר פעיל. ככל שהאפיון מפורט יותר, גדל הסיכוי לתוצאה שתתאים לרעיון.</p>`, 'מהאפיון, דרך הנחיה מדויקת, אל תמונה של המוצר.') +
-    example(11, 'כך המצגת ממחישה את המעבר מתשובות האפיון דרך כלי AI לתמונה של מוצר. אפשר ליישם את התהליך בכל תחום.') +
-    L.panel('ארבעת המרכיבים של פרומפט', 'code', `<p class="hint">פרומפט הוא הנחיה ברורה ומפורטת שנותנות לבינה המלאכותית. ארבעת הכרטיסים מתמלאים אוטומטית מהאפיון. כדי לעדכן מידע, חזרו לשלב שבו הוגדר.</p>${L.zone('pr-quad', quad)}`) +
-    example(12, 'פרומפט כללי כמו „צרי תמונה של אפליקציית איפור” נותן תוצאה כללית. פירוט המטרה, הקהל, המסכים, הצבעים והפעולות מאפשר תוצאה מדויקת יותר.') +
-    L.panel('איך תיראה ההדמיה?', 'palette', L.zone('pr-choices', choices)) +
-    L.panel('הפרומפט', 'spark', L.zone('pr-prompt', promptZone), 'נוצר אוטומטית מהאפיון והבחירות. אין צורך בכתיבה נוספת.') +
-    L.panel('העלאת ההדמיה והשוואה לתכנון', 'image', `<input class="file-hidden" type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" aria-label="העלאת הדמיה">${L.zone('pr-compare', compare)}<p class="smalltext muted" style="margin:13px 0">אל תאשרו תמונה רק משום שהיא יפה. היא צריכה לייצג את המוצר שתכננתן.</p>${L.zone('pr-improve', L.zones['pr-improve'])}`) +
-    '' + footer(5); };
+  L.pages.prompt=()=>{syncBlocks();syncFeedback();regen();syncProcess();save();return header(5)+L.zone('pr-tasks',tasks)+L.workspace('prompt',[
+    [L.s('בניית פרומפט','بناء التعليمة'),'code',()=>L.panel('ארבעת המרכיבים של פרומפט','code',L.zone('pr-quad',quad))+L.panel('איך תיראה ההדמיה?','palette',L.zone('pr-choices',choices))+L.panel(L.s('מוכנות הפרומפט','جاهزية التعليمة'),'spark',L.zone('pr-prompt',promptZone))],
+    [L.s('יצירת הדמיה','إنشاء التصور'),'image',()=>L.panel(L.s('יצירת הדמיה','إنشاء التصور'),'image',L.zone('pr-prompt',promptZone)+L.zone('pr-upload',uploadPanel))],
+    [L.s('בדיקה ושיפור','المراجعة والتحسين'),'check',()=>L.panel('העלאת ההדמיה והשוואה לתכנון','image',L.zone('pr-compare',compare)+L.zone('pr-improve',L.zones['pr-improve']))]
+  ])+footer(5);};
 
   // changes in the four blocks / prompt keep the prompt and the task bar in step
   L.fieldHooks.push((k) => {

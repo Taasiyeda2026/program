@@ -139,7 +139,7 @@
   /* ---------- actions ---------- */
   const find = (arr, id) => arr.find((x) => x.id === id);
   L.on('res:domain', (b) => { R().domain = R().domain === b.dataset.v ? '' : b.dataset.v; touch('res-domain'); });
-  L.on('res:addSug', (b) => { const r = R(), t = (SUGGEST[r.domain] || [])[+b.dataset.i]; if (!t || r.problems.length >= 8) return; if (r.problems.some((p) => p.text === t)) return L.say('הכרטיס כבר קיים'); const p = { id: L.uid(), text: t, when: '' }; r.problems.push(p); if (!r.main) r.main = p.id; touch('res-domain'); });
+  L.on('res:addSug', (b) => { const r = R(), t = L.tr((SUGGEST[r.domain] || [])[+b.dataset.i]); if (!t || r.problems.length >= 8) return; if (r.problems.some((p) => p.text === t)) return L.say('הכרטיס כבר קיים'); const p = { id: L.uid(), text: t, when: '' }; r.problems.push(p); if (!r.main) r.main = p.id; touch('res-domain'); });
   L.on('res:addProblem', () => { const i = document.getElementById('pbNew'), t = L.t(i.value); if (!t) return i.focus(); const r = R(); if (r.problems.length >= 8) return L.say('אפשר לשמור עד 8 כרטיסים'); const p = { id: L.uid(), text: t, when: '' }; r.problems.push(p); if (!r.main) r.main = p.id; touch('res-domain'); document.getElementById('pbNew').focus(); });
   L.on('res:main', (b) => { R().main = b.dataset.v; touch('res-domain'); });
   L.on('res:delProblem', (b) => { const r = R(); r.problems = r.problems.filter((p) => p.id !== b.dataset.v); if (r.main === b.dataset.v) r.main = r.problems[0] ? r.problems[0].id : ''; touch('res-domain'); });

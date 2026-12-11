@@ -105,6 +105,7 @@
   });
   const SP = () => L.learn().spec;
   const bullets = (a) => a.map((x) => '• ' + x.text).join('\n');
+  L.syncSpec = () => syncSpec();
   function syncSpec() {
     const s = SP();
     L.sync('features', bullets(s.actions));
@@ -126,7 +127,7 @@
   L.zones['spc-kind'] = kindZone; L.zones['spc-board'] = specBoard; L.zones['spc-card'] = () => L.productCard({ full: true });
   L.specBoard = () => `<div class="l-spec-top"><div><p class="hint">מהו סוג המוצר?</p>${L.zone('spc-kind', kindZone)}</div></div><div class="l-spec-cols">${L.zone('spc-board', specBoard)}</div>`;
   L.specPreview = () => `<div class="preview-label">${ic('design')} כרטיס המוצר — מתעדכן בזמן אמת</div>${L.zone('spc-card', () => L.productCard({ full: true }))}`;
-  const addSpec = (k, text) => { const s = SP()[k], d = SPEC_SETS[k]; text = L.t(text).slice(0, 160); if (!text || s.length >= d.max || s.some((x) => x.text === text)) return false; s.push({ id: L.uid(), text }); syncSpec(); L.changed('spc-board', 'spc-card', 'jr-tasks'); return true; };
+  const addSpec = (k, text) => { const s = SP()[k], d = SPEC_SETS[k]; text = L.tr(L.t(text)).slice(0, 160); if (!text || s.length >= d.max || s.some((x) => x.text === text)) return false; s.push({ id: L.uid(), text }); syncSpec(); L.changed('spc-board', 'spc-card', 'jr-tasks'); return true; };
   L.on('spc:kind', (b) => { set('kind', b.dataset.v); if (typeof studioRefresh === 'function') studioRefresh(); L.changed('spc-kind', 'spc-card', 'jr-tasks'); });
   L.on('spc:add', (b) => { const k = b.dataset.k, i = document.getElementById('spc-add-' + k); if (i && addSpec(k, i.value)) { const n = document.getElementById('spc-add-' + k); if (n) n.focus(); } });
   L.on('spc:sug', (b) => addSpec(b.dataset.k, b.dataset.text));

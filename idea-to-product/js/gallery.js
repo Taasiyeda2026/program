@@ -72,7 +72,7 @@
   L.on('gal:use', (b) => {
     const c = CASES.find((x) => x.id === b.dataset.v), r = L.learn().research; if (!c) return;
     if (!r.domain) r.domain = c.domain;
-    if (r.problems.length < 8 && !r.problems.some((p) => p.text === c.problem)) { const p = { id: L.uid(), text: c.problem, when: '' }; r.problems.push(p); if (!r.main) r.main = p.id; }
+    if (r.problems.length < 8 && !r.problems.some((p) => p.text === L.tr(c.problem))) { const p = { id: L.uid(), text: L.tr(c.problem), when: '' }; r.problems.push(p); if (!r.main) r.main = p.id; }
     L.syncResearch && L.syncResearch(); save(); document.getElementById('lGallery').close();
     if (state.step === 1) { L.refresh('res-domain', 'res-summary', 'res-tasks'); } else go(1);
     L.say('כרטיס הבעיה נוסף ללוח החקר');

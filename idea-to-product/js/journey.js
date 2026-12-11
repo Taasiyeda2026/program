@@ -46,7 +46,7 @@
   L.on('jr:tpl', () => {
     const used = J().some((x) => ['title', 'see', 'do', 'next'].some((k) => (x[k] || '').trim()));
     if (used && !confirm('להחליף את המסע הנוכחי במסלול לדוגמה? התוכן הקיים יימחק.')) return;
-    state.journey.splice(0, state.journey.length, ...TEMPLATE.map(([title, icon, see, d, next]) => ({ title, see, do: d, next, icon })));
+    state.journey.splice(0, state.journey.length, ...TEMPLATE.map(([title, icon, see, d, next]) => ({ title: L.tr(title), see: L.tr(see), do: L.tr(d), next: L.tr(next), icon })));
     openIcon = -1; changed(); L.say('נוסף מסלול לדוגמה — התאימו אותו למוצר שלכן.');
   });
   // typing inside a step updates the path illustration and the task bar without re-rendering the cards

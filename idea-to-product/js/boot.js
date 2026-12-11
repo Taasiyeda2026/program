@@ -16,5 +16,6 @@
     const b = document.createElement('button'); b.type = 'button'; b.id = 'lGalleryBtn'; b.className = 'btn small l-top-gallery'; b.dataset.l = 'gal:show';
     b.innerHTML = ic('spark') + '<span class="home-label">השראה</span>'; b.title = 'גלריית השראה'; top.insertBefore(b, top.firstChild.nextSibling);
   }
+  L.initLang();
   render();
 })();

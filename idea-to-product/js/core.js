@@ -60,7 +60,7 @@
   /* ---------- auto-filled fields: a board may fill a field until the learner edits it by hand ---------- */
   L.sync = (k, v) => {
     const f = state.fields, a = L.learn().auto, cur = f[k] || '';
-    v = L.t(v).slice(0, 30000);
+    v = (L.tr ? L.tr(L.t(v)) : L.t(v)).slice(0, 30000);
     if (cur.trim() && cur !== a[k]) return false;                  // edited by hand: never overwrite
     if (v) { f[k] = v; a[k] = v; } else { delete f[k]; delete a[k]; }
     return true;

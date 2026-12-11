@@ -35,7 +35,7 @@
     p_feedback: () => (L.feedbackText ? L.feedbackText() : ''),
   };
   const SOURCE = { p_problem: [1, 'חקר'], p_audience: [1, 'חקר'], p_market: [1, 'חקר'], p_solution: [4, 'אפיון'], p_new: [4, 'אפיון'], p_process: [5, 'הדמיה'], p_feedback: [5, 'הדמיה'] };
-  window.posterDerived = function (k) { const f = DERIVED[k]; return f ? f().trim() : ''; };
+  window.posterDerived = function (k) { const f = DERIVED[k]; return f ? L.tr(f().trim()) : ''; };
 
   /* a block is "edited" only while its stored text differs from what the board last wrote */
   const kind = (k) => { const own = (state.fields[k] || '').trim(); if (own) return L.isAuto(k) ? 'auto' : 'edit'; return DERIVED[k]().trim() ? 'auto' : 'empty'; };

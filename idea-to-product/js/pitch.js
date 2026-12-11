@@ -39,6 +39,7 @@
     pitch_end: () => (has('name') ? `${name()}${has('slogan') ? ' — ' + val('slogan') : ''}. תודה רבה!` : ''),
   };
   const syncPitch = () => { for (const [k] of pitchFields) L.sync(k, BUILD[k] ? BUILD[k]() : ''); };
+  L.syncPitch = syncPitch;
   const words = (t) => (t || '').trim().split(/\s+/).filter(Boolean).length;
   const secs = (n) => Math.round(n / 115 * 60);
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -119,10 +120,12 @@
   L.on('pt:ptimer', () => { runAction('timer-toggle'); });
 
   /* ---------- step 7: rehearsal ---------- */
+  /* the six letters of the model: in Arabic the mnemonic has its own letters (ص.و.ي.ن.ث.ح) */
+  const LET = (c) => (L.isAr() ? ({ 'ק': 'ص', 'ת': 'و', 'י': 'ي', 'מ': 'ن', 'ב': 'ث', 'ה': 'ح' })[c] || c : c);
   function modelCards() {
     return `<div class="l-mcards">${model.map(([a, l, d], i) => {
       const done = !!state.checks['model' + i], self = PT().self[i] || '', pr = PRACTICE.filter((x) => x[0] === a)[0] || PRACTICE[i];
-      return `<article class="l-mcard${done ? ' done' : ''}"><header><span class="letter">${a}</span><h3>${l}</h3></header><p>${d}</p>
+      return `<article class="l-mcard${done ? ' done' : ''}"><header><span class="letter" data-notr>${LET(a)}</span><h3>${l}</h3></header><p>${d}</p>
         <div class="l-mtask">${ic('target')}<span>${pr[1]}</span></div>
         <label class="l-mchk"><input type="checkbox" data-check="model${i}" ${done ? 'checked' : ''}> תרגלנו את המרכיב</label>
         <div class="l-seg" role="group" aria-label="משוב עצמי: ${l}"><button type="button" class="${self === 'good' ? 'on' : ''}" data-l="pt:self" data-i="${i}" data-v="good" aria-pressed="${self === 'good'}">${ic('check')} חזק</button><button type="button" class="${self === 'improve' ? 'on warn' : ''}" data-l="pt:self" data-i="${i}" data-v="improve" aria-pressed="${self === 'improve'}">${ic('up')} לשיפור</button></div></article>`;
@@ -130,11 +133,11 @@
   }
   function deck() {
     const i = PT().card % PRACTICE.length, c = PRACTICE[i];
-    return `<div class="l-deck"><div class="l-deck-card"><span class="letter">${c[0]}</span><p>${c[1]}</p><small>כרטיס ${i + 1} מתוך ${PRACTICE.length}</small></div><div class="actions"><button type="button" class="btn small" data-l="pt:deck" data-d="-1">${ic('arrow')} קודם</button><button type="button" class="btn small primary" data-l="pt:deck" data-d="1">כרטיס הבא ${ic('left')}</button></div></div>`;
+    return `<div class="l-deck"><div class="l-deck-card"><span class="letter" data-notr>${LET(c[0])}</span><p>${c[1]}</p><small>כרטיס ${i + 1} מתוך ${PRACTICE.length}</small></div><div class="actions"><button type="button" class="btn small" data-l="pt:deck" data-d="-1">${ic('arrow')} קודם</button><button type="button" class="btn small primary" data-l="pt:deck" data-d="1">כרטיס הבא ${ic('left')}</button></div></div>`;
   }
   function chips(field, list) {
     const cur = val(field);
-    return `<div class="l-chips">${list.map((t) => L.chip(t, cur.includes(t), `data-l="pt:fb" data-f="${field}" data-t="${esc(t)}"`)).join('')}</div>`;
+    return `<div class="l-chips">${list.map((t) => L.chip(t, cur.includes(L.tr(t)), `data-l="pt:fb" data-f="${field}" data-t="${esc(t)}"`)).join('')}</div>`;
   }
   const rehTasks = () => {
     const done = model.filter((_, i) => state.checks['model' + i]).length;
@@ -147,7 +150,7 @@
 
   L.on('pt:self', (b) => { const m = PT().self, i = b.dataset.i; m[i] = m[i] === b.dataset.v ? '' : b.dataset.v; if (!m[i]) delete m[i]; save(); L.refresh('rh-models'); });
   L.on('pt:deck', (b) => { const n = PRACTICE.length; PT().card = (PT().card + (+b.dataset.d) + n) % n; save(); L.refresh('rh-deck'); });
-  L.on('pt:fb', (b) => { const f = b.dataset.f, t = b.dataset.t, cur = val(f); const line = '• ' + t; set(f, cur.includes(t) ? cur.split('\n').filter((x) => !x.includes(t)).join('\n') : (cur ? cur + '\n' : '') + line); L.refresh('rh-fb', 'rh-tasks'); updateProgress(); });
+  L.on('pt:fb', (b) => { const f = b.dataset.f, t = L.tr(b.dataset.t), cur = val(f); const line = '• ' + t; set(f, cur.includes(t) ? cur.split('\n').filter((x) => !x.includes(t)).join('\n') : (cur ? cur + '\n' : '') + line); L.refresh('rh-fb', 'rh-tasks'); updateProgress(); });
   document.addEventListener('change', (e) => { const el = e.target; if (el.dataset && el.dataset.check !== undefined && /^(model\d|all_present|transitions|practice)/.test(el.dataset.check)) { setTimeout(() => { L.refresh('rh-models', 'rh-tasks'); }, 0); } });
   L.fieldHooks.push((k) => { if (/^(rehearse_|demo_)/.test(k)) L.refresh('rh-tasks'); });
 

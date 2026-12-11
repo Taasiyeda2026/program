@@ -105,6 +105,7 @@
     return steps.length ? steps.join('. ') + '.' : '';
   }
   function syncProcess() { L.sync('p_process', processText()); }
+  L.syncPrompt = () => { syncBlocks(); regen(); syncProcess(); syncFeedback(); };
   L.processText = processText; L.feedbackText = feedbackText; L.syncProcess = syncProcess; L.syncFeedback = syncFeedback;
 
   function tasks() {

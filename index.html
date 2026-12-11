@@ -167,9 +167,10 @@ main{flex:1;display:flex;flex-direction:column;padding:8px 0 10px;min-height:0}
 .logo{display:block;margin:auto;width:auto;height:clamp(32px,8dvh,62px)}
 .eyebrow{line-height:16px;margin:4px 0 2px}
 .intro h1{line-height:1.2;font-size:clamp(20px,4dvh,24px)}
-.course-grid-frame{display:grid;place-items:center;min-width:0;flex:1}
+.course-grid-frame{display:grid;place-items:center;min-width:0;min-height:0;flex:1}
 .courses{width:100%;gap:var(--hub-gap)}
 .course{container-type:inline-size}
+.course:has(.course-menu[open]){position:relative;z-index:30}
 .course .tile-title{font-size:clamp(8px,9cqi,16px)}
 html[lang=ar] .course .tile-title{font-size:clamp(8px,8cqi,14px)}
 .course .tile-chevron{width:clamp(14px,15cqi,24px);height:clamp(14px,15cqi,24px)}
@@ -178,7 +179,7 @@ html[lang=ar] .course .tile-title{font-size:clamp(8px,8cqi,14px)}
 .poster-hub-icon{width:clamp(40px,9dvh,80px);height:clamp(40px,9dvh,80px)}
 .footer{flex:none;padding:6px 0;line-height:16px}
 .course .course-menu[open] .links,
-.course .course-menu.opens-up[open] .links{position:fixed;inset:auto;max-height:none;overflow:auto;overscroll-behavior:contain}
+.course .course-menu.opens-up[open] .links{position:absolute;inset:auto;max-height:none;overflow:auto;overscroll-behavior:contain}
 @media(min-width:621px) and (min-height:380px){
  .shell{height:100vh;height:100dvh}
  .course-grid-frame{container-type:size}
@@ -252,13 +253,13 @@ function positionMenu(menu){
  const pad=8,gap=7,w=viewport.clientWidth,h=viewport.clientHeight;
  const width=Math.min(w-2*pad,Math.max(210,rect.width));
  const left=Math.max(pad,Math.min(w-pad-width,rect.right-width));
- Object.assign(links.style,{width:width+'px',left:left+'px',top:pad+'px',maxHeight:'none'});
+ Object.assign(links.style,{width:width+'px',left:(left-rect.left)+'px',top:(pad-rect.top)+'px',maxHeight:'none'});
  const natural=links.getBoundingClientRect().height;
  const below=h-pad-rect.bottom-gap,above=rect.top-gap-pad;
  const maxHeight=Math.max(1,h-2*pad);
  const height=Math.min(natural,maxHeight);
  const preferred=below>=height?rect.bottom+gap:above>=height?rect.top-gap-height:below>=above?rect.bottom+gap:rect.top-gap-height;
- Object.assign(links.style,{top:Math.max(pad,Math.min(h-pad-height,preferred))+'px',maxHeight:maxHeight+'px'});
+ Object.assign(links.style,{top:(Math.max(pad,Math.min(h-pad-height,preferred))-rect.top)+'px',maxHeight:maxHeight+'px'});
 }
 menus.forEach(menu=>{
  const summary=menu.querySelector('summary');

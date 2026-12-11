@@ -78,3 +78,8 @@
 .research-step { scroll-margin-block-start: 7rem; }
 .research-steps-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-end: .75rem; }
 .research-steps-nav a { color: #21583e; background: #fff; border: 1px solid #a8bfae; border-radius: .5rem; padding: .55rem .7rem; }
+
+.research-process-nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;margin-block:.75rem;}
+.research-process-nav a {display:flex;align-items:center;justify-content:center;text-align:center;padding:.5rem;border:1px solid #a8bfae;border-radius:.5rem;color:#21583e;background:white;text-decoration:none;min-height:44px;overflow-wrap:anywhere;}
+.research-process-nav a[aria-current="page"] {background:#347653;color:white;}
+@media(max-width:650px){.research-process-nav{grid-template-columns:repeat(2,minmax(0,1fr));}}

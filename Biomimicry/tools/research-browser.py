@@ -85,7 +85,7 @@ if __name__ == "__main__":
         a.goto(catalog + "organism.html?id=shark")
         expect(a.locator(".org-name")).to_be_visible()
         assert not traffic
-        a.get_by_role("link", name="שאלות חקר").click()
+        a.get_by_role("link", name="חקר הטבע").click()
         expect(a.locator('input[name="code"]')).to_be_visible()
         assert not traffic
         login(a, "123456")
@@ -120,8 +120,18 @@ if __name__ == "__main__":
         a.locator('input[name="challenges"][value="food"]').check()
         a.locator('input[name="abilities"][value="movement"]').check()
         a.locator('input[name="principles"][value="flow"]').check()
+        for field in ["challenges", "abilities", "principles"]:
+            a.locator(f'input[name="{field}"][value="other"]').check()
+            detail = a.locator(f'textarea[name="{field}Other"]')
+            expect(detail).to_be_visible()
+            detail.fill("תיאור נוסף")
+        expect(a.locator('input[name="system"]:checked')).to_have_count(1)
+        expect(a.locator('textarea[name="researchQuestion"], textarea[name="idea"]')).to_have_count(0)
         expect(a.locator(".research-status [role=status]")).to_have_text("נשמר בענן")
         a.reload()
+        for field in ["challenges", "abilities", "principles"]:
+            expect(a.locator(f'input[name="{field}"]:checked')).to_have_count(2)
+            expect(a.locator(f'textarea[name="{field}Other"]')).to_have_value("תיאור נוסף")
         expect(a.locator('textarea[name="reason"]')).to_have_value("בדיקת חקר מהמחשב")
 
         b = browser.new_page(viewport={"width": 360, "height": 800})

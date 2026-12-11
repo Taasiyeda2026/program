@@ -23,6 +23,9 @@ const challenges = {
   predators: ['התגוננות מטורפים', 'الحماية من المفترسات'],
   climate: ['חום או קור', 'الحر أو البرد'],
   movement: ['תנועה בסביבה', 'الحركة في البيئة'],
+  grip: ['אחיזה במשטחים', 'التمسك بالأسطح'],
+  camouflage: ['הסוואה', 'التمويه'],
+  changing: ['תנאי סביבה משתנים', 'ظروف بيئية متغيرة'],
   other: ['אתגר נוסף', 'تحدٍّ آخر'],
 };
 const abilities = { ...systems, water: ['איסוף מים', 'جمع الماء'] };
@@ -34,6 +37,13 @@ const principles = {
   heat: ['העברת חום', 'انتقال الحرارة'],
   energy: ['חיסכון באנרגיה', 'توفير الطاقة'],
   flow: ['זרימה', 'التدفق'],
+  friction: ['חיכוך', 'الاحتكاك'],
+  structure: ['מבנה וצורה', 'البنية والشكل'],
+  weight: ['חלוקת משקל', 'توزيع الوزن'],
+  insulation: ['בידוד חום', 'العزل الحراري'],
+  pressure: ['לחץ', 'الضغط'],
+  reflection: ['החזרת אור', 'انعكاس الضوء'],
+  sensing: ['קליטת מידע', 'استقبال المعلومات'],
   other: ['עיקרון נוסף', 'مبدأ آخر'],
 };
 
@@ -154,6 +164,18 @@ export function renderQuestions(form, info, data, state, edit) {
   };
   function checks(label, key, choices) {
     const group = node('fieldset', { className: 'research-choice-grid' }, [node('legend', { textContent: label })]);
+    const otherKey = key + 'Other';
+    function updateLabels() {
+      (state.choiceLabels ??= {})[key] = Object.fromEntries(
+        ['he', 'ar'].map((lang, i) => [lang, (state[key] ?? []).map(value =>
+          value === 'other' ? state[otherKey]?.trim() || choices[value]?.[i] : choices[value]?.[i]
+        ).filter(Boolean).join(', ')]));
+    }
+    const other = textField(L('פרטו את הבחירה הנוספת', 'وضّحوا الاختيار الآخر'), otherKey, state, () => {
+      updateLabels();
+      edit();
+    });
+    other.hidden = !(state[key] ?? []).includes('other');
     for (const [id, title] of list(choices)) {
       const input = node('input', { type: 'checkbox', name: key, value: id, checked: (state[key] ?? []).includes(id) });
       input.addEventListener('change', () => {
@@ -161,13 +183,13 @@ export function renderQuestions(form, info, data, state, edit) {
         if (input.checked) selected.add(id);
         else selected.delete(id);
         state[key] = [...selected];
-        (state.choiceLabels ??= {})[key] = Object.fromEntries(
-          ['he', 'ar'].map((lang, i) => [lang, state[key].map(value => choices[value]?.[i]).filter(Boolean).join(', ')]));
+        other.hidden = !selected.has('other');
+        updateLabels();
         edit();
       });
       group.append(node('label', {}, [input, node('span', { textContent: title })]));
     }
-    return group;
+    return node('div', {}, [group, other]);
   }
   showHabitat();
   const review = node('div', { className: 'research-review', hidden: !state.needsReview }, [

@@ -263,9 +263,7 @@ function workspace() {
     link.textContent = L(he,ar);
     if (id === 'research') { link.href = location.href; link.setAttribute('aria-current','page'); }
     else {
-      const url = new URL(id === 'poster' ? '../' : '../'+id+'/',posterHub);
-      url.searchParams.set('mode','cloud'); url.searchParams.set('lang',getLang());
-      link.href = url.href;
+      link.href = client.posterWorkspaceUrl(posterHub, getLang(), id);
       link.addEventListener('click', async event=>{event.preventDefault();if(await autosave.flush()) location.assign(link.href);});
     }
     process.append(link);

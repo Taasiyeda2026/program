@@ -115,3 +115,6 @@
 .ui-keys{margin:0;padding:0 18px;line-height:2;font-size:14px}
 .ui-keys li{padding:2px 0;border-bottom:1px solid var(--line,#e3e8f0)}
 @media (min-width:1366px){.panel-lib{width:356px}}
+
+/* Compact graphic asset library */
+.asset-library{display:grid;gap:8px;min-width:0}.asset-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.asset-tabs button,.asset-category,.asset-search{min-width:0;border:1px solid #c7d5e2;border-radius:7px;background:#fff;color:#183a61;padding:6px;font:inherit;font-size:12px}.asset-tabs button[aria-pressed=true]{background:#183a61;color:#fff}.asset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.asset-tile{display:flex;flex-direction:column;align-items:center;min-width:0;gap:3px;padding:4px;border:1px solid #d6e1ed;border-radius:7px;background:#fff;color:#183a61;cursor:grab}.asset-tile img{width:100%;height:56px;object-fit:contain}.asset-tile span{font-size:10px;overflow-wrap:anywhere;line-height:1.2}.asset-tile:focus-visible{outline:2px solid #087d9a}.panel-lib .ptab{min-width:0;padding-inline:4px}

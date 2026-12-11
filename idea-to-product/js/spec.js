@@ -87,6 +87,52 @@
       <div class="preview-sticky"><div class="preview-label">${ic('palette')} כרטיס המותג שלכן</div><div class="identity-preview" id="identityPreview">${identityPreview()}</div><p class="hint" style="margin:9px 0">השם, הסלוגן, הלוגו והצבעים מתעדכנים בזמן אמת.</p></div></div>` +
     L.panel('סטודיו למיתוג ועיצוב לוגו', 'palette', logoEditor(), 'הלוגו משולב אוטומטית בכרטיס המותג, במסכים ובפוסטר.') + footer(3); };
 
+
+  /* =====================================================================================================
+     Step 4 — product specification as cards (key actions, benefits / added value, unique features).
+     The cards are written into the page's own answers `features` and `unique`, so the poster, prompt and report keep working.
+     ===================================================================================================== */
+  const SPEC_SETS = {
+    actions: { title: 'פעולות מרכזיות', icon: 'hand', ph: 'למשל: חיפוש מוצר', max: 8, sug: ['חיפוש והשוואה', 'שמירה למועדפים', 'קבלת התראה בזמן', 'שיתוף עם חברים', 'מעקב אחר התקדמות', 'קבלת המלצה אישית', 'סריקה בעזרת המצלמה', 'הזמנה או רכישה'] },
+    benefits: { title: 'יתרונות וערך מוסף', icon: 'star', ph: 'למשל: חוסך זמן', max: 6, sug: ['חוסך זמן', 'פשוט לשימוש', 'מתאים אישית', 'מעלה את הביטחון', 'חוסך כסף', 'מעודד הרגל טוב'] },
+    unique: { title: 'מאפיינים ייחודיים', icon: 'spark', ph: 'למשל: עובד גם בלי אינטרנט', max: 6, sug: ['עובד גם בלי אינטרנט', 'התאמה לגיל המשתמש', 'מסך אחד לכל המידע', 'שילוב משחק ואתגר', 'שפה פשוטה ובהירה', 'עיצוב נגיש לכולם'] },
+  };
+  L.register('spec', {
+    blank: () => ({ actions: [], benefits: [], unique: [] }),
+    clean(r) { const o = L.mods.spec.blank(); if (!r || typeof r !== 'object') return o;
+      for (const k of Object.keys(o)) o[k] = L.list(r[k], SPEC_SETS[k].max, (x) => x && typeof x.text === 'string' && x.text.trim() ? { id: L.str(x.id, 20) || L.uid(), text: L.str(x.text, 160) } : null);
+      return o; },
+  });
+  const SP = () => L.learn().spec;
+  const bullets = (a) => a.map((x) => '• ' + x.text).join('\n');
+  function syncSpec() {
+    const s = SP();
+    L.sync('features', bullets(s.actions));
+    L.sync('unique', [s.benefits.length ? 'יתרונות וערך מוסף:\n' + bullets(s.benefits) : '', s.unique.length ? 'מאפיינים ייחודיים:\n' + bullets(s.unique) : ''].filter(Boolean).join('\n'));
+  }
+  const KINDS = [['אפליקציה', 'phone'], ['אתר או מערכת דיגיטלית', 'screen'], ['מוצר פיזי', 'bag'], ['מוצר אחר', 'bulb']];
+  function kindZone() {
+    return `<div class="l-kinds" role="group" aria-label="סוג המוצר">${KINDS.map(([k, i]) => `<button type="button" class="l-kind${val('kind') === k ? ' on' : ''}" data-l="spc:kind" data-v="${k}" aria-pressed="${val('kind') === k}">${ic(i)}<span>${k}</span></button>`).join('')}</div>`;
+  }
+  function specBoard() {
+    const s = SP();
+    return Object.entries(SPEC_SETS).map(([k, d]) => {
+      const arr = s[k], free = d.sug.filter((t) => !arr.some((x) => x.text === t));
+      return `<div class="l-spec-col" data-k="${k}"><h3>${ic(d.icon)} ${d.title} <span class="l-count">${arr.length}/${d.max}</span></h3>
+        <ul class="l-spec-list">${arr.map((x) => `<li><input aria-label="${d.title}" data-li="spc:edit" data-k="${k}" data-id="${x.id}" value="${esc(x.text)}" maxlength="160"><button type="button" class="l-xb" data-l="spc:del" data-k="${k}" data-id="${x.id}" aria-label="מחיקה">${ic('trash')}</button></li>`).join('') || `<li class="l-spec-empty">${'אפשר לבחור הצעה או לכתוב משלכן'}</li>`}</ul>
+        ${arr.length < d.max ? `<div class="l-addrow"><input id="spc-add-${k}" data-lk="spc:add" data-k="${k}" placeholder="${d.ph}" maxlength="160" aria-label="הוספה"><button type="button" class="btn small" data-l="spc:add" data-k="${k}">${ic('plus')} הוספה</button></div><div class="l-sugs">${free.slice(0, 5).map((t) => `<button type="button" class="l-sug" data-l="spc:sug" data-k="${k}" data-text="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
+    }).join('');
+  }
+  L.zones['spc-kind'] = kindZone; L.zones['spc-board'] = specBoard; L.zones['spc-card'] = () => L.productCard({ full: true });
+  L.specBoard = () => `<div class="l-spec-top"><div><p class="hint">מהו סוג המוצר?</p>${L.zone('spc-kind', kindZone)}</div></div><div class="l-spec-cols">${L.zone('spc-board', specBoard)}</div>`;
+  L.specPreview = () => `<div class="preview-label">${ic('design')} כרטיס המוצר — מתעדכן בזמן אמת</div>${L.zone('spc-card', () => L.productCard({ full: true }))}`;
+  const addSpec = (k, text) => { const s = SP()[k], d = SPEC_SETS[k]; text = L.t(text).slice(0, 160); if (!text || s.length >= d.max || s.some((x) => x.text === text)) return false; s.push({ id: L.uid(), text }); syncSpec(); L.changed('spc-board', 'spc-card', 'jr-tasks'); return true; };
+  L.on('spc:kind', (b) => { set('kind', b.dataset.v); if (typeof studioRefresh === 'function') studioRefresh(); L.changed('spc-kind', 'spc-card', 'jr-tasks'); });
+  L.on('spc:add', (b) => { const k = b.dataset.k, i = document.getElementById('spc-add-' + k); if (i && addSpec(k, i.value)) { const n = document.getElementById('spc-add-' + k); if (n) n.focus(); } });
+  L.on('spc:sug', (b) => addSpec(b.dataset.k, b.dataset.text));
+  L.on('spc:del', (b) => { const s = SP(), k = b.dataset.k; s[k] = s[k].filter((x) => x.id !== b.dataset.id); syncSpec(); L.changed('spc-board', 'spc-card', 'jr-tasks'); });
+  L.onInput('spc:edit', (b) => { const x = SP()[b.dataset.k].find((y) => y.id === b.dataset.id); if (!x) return; x.text = L.str(b.value, 160); syncSpec(); L.changed('spc-card', 'jr-tasks'); });
+
   L.on('spec:fill', () => { fillFromResearch(); save(); render(); notify('הפרטים מהחקר הועברו לשדות הריקים'); });
   const _ul = window.updateLive;
   window.updateLive = function (k) { _ul(k); if (state.step === 3 && (k === 'style' || k === 'name' || k === 'slogan' || k === 'logo' || k === 'color')) { L.refresh('spec-tasks', 'spec-styles'); } if (k !== 'style') L.refresh('spec-tasks'); };

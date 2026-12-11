@@ -15,7 +15,7 @@
   L.journeyComplete = () => has('kind') && has('appearance') && L.learn().spec.actions.length>0 && (L.learn().spec.benefits.length+L.learn().spec.unique.length)>0 && J().some(x=>x.title.trim()&&x.do.trim()) && J().filter(x=>x.title.trim()||x.do.trim()).every(x=>x.title.trim()&&x.do.trim());
   const oldComplete=window.complete;
   window.complete=i=>i===4?L.journeyComplete():oldComplete(i);
-  function tasks() { return L.tasks([['סוג מוצר',has('kind')],['פעולות מרכזיות',L.learn().spec.actions.length>0],['יתרונות וערך מוסף',L.learn().spec.benefits.length+L.learn().spec.unique.length>0],['מבנה ועיצוב המוצר',has('appearance')],['מסע משתמש',J().some(x=>x.title.trim()&&x.do.trim())]]); }
+  function tasks() { return L.tasks([['סוג מוצר',has('kind')],['פעולות מרכזיות',L.learn().spec.actions.length>0],['יתרונות וערך מוסף',L.learn().spec.benefits.length+L.learn().spec.unique.length>0],['מבנה ועיצוב המוצר',has('appearance')],[L.s('מסע משתמש','رحلة المستخدم'),J().some(x=>x.title.trim()&&x.do.trim())]]); }
   function path() {
     const j = J();
     return `<ol class="l-path" aria-label="מסלול המשתמש">${j.map((x, i) => `<li><span class="l-path-dot">${ic(x.icon || 'hand')}</span><b>${esc(x.title || 'שלב ' + (i + 1))}</b></li>`).join('')}</ol>`;

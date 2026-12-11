@@ -47,6 +47,9 @@ let browser;
     eq(await page.locator('.hero img, .hero [class*=robot], .hero').count() > 0, true);
     eq(await page.locator('main input:visible, main textarea:visible, #side:visible, .l-top-gallery:visible').count(), 0, 'no fields / menu on the welcome screen');
     ok(!/העבודה נשמרת במכשיר שלכן|אין צורך בהרשמה/.test(await page.locator('main').innerText()), 'the old footer sentence is gone');
+    eq((await page.locator('.hero p.hero-lead').innerText()).trim(), 'כל רעיון קטן יכול להפוך לחדשנות גדולה.');
+    eq((await page.locator('.hero p.hero-sub').innerText()).trim(), 'סקרנות, יצירתיות ותעוזה הן המפתח להפיכת אתגרים להזדמנויות, רעיונות לפתרונות ודמיון למציאות.');
+    ok(Number(await page.locator('.hero p.hero-lead').evaluate((e) => getComputedStyle(e).fontWeight)) >= 700, 'lead sentence is bold');
     const orig = page.viewportSize();
     for (const [w, h] of [[1366, 768], [1280, 600], [390, 844], [360, 640], [844, 390]]) {
       await page.setViewportSize({ width: w, height: h });

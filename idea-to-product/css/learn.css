@@ -325,3 +325,10 @@ body.welcome-mode{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-d
 .welcome-mode .hero-original img{position:absolute;inset:0;margin:auto;height:100%;width:100%;max-width:100%;max-height:100%;object-fit:contain}
 .welcome-mode .workspace{align-items:stretch}
 .welcome-mode .main>.page{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+/* opening text: bold lead sentence + supporting sentence */
+.hero p.hero-lead{font-weight:800;font-size:clamp(17px,1.9vw,24px);line-height:1.35;color:#0b3a5a;margin:0 0 8px;max-width:560px}
+.hero p.hero-lead{text-wrap:balance}
+.hero p.hero-sub{font-weight:400;margin-top:0}
+.welcome-mode .hero p.hero-lead{font-size:clamp(15px,min(1.9vw,3vh),24px);margin-bottom:clamp(4px,.9vh,8px)}
+@media(max-width:760px){.welcome-mode .hero p.hero-lead{font-size:clamp(16px,2.6vh,20px)}}
+@media(max-height:480px){.welcome-mode .hero p.hero-sub{display:none}.welcome-mode .hero p.hero-lead{display:block;font-size:15px;margin-bottom:8px}}

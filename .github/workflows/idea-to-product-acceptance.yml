@@ -38,6 +38,8 @@ jobs:
         run: node idea-to-product/tests/e2e-ar.js
       - name: Studio bridge regression
         if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        env:
+          STUDIO_DIR: ${{ github.workspace }}
         run: node idea-to-product/tests/e2e-studio.js
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

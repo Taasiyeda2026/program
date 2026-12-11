@@ -30,6 +30,7 @@
   /* ---------- palette shown on real interface components ---------- */
   window.brandSample = function () {
     const [a, b, t, bg, btn] = state.palette, ia = contrast(a), ib = contrast(b), ibtn = contrast(btn);
+    if(!L.isDigital()) return '<div class="l-physical-sample" style="--pa:'+a+';--pb:'+b+';--pt:'+t+';--pbg:'+bg+';--pbtn:'+btn+'"><div class="l-sample-shape"><span>'+esc(val('name')||L.s('שם המוצר','اسم المنتج'))+'</span><i></i></div><p>'+L.s('המחשת צבעים בלבד, לא הדמיית המוצר','توضيح الألوان فقط، وليس تصور المنتج')+'</p></div>';
     return `<div class="l-ui" style="background:${bg};color:${t}" aria-label="תצוגת הצבעים על רכיבי ממשק">
       <div class="l-ui-bar" style="background:${a};color:${ia}"><b>${esc(val('name') || 'המוצר שלכן')}</b><span>${ic('user')}</span></div>
       <div class="l-ui-search" style="border-color:${b}">${ic('search')}<span style="color:${t}99">חיפוש…</span></div>
@@ -57,16 +58,36 @@
   const MOOD = { 'חדשנות וטכנולוגיה': 'חדשני', 'טבע וקיימות': 'טבעי', 'יצירתיות': 'יצירתי', 'מקצועי ויוקרתי': 'יוקרתי', 'רגוע ומינימליסטי': 'רגוע' };
   L.moodOf = (i) => MOOD[brandPresets[i] && brandPresets[i][0]] || '';
 
-  function tasks() {
-    const r = (k) => has(k), picked = val('style').split(' · ').filter(Boolean).length > 0;
-    const paletteSet = JSON.stringify(state.palette) !== JSON.stringify(['#146b79', '#dceef0', '#375a91', '#ffffff', '#146b79']);
-    return L.tasks([['שם וסלוגן', r('name') && r('slogan')], ['קהל ומטרה', r('audience') && r('goal')], ['סגנון עיצובי', picked], ['פלטת צבעים', paletteSet && r('color_reason')], ['לוגו', !!state.logo.enabled], ['תחושה ואלמנטים חזותיים', r('feeling') && r('visuals')]]);
-  }
+  L.identityComplete = () => has('name') && has('slogan') && has('style') && !!state.logo.enabled;
+  function tasks() { return L.tasks([['שם וסלוגן',has('name')&&has('slogan')],['סגנון עיצובי',has('style')],['פלטת צבעים',state.palette.length>=5],['לוגו',!!state.logo.enabled]]); }
   function identityPanel() {
-    const f = (k, l, h, o) => `<div class="l-field"><label for="f-${k}">${l} ${L.badge(k)}</label>${h ? `<small class="hint">${h}</small>` : ''}${o && o.single ? `<input id="f-${k}" data-field="${k}" value="${esc(val(k))}" maxlength="500">` : `<textarea id="f-${k}" data-field="${k}" class="short" rows="2" maxlength="2000">${esc(val(k))}</textarea>`}</div>`;
-    return `<div class="actions" style="margin-bottom:10px"><button class="btn small" data-l="spec:fill">${ic('copy')} מילוי מהחקר</button><span class="muted smalltext">הקהל, הבעיה והמטרה מגיעים אוטומטית מלוח החקר, וכל עריכה שלכן נשמרת.</span></div>
-      <div class="grid2">${f('name', 'שם המוצר', 'שם קצר, קליט ובעל קשר לרעיון.', { single: true })}${f('slogan', 'סלוגן', 'משפט קצר וקליט.', { single: true })}${f('audience', 'קהל היעד', '', {})}${f('goal', 'מטרת המוצר', 'איזה צורך הוא פותר?', {})}</div>`;
+    return '<div class="grid2">'+field('name','שם המוצר','שם קצר, קליט ובעל קשר לרעיון.',{single:true})+field('slogan','סלוגן','משפט קצר וקליט.',{single:true})+'</div><div class="l-project-summary">'+[
+      [L.s('קהל היעד','الجمهور المستهدف'),val('r_audience')||val('audience')],[L.s('הבעיה והצורך','المشكلة والحاجة'),val('r_problem')],[L.s('סוג המוצר','نوع المنتج'),val('kind')]
+    ].map(([k,v])=>'<div class="l-summary-cell"><b>'+k+'</b><p>'+esc(v||'—')+'</p></div>').join('')+'</div>';
   }
+  function compactPalette() {
+    const t=document.createElement('template');t.innerHTML=brandPicker();
+    const grid=t.content.querySelector('.brand-preset-grid');
+    if(grid&&grid.children.length>6){
+      const d=document.createElement('details'), sum=document.createElement('summary'), more=document.createElement('div');
+      sum.textContent=L.s('פלטות נוספות','لوحات ألوان إضافية');more.className='brand-preset-grid';
+      while(grid.children.length>6)more.appendChild(grid.children[6]);
+      d.append(sum,more);grid.after(d);
+    }
+    const custom=t.content.querySelector('.brand-custom'), h=custom&&custom.previousElementSibling;
+    if(custom&&h){const d=document.createElement('details'),sum=document.createElement('summary');sum.textContent=L.s('התאמה אישית מתקדמת','تخصيص متقدم');h.replaceWith(d);d.append(sum,custom);const actions=t.content.querySelector('[data-brand-add]')?.closest('.actions');if(actions)d.append(actions);}
+    const div=document.createElement('div');div.appendChild(t.content);return div.innerHTML;
+  }
+  function compactLogo() {
+    const t=document.createElement('template');t.innerHTML=logoEditor();
+    const controls=t.content.querySelector('.logo-controls');
+    if(controls){const d=document.createElement('details'),sum=document.createElement('summary');sum.textContent=L.s('הגדרות מתקדמות','إعدادات متقدمة');d.append(sum);
+      for(const key of ['symbol2Size','symbol2X','symbol2Y','x','y','textX','textY']){const el=controls.querySelector('[data-logo="'+key+'"]')?.closest('label');if(el)d.append(el);}
+      controls.append(d);
+    }
+    const div=document.createElement('div');div.appendChild(t.content);return div.innerHTML;
+  }
+
   function fillFromResearch() {
     const lead = (L.learn().research.ideas || []).find((d) => d.id === L.learn().research.lead);
     const prob = val('r_problem');
@@ -78,15 +99,15 @@
 
   L.zones['spec-tasks'] = tasks; L.zones['spec-styles'] = styleCards;
   L.pages = L.pages || {};
-  L.pages.spec = () => { fillFromResearch(); return header(3) + L.zone('spec-tasks', tasks) +
-    `<div class="split"><div>${L.panel('זהות המוצר', 'target', identityPanel(), 'לכל מוצר יש זהות שמסייעת להבין מהו, למי הוא מיועד ומה הערך שהוא מעניק.')}${example(7, 'בדוגמה של אפליקציית התאמת איפור, השם והסלוגן נועדו לשדר התאמה אישית, נוחות וביטחון בבחירה.')}
-      ${L.panel('סגנון עיצובי', 'design', `<p class="hint">בחרו עד שלושה כרטיסי השראה. הצבעים בכרטיסים הם הצבעים שבחרתן.</p>${L.zone('spec-styles', styleCards)}<input type="hidden" id="f-style" value="${esc(val('style'))}">${field('feeling', 'איזו תחושה תרצו שהמוצר יעורר?', 'חשבו על החוויה של המשתמשים.', { short: true })}`, 'איך המוצר ירגיש?')}
-      ${L.panel('פלטת צבעים', 'palette', `<p class="hint">בחרו פלטה — התצוגה מימין מראה אותה על כרטיס, כפתור, חיפוש ותפריט.</p>${brandPicker()}${field('color_reason', 'למה בחרתן בצבעים האלה?', 'אילו צבעים מתאימים למוצר ולקהל היעד, ולמה?', { short: true })}`, '20 פלטות מוכנות והתאמה אישית.')}
-      ${example(8, 'הדוגמה מראה כיצד צבעים, לוגו, תמונות ומסכים יוצרים שפה עיצובית אחידה. מוצר לילדים עשוי להיות צבעוני ומשחקי יותר ממוצר לאנשי מקצוע.')}
-      ${L.panel('תמונות ואלמנטים חזותיים', 'image', field('visuals', 'לוגו ותמונות', 'אילו אלמנטים חזותיים יעזרו לזהות ולהסביר את המוצר?', { short: true }), '')}</div>
-      <div class="preview-sticky"><div class="preview-label">${ic('palette')} כרטיס המותג שלכן</div><div class="identity-preview" id="identityPreview">${identityPreview()}</div><p class="hint" style="margin:9px 0">השם, הסלוגן, הלוגו והצבעים מתעדכנים בזמן אמת.</p></div></div>` +
-    L.panel('סטודיו למיתוג ועיצוב לוגו', 'palette', logoEditor(), 'הלוגו משולב אוטומטית בכרטיס המותג, במסכים ובפוסטר.') + footer(3); };
-
+  L.pages.spec = () => { fillFromResearch(); return header(3)+L.zone('spec-tasks',tasks)+'<div class="split"><div>'+
+    L.workspace('identity',[
+      [L.s('זהות המוצר','هوية المنتج'),'target',()=>L.panel('זהות המוצר','target',identityPanel())],
+      [L.s('סגנון','الأسلوب'),'design',()=>L.panel('סגנון עיצובי','design',L.zone('spec-styles',styleCards)+'<input type="hidden" id="f-style" value="'+esc(val('style'))+'">',L.s('בחרו סגנון מוביל ועד שניים משלימים','اختاروا أسلوبًا رئيسيًا وحتى أسلوبين مكملين'))],
+      [L.s('צבעים','الألوان'),'palette',()=>L.panel('פלטת צבעים','palette',compactPalette())],
+      [L.s('לוגו','الشعار'),'design',()=>L.panel('סטודיו למיתוג ועיצוב לוגו','palette',compactLogo())]
+    ])+'</div><div class="preview-sticky"><div class="preview-label">'+ic('palette')+' '+L.s('כרטיס המותג','بطاقة العلامة')+'</div><div class="identity-preview" id="identityPreview">'+identityPreview()+'</div></div></div>'+footer(3); };
+  const oldComplete=window.complete;
+  window.complete=i=>i===3?L.identityComplete():oldComplete(i);
 
   /* =====================================================================================================
      Step 4 — product specification as cards (key actions, benefits / added value, unique features).
@@ -125,7 +146,7 @@
     }).join('');
   }
   L.zones['spc-kind'] = kindZone; L.zones['spc-board'] = specBoard; L.zones['spc-card'] = () => L.productCard({ full: true });
-  L.specBoard = () => `<div class="l-spec-top"><div><p class="hint">מהו סוג המוצר?</p>${L.zone('spc-kind', kindZone)}</div></div><div class="l-spec-cols">${L.zone('spc-board', specBoard)}</div>`;
+  L.specBoard = () => `<div class="l-spec-cols">${L.zone('spc-board', specBoard)}</div>`;
   L.specPreview = () => `<div class="preview-label">${ic('design')} כרטיס המוצר — מתעדכן בזמן אמת</div>${L.zone('spc-card', () => L.productCard({ full: true }))}`;
   const addSpec = (k, text) => { const s = SP()[k], d = SPEC_SETS[k]; text = L.tr(L.t(text)).slice(0, 160); if (!text || s.length >= d.max || s.some((x) => x.text === text)) return false; s.push({ id: L.uid(), text }); syncSpec(); L.changed('spc-board', 'spc-card', 'jr-tasks'); return true; };
   L.on('spc:kind', (b) => { set('kind', b.dataset.v); if (typeof studioRefresh === 'function') studioRefresh(); L.changed('spc-kind', 'spc-card', 'jr-tasks'); });

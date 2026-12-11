@@ -105,6 +105,10 @@
       style += '<div class="ui-field row2">' + (has('bold') ? '<button type="button" class="ui-ib txt' + (b ? ' on' : '') + '" data-bold="1" aria-pressed="' + b + '" aria-label="' + esc(t('prop.bold')) + '"><b>B</b></button>' : '') +
         (has('align') ? '<div class="ui-seg" role="group" aria-label="' + esc(t('prop.align')) + '">' + ['start', 'center', 'end'].map((a) => '<button type="button" class="' + (al === a ? 'on' : '') + '" data-talign="' + a + '" aria-pressed="' + (al === a) + '">' + t('talign.' + a) + '</button>').join('') + '</div>' : '') + '</div>';
     }
+    if (has('fill') || has('color')) {
+      const tone = els.every((e) => e.props.tone === first.props.tone) ? (first.props.tone || '') : null;
+      style += field(t('prop.tone'), '<div class="ui-seg" role="group" aria-label="' + esc(t('prop.tone')) + '">' + [['', 'auto'], ['light', 'light'], ['dark', 'dark']].map((x) => '<button type="button" class="' + (tone === x[0] ? 'on' : '') + '" data-tone="' + x[0] + '" aria-pressed="' + (tone === x[0]) + '">' + t('lib.tone.' + x[1]) + '</button>').join('') + '</div><small class="ui-note">' + t('prop.tone.note') + '</small>');
+    }
     if (style) h += '<div class="ui-section"><h4>' + t('prop.style') + '</h4>' + style + '</div>';
 
     // rotation (all selections) and moving to another screen
@@ -208,6 +212,7 @@
     body.querySelectorAll('[data-shadow]').forEach((b) => b.addEventListener('click', () => { apply(() => A.setProp(ids, 'shadow', Number(b.dataset.shadow), { key: undefined })); P.render(); }));
     const font = body.querySelector('[data-select=font]');
     if (font) font.addEventListener('change', () => apply(() => A.setProp(ids, 'font', font.value)));
+    body.querySelectorAll('[data-tone]').forEach((b) => b.addEventListener('click', () => { apply(() => A.setProp(ids, 'tone', b.dataset.tone || undefined, { key: undefined })); P.render(); }));
     const bold = body.querySelector('[data-bold]');
     if (bold) bold.addEventListener('click', () => { const cur = first.props.bold !== undefined ? first.props.bold : !!def.p.bold; apply(() => A.setProp(ids, 'bold', !cur, { key: undefined })); P.render(); });
     body.querySelectorAll('[data-talign]').forEach((b) => b.addEventListener('click', () => { apply(() => A.setProp(ids, 'align', b.dataset.talign, { key: undefined })); P.render(); }));

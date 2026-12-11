@@ -61,7 +61,7 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
 
 ```jsonc
 {
-  "id": "el_…", "type": "btn-filled",   // a component id from the registry (223 of them, see components/)
+  "id": "el_…", "type": "btn-filled",   // a component id from the registry (270 of them, see components/)
   "name": "",                           // optional layer name
   "x": 95, "y": 300, "w": 200, "h": 50, // px in the 390×844 screen space
   "rot": 0, "locked": false, "hidden": false,   // rot = degrees, −180…180, turns around the element centre
@@ -73,7 +73,7 @@ Errors: `QuotaExceededError` → status `error` with code `quota` and a message 
 ```
 
 **Props whitelist** (anything else is dropped on load):
-`text text2 text3 items` (strings, size-limited) · `fill color stroke` (hex `#rrggbb` or a brand token) · `strokeW radius opacity shadow(0–3) fontSize value sel` (numbers, clamped) · `fit` (boolean: font size computed so the text fits the component) ·
+`text text2 text3 items` (strings, size-limited) · `fill color stroke` (hex `#rrggbb` or a brand token) · `strokeW radius opacity shadow(0–3) fontSize value sel` (numbers, clamped) · `fit` (boolean: font size computed so the text fits the component) · `tone` (`light`|`dark`) ·
 `font` (`sans|serif|rounded|mono`) · `bold` · `align` (`start|center|end`) · `icon` (`[a-z0-9-]{1,30}`) · `imageId` (asset id).
 `items` is a multi-line string whose line format depends on the component (documented in the property panel hint, e.g. `icon|label`).
 
@@ -114,4 +114,5 @@ History keeps JSON snapshots of `{name, lang, brand, device, settings, startScre
 ### Changes in schema 2
 * `screen.groups` – parent map for **nested groups** (a group can contain groups). `element.group` is still the innermost group. `sanitizeProject()` repairs the map (unknown ids, cycles, empty groups) via `normGroups()`.
 * `props.fit` – text auto-fit flag.
+* `props.tone` – `'light'|'dark'`: re-maps the colour tokens (background/surface/text/muted/line) of that one element.
 * Schema-1 documents (no `groups`) load unchanged: the map is derived from `element.group`.

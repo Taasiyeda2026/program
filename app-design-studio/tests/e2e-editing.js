@@ -224,5 +224,41 @@ module.exports = function (T) {
       await p.keyboard.press('Alt+ArrowUp'); const after = await p.evaluate(() => ADS.store.screen().elements.map((e) => e.id)); ok(JSON.stringify(before) !== JSON.stringify(after), 'Alt+Up reorders');
       await p.context().close();
     });
+
+    /* ---------- library ---------- */
+    await test('B7 library: category select, favourites + recents persist, large/compact previews, light/dark versions, new styles all render', async (errs) => {
+      const p = await newPage({}, errs); await open(p);
+      const total = await p.evaluate(() => ADS.registry.list.length); ok(total >= 260, 'component count ' + total);
+      // category select lists every category incl. the new "menus" one
+      const cats = await p.locator('#libCat option').allTextContents(); ok(cats.some((c) => c.includes('תפריטים')), 'menus category present');
+      await p.locator('#libCat').selectOption('menus');
+      ok(await p.locator('.ui-item[data-type="menu-dropdown"]').count() === 1 && await p.locator('.ui-item[data-type="btn-filled"]').count() === 0, 'category filter');
+      // previews: large = one column and clearly bigger than the old 128×84 box
+      const pb = await p.locator('.ui-item[data-type="menu-dropdown"] .ui-prev').boundingBox(); ok(pb.width > 200, 'large preview width ' + pb.width);
+      await p.locator('[data-size="compact"]').click(); const pc = await p.locator('.ui-item').first().locator('.ui-prev').boundingBox(); ok(pc.width < pb.width - 60, 'compact is smaller'); await p.locator('[data-size="large"]').click();
+      // favourite
+      await p.locator('[data-fav="menu-dropdown"]').click();
+      eq(await p.locator('[data-fav="menu-dropdown"]').getAttribute('aria-pressed'), 'true');
+      await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item').count(), 1, 'favourites filter');
+      // recents: adding a component records it; both lists survive a reload
+      await p.locator('[data-cat="all"]').click(); await p.locator('#libCat').selectOption('buttons');
+      await p.locator('.ui-item[data-type="btn-neo"]').focus(); await p.keyboard.press('Enter');
+      await p.reload(); await p.waitForSelector('html[data-ads-ready="1"]');
+      await p.locator('[data-cat="__recent"]').click(); eq(await p.locator('.ui-item').first().getAttribute('data-type'), 'btn-neo', 'recent item after reload');
+      await p.locator('[data-cat="__fav"]').click(); eq(await p.locator('.ui-item').first().getAttribute('data-type'), 'menu-dropdown', 'favourite after reload');
+      // light / dark version: previews and inserted elements carry the tone
+      await p.locator('[data-cat="all"]').click(); await p.locator('[data-tone="dark"]').click();
+      ok(await p.locator('.ui-prev.tone-dark').count() > 0, 'dark preview background');
+      await p.locator('#libCat').selectOption('buttons'); await p.locator('.ui-item[data-type="btn-outline"]').click();
+      eq((await elOf(p, (await proj(p)).screens[0].elements.length - 1)).props.tone, 'dark', 'inserted element is dark');
+      const styleAttr = await p.locator('.frame.active .ads-el').last().locator('.ads-c').getAttribute('style'); ok(styleAttr.includes('--surface:#1d2740'), 'tone variables applied');
+      await p.locator('#propBody [data-tone="light"]').click(); eq((await elOf(p, (await proj(p)).screens[0].elements.length - 1)).props.tone, 'light');
+      await p.locator('#propBody [data-tone=""]').click(); ok((await elOf(p, (await proj(p)).screens[0].elements.length - 1)).props.tone === undefined, 'auto removes tone');
+      // every new component renders in all three tones, with its own markup and without console errors
+      const bad = await p.evaluate(() => { const out = []; const proj = ADS.store.project; for (const d of ADS.registry.list) for (const tone of [undefined, 'light', 'dark']) { for (const lang of ['he', 'ar']) { const props = ADS.registry.defaultProps(d, lang); if (tone) props.tone = tone; const html = ADS.registry.elementHTML({ id: 'z', type: d.id, x: 0, y: 0, w: d.w, h: d.h, props, link: null, itemTargets: [] }, { project: proj, mode: 'static', lang }); if (!html || html.includes('c-err')) out.push(d.id + ':' + lang + ':' + tone); } } return out; });
+      eq(bad, [], 'components failing to render');
+      await shot(p, '16-library');
+      await p.context().close();
+    });
   };
 };

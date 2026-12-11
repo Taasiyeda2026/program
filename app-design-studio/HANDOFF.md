@@ -56,7 +56,7 @@ Follow "Mapping from the existing environment" in docs/INTEGRATION.md. Nothing i
 3. ~~Rotation, nested groups, drag between screens, text auto-fit, spacing snapping~~ — done in stage B (see log). Still open: rulers/guides the student can place.
 4. ~~Keyboard model for the canvas~~ — done in stage B. Still open: a real screen-reader pass.
 5. Persisted undo history (optional), multiple-project switcher on the main toolbar, duplicate project, project thumbnails in the list.
-6. Component quality pass with a designer: review all 223 default layouts at different sizes, add dark-background variants, more icons.
+6. Component quality pass with a designer: review all 270 default layouts at different sizes, add dark-background variants, more icons.
 7. Teacher features: lock a template, read-only share link (needs a backend decision → out of scope so far), classroom export bundle.
 8. Optional: lazy-load `components/*` per category if load time ever matters (currently ~450 KB of unminified JS in 34 files).
 
@@ -82,3 +82,10 @@ Each stage ends with a commit, a green `node tests/e2e.js` + `node tests/static-
 * **Keyboard**: canvas is a focusable region (`role=application`, labelled); Tab/Shift+Tab walk the elements in reading order (focus can leave after the last one), arrows move, Alt+arrows resize, `,` `.` rotate, Enter edits text / enters a group, `?` opens the shortcut list, `Ctrl+Alt+←/→` switches screens, layers list has roving arrow-key focus and Alt+↑/↓ reordering, a polite live region announces selection and keyboard changes.
 * **Bug fixed on the way**: pointer capture redirected `dblclick` to the canvas container, so double-click text editing only worked programmatically; the handler now looks up the element under the pointer. The inline text editor no longer throws when closed with Esc.
 * **Tests**: `tests/e2e-editing.js` (B1–B6). Total 29/29 at this point.
+
+### B-2 Component library — done
+* **47 new components** in `components/extra.js` (registry now **270**, 20 categories): new category `menus` (dropdown, context, bottom sheet, language, accordion, settings, profile, quick actions, kebab, side tabs) + 11 buttons, 12 cards, 14 inputs/forms (login, signup, contact, feedback…). CSS for them lives in the "stage B" block of `components/styles.js` (class prefix `x`).
+* **Tone**: `props.tone` (`light`|`dark`) re-maps the colour tokens of one element (`R.toneVars`); a segmented control in the properties panel (Style section) and a tone toggle in the library (previews and newly added components follow it).
+* **Library panel** (`js/library.js`): large previews (one column, box sized by the component's aspect) or compact grid; native category `<select>` (general/domain optgroups) + quick chips (all / favourites / recently used); expand/collapse-all; roving arrow-key navigation; star button per component. Favourites, recents, size and tone persist in localStorage `taasiyeda.app-design-studio.lib.v1` (`{fav, recent, size, tone}`). `A.add` records recents via `ADS.library.touch`.
+* **Tests**: B7 in `tests/e2e-editing.js`. Total **30/30**, static checks pass.
+* Limitation: the "recent" list is per browser profile (not part of the project/backup).

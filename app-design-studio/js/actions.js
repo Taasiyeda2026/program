@@ -62,6 +62,7 @@
     const el = A.makeElement(typeId, Object.assign({}, o, { x: Math.round(pos.x), y: Math.round(pos.y) }));
     st.change('add', () => { scr.elements.push(el); }, { scope: 'elements', screenId: scr.id });
     st.select([el.id]);
+    if (ADS.library && ADS.library.touch) ADS.library.touch(typeId);
     return el;
   };
 

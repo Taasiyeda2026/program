@@ -24,7 +24,7 @@
   };
 
   const CATS = [
-    { id: 'navigation', icon: 'menu' }, { id: 'buttons', icon: 'plus' }, { id: 'content', icon: 'list' },
+    { id: 'navigation', icon: 'menu' }, { id: 'menus', icon: 'dots' }, { id: 'buttons', icon: 'plus' }, { id: 'content', icon: 'list' },
     { id: 'inputs', icon: 'edit' }, { id: 'media', icon: 'image' }, { id: 'cards', icon: 'layers' },
     { id: 'data', icon: 'bar-chart' },
     { id: 'beauty', icon: 'lipstick', domain: true }, { id: 'shopping', icon: 'cart', domain: true },
@@ -48,7 +48,7 @@
     const def = {
       id, cat, name: { he: name[0], ar: name[1] }, w, h,
       p: opts.p || {}, ctl: (opts.ctl || DEFAULT_CTL).split(','), f: opts.f || {}, nav: !!opts.nav, min: opts.min || [24, 16],
-      keys: opts.keys || '', render,
+      keys: opts.keys || '', acc: !!opts.acc, render,
     };
     if (R.defs[id]) throw new Error('duplicate component ' + id);
     R.defs[id] = def; R.list.push(def);
@@ -166,6 +166,16 @@
     return lo;
   };
 
+  /* colour tone of a single component: 'dark' / 'light' re-map the surface tokens so it reads well on a dark / light background */
+  R.toneVars = function (tone, project) {
+    const pal = (project && project.brand && project.brand.palette) || ADS.store.DEFAULT_PALETTE;
+    if (tone === 'dark') {
+      const bg = '#121a2b';
+      return '--bg:' + bg + ';--surface:#1d2740;--text:#eef2fa;--muted:#9fb0cc;--line:#33415f;--tint:' + U.mix(pal.primary, bg, 0.78) + ';--on-text:' + bg + ';';
+    }
+    return '--bg:#ffffff;--surface:#ffffff;--text:#172b40;--muted:#5f7088;--line:#dfe6ef;--tint:' + U.mix(pal.primary, '#ffffff', 0.88) + ';--on-text:#ffffff;';
+  };
+
   R.elementStyle = function (el, def, ctx) {
     const p = el.props, d = def.p;
     const fillRaw = p.fill !== undefined ? p.fill : d.fill;
@@ -181,7 +191,8 @@
     const font = p.font || d.font || 'sans';
     const align = p.align || d.align;
     const ft = R.autoText(fillRaw);
-    let s = '--fill:' + (fill || 'transparent') + ';--ft:' + ft + ';--tc:' + tc + ';';
+    let s = (p.tone === 'dark' || p.tone === 'light') ? R.toneVars(p.tone, ctx && ctx.project) : '';
+    s += '--fill:' + (fill || 'transparent') + ';--ft:' + ft + ';--tc:' + tc + ';';
     if (def.acc) s += '--bgc:var(--surface);--ac:var(--fill);';
     s += '--stroke:' + (strokeRaw ? R.color(strokeRaw) : 'transparent') + ';--sw:' + (strokeRaw ? (sw == null ? 1 : sw) : 0) + 'px;';
     s += '--r:' + (radius == null ? 12 : radius) + 'px;--sh:' + SHADOWS[shadow] + ';font-size:' + fs + 'px;font-family:' + FONT_STACKS[font] + ';';

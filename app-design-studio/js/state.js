@@ -34,6 +34,7 @@
     value: (v) => (typeof v === 'number' && isFinite(v) ? U.clamp(v, -100000, 100000) : undefined),
     sel: (v) => (Number.isInteger(v) ? U.clamp(v, 0, 50) : undefined),
     fit: (v) => (typeof v === 'boolean' ? v : undefined),
+    tone: (v) => (v === 'light' || v === 'dark' ? v : undefined),
   };
   ADS.PROP_KEYS = Object.keys(PROPS);
 

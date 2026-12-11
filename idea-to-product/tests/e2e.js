@@ -50,6 +50,10 @@ let browser;
     eq((await page.locator('.hero p.hero-lead').innerText()).trim(), 'כל רעיון קטן יכול להפוך לחדשנות גדולה.');
     eq((await page.locator('.hero p.hero-sub').innerText()).trim(), 'סקרנות, יצירתיות ותעוזה הן המפתח להפיכת אתגרים להזדמנויות, רעיונות לפתרונות ודמיון למציאות.');
     ok(Number(await page.locator('.hero p.hero-lead').evaluate((e) => getComputedStyle(e).fontWeight)) >= 700, 'lead sentence is bold');
+    {
+      const robot = await page.locator('.hero-original img').boundingBox(), txt = await page.locator('.hero > div:first-child').boundingBox();
+      ok(robot.x > txt.x + txt.width - 1, 'desktop hero: the robot is on the right, the text on the left');
+    }
     const orig = page.viewportSize();
     for (const [w, h] of [[1366, 768], [1280, 600], [390, 844], [360, 640], [844, 390]]) {
       await page.setViewportSize({ width: w, height: h });

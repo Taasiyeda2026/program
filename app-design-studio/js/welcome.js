@@ -84,7 +84,13 @@
   };
   let guideStep = 0;
   function heroArt(){
-    return '<div class="wl-art" aria-hidden="true"><svg viewBox="0 0 320 156" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wlGrad"><stop stop-color="#23c9df"/><stop offset="1" stop-color="#7366fa"/></linearGradient></defs><circle cx="160" cy="80" r="72" fill="none" stroke="#b9d5ff" opacity=".28"/><circle cx="160" cy="80" r="103" fill="none" stroke="#b9d5ff" opacity=".16"/><g transform="translate(67 24) rotate(-12 35 62)"><rect width="70" height="124" rx="13" fill="#0c1835" stroke="#74baff"/><rect x="4" y="4" width="62" height="116" rx="10" fill="#f5faff"/><rect x="10" y="18" width="50" height="39" rx="7" fill="#b6e7f0"/><circle cx="35" cy="37" r="12" fill="#299fb7"/><path d="M12 67h46M12 76h34M12 85h40" stroke="#bacfe6" stroke-width="5" stroke-linecap="round"/><rect x="10" y="99" width="50" height="12" rx="6" fill="#168aa9"/></g><g transform="translate(185 24) rotate(12 35 62)"><rect width="70" height="124" rx="13" fill="#0c1835" stroke="#a495ff"/><rect x="4" y="4" width="62" height="116" rx="10" fill="#f8f4ff"/><rect x="10" y="18" width="50" height="12" rx="6" fill="#856ae0"/><g fill="#dfd2fb"><rect x="10" y="38" width="23" height="24" rx="5"/><rect x="37" y="38" width="23" height="24" rx="5"/><rect x="10" y="67" width="23" height="24" rx="5"/><rect x="37" y="67" width="23" height="24" rx="5"/></g><rect x="10" y="99" width="50" height="12" rx="6" fill="#8366db"/></g><g transform="translate(120 4)"><rect width="80" height="148" rx="15" fill="#08172f" stroke="#a8daff" stroke-width="1.5"/><rect x="4" y="4" width="72" height="140" rx="11" fill="#f5faff"/><rect x="27" y="8" width="26" height="5" rx="3" fill="#172b4b"/><rect x="11" y="23" width="58" height="48" rx="8" fill="url(#wlGrad)"/><path d="M25 56l15-23 15 23z" fill="#fff" opacity=".9"/><rect x="11" y="79" width="27" height="31" rx="6" fill="#d8e7fa"/><rect x="42" y="79" width="27" height="31" rx="6" fill="#dce4ff"/><rect x="11" y="118" width="58" height="14" rx="7" fill="#3269df"/></g><path d="M33 47h18m-9-9v18M274 102h18m-9-9v18" stroke="#6cdeef" stroke-width="2" stroke-linecap="round"/></svg></div>';
+    // Actual editable examples, rendered by the same renderer as the editor.
+    const R = ADS.registry, lang = ADS.i18n.lang;
+    const phones = ['studyflow','smartshop','petcare'].map((id,i) => {
+      const p = ADS.examples.build(id,lang), screen=p.screens[0];
+      return '<div class="wl-device wl-device-'+i+'"><div class="wl-device-glass"><div class="ads-screen wl-device-screen" style="'+esc(R.screenStyle(screen,p))+';direction:rtl">'+R.screenHTML(screen,p,{mode:'static'})+'</div><span class="wl-device-island"></span><span class="wl-device-glint"></span></div></div>';
+    }).join('');
+    return '<div class="wl-art wl-real-art" aria-hidden="true" inert><div class="wl-device-halo"></div><div class="wl-device-scene">'+phones+'</div></div>';
   }
 
   function render() {
@@ -122,8 +128,8 @@
       body = sub(t('file.projects'), '') + (list.length ? '<ul class="ui-plist wl-plist">' + list.map((x) => '<li><div><b>' + esc(x.name) + '</b><small>' + esc(fmtDate(x.updatedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><button type="button" class="ui-btn sm primary" data-open="' + esc(x.id) + '">' + esc(t('welcome.open')) + '</button><button type="button" class="ui-btn sm ghost danger" data-del="' + esc(x.id) + '" aria-label="' + esc(t('proj.delete') + ': ' + x.name) + '">' + ADS.icon('trash', 16) + '</button></li>').join('') + '</ul>' : '<p class="ui-hint">' + esc(t('welcome.cont.none')) + '</p>');
     }
     const cur = ADS.store.project;
-    root.innerHTML = '<div class="wl-box'+(view==='home'?' wl-home':'')+'"><header class="wl-head"><div class="wl-brand"><span class="wl-mark" data-ico="phone2"></span><div><h1 id="wlTitle">' + esc(t('welcome.title')) + '</h1><p>' + esc(words().slogan) + '</p></div></div>' +
-      '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? 'עב' : 'ع') + '</button><button type="button" class="ui-btn sm" data-act="settings">'+esc(words().settings)+'</button></div></header>' +
+    root.innerHTML = '<div class="wl-box'+(view==='home'?' wl-home':'')+'"><header class="wl-head"><div class="wl-brand"><span class="wl-mark wl-org-logo"><img src="../pictures/logo.png" alt="תעשיידע"></span><div><h1 id="wlTitle">' + esc(t('welcome.title')) + '</h1><p>' + esc(words().slogan) + '</p></div></div>' +
+      '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? 'עברית' : 'العربية') + '</button><button type="button" class="ui-btn sm" data-act="settings">'+esc(words().settings)+'</button></div></header>' +
       '<main class="wl-body" id="wlBody">' + (view==='home' ? '<div class="wl-split">'+body+heroArt()+'</div>' : body) + '</main>' +
       '</div>';
     ADS.decorate(root);

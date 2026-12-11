@@ -292,3 +292,36 @@ dialog.l-studio-dlg::backdrop{background:rgba(10,30,50,.55)}
 .l-flow-k{display:inline-flex;align-items:center;gap:5px;color:var(--teal);font-weight:700}.l-flow-k svg{width:16px;height:16px}
 .l-flow-s{color:var(--muted)}.l-flow .btn{margin-inline-start:auto}
 @media(max-width:600px){.l-flow .btn{margin-inline-start:0}}
+
+/* ---------- opening screen: always fits one screen, no scrolling ---------- */
+html:has(body.welcome-mode){overflow:hidden;height:100%}
+body.welcome-mode{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.welcome-mode .topbar{flex:none}
+.welcome-mode .workspace{flex:1 1 auto;min-height:0;display:flex}
+.welcome-mode .main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-top:clamp(8px,2vh,24px);padding-bottom:clamp(8px,2vh,24px);overflow:hidden}
+.welcome-mode .hero{flex:1 1 auto;min-height:0;padding-block:clamp(14px,3vh,40px)}
+.welcome-mode .hero h1{font-size:clamp(28px,min(5vw,8.5vh),62px);margin:clamp(6px,1.6vh,16px) 0}
+.welcome-mode .hero p{margin-bottom:clamp(10px,2.2vh,24px);font-size:clamp(13px,2.1vh,17px)}
+.welcome-mode .hero-art{max-height:100%;height:100%;min-height:0;object-fit:contain}
+.welcome-mode .hero>:last-child{min-height:0;max-height:100%;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.welcome-mode .roadmap{flex:none;margin:clamp(8px,1.6vh,17px) 0 0}
+.welcome-mode .roadcard{padding:clamp(8px,1.6vh,15px)}
+.welcome-mode .roadcard .tile-icon{width:clamp(26px,4.4vh,37px);height:clamp(26px,4.4vh,37px);margin-bottom:clamp(3px,.8vh,9px)}
+@media(max-height:640px){.welcome-mode .roadcard small{display:none}.welcome-mode .hero .eyebrow{display:none}}
+@media(max-width:760px){
+.welcome-mode .hero{padding:14px 16px;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.welcome-mode .hero p{font-size:clamp(12.5px,1.9vh,15px);line-height:1.55;margin-bottom:clamp(8px,1.6vh,16px)}
+.welcome-mode .hero h1{font-size:clamp(26px,5vh,38px)}
+.welcome-mode .roadmap{gap:6px}
+.welcome-mode .roadcard{padding:7px 10px;display:flex;align-items:center;gap:8px}
+.welcome-mode .roadcard small,.welcome-mode .roadcard .phase-number{display:none}
+.welcome-mode .roadcard .tile-icon{width:26px;height:26px;margin:0;flex:none}
+.welcome-mode .roadcard b{font-size:12.5px;margin:0}
+}
+@media(max-height:480px){.welcome-mode .hero>:last-child{display:none}.welcome-mode .hero p{display:none}.welcome-mode .roadmap{grid-template-columns:repeat(4,minmax(0,1fr))}.welcome-mode .roadcard small,.welcome-mode .roadcard b{display:none}}
+.welcome-mode .roadcard{min-height:0}
+.welcome-mode .hero{min-height:0}
+.welcome-mode .hero-original{position:relative;min-height:0;min-width:0;align-self:stretch;overflow:hidden;display:block}
+.welcome-mode .hero-original img{position:absolute;inset:0;margin:auto;height:100%;width:100%;max-width:100%;max-height:100%;object-fit:contain}
+.welcome-mode .workspace{align-items:stretch}
+.welcome-mode .main>.page{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}

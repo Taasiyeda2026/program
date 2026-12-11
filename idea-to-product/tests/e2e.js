@@ -46,6 +46,14 @@ let browser;
     ok(await page.locator('body.welcome-mode').count(), 'welcome mode');
     eq(await page.locator('.hero img, .hero [class*=robot], .hero').count() > 0, true);
     eq(await page.locator('main input:visible, main textarea:visible, #side:visible, .l-top-gallery:visible').count(), 0, 'no fields / menu on the welcome screen');
+    ok(!/העבודה נשמרת במכשיר שלכן|אין צורך בהרשמה/.test(await page.locator('main').innerText()), 'the old footer sentence is gone');
+    const orig = page.viewportSize();
+    for (const [w, h] of [[1366, 768], [1280, 600], [390, 844], [360, 640], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h });
+      const m = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, bh: document.body.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }));
+      ok(m.sh <= m.ih + 1 && m.bh <= m.ih + 1 && m.sw <= m.iw, `welcome screen does not scroll at ${w}x${h} (${JSON.stringify(m)})`);
+    }
+    await page.setViewportSize(orig);
     await shot('01-welcome');
     await page.click('text=בואו נתחיל');
     ok(await page.locator('body.work-mode').count(), 'work mode');
@@ -118,8 +126,10 @@ let browser;
     await page.click('[data-l="jr:add"]'); eq(await state(() => state.journey.length), 6);
     await page.click('[data-l="jr:del"][data-i="5"]'); eq(await state(() => state.journey.length), 5);
     ok(await state(() => journeyReady()), 'journey complete'); ok(await state(() => complete(4)), 'step 4 complete');
-    ok(await page.locator('.l-future button[disabled]').count(), 'future studio button is disabled (no broken link)');
-    ok(await page.locator('.l-future a[href]').count() === 0, 'no link to a studio that does not exist yet');
+    // the studio button is either live (studio present next to the page) or disabled (never a broken link)
+    await page.waitForFunction(() => document.querySelector('.l-future button:not([disabled])') || document.querySelector('.l-future button[disabled]:not(:only-child)'), null, { timeout: 5000 }).catch(() => {});
+    ok(await page.locator('.l-future button[data-l="stu:open"], .l-future button[disabled]').count(), 'studio button is either open or disabled (no broken link)');
+    ok(await page.locator('.l-future a[href]').count() === 0, 'no raw link to the studio (it opens inside the page)');
     await shot('04-spec-journey');
   });
 

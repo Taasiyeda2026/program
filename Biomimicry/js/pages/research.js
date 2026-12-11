@@ -184,6 +184,7 @@ function workspace() {
   root.innerHTML = `<article class="panel research-workspace">
     <header class="research-heading"><div><h1>${L('מפגש 7 · חוקרים את הטבע', 'اللقاء ٧ · نبحث في الطبيعة')}</h1>
       <p data-group dir="auto"></p></div><button class="btn" type="button" data-logout>${L('יציאה מהקבוצה', 'الخروج من المجموعة')}</button></header>
+    <nav class="research-process-nav" aria-label="${L('שלבי העבודה', 'مراحل العمل')}" data-process></nav>
     <div class="research-mobile-tabs" role="tablist" aria-label="${L('אזורי חקר', 'أقسام البحث')}">
       <button class="btn" role="tab" id="questions-tab" aria-controls="research-questions" type="button" data-tab="questions">${L('שאלות חקר', 'أسئلة البحث')}</button>
       <button class="btn" role="tab" id="information-tab" aria-controls="research-info" type="button" data-tab="info">${L('מידע מהמאגר', 'معلومات من قاعدة البيانات')}</button>
@@ -251,6 +252,24 @@ function workspace() {
     login();
     await client.closeBiomimicryProject();
   });
+  const process = at('[data-process]');
+  const processLabels = [
+    ['research','חקר הטבע','بحث الطبيعة'], ['product','אפיון מוצר','توصيف المنتج'],
+    ['prompt','יצירת הדמיה','إنشاء تصوّر'], ['poster','פוסטר חקר','ملصق البحث'],
+    ['pitch','פיץ׳ ופרזנטציה','العرض التقديمي'],
+  ];
+  for (const [id,he,ar] of processLabels) {
+    const link = document.createElement('a');
+    link.textContent = L(he,ar);
+    if (id === 'research') { link.href = location.href; link.setAttribute('aria-current','page'); }
+    else {
+      const url = new URL(id === 'poster' ? '../' : '../'+id+'/',posterHub);
+      url.searchParams.set('mode','cloud'); url.searchParams.set('lang',getLang());
+      link.href = url.href;
+      link.addEventListener('click', async event=>{event.preventDefault();if(await autosave.flush()) location.assign(link.href);});
+    }
+    process.append(link);
+  }
   const next = at('[data-next]');
   next.href = client.posterWorkspaceUrl(posterHub, getLang());
   next.addEventListener('click', async event => {

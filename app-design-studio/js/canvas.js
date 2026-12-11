@@ -9,6 +9,7 @@
   const ui = (ADS.ui = { zoom: 0.8, multi: false, mode: 'edit', showHotspots: false, minZoom: 0.2, maxZoom: 2.5 });
   const C = (ADS.canvas = { SW, SH, BEZEL, frames: new Map() });
   let area, board, inner, tpl;
+  let autoFit = true;
 
   const frameW = () => SW + BEZEL * 2;
   const frameH = () => SH + BEZEL * 2;
@@ -25,11 +26,18 @@
     st.on('live', (e) => C.live(e));
     st.on('selection', updateAllOverlays); st.on('focus', updateAllOverlays);
     st.on('active', () => { updateActive(); updateAllOverlays(); if (!ui.multi) C.rebuild(); else C.reveal(); });
-    /* rotating a tablet / resizing across a layout breakpoint changes how much room the canvas has: fit again, but only then
-       (a plain resize keeps the zoom the user chose) */
+    // Fit responds to the workspace itself, including changes to the screen strip.
+    // Keep manual zoom within the current layout, and refit across layout breakpoints.
     const band = () => (innerWidth <= 900 ? 0 : innerWidth <= 1100 ? 1 : 2) + (innerHeight < innerWidth ? 'l' : 'p');
     let lastBand = band();
-    window.addEventListener('resize', U.debounce(() => { updateBoardSize(); const b = band(); if (b !== lastBand) { lastBand = b; if (ADS.canvas.fit) ADS.canvas.fit(); } }, 100));
+    new ResizeObserver(() => {
+      if (!S().project || !area.clientWidth || !area.clientHeight) return;
+      const currentBand = band();
+      const layoutChanged = currentBand !== lastBand;
+      lastBand = currentBand;
+      if (autoFit || layoutChanged) C.fit();
+      else updateBoardSize();
+    }).observe(area);
     area.addEventListener('wheel', (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
@@ -45,6 +53,7 @@
 
   /* ---------- zoom / layout ---------- */
   C.setZoom = function (z, anchor) {
+    autoFit = false;
     z = U.clamp(z, ui.minZoom, ui.maxZoom);
     if (Math.abs(z - ui.zoom) < 0.001) return;
     let ax, ay, before;
@@ -56,10 +65,11 @@
   };
   C.zoomBy = (f) => { const r = area.getBoundingClientRect(); C.setZoom(ui.zoom * f, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); };
   C.fit = function () {
-    if (!area) return;
+    if (!area || !area.clientWidth || !area.clientHeight) return;
+    autoFit = true;
     const n = ui.multi ? S().project.screens.length : 1;
     const w = n * frameW() + (n - 1) * GAP + 24, h = frameH() + (ui.multi ? TITLE_H : 0) + 24;
-    const z = Math.min((area.clientWidth || 800) / w, (area.clientHeight || 600) / h);
+    const z = Math.min(area.clientWidth / w, area.clientHeight / h);
     ui.zoom = U.clamp(Math.floor(z * 100) / 100, ui.minZoom, 1.2);
     updateBoardSize(); C.reveal(true);
     S().emit('ui', 'zoom');

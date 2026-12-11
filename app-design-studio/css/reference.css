@@ -461,15 +461,15 @@
 }
 
 /* Screen rail: thumbnails are generated from the saved project renderer. */
-#app { --screens-h: 128px; }
+#app { --screens-h: 78px; }
 #app .screens-bar {
-  margin: 8px 8px 8px;
+  margin: 3px 8px;
   display: flex;
   align-items: center;
-  gap: clamp(8px, 2vw, 35px);
-  padding-inline: 16px;
+  gap: 8px;
+  padding-inline: 8px;
   border: 1px solid #fffffff0;
-  border-radius: 23px;
+  border-radius: 16px;
   background: linear-gradient(145deg,#f7fbff,#e9f0f9 48%,#cddde9);
   box-shadow: inset 0 1px 2px #fff, 0 5px 19px #2f496342;
 }
@@ -477,19 +477,20 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   color: var(--studio-ink);
 }
 #app .ui-scr-list {
   flex: 1;
   align-items: center;
   min-width: 0;
-  gap: clamp(8px, 2vw, 30px);
-  padding: 4px 7px;
+  gap: 5px;
+  padding: 0 4px;
 }
 #app .ui-scr {
-  gap: 2px;
-  min-width: 98px;
+  gap: 0;
+  min-width: 68px;
+  padding: 0 2px;
   align-items: center;
   background: transparent;
   border: 1px solid transparent;
@@ -498,9 +499,9 @@
 #app .ui-scr-thumb {
   background: var(--studio-pearl);
   border: 1px solid #fff;
-  border-radius: 13px;
+  border-radius: 8px;
   box-shadow: var(--studio-shadow);
-  padding: 2px;
+  padding: 1px;
   overflow: hidden;
 }
 #app .ui-scr.on .ui-scr-thumb {
@@ -508,19 +509,20 @@
   background: linear-gradient(145deg,#e4feff,#70ccdc);
   box-shadow: 0 0 0 2px #6acde399, var(--studio-shadow);
 }
-#app .ui-scr-box { border-radius: 10px; }
+#app .ui-scr-box { border-radius: 6px; }
 #app .ui-scr-meta { justify-content: center; color: var(--studio-ink); }
 #app .ui-scr-name { color: var(--studio-ink); font-size: 12px; }
 #app .ui-scr-num { background: transparent; color: #284960; font-size: 11px; }
 #app .ui-scr-more { color: #112942; }
 #app .ui-scr-flag { background: #f5fbff; display: grid; place-items: center; box-shadow: var(--studio-shadow); }
 #app .ui-scr-add {
-  width: clamp(76px,8vw,108px);
+  width: 70px;
   align-self: center;
-  height: 78px;
+  height: 44px;
+  padding: 1px 3px;
   background: #ecf4fba1;
   border: 1px dashed #718eaa;
-  border-radius: 15px;
+  border-radius: 10px;
   color: var(--studio-ink);
 }
 .ui-scr-tools { display: flex; align-items: center; flex: none; gap: 8px; }
@@ -538,15 +540,16 @@
 }
 .ui-scr-tools button[aria-pressed=true] { border-color: #279bb3; background: #d1f3fc; }
 .ui-scr-zoom input { max-width: 145px; }
-body.screens-condensed #app { --screens-h: 84px; }
-body.screens-condensed #app .ui-scr-add { height: 57px; }
+body.screens-condensed #app { --screens-h: 48px; }
+body.screens-condensed #app .ui-scr { flex-direction: row; gap: 3px; }
+body.screens-condensed #app .ui-scr-meta { width: auto; }
+body.screens-condensed #app .ui-scr-add { height: 30px; flex-direction: row; }
 @media(max-width: 760px) {
-  #app { --screens-h: 86px; }
-  #app .screens-bar { margin: 3px 3px 4px; padding-inline: 4px; gap: 3px; border-radius: 13px; }
+  #app .screens-bar { margin-inline: 3px; padding-inline: 4px; gap: 3px; border-radius: 13px; }
   #app .ui-scr-list { gap: 3px; }
-  #app .ui-scr { min-width: 74px; }
-  #app .ui-scr-add { height: 58px; }
-  .ui-scr-heading, .ui-scr-zoom, #scrCompact { display: none; }
+  #app .ui-scr { min-width: 64px; }
+  .ui-scr-heading, .ui-scr-zoom { display: none; }
+  .ui-scr-tools { gap: 3px; }
   .ui-scr-tools button { width: 31px; }
 }
 

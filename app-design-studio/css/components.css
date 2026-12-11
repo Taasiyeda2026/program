@@ -248,3 +248,40 @@ textarea.ui-input{resize:vertical;line-height:1.4}
 .lg-lockprev{border:1px solid var(--line-2);border-radius:14px;min-height:120px;display:grid;place-items:center;padding:14px;background:conic-gradient(#e9eef8 25%,#fff 0 50%,#e9eef8 0 75%,#fff 0) 0 0/20px 20px}
 .lg-lockprev img{max-width:100%;max-height:150px}
 @media (max-width:760px){.lg-ed{grid-template-columns:1fr}.lg-canvas{max-width:260px}.lg-panel{max-height:none}}
+
+
+/* Stage C — visual polish, chrome only; app artwork and exported CSS untouched. */
+.ui-welcome{
+  background:radial-gradient(ellipse at 12% 18%,#c7e8ff 0,transparent 40%),
+             radial-gradient(ellipse at 88% 85%,#dcd4ff 0,transparent 42%),
+             linear-gradient(145deg,#f7faff,#e9eefb 60%,#f5f8ff);
+}
+.wl-box{border:1px solid #d7e2f1;background:#f5f8fd;box-shadow:0 24px 80px #173b7024;border-radius:24px}
+.wl-head{background:linear-gradient(115deg,#152e57,#254b85 62%,#534c9c);padding-block:24px;color:#fff;border-bottom:0}
+.wl-head h1{color:#fff;font-size:clamp(19px,2.3vw,29px);letter-spacing:-.025em}
+.wl-head p{color:#e0ebff;margin-top:6px}
+.wl-mark{background:linear-gradient(135deg,#247bcf,#7761d9);box-shadow:0 0 0 1px #ffffff40,0 8px 20px #081b4533;width:54px;height:54px}
+.wl-tools .ui-btn{background:#fff;color:#17375e}
+.wl-body{background:radial-gradient(ellipse at 95% 0,#e6f4ff,transparent 55%),#f5f8fd}
+.wl-tile{border-color:#dce5f3;box-shadow:0 3px 12px #243f7010;background:linear-gradient(145deg,#fff,#fafdff)}
+.wl-tile[data-tile="new"]{border-color:#94b8ef;background:linear-gradient(145deg,#fff,#eaf3ff)}
+.wl-tile[data-tile="tpl"] .wl-ic{color:#126b9d;background:#dff3ff}
+.wl-tile[data-tile="ex"] .wl-ic{color:#634cc1;background:#eee9ff}
+.wl-tile[data-tile="cont"] .wl-ic{color:#167a71;background:#e0f5ef}
+.wl-tile[data-tile="backup"] .wl-ic{color:#36548b;background:#e8eefb}
+.wl-tile .wl-main{min-height:142px;gap:14px}
+.wl-tile .wl-tx b{font-size:17px}
+.wl-foot{border-top-color:#dce5f3}
+.wl-ex button,.wl-tpl button{border-color:#dce5f3;box-shadow:0 3px 10px #2445750b}
+.lg-canvas,.lg-lockprev{background:conic-gradient(#b4c2d6 25%,#edf2f8 0 50%,#b4c2d6 0 75%,#edf2f8 0) 0 0/20px 20px}
+.lg-stage{padding:12px;border:1px solid #dce5f3;border-radius:18px;background:#f5f8fd}
+.lg-rg input[type="range"]{accent-color:#315fc8;min-width:0;width:100%}
+.lg-sym,.lg-shape{border-color:#dce5f3}
+@media(max-width:600px){
+ .wl-box{border-radius:0;border:0}
+ .wl-head{padding:14px 16px}
+ .wl-head h1{font-size:18px}
+ .wl-mark{width:40px;height:40px}
+ .wl-tile .wl-main{min-height:0;gap:12px}
+ .wl-tile .wl-tx b{font-size:16px}
+}

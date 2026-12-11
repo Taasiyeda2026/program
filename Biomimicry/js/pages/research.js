@@ -224,6 +224,7 @@ function workspace() {
   setMobileTab(activeTab);
   function edit() {
     if (session.status === 'not_started' || !completeResearch(session.state)) session.status = 'in_progress';
+    if (session.status !== 'completed') at('[data-complete-status]').textContent = '';
     autosave.edit(session.state, session.status);
   }
   renderQuestions(at('[data-questions]'), at('#research-info'), data, session.state, edit);

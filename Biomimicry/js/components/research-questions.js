@@ -255,6 +255,12 @@ export function renderQuestions(form, info, data, state, edit) {
         'فكّروا مثلًا في المرونة أو الثبات أو القوة أو الالتصاق أو توفير الطاقة أو الحماية أو التدفق أو التكيّف.'),
     ]),
   );
+  const navigation = node('nav', { className: 'research-steps-nav', ariaLabel: L('שלבי החקר', 'مراحل البحث') });
+  form.querySelectorAll('.research-step').forEach((step, index) => {
+    step.id = 'research-step-' + (index + 1);
+    navigation.append(node('a', { href: '#' + step.id, textContent: (index + 1) + ' · ' + step.querySelector('h2').textContent }));
+  });
+  form.prepend(navigation);
 }
 
 export function completeResearch(state) {

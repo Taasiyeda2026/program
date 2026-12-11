@@ -158,10 +158,57 @@ html[lang=ar] .course .tile-title{font-size:calc(clamp(11px,1.4vw,16px) - 2.5px)
 .poster-hub-card{position:relative;width:max-content;max-width:100%;display:grid;place-items:center;gap:0;padding:0}
 .poster-hub-copy{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;text-align:right}
 @media(max-width:620px){.poster-hub-copy{right:calc(100% + 8px)}.poster-hub-copy strong{font-size:14px}}
+
+/* Fit the entire home hub into the visible viewport without clipping. */
+.shell{--hub-gap:12px;--hub-gutter:12px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{flex:none;height:clamp(42px,7dvh,54px)}
+main{flex:1;display:flex;flex-direction:column;padding:8px 0 10px;min-height:0}
+.intro{flex:none;margin-bottom:8px}
+.logo{display:block;margin:auto;width:auto;height:clamp(32px,8dvh,62px)}
+.eyebrow{line-height:16px;margin:4px 0 2px}
+.intro h1{line-height:1.2;font-size:clamp(20px,4dvh,24px)}
+.course-grid-frame{display:grid;place-items:center;min-width:0;min-height:0;flex:1}
+.courses{width:100%;gap:var(--hub-gap)}
+.course{container-type:inline-size}
+.course:has(.course-menu[open]){position:relative;z-index:30}
+.course .tile-title{font-size:clamp(8px,9cqi,16px)}
+html[lang=ar] .course .tile-title{font-size:clamp(8px,8cqi,14px)}
+.course .tile-chevron{width:clamp(14px,15cqi,24px);height:clamp(14px,15cqi,24px)}
+.course .tile-chevron::before{width:clamp(7px,8cqi,13px);height:clamp(7px,8cqi,13px);border-width:clamp(2px,2.5cqi,4px)}
+.poster-hub-card{flex:none;margin:8px auto 0}
+.poster-hub-icon{width:clamp(40px,9dvh,80px);height:clamp(40px,9dvh,80px)}
+.footer{flex:none;padding:6px 0;line-height:16px}
+.course .course-menu[open] .links,
+.course .course-menu.opens-up[open] .links{position:absolute;inset:auto;max-height:none;overflow:auto;overscroll-behavior:contain}
+@media(min-width:621px) and (min-height:380px){
+ .shell{height:100vh;height:100dvh}
+ .course-grid-frame{container-type:size}
+ .courses{width:min(100%,720px,calc(200cqh + var(--hub-gap)))}
+}
+@media(max-width:620px){
+ .shell{--hub-gap:8px;padding-inline:var(--hub-gutter)}
+ .poster-hub-card{display:flex;flex-direction:row;gap:8px}
+ .poster-hub-copy{position:static;transform:none;white-space:normal}
+ .footer{gap:4px;justify-content:center}
+}
+@media(max-width:620px) and (min-height:520px){
+ .shell{height:100vh;height:100dvh}
+ .course-grid-frame{container-type:size}
+ .courses{width:min(100%,360px,calc(50cqh - var(--hub-gap) / 2))}
+}
+/* Keep links and text reachable on unusually short or highly zoomed screens. */
+@media(max-width:620px) and (max-height:519px){
+ .course-grid-frame{flex:none}
+ .courses{max-width:300px}
+}
+@media(min-width:621px) and (max-height:379px){
+ .course-grid-frame{flex:none}
+ .courses{max-width:560px}
+}
 </style></head>
 <body><div class="shell"><header class="topbar"><div class="wordmark"><span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i="brand">מרחב הפעילויות</span></div><nav class="languages" aria-label="בחירת שפה"><button type="button" lang="he" data-lang="he" aria-pressed="true">עברית</button><button type="button" lang="ar" data-lang="ar" aria-pressed="false">العربية</button></nav></header>
 <main><section class="intro" aria-labelledby="title"><img class="logo" src="pictures/logo.png" alt="תעשיידע" width="78" height="90"><div class="eyebrow" data-i="eyebrow">מגלים. חוקרים. יוצרים.</div><h1 id="title" data-i="title">הקורסים שלנו</h1></section>
-<section class="courses" aria-label="קורסים">
+<div class="course-grid-frame"><section class="courses" aria-label="קורסים">
 <article class="course active" data-course="space"><details class="course-menu"><summary class="cover" aria-labelledby="name-space"><img src="pictures/courses/space.webp" alt="" width="1000" height="1000" decoding="async"><h2 class="tile-title" id="name-space" data-i="space">טכנולוגיות החלל</h2><span class="chevron tile-chevron" aria-hidden="true">⌄</span></summary><nav class="links" data-course-key="space" aria-labelledby="name-space"><a class="activity primary" href="https://taasiyeda2026.github.io/spin-off/"><span data-i="course">אתר הקורס</span><span class="arrow" aria-hidden="true">←</span></a></nav></details></article>
 <article class="course active" data-course="portzot"><details class="course-menu"><summary class="cover" aria-labelledby="name-portzot"><img src="pictures/courses/portzot.webp" alt="" width="1000" height="1000" decoding="async"><h2 class="tile-title" id="name-portzot" data-i="portzot">פורצות דרך</h2><span class="chevron tile-chevron" aria-hidden="true">⌄</span></summary><nav class="links" data-course-key="portzot" aria-labelledby="name-portzot"><a class="activity primary" href="https://portzot-derech.org/"><span data-i="course">אתר הקורס</span><span class="arrow" aria-hidden="true">←</span></a></nav></details></article>
 <article class="course active" data-course="premium"><details class="course-menu"><summary class="cover" aria-labelledby="name-premium"><img src="pictures/courses/premium.webp" alt="" width="1000" height="1000" decoding="async"><h2 class="tile-title" id="name-premium" data-i="premium">יזמות פרימיום</h2><span class="chevron tile-chevron" aria-hidden="true">⌄</span></summary><nav class="links" data-course-key="premium" aria-labelledby="name-premium"><a class="activity primary" href="https://taasiyeda2026.github.io/Premium/premium%20web/"><span data-i="course">אתר הקורס</span><span class="arrow" aria-hidden="true">←</span></a></nav></details></article>
@@ -170,7 +217,7 @@ html[lang=ar] .course .tile-title{font-size:calc(clamp(11px,1.4vw,16px) - 2.5px)
 <article class="course" data-course="ai"><a class="cover poster-course-link" data-poster-link aria-labelledby="name-ai" href="https://taasiyeda2026.github.io/poster-prompt-pitch/app/?lang=he"><img src="pictures/courses/ai.webp" alt="" width="1000" height="1000" decoding="async"><h2 class="tile-title" id="name-ai" data-i="ai">יישומי AI</h2></a></article>
 <article class="course" data-course="biomimicri6089"><a class="cover poster-course-link" aria-labelledby="name-biomimicri6089" href="https://taasiyeda.work/Biomimicry/index.html"><img src="pictures/courses/biomimicri6089.webp" alt="" width="1000" height="1000" decoding="async"><h2 class="tile-title" id="name-biomimicri6089" data-i="biomimicri6089"><span class="tile-name">ביומימיקרי</span><span class="tile-grade">(יסודי)</span></h2></a></article>
 <article class="course" data-course="biomimicri53828"><a class="cover poster-course-link" aria-labelledby="name-biomimicri53828" href="https://taasiyeda.work/Biomimicry/index.html"><img src="pictures/courses/biomimicri53828.webp?v=2" alt="" width="1000" height="1000" decoding="async"><h2 class="tile-title" id="name-biomimicri53828" data-i="biomimicri53828"><span class="tile-name">ביומימיקרי</span><span class="tile-grade">(חט״ב)</span></h2></a></article>
-</section>
+</section></div>
 <a class="poster-hub-card" id="poster-hub-link" href="https://taasiyeda2026.github.io/poster-prompt-pitch/app/">
 <span class="poster-hub-icon" aria-hidden="true"><img src="pictures/courses/poster.webp" alt="" decoding="async"></span>
 <span class="poster-hub-copy"><strong data-i="posterHub">פוסטר חקר</strong></span>
@@ -198,25 +245,33 @@ setLanguage(lang||'he');
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>setLanguage(el.dataset.lang)));
 
 const menus=[...document.querySelectorAll('.course-menu')];
-function closeMenus(except){menus.forEach(menu=>{if(menu!==except)menu.open=false;});resetMenuSpace();}
+function closeMenus(except){menus.forEach(menu=>{if(menu!==except)menu.open=false;});}
 function positionMenu(menu){
- const links=menu.querySelector('.links');if(!links)return;
- menu.classList.remove('opens-up');
- links.style.maxHeight='none';
- const main=document.querySelector('main');
- main.style.paddingBottom='';
- const extra=Math.max(0,Math.ceil(links.getBoundingClientRect().bottom-main.getBoundingClientRect().bottom+16));
- if(extra)main.style.paddingBottom=(parseFloat(getComputedStyle(main).paddingBottom)+extra)+'px';
+ const links=menu.querySelector('.links');if(!links||!menu.open)return;
+ const rect=menu.querySelector('summary').getBoundingClientRect();
+ const viewport=document.documentElement;
+ const pad=8,gap=7,w=viewport.clientWidth,h=viewport.clientHeight;
+ const width=Math.min(w-2*pad,Math.max(210,rect.width));
+ const left=Math.max(pad,Math.min(w-pad-width,rect.right-width));
+ Object.assign(links.style,{width:width+'px',left:(left-rect.left)+'px',top:(pad-rect.top)+'px',maxHeight:'none'});
+ const natural=links.getBoundingClientRect().height;
+ const below=h-pad-rect.bottom-gap,above=rect.top-gap-pad;
+ const maxHeight=Math.max(1,h-2*pad);
+ const height=Math.min(natural,maxHeight);
+ const preferred=below>=height?rect.bottom+gap:above>=height?rect.top-gap-height:below>=above?rect.bottom+gap:rect.top-gap-height;
+ Object.assign(links.style,{top:(Math.max(pad,Math.min(h-pad-height,preferred))-rect.top)+'px',maxHeight:maxHeight+'px'});
 }
-function resetMenuSpace(){if(!menus.some(menu=>menu.open))document.querySelector('main').style.paddingBottom='';}
 menus.forEach(menu=>{
  const summary=menu.querySelector('summary');
- summary.addEventListener('click',event=>{event.preventDefault();const opening=!menu.open;closeMenus();menu.open=opening;if(opening)positionMenu(menu);else resetMenuSpace();});
- menu.addEventListener('toggle',()=>{if(menu.open){closeMenus(menu);positionMenu(menu);}else resetMenuSpace();});
+ summary.addEventListener('click',event=>{event.preventDefault();const opening=!menu.open;closeMenus();menu.open=opening;if(opening)positionMenu(menu);});
+ menu.addEventListener('toggle',()=>{if(menu.open){closeMenus(menu);positionMenu(menu);}});
 });
 document.addEventListener('click',event=>{if(!event.target.closest('.course-menu'))closeMenus();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){const menu=menus.find(item=>item.open);if(menu){menu.open=false;menu.querySelector('summary').focus();}}});
-window.addEventListener('resize',()=>menus.filter(menu=>menu.open).forEach(positionMenu));
+function repositionMenus(){menus.filter(menu=>menu.open).forEach(positionMenu);}
+window.addEventListener('resize',repositionMenus);
+window.addEventListener('scroll',repositionMenus,{passive:true});
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>requestAnimationFrame(repositionMenus)));
 
 })();
 </script><script src="course-links.js?v=20261202-premium-home"></script></body></html>

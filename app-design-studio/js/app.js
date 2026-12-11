@@ -292,6 +292,13 @@
       { label: t('file.exportoverview'), icon: 'layers', run: () => X.run('overview') },
       { label: t('file.exporthtml'), icon: 'play', run: () => X.run('html') },
     ];
+    // toolbar buttons that are hidden on narrow screens stay reachable here
+    const pj = S().project;
+    items.push({ sep: true },
+      { label: t('tb.multi'), icon: 'layers', run: () => ADS.canvas.setMulti(!ADS.ui.multi) },
+      { label: t('tb.grid') + (pj.settings.grid ? ' ✓' : ''), icon: 'grid', run: () => S().change('grid', (p) => { p.settings.grid = !p.settings.grid; }, { scope: 'screens' }) },
+      { label: t('tb.snap') + (pj.settings.snap ? ' ✓' : ''), icon: 'check', run: () => S().change('snap', (p) => { p.settings.snap = !p.settings.snap; }, { scope: 'name' }) },
+      { label: t('screen.duplicate'), icon: 'copy', disabled: !S().sel.length, run: () => ADS.actions.duplicate() });
     items.push({ sep: true }, { label: t('keys.open'), icon: 'help', run: () => App.keysHelp() }, { label: t('tb.links'), icon: 'network', run: () => ADS.proto.openMap() }, { label: t('tb.language'), icon: 'language', run: () => App.setLang(ADS.i18n.lang === 'he' ? 'ar' : 'he') });
     if (ADS.integration.embedded) { items.push({ label: t('file.return'), icon: 'arrow-right', run: () => ADS.integration.returnToHost() }); }
     ADS.menu.open(anchor, items);

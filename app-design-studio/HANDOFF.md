@@ -48,7 +48,7 @@ Bump `SCHEMA` in `js/state.js`, add the upgrade to `migrate()`, extend `sanitize
 Follow "Mapping from the existing environment" in docs/INTEGRATION.md. Nothing in the studio needs to change except adding the real production origin to `ADS.integration.allowedOrigins` if it differs from `https://taasiyeda.work`.
 
 ## Tests
-`node tests/static-checks.js` (instant) · `node tests/e2e.js [--shots]` (≈30 s, Chromium via Playwright; every test also fails on any `pageerror`/`console.error`). Results of the last run: `tests/last-run.json`. A manual QA pass on real phones/tablets and Safari/Firefox is still to be done.
+`node tests/static-checks.js` (instant) · `node tests/e2e.js [--shots]` (≈40 s, Chromium via Playwright; `BROWSER=firefox|webkit` runs the same suite; every test also fails on any `pageerror`/`console.error`). Results of the last run: `tests/last-run.json`. A manual QA pass on real phones/tablets and Safari/Firefox is still to be done.
 
 ## Open work (priority order)
 1. **Integration approval + wiring** in `idea-to-prd.html` (separate PR, needs explicit approval) and a decision about where the overview image goes in the research poster.
@@ -113,3 +113,10 @@ Each stage ends with a commit, a green `node tests/e2e.js` + `node tests/static-
 * Behaviour change: `App.openProject` is now `async` before the project is replaced (it awaits the flush); integration awaits it before `applyStarter`.
 * Tests: `tests/e2e-stability.js` (B10–B13). Total **36/36**.
 * Not done / limitations: two tabs editing the same project still overwrite each other (last writer wins, no cross-tab sync); the emergency copy is skipped for projects over 2.5 MB; history/restore points are per browser profile and are not part of the `.ads.json` backup.
+
+### B-6 Browsers and devices — done
+* **Three engines**: `tests/e2e.js` takes `BROWSER=chromium|firefox|webkit`. All 39 tests pass on all three (Firefox 155, Playwright WebKit 26.6 — on this container the extra browsers needed `playwright install firefox webkit` + `playwright install-deps webkit`, i.e. the hosts cdn.playwright.dev / playwright.download.prss.microsoft.com). Engine differences handled in the tests: Firefox logs the deliberately corrupt test image as a console error (filtered); real CDP touch exists only in Chromium (the old touch test skips elsewhere, B14 covers every engine).
+* **Layout**: panels are drawers up to **900 px** (portrait tablets get the full canvas width; `U.isMobile()` already used 900), the canvas re-fits when the layout band/orientation changes, and the toolbar no longer runs off-screen at 900–1250 px (the *file* button was out of the viewport on a landscape tablet). Buttons hidden at narrow widths (all-screens view, grid, snap, duplicate) are in the File menu.
+* **Safari PNG export** (`js/export.js`): pre-decode embedded pictures, `decode()` the SVG image, retry a blank first draw (WebKit only, up to 4 attempts), iOS canvas pixel cap for the overview, `tainted` error → the screen is downloaded as SVG with an explanation (`export.fail.svg`). Verified on Playwright WebKit (draws fine); **not verified on real Safari/iOS** — that is the main open item.
+* **Tests**: B14 (finger drag/resize/rotate/pinch/library drag/tap on every engine, via PointerEvents with pointerType touch + real `touchscreen.tap`), B15 (phone / portrait / landscape tablet layouts, drawers, no sideways scroll, rotate → re-fit, entry screen on a phone), B16 (PNG of 10 example screens is not blank, overview, ZIP, SVG fallback). Chromium/Firefox/WebKit: **39/39 each**.
+* Not done: real devices; multi-touch is simulated (two pointers), not a real pinch pipeline.

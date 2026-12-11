@@ -15,14 +15,9 @@ body.mode-preview .panel,body.mode-preview .screens-bar{visibility:hidden}
   #btnMulti,#btnGrid,#btnSnap,#btnDup,#btnLinks{display:none}
   .project-name input{width:90px}
 }
-@media (max-width:760px){
-  :root{--topbar-h:52px;--screens-h:104px}
+/* tablets in portrait and everything narrower: the two panels become drawers so the canvas gets the full width */
+@media (max-width:900px){
   .only-mobile{display:inline-flex!important}
-  .hide-m{display:none!important}
-  .topbar{gap:3px;padding:0 6px}
-  .brand-mark{display:none}
-  .project-name,.save-state,#btnZoomOut,#btnZoomIn,#btnZoomVal{display:none!important}
-  .tb-btn{min-width:34px;padding:0 5px}
   .panel{position:fixed;top:var(--topbar-h);bottom:0;width:min(88vw,340px);z-index:60;box-shadow:var(--shadow-3);transition:transform .22s ease}
   .panel-lib{inset-inline-start:0;transform:translateX(100%)}
   .panel-prop{inset-inline-end:0;transform:translateX(-100%)}
@@ -30,6 +25,14 @@ body.mode-preview .panel,body.mode-preview .screens-bar{visibility:hidden}
   html[dir=rtl] .panel-prop{inset-inline-end:auto;left:0;right:auto;transform:translateX(-100%)}
   body.lib-open .panel-lib,body.prop-open .panel-prop,html[dir=rtl] body.lib-open .panel-lib,html[dir=rtl] body.prop-open .panel-prop{transform:none}
   .stage{width:100%}
+}
+@media (max-width:760px){
+  :root{--topbar-h:52px;--screens-h:104px}
+  .hide-m{display:none!important}
+  .topbar{gap:3px;padding:0 6px}
+  .brand-mark{display:none}
+  .project-name,.save-state,#btnZoomOut,#btnZoomIn,#btnZoomVal{display:none!important}
+  .tb-btn{min-width:34px;padding:0 5px}
   .ui-scr-name{max-width:54px}
   .ui-brand{grid-template-columns:1fr}
   .ui-modal{border-radius:14px}
@@ -53,3 +56,8 @@ body.mode-preview .panel,body.mode-preview .screens-bar{visibility:hidden}
 @media (max-width:1360px){#btnFull,#btnLang{display:none}.project-name input{width:130px}.save-state{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media (max-width:860px) and (min-width:761px){.save-state{display:none}.project-name input{width:70px}.mode-btn{padding:0 6px}}
 @media (max-width:340px){#btnFit{display:none}}
+
+/* mid widths (tablets in landscape, small laptops): the toolbar used to run out of the viewport on the file-menu side (checked at 1180/1000/900) */
+@media (max-width:1250px){.brand-mark{display:none}.project-name input{width:96px}#btnLinks,#btnDup{display:none}}
+@media (max-width:1010px){.save-state{display:none}#btnMulti,#btnSnap{display:none}.tb-btn{min-width:32px;padding:0 6px}}
+@media (max-width:900px) and (min-width:761px){.project-name{display:none}#btnGrid{display:none}}

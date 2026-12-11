@@ -25,7 +25,11 @@
     st.on('live', (e) => C.live(e));
     st.on('selection', updateAllOverlays); st.on('focus', updateAllOverlays);
     st.on('active', () => { updateActive(); updateAllOverlays(); if (!ui.multi) C.rebuild(); else C.reveal(); });
-    window.addEventListener('resize', U.debounce(() => { updateBoardSize(); }, 100));
+    /* rotating a tablet / resizing across a layout breakpoint changes how much room the canvas has: fit again, but only then
+       (a plain resize keeps the zoom the user chose) */
+    const band = () => (innerWidth <= 900 ? 0 : innerWidth <= 1100 ? 1 : 2) + (innerHeight < innerWidth ? 'l' : 'p');
+    let lastBand = band();
+    window.addEventListener('resize', U.debounce(() => { updateBoardSize(); const b = band(); if (b !== lastBand) { lastBand = b; if (ADS.canvas.fit) ADS.canvas.fit(); } }, 100));
     area.addEventListener('wheel', (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();

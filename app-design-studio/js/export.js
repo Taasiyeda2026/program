@@ -22,15 +22,49 @@
   function loadImage(src) {
     return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('render')); i.src = src; });
   }
+  /* Safari / WebKit quirks with SVG-foreignObject → canvas: the first drawImage is often blank because the embedded pictures are not
+     decoded yet, and some versions taint the canvas. So: pre-decode every embedded picture, decode() the SVG image itself, and when the
+     result looks blank draw again after a short wait (a few attempts with a fresh <img>). A tainted canvas is reported with code 'tainted'
+     so run() can offer the SVG instead of failing silently. */
+  const IS_WEBKIT = /AppleWebKit/i.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|Android/i.test(navigator.userAgent);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function predecode(svg) {
+    const srcs = Array.from(new Set((svg.match(/src="data:image\/[^"]+"/g) || []).map((x) => x.slice(5, -1).replace(/&amp;/g, '&'))));
+    await Promise.all(srcs.map((u) => loadImage(u).then((i) => (i.decode ? i.decode().catch(() => {}) : null)).catch(() => {})));
+  }
+  /* true when the canvas shows nothing but its first colour (sampled on a grid); throws SecurityError for a tainted canvas */
+  function looksBlank(c) {
+    const g = c.getContext('2d'), n = 14, first = g.getImageData(1, 1, 1, 1).data;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const d = g.getImageData(Math.floor((c.width - 1) * (i + 0.5) / n), Math.floor((c.height - 1) * (j + 0.5) / n), 1, 1).data;
+      if (Math.abs(d[0] - first[0]) + Math.abs(d[1] - first[1]) + Math.abs(d[2] - first[2]) > 12) return false;
+    }
+    return true;
+  }
   async function screenCanvas(project, screen, scale) {
     const svg = screenSVG(project, screen, W, H);
-    const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const hasContent = screen.elements.some((e) => !e.hidden);
     const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
-    const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(img, 0, 0, c.width, c.height);
+    const g = c.getContext('2d');
+    if (IS_WEBKIT) await predecode(svg);
+    for (let attempt = 0; attempt < (IS_WEBKIT ? 4 : 1); attempt++) {
+      const img = await loadImage(url);
+      if (img.decode) { try { await img.decode(); } catch (e) { /* the load event was enough */ } }
+      g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      if (!IS_WEBKIT || !hasContent) break;
+      let blank;
+      try { blank = looksBlank(c); } catch (e) { const er = new Error('tainted'); er.code = 'tainted'; throw er; }
+      if (!blank) break;
+      await sleep(120 * (attempt + 1));
+    }
     return c;
   }
-  const toBlob = (c) => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/png'));
+  const toBlob = (c) => new Promise((res, rej) => {
+    try { c.toBlob((b) => (b ? res(b) : rej(Object.assign(new Error('blob'), { code: 'blob' }))), 'image/png'); }
+    catch (e) { rej(Object.assign(new Error('tainted'), { code: 'tainted' })); }   // SecurityError: the browser refuses to read the canvas back
+  });
 
   /* ---------- minimal ZIP writer (store, no compression) ---------- */
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -59,7 +93,10 @@
   /* ---------- overview sheet: all screens on one image ---------- */
   async function overviewCanvas(project, scale) {
     const n = project.screens.length, gap = 36, label = 44, pad = 40, head = 84;
-    const maxW = 8000, sc = Math.min(scale, (maxW - pad * 2 - gap * (n - 1)) / (n * W));
+    const maxW = 8000, maxPx = 14e6;   // iOS Safari refuses canvases above ~16.7 million pixels
+    let sc = Math.min(scale, (maxW - pad * 2 - gap * (n - 1)) / (n * W));
+    const area = (pad * 2 + n * W + (n - 1) * gap) * (head + pad + H + label + pad);
+    if (area * sc * sc > maxPx) sc = Math.sqrt(maxPx / area);
     const w = Math.round((pad * 2 + n * W + (n - 1) * gap) * sc), h = Math.round((head + pad + H + label + pad) * sc);
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d');
@@ -139,10 +176,19 @@
     fail(e) {
       ADS.toast(t('export.fail'), 5000); console.error('[export]', e);
     },
+    /* the SVG of a screen (opens in any browser, scales without loss) – the fallback when PNG cannot be produced */
+    svgBlob(project, screen) { return new Blob([screenSVG(project, screen, W, H)], { type: 'image/svg+xml' }); },
     async run(kind) {
       const st = ADS.store, p = st.project, base = U.safeName(p.name);
       try {
-        if (kind === 'png') { const s = st.screen(); U.download(base + '-' + U.safeName(s.name) + '.png', await X.screenPNG(p, s, 2)); }
+        if (kind === 'png') {
+          const s = st.screen();
+          try { U.download(base + '-' + U.safeName(s.name) + '.png', await X.screenPNG(p, s, 2)); }
+          catch (e) {
+            if (e && (e.code === 'tainted' || e.code === 'blob' || e.name === 'SecurityError')) { U.download(base + '-' + U.safeName(s.name) + '.svg', X.svgBlob(p, s)); ADS.toast(t('export.fail.svg'), 8000); return; }
+            throw e;
+          }
+        }
         else if (kind === 'zip') { ADS.toast(t('export.working')); U.download(base + '-screens.zip', await X.allPNGZip(p, 2)); }
         else if (kind === 'overview') { ADS.toast(t('export.working')); U.download(base + '-overview.png', await X.overviewPNG(p, 1.5)); }
         else if (kind === 'html') U.download(base + '-prototype.html', htmlPrototype(p), 'text/html');

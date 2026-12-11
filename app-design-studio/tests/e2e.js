@@ -5,7 +5,9 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { execSync } = require('child_process');
-const { chromium } = require('playwright');
+const pw = require('playwright');
+const BROWSER = process.env.BROWSER || 'chromium';   // chromium | firefox | webkit
+const chromium = pw[BROWSER];
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = process.argv.includes('--shots');
@@ -32,7 +34,7 @@ async function newPage(opts, errs) {
   const page = await ctx.newPage();
   page.errs = errs || [];
   page.on('pageerror', (e) => page.errs.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') page.errs.push('console: ' + m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/Image corrupt or truncated/.test(m.text())) page.errs.push('console: ' + m.text()); });   // Firefox logs the deliberately broken test image
   return page;
 }
 async function open(page, query) {
@@ -473,6 +475,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   });
 
   await test('touch: tap selects, finger drag moves an element', async (errs) => {
+    if (BROWSER !== 'chromium') return;   // real CDP touch input only exists in Chromium; B14 covers touch on every engine with pointer events
     const p = await newPage({ viewport: { width: 820, height: 1180 }, hasTouch: true }, errs); await open(p);
     await p.evaluate(() => ADS.actions.add('btn-filled', { x: 95, y: 200 }));
     const el = p.locator('#canvasArea .ads-el[data-t="btn-filled"]'); const b = await centre(el);
@@ -577,6 +580,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   await require('./e2e-examples')({ test, newPage, open, eq, ok, shot, proj, centre })();
   await require('./e2e-entry')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
   await require('./e2e-stability')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
+  await require('./e2e-devices')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
 
   await test('no changes outside app-design-studio/ (idea-to-prd.html untouched)', async () => {
     let out = ''; try { out = execSync('git status --porcelain', { cwd: ROOT }).toString(); } catch (e) { out = ''; }

@@ -74,9 +74,10 @@ Components are data + a render function registered with `ADS.reg(category, id, [
 ## Tests
 
 ```bash
-npm i -g playwright   # or any install that makes `require('playwright')` work; Chromium is needed
+npm i -g playwright   # or any install that makes `require('playwright')` work; Chromium is needed; Firefox / WebKit are optional (`npx playwright install firefox webkit`)
 node tests/static-checks.js          # no browser: locales, syntax, structure, no external requests
 node tests/e2e.js [--shots]          # real Chromium; drag/resize/undo/export/import/preview/mobile/integration…
+BROWSER=firefox node tests/e2e.js    # the same 39 tests in Firefox (or BROWSER=webkit)
 ```
 Last recorded run: see `tests/last-run.json` and the PR description.
 
@@ -85,9 +86,9 @@ Last recorded run: see `tests/last-run.json` and the PR description.
 * Needs http(s) (no `file://` for the studio itself).
 * Rotating several elements at once rotates them around their common centre; resizing a multi-selection that contains rotated elements is disabled (resize them one by one). Rotated elements do not snap to guides while being resized.
 * Text auto-fit measures the real rendered component, so a very small box can still overflow at the minimum size (8 px).
-* PNG export uses SVG `foreignObject`: verified in Chromium; Safari/WebKit may refuse to rasterise it – use the HTML prototype or JSON there. Text is drawn with the fonts installed on the device (no web fonts are bundled).
+* PNG export uses SVG `foreignObject`: verified in Chromium, Firefox and Playwright's WebKit build. Real Safari is not available to the tests; the export is hardened for its known quirks (embedded pictures are pre-decoded, a blank first draw is retried, huge canvases are scaled down for iOS) and, if the browser still refuses to read the canvas, a screen is downloaded as SVG instead with an explanation. Text is drawn with the fonts installed on the device (no web fonts are bundled).
 * Keyboard editing covers select (Tab), move, resize, rotate, edit text, group, reorder and screen switching with live-region announcements; it has been tested with automated key presses, **not** with a real screen reader (NVDA/VoiceOver/TalkBack). Dragging from the library and drawing on the canvas remain pointer-first.
-* Tested automatically in Chromium (desktop, tablet and phone viewports, emulated touch). Not yet tested on real iOS/Android devices, Firefox or Safari.
+* Tested automatically in **Chromium, Firefox and WebKit** (desktop, tablet and phone viewports; touch is simulated with real touchscreen taps and pointer-event gestures, plus CDP touch in Chromium). Not tested on real iOS/Android devices or real Safari.
 * Undo history lives in memory for the current session (the project itself is persisted).
 * Large images make the project big; IndexedDB quota is browser-dependent (the studio reports quota errors and recommends JSON export).
 * The integration is implemented and tested against a mock host only; `idea-to-prd.html` is intentionally untouched and does not call the studio yet.

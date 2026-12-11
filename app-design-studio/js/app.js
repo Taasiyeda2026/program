@@ -291,6 +291,8 @@
       { label: t('file.exportzip'), icon: 'images', run: () => X.run('zip') },
       { label: t('file.exportoverview'), icon: 'layers', run: () => X.run('overview') },
       { label: t('file.exporthtml'), icon: 'play', run: () => X.run('html') },
+      { label: t('logo.exp.svg'), icon: 'palette', run: () => ADS.logo.exportSVG() },
+      { label: t('logo.exp.png'), icon: 'palette', run: () => ADS.logo.exportPNG() },
     ];
     // toolbar buttons that are hidden on narrow screens stay reachable here
     const pj = S().project;
@@ -368,7 +370,10 @@
     const field = (id, label, val, max, area) => '<div class="ui-field"><label class="ui-label" for="' + id + '">' + label + '</label>' + (area ? '<textarea class="ui-input" id="' + id + '" rows="2" maxlength="' + max + '">' + esc(val) + '</textarea>' : '<input class="ui-input" id="' + id + '" maxlength="' + max + '" value="' + esc(val) + '">') + '</div>';
     const body = '<div class="ui-brand">' +
       '<div class="ui-brand-col">' + field('bName', t('brand.name'), b.name, 80) + field('bSlogan', t('brand.slogan'), b.slogan, 160) + field('bAud', t('brand.audience'), b.audience, 400, true) + field('bPurpose', t('brand.purpose'), b.purpose, 600, true) +
-      '<div class="ui-field"><span class="ui-label">' + t('brand.logo') + '</span><div class="ui-imgctl"><span class="ui-logo-prev" id="bLogoPrev"></span><button type="button" class="ui-btn sm primary" id="bLogoUp">' + t('brand.logo.upload') + '</button><button type="button" class="ui-btn sm ghost" id="bLogoClear">' + t('brand.logo.clear') + '</button></div></div></div>' +
+      '<div class="ui-field"><span class="ui-label">' + t('brand.logo') + '</span><div class="ui-imgctl"><span class="ui-logo-prev" id="bLogoPrev"></span><button type="button" class="ui-btn sm primary" id="bLogoEdit">' + ADS.icon('palette', 15) + ' ' + t('logo.open') + '</button><button type="button" class="ui-btn sm" id="bLogoUp">' + t('brand.logo.upload') + '</button><button type="button" class="ui-btn sm ghost" id="bLogoClear">' + t('brand.logo.clear') + '</button></div>' +
+      '<div class="ui-imgctl" style="margin-top:6px"><button type="button" class="ui-btn sm" id="bLogoSvg">' + ADS.icon('download', 14) + ' ' + t('logo.exp.svg') + '</button><button type="button" class="ui-btn sm" id="bLogoPng">' + ADS.icon('download', 14) + ' ' + t('logo.exp.png') + '</button></div></div>' +
+      '<div class="ui-field"><label class="ui-label" for="bFont">' + t('brand.font') + '</label><select class="ui-input" id="bFont">' + ['sans', 'serif', 'rounded', 'mono'].map((f) => '<option value="' + f + '"' + (b.font === f ? ' selected' : '') + '>' + esc(t('font.' + f)) + '</option>').join('') + '</select></div>' +
+      '<div class="ui-field"><span class="ui-label">' + t('brand.corners') + '</span><div class="ui-seg" role="radiogroup" aria-label="' + esc(t('brand.corners')) + '">' + ['sharp', 'soft', 'round'].map((k) => '<button type="button" role="radio" aria-checked="' + (b.corners === k) + '" class="' + (b.corners === k ? 'on' : '') + '" data-corners="' + k + '">' + esc(t('brand.corners.' + k)) + '</button>').join('') + '</div><p class="ui-hint">' + esc(t('brand.style.note')) + '</p></div></div>' +
       '<div class="ui-brand-col"><span class="ui-label">' + t('brand.palette') + '</span><div class="ui-palette">' + keys.map((k) => '<label class="ui-pal"><input type="color" id="pal_' + k + '" value="' + b.palette[k] + '" aria-label="' + esc(t('brand.' + k)) + '"><span>' + t('brand.' + k) + '</span><code id="palv_' + k + '">' + b.palette[k] + '</code></label>').join('') + '</div>' +
       '<div class="ui-field"><span class="ui-label">' + t('brand.extra') + '</span><div class="ui-extra" id="bExtra"></div></div>' +
       '<p class="ui-note">' + t('brand.note') + '</p><button type="button" class="ui-btn sm" id="bReset">' + t('brand.reset') + '</button></div></div>';
@@ -376,9 +381,14 @@
       title: t('brand.title'), size: 'lg', body,
       buttons: [{ label: t('common.close'), primary: true }],
       onMount(root) {
-        const $$ = (s) => root.querySelector(s);
+        const $$ = (s) => root.querySelector(s); $$.all = (s) => root.querySelectorAll(s);
         const setText = (id, key) => $$(id).addEventListener('input', (e) => st.change('brand', (pr) => { pr.brand[key] = e.target.value; }, { key: 'brand-' + key, scope: 'brand' }));
         setText('#bName', 'name'); setText('#bSlogan', 'slogan'); setText('#bAud', 'audience'); setText('#bPurpose', 'purpose');
+        $$('#bFont').addEventListener('change', (e) => st.change('brand font', (pr) => { pr.brand.font = e.target.value; }, { scope: 'all' }));
+        $$.all('.ui-brand [data-corners]').forEach((b2) => b2.addEventListener('click', () => {
+          st.change('brand corners', (pr) => { pr.brand.corners = b2.dataset.corners; }, { scope: 'all' });
+          $$.all('.ui-brand [data-corners]').forEach((x) => { const on = x === b2; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+        }));
         keys.forEach((k) => $$('#pal_' + k).addEventListener('input', (e) => {
           st.change('palette', (pr) => { pr.brand.palette[k] = e.target.value; }, { key: 'pal-' + k, scope: 'brand' });
           $$('#palv_' + k).textContent = e.target.value;
@@ -393,7 +403,7 @@
         const logo = () => {
           const lg = st.project.brand.logo, box = $$('#bLogoPrev');
           box.innerHTML = lg ? (lg.kind === 'svg' ? '<img alt="" src="' + esc(U.svgToDataURL(lg.svg)) + '">' : (st.project.assets[lg.assetId] ? '<img alt="" src="' + esc(st.project.assets[lg.assetId].data) + '">' : '')) : '<span>' + esc((st.project.brand.name || st.project.name).charAt(0).toUpperCase()) + '</span>';
-          $$('#bLogoClear').disabled = !lg;
+          $$('#bLogoClear').disabled = !lg; $$('#bLogoSvg').disabled = !lg || lg.kind === 'asset'; $$('#bLogoPng').disabled = !lg;
         };
         logo();
         $$('#bLogoUp').addEventListener('click', () => { const f = $('fileLogo'); f.value = ''; f.onchange = async () => {
@@ -401,13 +411,17 @@
           try {
             const r = await U.processImageFile(file, { maxSide: 512 });
             st.change('logo', (pr) => {
+              pr.brand.logoSpec = null;
               if (r.mime === 'image/svg+xml') { const raw = decodeURIComponent(r.data.split(',').slice(1).join(',')); pr.brand.logo = { kind: 'svg', svg: (U.sanitizeSVG(raw) || '') }; if (!pr.brand.logo.svg) pr.brand.logo = null; }
               else { const id = st.addAsset({ name: r.name, mime: r.mime, w: r.w, h: r.h, data: r.data }); pr.brand.logo = { kind: 'asset', assetId: id }; }
             }, { scope: 'all' });
             logo();
           } catch (err) { ADS.toast(t('err.image.' + (['toolarge', 'badtype', 'badsvg', 'badimage'].includes(err.message) ? err.message : 'badimage')), 5000); }
         }; f.click(); });
-        $$('#bLogoClear').addEventListener('click', () => { st.change('logo', (pr) => { pr.brand.logo = null; }, { scope: 'all' }); logo(); });
+        $$('#bLogoClear').addEventListener('click', () => { st.change('logo', (pr) => { pr.brand.logo = null; pr.brand.logoSpec = null; }, { scope: 'all' }); logo(); });
+        $$('#bLogoEdit').addEventListener('click', () => ADS.logo.open({ onSave: logo }));
+        $$('#bLogoSvg').addEventListener('click', () => ADS.logo.exportSVG());
+        $$('#bLogoPng').addEventListener('click', () => ADS.logo.exportPNG());
         $$('#bReset').addEventListener('click', async () => {
           if (!(await ADS.modal.confirm({ title: t('brand.reset'), text: t('brand.reset.confirm') }))) return;
           st.change('reset colours', (pr) => { pr.screens.forEach((s) => s.elements.forEach((el) => { ['fill', 'color', 'stroke'].forEach((k) => { if (U.isHex(el.props[k])) delete el.props[k]; }); })); }, { scope: 'all' });

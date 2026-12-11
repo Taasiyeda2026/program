@@ -1,5 +1,5 @@
-/* art.js — original vector artwork for the five example projects: one logo per product and a few
-   product illustrations. Everything is plain, hand-written SVG using only the elements the studio's own
+/* art.js — original vector artwork for the five example projects: a few
+   product illustrations per product (the logos are built with the studio's own logo editor, see examples.js). Everything is plain, hand-written SVG using only the elements the studio's own
    sanitiser allows (no scripts, no external references, no embedded bitmaps), so it can be inspected,
    edited and exported like any uploaded asset. Colours are fixed per product and match its palette. */
 (function () {
@@ -8,53 +8,6 @@
 
   const svg = (vb, body, par) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '"' + (par ? ' preserveAspectRatio="' + par + '"' : '') + '>' + body + '</svg>';
   const SLICE = 'xMidYMid slice';
-
-  /* ---------------------------------------------------------------- logos (100×100) */
-  const logos = {
-    /* BeautyMe — lipstick tube with a sparkle, on a rose disc */
-    beautyme: svg('0 0 100 100',
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e91e7a"/><stop offset="1" stop-color="#a0124d"/></linearGradient></defs>' +
-      '<rect width="100" height="100" rx="26" fill="url(#bg)"/>' +
-      '<rect x="40" y="52" width="20" height="26" rx="3" fill="#fff"/>' +
-      '<rect x="40" y="46" width="20" height="9" fill="#ffd6e8"/>' +
-      '<path d="M42 46V34c0-5 4-9 8-12 4 3 8 7 8 12v12z" fill="#ffb3d1"/>' +
-      '<rect x="36" y="76" width="28" height="7" rx="3" fill="#fff"/>' +
-      '<path d="M74 24l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#fff"/>' +
-      '<circle cx="27" cy="68" r="3" fill="#ffd6e8"/>'),
-    /* StudyFlow — open book with a flowing wave */
-    studyflow: svg('0 0 100 100',
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6bc0"/><stop offset="1" stop-color="#303f9f"/></linearGradient></defs>' +
-      '<rect width="100" height="100" rx="26" fill="url(#bg)"/>' +
-      '<path d="M50 34c-8-6-20-7-30-4v38c10-3 22-2 30 4z" fill="#fff"/>' +
-      '<path d="M50 34c8-6 20-7 30-4v38c-10-3-22-2-30 4z" fill="#c5cae9"/>' +
-      '<path d="M26 44c8-2 16-1 22 2M26 54c8-2 16-1 22 2" fill="none" stroke="#3f51b5" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M54 52c6-6 12-6 16 0s10 6 14-2" fill="none" stroke="#ffca28" stroke-width="4" stroke-linecap="round"/>'),
-    /* SmartShop — shopping bag with a check mark */
-    smartshop: svg('0 0 100 100',
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26a69a"/><stop offset="1" stop-color="#00695c"/></linearGradient></defs>' +
-      '<rect width="100" height="100" rx="26" fill="url(#bg)"/>' +
-      '<path d="M34 40h32l4 38a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4z" fill="#fff"/>' +
-      '<path d="M40 40v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M40 61l7 7 14-15" fill="none" stroke="#ef6c00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'),
-    /* SafeWay — shield holding a route pin */
-    safeway: svg('0 0 100 100',
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e88e5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>' +
-      '<rect width="100" height="100" rx="26" fill="url(#bg)"/>' +
-      '<path d="M50 17l26 9v21c0 17-11 29-26 35-15-6-26-18-26-35V26z" fill="#fff"/>' +
-      '<path d="M50 28a10 10 0 0 1 10 10c0 8-10 19-10 19S40 46 40 38a10 10 0 0 1 10-10z" fill="#d32f2f"/>' +
-      '<circle cx="50" cy="38" r="4" fill="#fff"/>' +
-      '<path d="M34 70c6-4 10-2 16 0s10 2 16-2" fill="none" stroke="#90caf9" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>'),
-    /* PetCare — paw print inside a heart */
-    petcare: svg('0 0 100 100',
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66bb6a"/><stop offset="1" stop-color="#1b5e20"/></linearGradient></defs>' +
-      '<rect width="100" height="100" rx="26" fill="url(#bg)"/>' +
-      '<path d="M50 80C26 64 20 50 20 40a15 15 0 0 1 30-4 15 15 0 0 1 30 4c0 10-6 24-30 40z" fill="#fff" fill-opacity="0.18"/>' +
-      '<ellipse cx="50" cy="60" rx="13" ry="10" fill="#fff"/>' +
-      '<ellipse cx="33" cy="47" rx="5.5" ry="7" fill="#fff" transform="rotate(-18 33 47)"/>' +
-      '<ellipse cx="44" cy="37" rx="5.5" ry="7.5" fill="#fff"/>' +
-      '<ellipse cx="56" cy="37" rx="5.5" ry="7.5" fill="#fff"/>' +
-      '<ellipse cx="67" cy="47" rx="5.5" ry="7" fill="#fff" transform="rotate(18 67 47)"/>'),
-  };
 
   /* ---------------------------------------------------------------- illustrations */
   const art = {
@@ -163,10 +116,8 @@
   };
 
   ADS.exampleArt = {
-    /* clean SVG text for an example's logo / illustration (sanitised again by the studio on load) */
-    logo: (id) => logos[id] || null,
+    /* clean SVG text for an example's illustration (sanitised again by the studio on load) */
     image: (key) => art[key] || null,
     imageKeys: () => Object.keys(art),
-    logoKeys: () => Object.keys(logos),
   };
 })();

@@ -16,6 +16,7 @@
   const defs = [
     {
       id: 'beautyme', title: ['BeautyMe', 'BeautyMe'], color: '#c2185b', tag: { he: 'יופי וטיפוח', ar: 'جمال وعناية' },
+      logo: { shape: 'circle', bg: '#c2185b', bg2: '#f06292', layers: [{ id: 'lipstick', fill: 'tone', x: 50, y: 50, size: 56, rot: 20, color: '#ffffff' }, { id: 'sparkle', fill: 'solid', x: 74, y: 27, size: 24, rot: 0, color: '#fff3a0' }] },
       palette: { primary: '#c2185b', secondary: '#fde4ef', text: '#3a1b2b', bg: '#fffafc', button: '#c2185b' },
       brand: { name: 'BeautyMe', slogan: ['שגרת טיפוח שמתאימה בדיוק לעור שלך', 'روتين عناية يناسب بشرتك تماماً'], audience: ['בני נוער ומבוגרים צעירים שמתלבטים איזה מוצרי טיפוח מתאימים להם', 'مراهقون وشباب يحتارون في اختيار منتجات العناية المناسبة'] },
       product: {
@@ -67,6 +68,7 @@
     },
     {
       id: 'studyflow', title: ['StudyFlow', 'StudyFlow'], color: '#3f51b5', tag: { he: 'לימודים', ar: 'دراسة' },
+      logo: { shape: 'squircle', bg: '#3f51b5', bg2: '#7986cb', layers: [{ id: 'book', fill: 'tone', x: 50, y: 54, size: 58, rot: 0, color: '#ffffff' }, { id: 'idea', fill: 'solid', x: 50, y: 24, size: 24, rot: 0, color: '#ffe082' }] },
       palette: { primary: '#3f51b5', secondary: '#e3e7ff', text: '#1b2240', bg: '#f7f8ff', button: '#3f51b5' },
       brand: { name: 'StudyFlow', slogan: ['לומדים בקצב שלכם, צעד אחרי צעד', 'نتعلم بإيقاعك خطوة بخطوة'], audience: ['תלמידי חטיבה ותיכון שרוצים לארגן שיעורי בית ומבחנים', 'طلاب المرحلة الإعدادية والثانوية الذين يريدون تنظيم الواجبات والامتحانات'] },
       product: {
@@ -121,6 +123,7 @@
     },
     {
       id: 'smartshop', title: ['SmartShop', 'SmartShop'], color: '#00897b', tag: { he: 'קניות', ar: 'تسوق' },
+      logo: { shape: 'rounded', bg: '#00897b', bg2: '#4db6ac', layers: [{ id: 'shopping-bag', fill: 'tone', x: 50, y: 52, size: 56, rot: 0, color: '#ffffff' }, { id: 'sale', fill: 'line', x: 50, y: 56, size: 24, rot: 0, color: '#ef6c00' }] },
       palette: { primary: '#00897b', secondary: '#d9f3ef', text: '#12332f', bg: '#ffffff', button: '#ef6c00' },
       brand: { name: 'SmartShop', slogan: ['קונים חכם, משלמים פחות', 'تسوّق بذكاء وادفع أقل'], audience: ['משפחות וצעירים שרוצים להשוות מחירים ולקנות בקלות', 'عائلات وشباب يريدون مقارنة الأسعار والشراء بسهولة'] },
       product: {
@@ -180,6 +183,7 @@
     },
     {
       id: 'safeway', title: ['SafeWay', 'SafeWay'], color: '#1565c0', tag: { he: 'בטיחות', ar: 'أمان' },
+      logo: { shape: 'shield', bg: '#1565c0', bg2: '#42a5f5', layers: [{ id: 'map-pin', fill: 'tone', x: 50, y: 50, size: 50, rot: 0, color: '#ffffff' }] },
       palette: { primary: '#1565c0', secondary: '#e3f0ff', text: '#10243b', bg: '#fbfdff', button: '#d32f2f' },
       brand: { name: 'SafeWay', slogan: ['בדרך הביתה, תמיד בטוחים', 'في طريق العودة، آمنون دائماً'], audience: ['בני נוער שחוזרים לבד מבית הספר או מחוגים, והוריהם', 'مراهقون يعودون وحدهم من المدرسة أو النشاطات وأهاليهم'] },
       product: {
@@ -236,6 +240,7 @@
     },
     {
       id: 'petcare', title: ['PetCare', 'PetCare'], color: '#2e7d32', tag: { he: 'חיות מחמד', ar: 'حيوانات أليفة' },
+      logo: { shape: 'blob', bg: '#2e7d32', bg2: '#66bb6a', layers: [{ id: 'paw', fill: 'solid', x: 50, y: 52, size: 48, rot: 0, color: '#ffffff' }, { id: 'heart', fill: 'solid', x: 74, y: 26, size: 22, rot: 14, color: '#ffcdd2' }] },
       palette: { primary: '#2e7d32', secondary: '#e6f4d7', text: '#1f3320', bg: '#fcfff8', button: '#2e7d32' },
       brand: { name: 'PetCare', slogan: ['הכול על חיית המחמד שלכם במקום אחד', 'كل شيء عن حيوانك الأليف في مكان واحد'], audience: ['ילדים ומשפחות עם חיית מחמד', 'أطفال وعائلات لديهم حيوان أليف'] },
       product: {
@@ -294,9 +299,12 @@
   /* original artwork (examples/art.js): a logo per product + illustrations. Elements reference an illustration as
      imageId "art:<key>"; each one becomes a normal project asset (sanitised SVG), so students can swap or reuse it. */
   function applyArt(p, id) {
-    const A = ADS.exampleArt; if (!A) return;
-    const clean = U.sanitizeSVG(A.logo(id) || '');
-    if (clean) p.brand.logo = { kind: 'svg', svg: clean };
+    const A = ADS.exampleArt || { image: () => null };
+    const d = defs.find((x) => x.id === id);
+    if (d && d.logo && ADS.logo) {                 // built with the logo editor: the same spec can be reopened and edited by students
+      const spec = ADS.logo.cleanSpec(d.logo), clean = spec && U.sanitizeSVG(ADS.logo.render(spec));
+      if (clean) { p.brand.logo = { kind: 'svg', svg: clean }; p.brand.logoSpec = spec; }
+    }
     const made = {};
     p.screens.forEach((s) => s.elements.forEach((el) => {
       const ref = el.props.imageId; if (typeof ref !== 'string' || ref.indexOf('art:') !== 0) return;
@@ -315,6 +323,7 @@
   const pick = (v, lang) => (Array.isArray(v) ? (lang === 'ar' ? v[1] : v[0]) : v);
 
   ADS.examples = {
+    logoSVG: (id) => { const d = defs.find((x) => x.id === id); const sp = d && d.logo && ADS.logo && ADS.logo.cleanSpec(d.logo); return sp ? ADS.logo.render(sp) : null; },
     list: defs.map((d) => ({ id: d.id, title: pick(d.title, 'he'), color: d.color, tag: d.tag, product: { need: { he: d.product.need[0], ar: d.product.need[1] }, audience: { he: d.brand.audience[0], ar: d.brand.audience[1] } } })),
     /* build(id, lang) → a complete, validated project */
     build(id, lang) {

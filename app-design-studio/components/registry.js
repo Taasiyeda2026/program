@@ -188,14 +188,17 @@
     const shadow = p.shadow !== undefined ? p.shadow : d.shadow || 0;
     let fs = p.fontSize !== undefined ? p.fontSize : d.fontSize || 14;
     if (p.fit === true) { const f = R.fitSize(el, def, ctx); if (f) fs = f; }
-    const font = p.font || d.font || 'sans';
+    const brand = ctx && ctx.project && ctx.project.brand;
+    const font = p.font || (brand && brand.font !== 'sans' && brand.font) || d.font || 'sans';
     const align = p.align || d.align;
     const ft = R.autoText(fillRaw);
     let s = (p.tone === 'dark' || p.tone === 'light') ? R.toneVars(p.tone, ctx && ctx.project) : '';
     s += '--fill:' + (fill || 'transparent') + ';--ft:' + ft + ';--tc:' + tc + ';';
     if (def.acc) s += '--bgc:var(--surface);--ac:var(--fill);';
     s += '--stroke:' + (strokeRaw ? R.color(strokeRaw) : 'transparent') + ';--sw:' + (strokeRaw ? (sw == null ? 1 : sw) : 0) + 'px;';
-    s += '--r:' + (radius == null ? 12 : radius) + 'px;--sh:' + SHADOWS[shadow] + ';font-size:' + fs + 'px;font-family:' + FONT_STACKS[font] + ';';
+    let rad = radius == null ? 12 : radius;
+    if ((p.radius === undefined || p.radius === d.radius) && brand && brand.corners && brand.corners !== 'soft' && rad < 100) rad = brand.corners === 'sharp' ? Math.round(rad * 0.3) : Math.min(28, Math.round(rad * 1.7 + 2));
+    s += '--r:' + rad + 'px;--sh:' + SHADOWS[shadow] + ';font-size:' + fs + 'px;font-family:' + FONT_STACKS[font] + ';';
     if (p.bold === true || (p.bold === undefined && d.bold)) s += 'font-weight:700;';
     if (align) s += '--al:' + align + ';text-align:' + (align === 'start' ? 'start' : align === 'end' ? 'end' : 'center') + ';';
     return s;

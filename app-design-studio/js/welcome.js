@@ -98,7 +98,7 @@
         }).join('') + '</div>';
     } else if (view === 'ex') {
       body = sub(t('welcome.ex'), t('ex.hint')) + '<div class="wl-exs">' + ADS.examples.list.map((ex) => {
-        const svg = ADS.exampleArt && ADS.exampleArt.logo(ex.id);
+        const svg = ADS.examples.logoSVG(ex.id);
         return '<div class="wl-ex" style="--c:' + esc(ex.color) + '"><button type="button" data-exid="' + ex.id + '"><span class="wl-logo">' + (svg ? '<img alt="" src="' + esc(U.svgToDataURL(svg)) + '">' : '') + '</span><span class="wl-tx"><b>' + esc(ex.title) + '</b><small>' + esc(pick(ex.tag)) + '</small><em>' + esc(pick(ex.product.need)) + '</em></span></button></div>';
       }).join('') + '</div>';
     } else if (view === 'projects') {

@@ -31,6 +31,7 @@ module.exports = function (T) {
       const w0 = (await proj(p)).screens[0].elements[0].w; const h = await centreOf(p, '.frame.active .hdl-se');
       await finger(p, null, h, [h[0] + 50, h[1] + 20]); ok((await proj(p)).screens[0].elements[0].w > w0 + 20, 'finger resize did not grow the element');
       // rotate with the handle
+      await p.waitForTimeout(250);
       const rh = await centreOf(p, '.frame.active .rot-h'); const el = await centreOf(p, sel);
       await finger(p, null, rh, [el[0] + 140, el[1]]); ok(Math.abs((await proj(p)).screens[0].elements[0].rot) > 20, 'finger rotate did not turn it');
       // two fingers: pinch out zooms in

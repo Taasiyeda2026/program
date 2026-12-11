@@ -50,7 +50,7 @@
     return {
       schema: SCHEMA, app: FORMAT, id: U.uid('prj_'), name: opts.name || ADS.i18n.t('project.default'), lang,
       createdAt: now, updatedAt: now,
-      brand: { name: '', slogan: '', audience: '', purpose: '', logo: null, palette: Object.assign({}, DEFAULT_PALETTE), extra: [] },
+      brand: { name: '', slogan: '', audience: '', purpose: '', logo: null, logoSpec: null, font: 'sans', corners: 'soft', palette: Object.assign({}, DEFAULT_PALETTE), extra: [] },
       device: { w: 390, h: 844, statusBar: true },
       settings: { grid: false, gridSize: 8, snap: true, guides: true },
       startScreenId: s.id,
@@ -112,6 +112,10 @@
       if (b.logo.kind === 'svg' && typeof b.logo.svg === 'string') { const c = U.sanitizeSVG(b.logo.svg); if (c) p.brand.logo = { kind: 'svg', svg: c }; }
       else if (b.logo.kind === 'asset' && idOk(b.logo.assetId)) p.brand.logo = { kind: 'asset', assetId: b.logo.assetId };
     }
+    if (b.logoSpec && ADS.logo) p.brand.logoSpec = ADS.logo.cleanSpec(b.logoSpec);
+    if (p.brand.logoSpec && !p.brand.logo) p.brand.logoSpec = null;            // the editable spec only makes sense next to its picture
+    p.brand.font = FONTS.includes(b.font) ? b.font : 'sans';
+    p.brand.corners = ['sharp', 'soft', 'round'].includes(b.corners) ? b.corners : 'soft';
     if (raw.device && typeof raw.device === 'object') {
       p.device.statusBar = raw.device.statusBar !== false;
     }

@@ -416,3 +416,33 @@ textarea.ui-input{resize:vertical;line-height:1.4}
  background:linear-gradient(135deg,#fbfdff,#e0eaf4 65%,#f0f4f9);
  border-color:#a5b7cb;
 }
+
+
+/* Cool pearl: ice-blue reflections and restrained, static silver glints. */
+.wl-home .wl-body{
+ position:relative;
+ isolation:isolate;
+ background:
+ radial-gradient(ellipse at 13% 16%,#ffffffeb 0%,transparent 43%),
+ radial-gradient(ellipse at 88% 18%,#c3e7fa9c 0%,transparent 49%),
+ radial-gradient(ellipse at 18% 90%,#b8d9ef80 0%,transparent 48%),
+ linear-gradient(122deg,#cbd7e4 0%,#e5edf5 23%,#fbfdff 39%,#cddce9 58%,#f4f9fd 78%,#c3d2df 100%);
+}
+.wl-home .wl-body::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background-image:
+ radial-gradient(circle at 8% 17%,#fff 0 1px,transparent 2.5px),
+ radial-gradient(circle at 17% 73%,#fff 0 1.3px,transparent 3px),
+ radial-gradient(circle at 28% 9%,#fff 0 1px,transparent 2.5px),
+ radial-gradient(circle at 40% 86%,#fff 0 1.2px,transparent 3px),
+ radial-gradient(circle at 48% 24%,#fff 0 .9px,transparent 2px),
+ radial-gradient(circle at 59% 65%,#fff 0 1px,transparent 2.5px),
+ radial-gradient(circle at 73% 11%,#fff 0 1.2px,transparent 3px),
+ radial-gradient(circle at 89% 80%,#fff 0 1px,transparent 2.5px),
+ radial-gradient(circle at 94% 39%,#fff 0 .9px,transparent 2px);
+ opacity:.85;
+}
+.wl-home .wl-split .wl-art::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 12% 29%,#ffffff 0 1.5px,#ffffff80 2px,transparent 6px),radial-gradient(circle at 88% 18%,#fff 0 1px,transparent 4px),radial-gradient(circle at 82% 79%,#fff 0 1.4px,#fff5 2px,transparent 6px);
+}

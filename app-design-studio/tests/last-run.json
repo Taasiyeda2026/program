@@ -1,157 +1,162 @@
 {
- "at": "2026-12-11T12:08:18.490Z",
- "passed": 30,
- "total": 30,
+ "at": "2026-12-11T12:13:13.426Z",
+ "passed": 31,
+ "total": 31,
  "results": [
   {
    "name": "loads without JS errors and is ready",
    "ok": true,
-   "ms": 250
+   "ms": 266
   },
   {
    "name": "library has >= 150 distinct editable components (+ CSS coverage)",
    "ok": true,
-   "ms": 257
+   "ms": 217
   },
   {
    "name": "every icon referenced by components, templates, examples and chrome exists",
    "ok": true,
-   "ms": 271
+   "ms": 233
   },
   {
    "name": "add component by click, drag from library, move, resize, edit properties, layers, undo/redo",
    "ok": true,
-   "ms": 1991
+   "ms": 1956
   },
   {
    "name": "multi-select, align, group/ungroup, duplicate, delete, z-order, keyboard nudge",
    "ok": true,
-   "ms": 484
+   "ms": 519
   },
   {
    "name": "5 screens: create, rename, duplicate, reorder, set start, thumbnails, links + preview navigation, broken-link detection",
    "ok": true,
-   "ms": 2174
+   "ms": 2193
   },
   {
    "name": "interactive widgets work in preview (toggle, tabs, radio, rating, stepper, slider)",
    "ok": true,
-   "ms": 712
+   "ms": 587
   },
   {
    "name": "14 screen templates + 5 example projects (5 linked screens each, no broken links)",
    "ok": true,
-   "ms": 1043
+   "ms": 954
   },
   {
    "name": "brand: change palette once, all screens follow; per-element override survives; reset",
    "ok": true,
-   "ms": 782
+   "ms": 787
   },
   {
    "name": "image upload: PNG accepted + re-encoded; hostile SVG sanitised; non-image / fake extension rejected",
    "ok": true,
-   "ms": 1896
+   "ms": 1827
   },
   {
    "name": "autosave + restore after refresh (IndexedDB), schema version stored",
    "ok": true,
-   "ms": 967
+   "ms": 903
   },
   {
    "name": "existing \"מרעיון למוצר\" data is never overwritten",
    "ok": true,
-   "ms": 801
+   "ms": 807
   },
   {
    "name": "storage failures are handled: quota error shows a message and keeps the project dirty; corrupted data does not crash boot",
    "ok": true,
-   "ms": 1055
+   "ms": 979
   },
   {
    "name": "JSON export → import into a clean browser profile restores the same project (new id, nothing overwritten)",
    "ok": true,
-   "ms": 2964
+   "ms": 2913
   },
   {
    "name": "PNG export: single screen, all screens (ZIP), overview — valid, non-blank, matches editor size",
    "ok": true,
-   "ms": 1208
+   "ms": 1265
   },
   {
    "name": "exported interactive HTML runs standalone from file:// and navigates",
    "ok": true,
-   "ms": 2170
+   "ms": 2146
   },
   {
    "name": "responsive: no horizontal page scroll at desktop / tablet / phone; panels become drawers on phone",
    "ok": true,
-   "ms": 3301
+   "ms": 3303
   },
   {
    "name": "touch: tap selects, finger drag moves an element",
    "ok": true,
-   "ms": 658
+   "ms": 613
   },
   {
    "name": "Hebrew + Arabic: RTL, all UI keys exist in both locales, switch language at runtime",
    "ok": true,
-   "ms": 968
+   "ms": 936
   },
   {
    "name": "accessibility: buttons have names, dialogs trap focus & close on Esc, canvas items keyboard-operable",
    "ok": true,
-   "ms": 331
+   "ms": 343
   },
   {
    "name": "integration protocol (mock host): init from product+branding, get-outputs, set-brand, errors, origin check",
    "ok": true,
-   "ms": 1661
+   "ms": 1566
   },
   {
    "name": "performance: 600 elements across screens stay responsive (render < 2.5s, interaction < 400ms)",
    "ok": true,
-   "ms": 485
+   "ms": 405
   },
   {
    "name": "B1 rotation: handle drag (Shift = 15° steps), numeric field, 90° buttons, keyboard, rotated resize keeps the opposite edge",
    "ok": true,
-   "ms": 812
+   "ms": 765
   },
   {
    "name": "B2 nested groups: group of groups, enter/exit, selection levels, ungroup one level, copy/paste, undo, sanitize",
    "ok": true,
-   "ms": 374
+   "ms": 468
   },
   {
    "name": "B3 move elements between screens: properties menu, drop on a thumbnail, drag to another frame (all-screens view); groups keep together; undo",
    "ok": true,
-   "ms": 1088
+   "ms": 1125
   },
   {
    "name": "B4 text auto-fit: font size follows the component size, nothing overflows, survives export markup",
    "ok": true,
-   "ms": 426
+   "ms": 420
   },
   {
    "name": "B5 smart guides: equal spacing snaps with distance labels, existing gaps are reproduced",
    "ok": true,
-   "ms": 528
+   "ms": 520
   },
   {
    "name": "B6 keyboard: Tab walks the elements, arrows move, Alt+arrows resize, Enter edits, live region, help dialog, no trap",
    "ok": true,
-   "ms": 858
+   "ms": 756
   },
   {
    "name": "B7 library: category select, favourites + recents persist, large/compact previews, light/dark versions, new styles all render",
    "ok": true,
-   "ms": 1133
+   "ms": 1011
+  },
+  {
+   "name": "B8 examples: unique logo + palette per product, own illustrations, library components only, safe SVG, export keeps the art",
+   "ok": true,
+   "ms": 2839
   },
   {
    "name": "no changes outside app-design-studio/ (idea-to-prd.html untouched)",
    "ok": true,
-   "ms": 16
+   "ms": 20
   }
  ]
 }

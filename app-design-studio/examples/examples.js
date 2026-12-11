@@ -26,8 +26,8 @@
       },
       screens: [
         { name: ['ברוכים הבאים', 'أهلاً بك'], draw(b, ids) {
-          b.add('shape-blob', 120, -70, 360, 340, { fill: '@secondary', opacity: 0.8 });
-          b.add('brand-logo', 125, 200, 140, 140, { fill: '@primary', radius: 40 });
+          b.add('img-banner-wide', 0, 0, 390, 250, { radius: 0, imageId: 'art:beauty-hero' });
+          b.add('brand-logo', 125, 190, 140, 140, { fill: '@bg', radius: 40, stroke: '@bg', strokeW: 6, shadow: 2 });
           b.add('text-title', 25, 368, 340, 52, { text: ['BeautyMe', 'BeautyMe'], align: 'center', fontSize: 36 });
           b.add('text-paragraph', 45, 424, 300, 70, { text: ['שגרת טיפוח שמתאימה בדיוק לעור שלך', 'روتين عناية يناسب بشرتك تماماً'], align: 'center', fontSize: 17 });
           b.add('btn-cta-big', 25, 620, 340, 70, { text: ['בואו נכיר את העור שלכם', 'لنتعرف على بشرتك'], text2: ['לוקח פחות מדקה', 'يستغرق أقل من دقيقة'], icon: 'sparkles' }, next);
@@ -44,13 +44,13 @@
           top(b, ['השגרה היומית שלי', 'روتيني اليومي'], ids[1]);
           b.add('beauty-routine', 25, 116, 340, 220, {});
           b.add('text-subtitle', 25, 352, 340, 30, { text: ['מוצרים מומלצים', 'منتجات مقترحة'] });
-          b.add('card-product-h', 25, 390, 340, 112, { text: ['קרם לחות עדין', 'كريم ترطيب لطيف'], text2: ['לעור רגיל עד יבש', 'للبشرة العادية إلى الجافة'], text3: ['₪79', '₪79'] }, next);
-          b.add('card-product-h', 25, 514, 340, 112, { text: ['סרום ויטמין C', 'سيروم فيتامين C'], text2: ['להאיר ולחדש', 'للإشراق والتجديد'], text3: ['₪119', '₪119'] }, next);
+          b.add('card-product-h', 25, 390, 340, 112, { imageId: 'art:beauty-jar', text: ['קרם לחות עדין', 'كريم ترطيب لطيف'], text2: ['לעור רגיל עד יבש', 'للبشرة العادية إلى الجافة'], text3: ['₪79', '₪79'] }, next);
+          b.add('card-product-h', 25, 514, 340, 112, { imageId: 'art:beauty-serum', text: ['סרום ויטמין C', 'سيروم فيتامين C'], text2: ['להאיר ולחדש', 'للإشراق والتجديد'], text3: ['₪119', '₪119'] }, next);
           bottom(b, [ids[0], ids[1], ids[2], ids[4]], 1, ['home|בית\nclipboard|שאלון\nheart|שגרה\nsparkles|ניסוי', 'home|الرئيسية\nclipboard|استبيان\nheart|روتين\nsparkles|تجربة']);
         } },
         { name: ['פרטי מוצר', 'تفاصيل المنتج'], draw(b, ids) {
           top(b, ['קרם לחות עדין', 'كريم ترطيب لطيف'], ids[2]);
-          b.add('beauty-product', 105, 112, 180, 270, {});
+          b.add('beauty-product', 105, 112, 180, 270, { imageId: 'art:beauty-jar' });
           b.add('input-rating', 95, 394, 200, 36, { value: 5 });
           b.add('beauty-ingredients', 25, 440, 340, 130, {});
           b.add('shop-price-tag', 25, 590, 150, 64, {});
@@ -77,7 +77,7 @@
       },
       screens: [
         { name: ['בית', 'الرئيسية'], draw(b, ids) {
-          b.add('nav-topbar-center', 0, 44, 390, 56, { text: ['StudyFlow', 'StudyFlow'] });
+          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
           b.add('text-title', 25, 112, 340, 44, { text: ['בוקר טוב, יובל', 'صباح الخير، يوفال'], fontSize: 26 });
           b.add('school-streak', 25, 164, 340, 110, {});
           b.add('school-subjects', 25, 290, 340, 230, {}, { itemTargets: ['', ids[1]] });
@@ -90,6 +90,7 @@
           b.add('school-timetable', 15, 112, 360, 300, {});
           b.add('card-event', 25, 430, 340, 108, {});
           b.add('btn-outline', 25, 560, 340, 50, { text: ['להוספת שיעור', 'إضافة حصة'], icon: 'plus' });
+          b.add('img-frame', 25, 628, 340, 122, { imageId: 'art:study-hero' });
           bottom(b, [ids[0], ids[1], ids[2], ids[4]], 1, ['home|בית\ncalendar|מערכת\ncheck|משימות\nbar-chart|התקדמות', 'home|الرئيسية\ncalendar|الجدول\ncheck|المهام\nbar-chart|التقدم']);
         } },
         { name: ['שיעורי בית', 'الواجبات'], draw(b, ids) {
@@ -98,6 +99,7 @@
           b.add('card-task', 25, 362, 340, 84, { text: ['לסכם פרק בהיסטוריה', 'تلخيص فصل في التاريخ'], text2: ['יום חמישי', 'يوم الخميس'], text3: ['רגיל', 'عادي'] });
           b.add('data-progress-bar', 25, 462, 340, 52, {});
           b.add('btn-filled', 25, 560, 340, 52, { text: ['לחידון תרגול', 'إلى اختبار تدريبي'] }, next);
+          b.add('img-frame', 25, 630, 340, 120, { imageId: 'art:study-notebook' });
           bottom(b, [ids[0], ids[1], ids[2], ids[4]], 2, ['home|בית\ncalendar|מערכת\ncheck|משימות\nbar-chart|התקדמות', 'home|الرئيسية\ncalendar|الجدول\ncheck|المهام\nbar-chart|التقدم']);
         } },
         { name: ['חידון', 'اختبار'], draw(b, ids) {
@@ -110,9 +112,10 @@
         { name: ['התקדמות', 'التقدم'], draw(b, ids) {
           top(b, ['ההתקדמות שלי', 'تقدمي'], ids[3]);
           b.add('school-grade', 25, 116, 340, 100, {});
-          b.add('data-bar-chart', 25, 232, 340, 220, {});
-          b.add('data-hbars', 25, 468, 340, 190, {});
-          b.add('btn-outline', 25, 690, 340, 50, { text: ['חזרה לבית', 'العودة إلى الرئيسية'] }, { link: { type: 'start' } });
+          b.add('data-bar-chart', 25, 228, 340, 196, {});
+          b.add('data-hbars', 25, 436, 340, 168, {});
+          b.add('img-frame', 25, 616, 340, 88, { imageId: 'art:study-hero' });
+          b.add('btn-outline', 25, 716, 340, 48, { text: ['חזרה לבית', 'العودة إلى الرئيسية'] }, { link: { type: 'start' } });
         } },
       ],
     },
@@ -128,18 +131,19 @@
       },
       screens: [
         { name: ['בית', 'الرئيسية'], draw(b, ids) {
-          b.add('nav-topbar-search', 0, 44, 390, 116, { text: ['SmartShop', 'SmartShop'] });
+          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
+          b.add('input-search', 20, 106, 350, 50, {});
           b.add('banner-promo', 20, 172, 350, 120, {});
           b.add('nav-categories', 0, 300, 390, 92, {});
-          b.add('card-product', 25, 408, 165, 235, {}, { link: { type: 'screen', target: ids[1] } });
-          b.add('card-product', 200, 408, 165, 235, { text: ['אוזניות אלחוטיות', 'سماعات لاسلكية'], text3: ['₪149', '₪149'] }, { link: { type: 'screen', target: ids[1] } });
+          b.add('card-product', 25, 408, 165, 235, { imageId: 'art:shop-headphones', text: ['אוזניות אלחוטיות', 'سماعات لاسلكية'], text2: ['ביטול רעשים', 'عزل الضوضاء'], text3: ['₪89', '₪89'] }, { link: { type: 'screen', target: ids[1] } });
+          b.add('card-product', 200, 408, 165, 235, { imageId: 'art:shop-charger', text: ['מטען מהיר', 'شاحن سريع'], text2: ['טעינה ב-30 דקות', 'شحن خلال 30 دقيقة'], text3: ['₪49', '₪49'] }, { link: { type: 'screen', target: ids[1] } });
           bottom(b, [ids[0], ids[1], ids[2], ids[4]], 0, ['home|בית\nsearch|חיפוש\ncart|עגלה\npackage|הזמנות', 'home|الرئيسية\nsearch|بحث\ncart|السلة\npackage|طلباتي']);
         } },
         { name: ['מוצר', 'المنتج'], draw(b, ids) {
-          b.add('img-banner-wide', 0, 0, 390, 300, { radius: 0 });
+          b.add('img-banner-wide', 0, 0, 390, 300, { radius: 0, imageId: 'art:shop-banner' });
           b.add('btn-icon-circle', 20, 54, 46, 46, { icon: 'arrow-right' }, { link: { type: 'screen', target: ids[0] } });
-          b.add('text-title', 25, 316, 220, 44, { text: ['אוזניות אלחוטיות', 'سماعات لاسلكية'], fontSize: 24 });
-          b.add('shop-price-tag', 225, 312, 140, 56, {});
+          b.add('text-title', 165, 316, 200, 44, { text: ['אוזניות אלחוטיות', 'سماعات لاسلكية'], fontSize: 22 });
+          b.add('shop-price-tag', 25, 312, 130, 56, { text: ['₪89', '₪89'], text2: ['₪119', '₪119'], fontSize: 20 });
           b.add('input-rating', 25, 364, 200, 36, { value: 4 });
           b.add('shop-color-picker', 25, 410, 340, 78, {});
           b.add('shop-size-picker', 25, 500, 340, 78, {});
@@ -149,10 +153,10 @@
         { name: ['עגלה', 'السلة'], draw(b, ids) {
           top(b, ['העגלה שלי', 'سلتي'], ids[1]);
           b.add('nav-steps', 25, 108, 340, 74, { value: 1 });
-          b.add('shop-cart-item', 25, 196, 340, 104, {});
-          b.add('shop-cart-item', 25, 312, 340, 104, { text: ['מטען מהיר', 'شاحن سريع'], text3: ['₪49', '₪49'] });
+          b.add('shop-cart-item', 25, 196, 340, 104, { imageId: 'art:shop-headphones', text: ['אוזניות אלחוטיות', 'سماعات لاسلكية'], text2: ['שחור', 'أسود'], text3: ['₪89', '₪89'] });
+          b.add('shop-cart-item', 25, 312, 340, 104, { imageId: 'art:shop-charger', text: ['מטען מהיר', 'شاحن سريع'], text3: ['₪49', '₪49'] });
           b.add('shop-coupon', 25, 428, 340, 52, {});
-          b.add('shop-cart-summary', 25, 492, 340, 220, {});
+          b.add('shop-cart-summary', 25, 492, 340, 220, { items: ['סכום ביניים|₪138\nמשלוח|₪15\nהנחה|-₪20', 'المجموع الفرعي|₪138\nالتوصيل|₪15\nالخصم|-₪20'], text2: ['₪133', '₪133'] });
           b.add('btn-filled', 25, 730, 340, 54, { text: ['לתשלום', 'إلى الدفع'] }, next);
         } },
         { name: ['תשלום', 'الدفع'], draw(b, ids) {
@@ -161,7 +165,7 @@
           b.add('card-payment', 30, 196, 330, 190, {});
           b.add('input-labeled', 25, 402, 340, 86, { text: ['שם בעל הכרטיס', 'اسم صاحب البطاقة'], text2: ['שם מלא', 'الاسم الكامل'] });
           b.add('input-switch-row', 25, 500, 340, 64, { text: ['שמירת כרטיס', 'حفظ البطاقة'], text2: ['לקניות הבאות', 'للمشتريات القادمة'], value: 1 });
-          b.add('btn-filled', 25, 700, 340, 56, { text: ['אישור ותשלום ₪198', 'تأكيد ودفع ₪198'], icon: 'lock' }, next);
+          b.add('btn-filled', 25, 700, 340, 56, { text: ['אישור ותשלום ₪133', 'تأكيد ودفع ₪133'], icon: 'lock' }, next);
         } },
         { name: ['מעקב הזמנה', 'تتبع الطلب'], draw(b, ids) {
           top(b, ['ההזמנה שלי', 'طلبي'], null);
@@ -186,7 +190,7 @@
       },
       screens: [
         { name: ['בית', 'الرئيسية'], draw(b, ids) {
-          b.add('nav-topbar-center', 0, 44, 390, 56, { text: ['SafeWay', 'SafeWay'] });
+          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
           b.add('safety-alert', 25, 112, 340, 130, {});
           b.add('safety-sos', 115, 256, 160, 160, {}, { link: { type: 'screen', target: ids[3] } });
           b.add('safety-risk', 35, 432, 320, 92, {});
@@ -199,14 +203,16 @@
           b.add('safety-report', 25, 116, 340, 230, {});
           b.add('input-textarea', 25, 362, 340, 120, { text: ['תארו מה קרה', 'صف ما حدث'] });
           b.add('btn-upload', 25, 498, 340, 96, {});
-          b.add('btn-filled', 25, 640, 340, 54, { text: ['שליחת דיווח', 'إرسال البلاغ'], icon: 'send' }, next);
+          b.add('img-frame', 25, 606, 340, 96, { imageId: 'art:safe-badge' });
+          b.add('btn-filled', 25, 716, 340, 54, { text: ['שליחת דיווח', 'إرسال البلاغ'], icon: 'send' }, next);
         } },
         { name: ['רשימת בדיקה', 'قائمة تحقق'], draw(b, ids) {
           top(b, ['לפני שיוצאים', 'قبل الخروج'], ids[1]);
           b.add('safety-checklist', 25, 116, 340, 190, {});
-          b.add('data-progress-bar', 25, 322, 340, 52, {});
+          b.add('data-progress-bar', 25, 322, 340, 52, { text: ['מוכנים ליציאה', 'جاهز للخروج'], value: 50 });
           b.add('msg-info', 25, 392, 340, 64, { text: ['שתפו את המיקום שלכם עם איש קשר', 'شارك موقعك مع جهة اتصال'] });
           b.add('btn-filled', 25, 480, 340, 54, { text: ['לאנשי הקשר שלי', 'إلى جهات اتصالي'] }, next);
+          b.add('img-frame', 25, 556, 340, 190, { imageId: 'art:safe-hero' });
           bottom(b, [ids[0], ids[1], ids[2], ids[3]], 2, ['home|בית\nflag|דיווח\ncheck|בדיקה\nusers|קשר', 'home|الرئيسية\nflag|إبلاغ\ncheck|تحقق\nusers|اتصال']);
         } },
         { name: ['אנשי קשר', 'جهات الاتصال'], draw(b, ids) {
@@ -215,6 +221,7 @@
           b.add('safety-contact', 25, 212, 340, 84, { text: ['אבא', 'أبي'] });
           b.add('safety-contact', 25, 308, 340, 84, { text: ['חברה קרובה', 'صديقة مقرّبة'] });
           b.add('btn-outline', 25, 412, 340, 50, { text: ['הוספת איש קשר', 'إضافة جهة اتصال'], icon: 'plus' });
+          b.add('img-round', 135, 490, 120, 120, { imageId: 'art:safe-badge' });
           b.add('btn-filled', 25, 660, 340, 54, { text: ['למסלול בטוח', 'إلى المسار الآمن'] }, next);
         } },
         { name: ['מסלול בטוח', 'مسار آمن'], draw(b, ids) {
@@ -239,8 +246,8 @@
       },
       screens: [
         { name: ['הפרופיל של לולו', 'ملف لولو'], draw(b, ids) {
-          b.add('nav-topbar-center', 0, 44, 390, 56, { text: ['PetCare', 'PetCare'] });
-          b.add('pet-card', 105, 112, 180, 250, {});
+          b.add('brand-lockup', 25, 50, 340, 48, { fontSize: 22 });
+          b.add('pet-card', 105, 112, 180, 250, { imageId: 'art:pet-dog' });
           b.add('pet-type', 25, 376, 340, 110, {});
           b.add('pet-health', 25, 500, 340, 130, {});
           b.add('btn-filled', 25, 650, 340, 52, { text: ['לתזמון האכלה', 'إلى جدولة الإطعام'], icon: 'utensils' }, next);
@@ -273,15 +280,37 @@
         } },
         { name: ['אימוץ', 'التبنّي'], draw(b, ids) {
           top(b, ['מחפשים חבר חדש?', 'تبحث عن صديق جديد؟'], ids[3]);
-          b.add('pet-adopt', 25, 116, 340, 140, {});
-          b.add('pet-adopt', 25, 268, 340, 140, { text: ['מיצי, חתולה בת שנה', 'ميتسي، قطة بعمر سنة'] });
+          b.add('pet-adopt', 25, 116, 340, 140, { imageId: 'art:pet-dog' });
+          b.add('pet-adopt', 25, 268, 340, 140, { imageId: 'art:pet-cat', text: ['מיצי, חתולה בת שנה', 'ميتسي، قطة بعمر سنة'] });
           b.add('img-avatars', 105, 424, 180, 48, {});
           b.add('text-caption', 25, 478, 340, 24, { text: ['עוד 120 משפחות אימצו החודש', 'تبنّت 120 عائلة هذا الشهر'], align: 'center' });
           b.add('btn-outline', 25, 540, 340, 50, { text: ['חזרה לפרופיל', 'العودة إلى الملف'] }, { link: { type: 'start' } });
+          b.add('img-frame', 25, 610, 340, 150, { imageId: 'art:pet-hero' });
         } },
       ],
     },
   ];
+
+  /* original artwork (examples/art.js): a logo per product + illustrations. Elements reference an illustration as
+     imageId "art:<key>"; each one becomes a normal project asset (sanitised SVG), so students can swap or reuse it. */
+  function applyArt(p, id) {
+    const A = ADS.exampleArt; if (!A) return;
+    const clean = U.sanitizeSVG(A.logo(id) || '');
+    if (clean) p.brand.logo = { kind: 'svg', svg: clean };
+    const made = {};
+    p.screens.forEach((s) => s.elements.forEach((el) => {
+      const ref = el.props.imageId; if (typeof ref !== 'string' || ref.indexOf('art:') !== 0) return;
+      const key = ref.slice(4);
+      if (!made[key]) {
+        const svg = U.sanitizeSVG(A.image(key) || '');
+        if (!svg) { delete el.props.imageId; return; }
+        const aid = U.uid('img_');
+        p.assets[aid] = { id: aid, name: key + '.svg', mime: 'image/svg+xml', w: 0, h: 0, data: U.svgToDataURL(svg) };
+        made[key] = aid;
+      }
+      el.props.imageId = made[key];
+    }));
+  }
 
   const pick = (v, lang) => (Array.isArray(v) ? (lang === 'ar' ? v[1] : v[0]) : v);
 
@@ -302,6 +331,7 @@
       p.startScreenId = p.screens[0].id;
       const ids = p.screens.map((s) => s.id);
       d.screens.forEach((s, i) => { const b = ADS.build(p); b.project = p; s.draw(b, ids, i); p.screens[i].elements = b.els; });
+      applyArt(p, d.id);
       return p;
     },
   };

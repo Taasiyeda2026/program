@@ -53,6 +53,7 @@
       <button class="tb-btn text" id="btnFile" aria-haspopup="true" aria-expanded="false" type="button"><span data-ico="download"></span><span class="hide-m" data-i18n="tb.file"></span></button>
       <div class="dropdown" id="fileMenu" hidden role="menu"></div>
     </div>
+    <button class="tb-btn" id="btnGuide" type="button" aria-label="מדריך לסטודיו" title="מדריך לסטודיו">?</button>
     <button class="tb-btn hide-m" id="btnFull" data-i18n-aria="tb.fullscreen" data-i18n-title="tb.fullscreen" type="button"><span data-ico="expand"></span></button>
     <button class="tb-btn text hide-m" id="btnLang" data-i18n-aria="tb.language" data-i18n-title="tb.language" type="button">עב</button>
     <button class="tb-btn only-mobile" id="btnPropToggle" data-i18n-aria="tb.properties" data-i18n-title="tb.properties" type="button"><span data-ico="sliders"></span></button>
@@ -143,5 +144,52 @@
 <script src="js/projects.js"></script>
 <script src="js/welcome.js"></script>
 <script src="js/app.js"></script>
+<style>
+.studio-guide{position:fixed;z-index:290;inset-inline-start:16px;bottom:calc(var(--screens-h) + 12px);width:min(340px,calc(100vw - 32px));border:1px solid #a7bdd5;border-radius:14px;background:#f8fbfe;color:#172b43;box-shadow:0 10px 32px #17345138;overflow:hidden}
+.studio-guide header{background:linear-gradient(150deg,#314d70,#142a47);color:white;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.studio-guide button{border:1px solid #b8cbe0;border-radius:8px;background:#fff;color:#183a61;padding:7px 14px;font-weight:700}
+.studio-guide header button{background:transparent;color:white;border-color:#ffffff50;padding:2px 10px;font-size:20px}
+.guide-body{padding:14px}.guide-body h2{font-size:19px;margin:8px 0}.guide-body p{font-size:14px;margin:8px 0;line-height:1.6}.guide-body small{color:#53677f}
+.guide-progress{height:5px;background:#dbe6f0;border-radius:8px;overflow:hidden}.guide-progress span{display:block;height:100%;background:#238eb8}
+.guide-practice{border:1px solid #c4d9ed;background:#e7f3fd;padding:9px;border-radius:8px;margin:10px 0}
+.guide-body nav{display:flex;justify-content:space-between;gap:8px}.guide-body nav button:last-child{background:#183a61;color:white}
+.guide-outline{position:fixed;z-index:280;pointer-events:none;border:3px solid #28a8d5;border-radius:10px;box-shadow:0 0 0 4px #28a8d533}
+#btnGuide{font-size:17px;border:1px solid #a5b9d460;border-radius:50%;min-width:30px;width:30px;height:30px;padding:0;flex:none}
+@media(max-width:760px){.studio-guide{bottom:8px;max-height:50vh;overflow:auto;inset-inline-start:8px;width:min(310px,calc(100vw - 16px))}}
+</style>
+<script>
+(function(){
+ const steps={
+ he:[
+ ['היכרות עם הסטודיו','במרכז נמצא מסך האפליקציה. בצדדים נמצאים ספריית הרכיבים ומאפייני העיצוב. בתחתית מופיעים כל המסכים.','#canvasArea','התבוננו במסך העבודה.'],
+ ['יצירת מסכים','לחצו על הוספת מסך בסרגל התחתון. תנו לכל מסך שם המתאר את מטרתו.','#screensBar','נסו להוסיף מסך.'],
+ ['עיצוב ומיתוג','פתחו את כלי המיתוג ובחרו צבעים, גופנים ולוגו המתאימים לרעיון שלכם.','#btnBrand','פתחו את כלי המיתוג.'],
+ ['הוספת רכיבים','בחרו רכיב מספריית הרכיבים. גררו אותו למסך או לחצו עליו כדי להוסיף אותו.','#libBody','נסו להוסיף רכיב למסך.'],
+ ['עריכת רכיבים','בחרו רכיב במסך. השתמשו במאפיינים לשינוי צבע, גודל ומיקום ובלשונית השכבות לסידור הרכיבים.','#propPanel','בחרו רכיב ובדקו את המאפיינים.'],
+ ['חיבור מסכים','בחרו כפתור במסך והגדירו במאפייניו פעולה למעבר למסך אחר.','#propPanel','נסו לחבר כפתור למסך נוסף.'],
+ ['בדיקת האפליקציה','פתחו את התצוגה המקדימה ובדקו את המעברים ואת נוחות השימוש. חזרו לעריכה לשיפור.','#btnModePreview','בדקו את האפליקציה.'],
+ ['שמירה וייצוא','פתחו את תפריט הקובץ ובחרו את אפשרות השמירה או הייצוא המתאימה לתוצר שלכם.','#btnFile','בדקו את אפשרויות הייצוא.']
+ ],
+ ar:[
+ ['التعرّف على الاستوديو','في الوسط شاشة التطبيق، وعلى الجانبين مكتبة العناصر وخصائص التصميم، وفي الأسفل جميع الشاشات.','#canvasArea','تأملوا مساحة العمل.'],
+ ['إنشاء الشاشات','اضغطوا على إضافة شاشة في الشريط السفلي. اختاروا اسماً يصف وظيفة كل شاشة.','#screensBar','جرّبوا إضافة شاشة.'],
+ ['التصميم والهوية','افتحوا أدوات الهوية واختاروا الألوان والخطوط والشعار المناسب لفكرتكم.','#btnBrand','افتحوا أدوات الهوية.'],
+ ['إضافة العناصر','اختاروا عنصراً من المكتبة واسحبوه إلى الشاشة أو اضغطوا عليه لإضافته.','#libBody','جرّبوا إضافة عنصر.'],
+ ['تحرير العناصر','اختاروا عنصراً على الشاشة. غيّروا لونه وحجمه وموقعه من الخصائص ورتّبوه من تبويب الطبقات.','#propPanel','اختاروا عنصراً وافحصوا خصائصه.'],
+ ['ربط الشاشات','اختاروا زرّاً واضبطوا في خصائصه إجراء الانتقال إلى شاشة أخرى.','#propPanel','جرّبوا ربط زر بشاشة أخرى.'],
+ ['اختبار التطبيق','افتحوا المعاينة واختبروا التنقل وسهولة الاستخدام. عودوا إلى التحرير للتحسين.','#btnModePreview','اختبروا التطبيق.'],
+ ['الحفظ والتصدير','افتحوا قائمة الملف واختاروا طريقة الحفظ أو التصدير المناسبة لعملكم.','#btnFile','اطلعوا على خيارات التصدير.']
+ ]};
+ const lang=()=>document.documentElement.lang==='ar'?'ar':'he';
+ const b=document.getElementById('btnGuide');
+ let i=0, panel=null, outline=null;
+ function clear(){if(outline){outline.remove();outline=null}}
+ function close(){clear();if(panel){panel.remove();panel=null}b.focus()}
+ function mark(){clear();if(!panel)return;let el=document.querySelector(steps[lang()][i][2]);if(!el)return;let r=el.getBoundingClientRect();if(r.right<=0||r.left>=innerWidth||r.bottom<=0||r.top>=innerHeight){el=document.getElementById(i===3?'btnLibToggle':'btnPropToggle');if(!el)return;r=el.getBoundingClientRect()}if(!r.width||!r.height)return;outline=document.createElement('div');outline.className='guide-outline';Object.assign(outline.style,{left:Math.max(0,r.left-3)+'px',top:Math.max(0,r.top-3)+'px',width:Math.min(innerWidth,r.right+3)-Math.max(0,r.left-3)+'px',height:Math.min(innerHeight,r.bottom+3)-Math.max(0,r.top-3)+'px'});document.body.append(outline)}
+ function render(){if(!panel)return;const ar=lang()==='ar', a=steps[lang()][i];panel.dir='rtl';panel.lang=lang();panel.innerHTML='<header><strong>'+ (ar?'دليل الاستوديو':'מדריך לסטודיו') +'</strong><button type="button" data-g="close" aria-label="'+(ar?'إغلاق':'סגירה')+'">×</button></header><div class="guide-body"><div class="guide-progress" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="'+(i+1)+'"><span style="width:'+((i+1)*12.5)+'%"></span></div><small>'+ (i+1)+' / 8</small><h2>'+a[0]+'</h2><p>'+a[1]+'</p><div class="guide-practice">'+a[3]+'</div><nav><button type="button" data-g="prev" '+(!i?'disabled':'')+'>'+(ar?'السابق':'הקודם')+'</button><button type="button" data-g="next">'+(i===7?(ar?'إنهاء':'סיום'):(ar?'التالي':'הבא'))+'</button></nav></div>';mark()}
+ b.addEventListener('click',()=>{if(panel){close();return}i=0;panel=document.createElement('section');panel.className='studio-guide';panel.setAttribute('role','region');panel.setAttribute('aria-label',lang()==='ar'?'دليل الاستوديو':'מדריך לסטודיו');panel.addEventListener('click',e=>{const k=e.target.closest('[data-g]')?.dataset.g;if(k==='close'||k==='next'&&i===7)return close();if(k==='prev')i=Math.max(0,i-1);else if(k==='next')i=Math.min(7,i+1);else return;render();panel.querySelector('[data-g="next"]').focus()});document.body.append(panel);render();panel.querySelector('[data-g="close"]').focus()});
+ addEventListener('resize',mark);document.addEventListener('keydown',e=>{if(panel&&e.key==='Escape'){e.preventDefault();close()}});new MutationObserver(()=>{b.title=lang()==='ar'?'دليل الاستوديو':'מדריך לסטודיו';b.setAttribute('aria-label',b.title);if(panel)render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
 </body>
 </html>

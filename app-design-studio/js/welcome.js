@@ -158,7 +158,7 @@
     if (a === 'ex') return W.go('ex');
     if (a === 'projects') return W.go('projects');
     if (a === 'cont') return W.go('projects');
-    if (a === 'guide') { guideStep=0; return W.go('guide'); }
+    if (a === 'guide') { W.hide(); document.getElementById('btnGuide')?.click(); return; }
     if (a === 'guidePrev') { guideStep=Math.max(0,guideStep-1); return render(); }
     if (a === 'guideNext') { guideStep=Math.min(5,guideStep+1); return render(); }
     if (a === 'settings') return W.go('settings');

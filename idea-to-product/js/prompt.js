@@ -94,16 +94,18 @@
     const bad = CHECKS.filter(([k]) => val(k) === 'לא' || val(k) === 'חלקית').map(([, q]) => q.replace(/^האם /, '').replace(/\?$/, ''));
     return [miss.length ? 'חסרים בהדמיה: ' + miss.join(', ') + '.' : '', bad.length ? 'לא מספיק ברור: ' + bad.join('; ') + '.' : ''].filter(Boolean).join('\n');
   }
-  function syncFeedback() {
-    L.sync('ai_improve', state.image ? improve() : '');
+  function feedbackText() {
     const ans = CHECKS.filter(([k]) => has(k)).map(([k, q]) => `${q.replace(/^האם /, '').replace(/\?$/, '')} — ${val(k)}`);
-    L.sync('p_feedback', ans.length ? 'בדקנו את ההדמיה מול התכנון: ' + ans.join('; ') + (val('ai_improve') ? '. מה נשפר: ' + val('ai_improve').replace(/\n/g, ' ') : '') : '');
+    return ans.length ? 'בדקנו את ההדמיה מול התכנון: ' + ans.join('; ') + (val('ai_improve') ? '. מה נשפר: ' + val('ai_improve').replace(/\n/g, ' ') : '') : '';
   }
-  function syncProcess() {
+  function syncFeedback() { L.sync('ai_improve', state.image ? improve() : ''); L.sync('p_feedback', feedbackText()); }
+  function processText() {
     const r = L.learn().research, lead = (r.ideas || []).find((d) => d.id === r.lead), n = (SP().actions || []).length;
     const steps = [val('r_problem') && 'זיהינו בעיה: ' + val('r_problem'), lead && 'בחרנו רעיון מוביל: ' + lead.title, has('name') && 'נתנו למוצר זהות: ' + val('name'), n && 'הגדרנו ' + n + ' פעולות מרכזיות ומסע משתמש של ' + state.journey.length + ' שלבים', has('prompt') && 'ניסחנו פרומפט ויצרנו הדמיה'].filter(Boolean);
-    L.sync('p_process', steps.join('. ') + (steps.length ? '.' : ''));
+    return steps.length ? steps.join('. ') + '.' : '';
   }
+  function syncProcess() { L.sync('p_process', processText()); }
+  L.processText = processText; L.feedbackText = feedbackText; L.syncProcess = syncProcess; L.syncFeedback = syncFeedback;
 
   function tasks() {
     const b = ['pq_what', 'pq_who', 'pq_why', 'pq_how'].every(has), a = CHECKS.every(([k]) => has(k));

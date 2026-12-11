@@ -207,3 +207,11 @@
 .l-check{border:1px solid #d5e1ec;border-radius:12px;padding:10px;display:grid;gap:8px;background:#fff}.l-check b{font-size:.88rem}
 .l-seg{display:flex;border:1px solid #cfdce8;border-radius:10px;overflow:hidden}.l-seg button{flex:1;border:0;background:#fff;padding:7px;font-weight:700;color:#3b5368;border-inline-start:1px solid #cfdce8}.l-seg button:first-child{border-inline-start:0}.l-seg button.on{background:#146b79;color:#fff}
 #f-prompt,.l-q textarea,.l-cmp textarea{width:100%;box-sizing:border-box}#f-prompt{min-height:200px}
+
+/* ---------- step 2: poster blocks ---------- */
+.l-pblocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.l-pblock{border:1px solid #d5e1ec;border-radius:12px;padding:10px;background:#f8fbfd;display:grid;gap:6px;border-inline-start:4px solid #9db8c9}
+.l-pblock.auto{border-inline-start-color:#146b79}.l-pblock.edit{border-inline-start-color:#7356c8}
+.l-pb-h{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.l-pblock textarea{width:100%;box-sizing:border-box;border:1px solid #cfdce8;border-radius:10px;padding:8px 10px;min-height:92px;resize:vertical;background:#fff}
+.l-pb-f{display:flex;gap:6px;flex-wrap:wrap}.l-pb-f [hidden]{display:none}

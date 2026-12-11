@@ -74,20 +74,37 @@
     return '<div class="wl-tile" data-tile="' + id + '"><button type="button" class="wl-main" data-act="' + id + '"' + (extra && extra.disabled ? ' disabled' : '') + '><span class="wl-ic" data-ico="' + icon + '"></span><span class="wl-tx"><b>' + esc(title) + '</b><small>' + esc(desc) + '</small></span></button>' + ((extra && extra.more) || '') + '</div>';
   }
 
+
+  const words = () => ADS.i18n.lang === 'ar' ? {
+    slogan:'فكرتكم. تصميمكم. تطبيقكم.', names:['إنشاء تطبيق','معرض القوالب','معرض الإلهام','مشاريعي','استيراد مشروع','دليل الاستوديو'], desc:['ابدؤوا من الصفر','اختاروا تصميماً جاهزاً','اكتشفوا أفكاراً متنوعة','عودوا إلى أعمالكم','افتحوا مشروعاً محفوظاً','تعلّموا خطوة بخطوة'], empty:'لا توجد مشاريع محفوظة بعد', next:'التالي',prev:'السابق',start:'تدربوا على مثال',settings:'الإعدادات',guide:[
+    ['ابدؤوا بمشروع','اختاروا تطبيقاً جديداً أو افتحوا مثالاً جاهزاً.'],['صمّموا الهوية','اضغطوا على لوحة الألوان في الشريط العلوي لتحديد الاسم والشعار والألوان.'],['أضيفوا المكوّنات','اختاروا مكوّناً من المكتبة على اليمين أو اسحبوه إلى الهاتف.'],['عدّلوا التصميم','اختاروا عنصراً لتعديل النص واللون والحجم من لوحة الخصائص على اليسار.'],['اربطوا الشاشات','أضيفوا شاشة من الشريط السفلي وحددوا وجهة الزر في الخصائص.'],['جرّبوا واحفظوا','افتحوا المعاينة، ثم قائمة ملف لتصدير الصور أو حفظ المشروع.']]
+  } : {
+    slogan:'הרעיון שלכם. העיצוב שלכם. האפליקציה שלכם.',names:['יצירת אפליקציה','גלריית תבניות','גלריית השראה','הפרויקטים שלי','ייבוא פרויקט','מדריך לסטודיו'],desc:['מתחילים ליצור מאפס','בוחרים עיצוב מוכן','מגלים רעיונות ועיצובים','חוזרים ליצירות שלכם','פותחים פרויקט שנשמר','לומדים ליצור צעד אחר צעד'],empty:'עדיין אין פרויקטים שמורים',next:'הבא',prev:'הקודם',start:'תרגול עם דוגמה',settings:'הגדרות',guide:[
+    ['מתחילים ליצור','בחרו יצירת אפליקציה או פתחו פרויקט לדוגמה.'],['מעצבים את המותג','לחצו על סמל פלטת הצבעים בסרגל העליון להגדרת שם, לוגו וצבעים.'],['מוסיפים רכיבים','בחרו רכיב מהספרייה בצד ימין או גררו אותו אל מסך הטלפון.'],['מעצבים את המסך','בחרו רכיב ושנו טקסט, צבע וגודל באמצעות המאפיינים בצד שמאל.'],['מחברים מסכים','הוסיפו מסך בסרגל התחתון והגדירו במאפייני הכפתור את מסך היעד.'],['מתנסים ושומרים','פתחו תצוגה מקדימה ובדקו את המעברים. בתפריט קובץ אפשר לייצא תמונות ולגבות את הפרויקט.']]
+  };
+  let guideStep = 0;
+  function heroArt(){
+    return '<div class="wl-art" aria-hidden="true"><svg viewBox="0 0 320 156" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wlGrad"><stop stop-color="#23c9df"/><stop offset="1" stop-color="#7366fa"/></linearGradient></defs><circle cx="160" cy="80" r="72" fill="none" stroke="#b9d5ff" opacity=".28"/><circle cx="160" cy="80" r="103" fill="none" stroke="#b9d5ff" opacity=".16"/><g transform="translate(67 24) rotate(-12 35 62)"><rect width="70" height="124" rx="13" fill="#0c1835" stroke="#74baff"/><rect x="4" y="4" width="62" height="116" rx="10" fill="#f5faff"/><rect x="10" y="18" width="50" height="39" rx="7" fill="#b6e7f0"/><circle cx="35" cy="37" r="12" fill="#299fb7"/><path d="M12 67h46M12 76h34M12 85h40" stroke="#bacfe6" stroke-width="5" stroke-linecap="round"/><rect x="10" y="99" width="50" height="12" rx="6" fill="#168aa9"/></g><g transform="translate(185 24) rotate(12 35 62)"><rect width="70" height="124" rx="13" fill="#0c1835" stroke="#a495ff"/><rect x="4" y="4" width="62" height="116" rx="10" fill="#f8f4ff"/><rect x="10" y="18" width="50" height="12" rx="6" fill="#856ae0"/><g fill="#dfd2fb"><rect x="10" y="38" width="23" height="24" rx="5"/><rect x="37" y="38" width="23" height="24" rx="5"/><rect x="10" y="67" width="23" height="24" rx="5"/><rect x="37" y="67" width="23" height="24" rx="5"/></g><rect x="10" y="99" width="50" height="12" rx="6" fill="#8366db"/></g><g transform="translate(120 4)"><rect width="80" height="148" rx="15" fill="#08172f" stroke="#a8daff" stroke-width="1.5"/><rect x="4" y="4" width="72" height="140" rx="11" fill="#f5faff"/><rect x="27" y="8" width="26" height="5" rx="3" fill="#172b4b"/><rect x="11" y="23" width="58" height="48" rx="8" fill="url(#wlGrad)"/><path d="M25 56l15-23 15 23z" fill="#fff" opacity=".9"/><rect x="11" y="79" width="27" height="31" rx="6" fill="#d8e7fa"/><rect x="42" y="79" width="27" height="31" rx="6" fill="#dce4ff"/><rect x="11" y="118" width="58" height="14" rx="7" fill="#3269df"/></g><path d="M33 47h18m-9-9v18M274 102h18m-9-9v18" stroke="#6cdeef" stroke-width="2" stroke-linecap="round"/></svg></div>';
+  }
+
   function render() {
     if (!root) return;
     const lang = ADS.i18n.lang, list = cache.list;
     let body = '';
     if (view === 'home') {
-      const last = list[0];
+      const w = words();
       body = '<div class="wl-grid">' +
-        tile('new', 'plus', t('welcome.new'), t('welcome.new.d')) +
-        tile('tpl', 'grid', t('welcome.tpl'), t('welcome.tpl.d')) +
-        tile('ex', 'sparkles', t('welcome.ex'), t('welcome.ex.d')) +
-        tile('cont', 'clock', t('welcome.cont'), last ? t('welcome.cont.d', { name: last.name, date: fmtDate(last.updatedAt) }) : t('welcome.cont.none'),
-          { disabled: !last, more: list.length > 1 ? '<button type="button" class="wl-more" data-act="projects">' + esc(t('welcome.all', { n: list.length })) + '</button>' : '' }) +
-        tile('backup', 'upload', t('welcome.backup'), t('welcome.backup.d')) +
-        '</div><p class="wl-drop">' + esc(t('welcome.drop')) + '</p>';
+        tile('new','plus',w.names[0],w.desc[0]) +
+        tile('tpl','grid',w.names[1],w.desc[1]) +
+        tile('ex','sparkles',w.names[2],w.desc[2]) +
+        tile('cont','clock',w.names[3],list.length ? w.desc[3] : w.empty) +
+        tile('backup','upload',w.names[4],w.desc[4]) +
+        tile('guide','phone2',w.names[5],w.desc[5]) + '</div>';
+    } else if (view === 'guide') {
+      const w = words(), step = w.guide[guideStep];
+      body = sub(w.names[5], '') + '<div class="wl-guide"><span class="wl-step">' + (guideStep+1) + ' / ' + w.guide.length + '</span><h2>' + esc(step[0]) + '</h2><p>' + esc(step[1]) + '</p><div class="wl-guide-nav"><button class="ui-btn" data-act="guidePrev"' + (guideStep===0?' disabled':'') + '>' + esc(w.prev) + '</button><button class="ui-btn primary" data-act="' + (guideStep===w.guide.length-1?'ex':'guideNext') + '">' + esc(guideStep===w.guide.length-1?w.start:w.next) + '</button></div></div>';
+    } else if (view === 'settings') {
+      body = sub(words().settings,'') + '<label class="wl-chk"><input type="checkbox" id="wlAlways"' + (W.pref.get()?' checked':'') + '> <span>' + esc(t('welcome.always')) + '</span></label>';
     } else if (view === 'tpl') {
       const p = ADS.store.newProject({ lang }); const T = ADS.templates, R = ADS.registry, k = 0.3;
       body = sub(t('welcome.tpl'), t('welcome.tpl.hint')) + '<div class="wl-tpls">' +
@@ -105,11 +122,10 @@
       body = sub(t('file.projects'), '') + (list.length ? '<ul class="ui-plist wl-plist">' + list.map((x) => '<li><div><b>' + esc(x.name) + '</b><small>' + esc(fmtDate(x.updatedAt)) + ' · ' + esc(t('file.nscreens', { n: x.screens })) + '</small></div><button type="button" class="ui-btn sm primary" data-open="' + esc(x.id) + '">' + esc(t('welcome.open')) + '</button><button type="button" class="ui-btn sm ghost danger" data-del="' + esc(x.id) + '" aria-label="' + esc(t('proj.delete') + ': ' + x.name) + '">' + ADS.icon('trash', 16) + '</button></li>').join('') + '</ul>' : '<p class="ui-hint">' + esc(t('welcome.cont.none')) + '</p>');
     }
     const cur = ADS.store.project;
-    root.innerHTML = '<div class="wl-box"><header class="wl-head"><div class="wl-brand"><span class="wl-mark" data-ico="phone2"></span><div><h1 id="wlTitle">' + esc(t('welcome.title')) + '</h1><p>' + esc(t('welcome.sub')) + '</p></div></div>' +
-      '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? 'עב' : 'ع') + '</button></div></header>' +
+    root.innerHTML = '<div class="wl-box'+(view==='home'?' wl-home':'')+'"><header class="wl-head"><div class="wl-brand"><span class="wl-mark" data-ico="phone2"></span><div><h1 id="wlTitle">' + esc(t('welcome.title')) + '</h1><p>' + esc(words().slogan) + '</p></div></div>' +
+      (view==='home'?heroArt():'') + '<div class="wl-tools"><button type="button" class="ui-btn sm" data-act="lang" aria-label="' + esc(t('tb.language')) + '">' + (lang === 'ar' ? 'עב' : 'ع') + '</button><button type="button" class="ui-btn sm" data-act="settings">'+esc(words().settings)+'</button></div></header>' +
       '<main class="wl-body" id="wlBody">' + body + '</main>' +
-      '<footer class="wl-foot"><label class="wl-chk"><input type="checkbox" id="wlAlways"' + (W.pref.get() ? ' checked' : '') + '> <span>' + esc(t('welcome.always')) + '</span></label>' +
-      '<button type="button" class="ui-btn primary" data-act="enter">' + esc(cur && !isPristine() ? t('welcome.enter.cont', { name: cur.name }) : t('welcome.enter')) + '</button></footer></div>';
+      '</div>';
     ADS.decorate(root);
     root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));
     root.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => W.go('home')));
@@ -120,7 +136,7 @@
       if (!(await ADS.modal.confirm({ title: t('proj.delete'), text: t('proj.trashed'), ok: t('proj.delete'), danger: true }))) return;
       await ADS.app.deleteSaved(b.dataset.del); await refreshList(); if (root) { if (!cache.list.length) view = 'home'; render(); }
     }));
-    root.querySelector('#wlAlways').addEventListener('change', (e) => W.pref.set(e.target.checked));
+    root.querySelector('#wlAlways')?.addEventListener('change', (e) => W.pref.set(e.target.checked));
     // focus: first actionable control of the current view
     const f = root.querySelector('.wl-body button:not([disabled])') || root.querySelector('footer .primary'); f && f.focus();
   }
@@ -135,7 +151,11 @@
     if (a === 'tpl') return W.go('tpl');
     if (a === 'ex') return W.go('ex');
     if (a === 'projects') return W.go('projects');
-    if (a === 'cont') { const last = cache.list[0]; if (!last) return; return guard(() => ADS.app.openSaved(last.id)); }
+    if (a === 'cont') return W.go('projects');
+    if (a === 'guide') { guideStep=0; return W.go('guide'); }
+    if (a === 'guidePrev') { guideStep=Math.max(0,guideStep-1); return render(); }
+    if (a === 'guideNext') { guideStep=Math.min(5,guideStep+1); return render(); }
+    if (a === 'settings') return W.go('settings');
     if (a === 'backup') return ADS.app.importFile();
     if (a === 'enter') return W.hide();
     if (a === 'lang') { ADS.app.switchUiLang(ADS.i18n.lang === 'ar' ? 'he' : 'ar'); await refreshList(); render(); }

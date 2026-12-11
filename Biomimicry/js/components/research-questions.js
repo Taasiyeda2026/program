@@ -50,7 +50,7 @@ function button(label, action) {
 }
 
 function textField(label, name, target, edit, maxLength = 650) {
-  const input = node('textarea', { name, value: target[name] ?? '', maxLength, rows: 3, dir: 'auto' });
+  const input = node('textarea', { name, value: target[name] ?? '', maxLength, rows: maxLength <= 100 ? 1 : 2, dir: 'auto' });
   const hint = node('small', { className: 'research-input-limit', hidden: true });
   function showLimit() {
     hint.hidden = input.value.length < maxLength * .9;
@@ -76,6 +76,16 @@ function selectField(label, name, options, value, change) {
   select.value = value ?? '';
   select.addEventListener('change', () => change(select.value));
   return control(label, select);
+}
+
+function radioField(label, name, options, value, change) {
+  const group = node('fieldset', { className: 'research-choice-grid' }, [node('legend', { textContent: label })]);
+  for (const [key, text] of options) {
+    const radio = node('input', { type: 'radio', name, value: key, checked: key === value });
+    radio.addEventListener('change', () => { if (radio.checked) change(key); });
+    group.append(node('label', {}, [radio, node('span', { textContent: text })]));
+  }
+  return group;
 }
 
 function section(he, ar, children) {
@@ -230,7 +240,7 @@ export function renderQuestions(form, info, data, state, edit) {
         'ما الذي يميّزه؟ مثلًا، اخترنا الوزغة لأنها تستطيع تسلّق الجدران الملساء دون أن تسقط.'),
     ]),
     section('המערכת הביולוגית', 'الجهاز الحيوي', [
-      selectField(L('איזו מערכת בחרנו לחקור?', 'أي جهاز اخترنا أن نبحث؟'), 'system', list(systems), state.system, id => {
+      radioField(L('איזו מערכת בחרנו לחקור?', 'أي جهاز اخترنا أن نبحث؟'), 'system', list(systems), state.system, id => {
         state.system = id;
         state.systemLabel = id && systems[id] ? { he: systems[id][0], ar: systems[id][1] } : null;
         otherSystem.hidden = id !== 'other';

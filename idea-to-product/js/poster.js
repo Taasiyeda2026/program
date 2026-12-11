@@ -46,29 +46,34 @@
     const j = state.journey.filter((x) => (x.title || '').trim());
     return j.length ? `<div class="lp-strip"><h4>מסע המשתמש</h4><ol class="lp-path">${j.map((x) => `<li>${ic(x.icon || 'hand')}${esc(x.title)}</li>`).join('')}</ol></div>` : '';
   }
-  window.posterMarkup = function () {
+  let activeBlock='p_problem';
+  window.posterMarkup = function (interactive=false) {
     const [a, , , , btn] = state.palette, F = posterFields, dom = L.domain(R().domain), tags = R().persona.ages || [];
-    const block = (i, wide) => { const [k, l] = F[i]; return posterBlock(k, l, wide); };
+    const block = (i, wide) => { const [k, l] = F[i]; const html=posterBlock(k,l,wide); return interactive?html.replace('class="poster-block ','tabindex="0" role="button" data-l="pst:select" data-k="'+k+'" class="poster-block '+(activeBlock===k?'l-selected ':'') ):html; };
     const image = state.image ? `<figure style="margin:0"><img src="${state.image}" alt="הדמיית המוצר של הקבוצה"><figcaption>הדמיית המוצר${state.imageName ? ' · ' + esc(state.imageName) : ''}</figcaption></figure>`
-      : state.studio.screens.length ? studioPhone(state.studio.screens[0]) : `<div>${ic('image')} הדמיית המוצר תתווסף בשלב יצירת ההדמיה</div>`;
-    return `<div class="poster" style="--pa:${a};--pb:${state.palette[2]}"><div class="poster-head">${state.logo.enabled ? logoImg() : ''}<div class="smalltext">פוסטר חקר · מרעיון למוצר</div><h3>${esc(val('name') || val('team') || 'שם המיזם שלכן')}</h3><p>${esc(val('slogan') || 'הסיפור של המיזם שלנו')}</p>${has('members') ? `<p>${esc(val('members'))}</p>` : ''}${dom ? `<span class="lp-dom">${esc(dom[1])}</span>` : ''}</div>
-      <div class="poster-grid">${block(0)}${block(1)}${block(2)}${block(3)}<div class="poster-image">${image}</div>${block(4)}${strip()}${L.studioStrip ? L.studioStrip() : ''}${block(5)}${block(6)}
+      : L.isDigital() && state.studio.screens.length ? studioPhone(state.studio.screens[0]) : `<div>${ic('image')} הדמיית המוצר תתווסף בשלב יצירת ההדמיה</div>`;
+    return `<div class="poster ${L.isDigital() ? 'l-poster-digital' : 'l-poster-physical'}" style="--pa:${a};--pb:${state.palette[2]}"><div class="poster-head">${state.logo.enabled ? logoImg() : ''}<div class="smalltext">פוסטר חקר · מרעיון למוצר</div><h3>${esc(val('name') || val('team') || 'שם המיזם שלכן')}</h3><p>${esc(val('slogan') || 'הסיפור של המיזם שלנו')}</p>${has('members') ? `<p>${esc(val('members'))}</p>` : ''}${dom ? `<span class="lp-dom">${esc(dom[1])}</span>` : ''}</div>
+      <div class="poster-grid">${block(0)}${block(1)}${block(2)}${block(3)}<div class="poster-image">${image}</div>${block(4)}${strip()}${L.isDigital() && L.studioStrip ? L.studioStrip() : ''}${block(5)}${block(6)}
       <div class="lp-strip"><h4>זהות עיצובית</h4><div class="lp-brand"><span class="lp-sw">${state.palette.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>${val('style') ? val('style').split(' · ').map((x) => `<span class="l-tag">${esc(x)}</span>`).join('') : ''}${tags.length ? '' : ''}</div></div></div></div>`;
   };
 
   /* ---------- the step page ---------- */
-  function tasks() {
-    const h = (k) => !!(val(k) || '').trim();
-    return L.tasks([['הבעיה והקהל', h('p_problem') && h('p_audience')], ['חקר השוק', h('p_market')], ['הפתרון והחדשנות', h('p_solution') && h('p_new')], ['שם ולוגו', has('name') && !!state.logo.enabled], ['הדמיה', !!state.image], ['תהליך ומשוב', h('p_process') && h('p_feedback')]]);
+  L.posterComplete=()=>['p_problem','p_audience','p_market','p_solution','p_new'].every(has)&&has('name')&&!!state.image&&!!state.logo.enabled;
+  const oldComplete=window.complete;
+  window.complete=i=>i===2?L.posterComplete():oldComplete(i);
+  function tasks(){return L.tasks([['הבעיה והקהל',has('p_problem')&&has('p_audience')],['חקר השוק',has('p_market')],['הפתרון והחדשנות',has('p_solution')&&has('p_new')],['שם ולוגו',has('name')&&!!state.logo.enabled],['הדמיה',!!state.image]]);}
+  function editor(){
+    const [k,l,h]=posterFields.find(([k])=>k===activeBlock)||posterFields[0],kd=kind(k),src=SOURCE[k];
+    return '<div class="l-poster-nav">'+posterFields.map(([id,title])=>'<button type="button" class="btn small '+(id===k?'primary':'')+'" data-l="pst:select" data-k="'+id+'">'+ic(has(id)?'check':'pencil')+' '+esc(title)+'</button>').join('')+'</div><div class="l-pblock '+kd+'"><div class="l-pb-h"><b>'+esc(l)+'</b><span data-pbadge="'+k+'">'+BADGE[kd]+'</span></div><label class="sr-only" for="f-'+k+'">'+esc(l)+'</label><textarea id="f-'+k+'" data-field="'+k+'" rows="5" maxlength="6000" placeholder="'+esc(h)+'">'+esc(val(k))+'</textarea><div class="l-pb-f"><button class="btn small ghost" data-go="'+src[0]+'">'+ic('arrow')+' '+L.s('עריכת המקור','تحرير المصدر')+'</button><button class="btn small" data-l="pst:auto" data-k="'+k+'" data-pb="'+k+'" '+(kd==='edit'?'':'hidden')+'>'+ic('refresh')+' '+L.s('שחזור תוכן אוטומטי','استعادة المحتوى التلقائي')+'</button></div></div>';
   }
-  function editor() {
-    return `<div class="l-pblocks">${posterFields.map(([k, l, h]) => {
-      const kd = kind(k), src = SOURCE[k];
-      return `<div class="l-pblock ${kd}"><div class="l-pb-h"><b>${esc(l)}</b><span data-pbadge="${k}">${BADGE[kd]}</span></div><label class="sr-only" for="f-${k}">${esc(l)}</label>
-        <textarea id="f-${k}" data-field="${k}" rows="3" maxlength="6000" placeholder="${esc(h)}">${esc(val(k))}</textarea>
-        <div class="l-pb-f"><button type="button" class="btn small ghost" data-go="${src[0]}">${ic('arrow')} מקור: ${src[1]}</button><button type="button" class="btn small" data-l="pst:auto" data-k="${k}" data-pb="${k}" ${kd === 'edit' ? '' : 'hidden'}>${ic('refresh')} חזרה לעדכון אוטומטי</button></div></div>`;
-    }).join('')}</div>`;
-  }
+  function refreshPoster(){const el=document.getElementById('posterPreview');if(el)el.innerHTML=posterMarkup(true);}
+  L.on('pst:select',b=>{if(!posterFields.some(([k])=>k===b.dataset.k))return;activeBlock=b.dataset.k;L.refresh('pst-edit');refreshPoster();});
+  document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('#posterPreview [data-l="pst:select"]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();L.handlers['pst:select'](b);}});
+  L.on('pst:full',()=>{const d=document.createElement('dialog');d.className='l-poster-full';d.innerHTML='<button type="button" class="btn small" data-l="pst:close">'+L.s('סגירה','إغلاق')+'</button>'+posterMarkup();d.addEventListener('close',()=>d.remove());document.body.appendChild(d);d.showModal();});
+  L.on('pst:close',b=>b.closest('dialog').close());
+  const oldLive=window.updateLive;
+  window.updateLive=function(k){oldLive(k);if(document.getElementById('posterPreview'))refreshPoster();};
+
   L.zones['pst-tasks'] = tasks; L.zones['pst-edit'] = editor;
   L.on('pst:auto', (b) => {
     const k = b.dataset.k; if (!confirm('לחזור לטקסט האוטומטי? הניסוח שכתבתן ידנית יימחק.')) return;
@@ -84,10 +89,8 @@
   });
 
   L.pages = L.pages || {};
-  L.pages.poster = () => { if (L.syncProcess) { L.syncProcess(); L.syncFeedback(); save(); } return header(2) + L.zone('pst-tasks', tasks) +
-    call('פוסטר חקר מספר את הסיפור של המיזם', 'הפוסטר נבנה מכל מה שאספתן במהלך העבודה — כל בלוק מתעדכן לבד. אפשר לערוך כל בלוק, והעריכה שלכן נשמרת.') +
-    example(5, 'המצגת מדגימה פוסטר למיזם התאמת מוצרי איפור. שימו לב לחלוקה לנושאים, לכותרות ולתמונה — לא לתחום המוצר.') +
-    `<div class="split"><div>${L.panel('בלוקים של הפוסטר', 'poster', `<p class="hint">כל בלוק מתמלא ממה שכבר מילאתן. התחילו לערוך — והטקסט שלכן יישמר גם כשהמידע במקור משתנה.</p>${L.zone('pst-edit', editor)}`, 'מה כבר מופיע בפוסטר, ומאיפה זה בא.')}
-      ${L.panel('חלוקת אחריות בקבוצה', 'team', field('roles', 'מי אחראית על מה?', 'חלקו ביניכן איסוף מידע, ניסוח, ארגון התוכן ועיצוב. כולן צריכות להכיר את התוצר השלם.'))}</div>
-      <div class="preview-sticky"><div class="preview-label"><span>${ic('poster')} תצוגה מקדימה חיה</span><span>גדל לאורך העבודה</span></div><div id="posterPreview">${posterMarkup()}</div><p class="hint" style="margin:9px 0">הפוסטר מתעדכן בזמן הכתיבה, ומשלב אוטומטית שם, לוגו, צבעים, מסע משתמש והדמיה.</p><button class="btn small" data-action="poster-export">${ic('download')} הורדת הפוסטר</button></div></div>` + footer(2); };
+  L.pages.poster=()=>{if(L.syncProcess){L.syncProcess();L.syncFeedback();save();}return header(2)+L.zone('pst-tasks',tasks)+
+    '<div class="l-poster-toolbar"><button class="btn small" data-l="pst:full">'+ic('screen')+' '+L.s('תצוגה מלאה','عرض كامل')+'</button><button class="btn primary" data-action="poster-export">'+ic('download')+' '+L.s('הפקת פוסטר','إنتاج الملصق')+'</button></div>'+
+    '<div class="l-poster-workspace"><aside>'+L.panel(L.s('עריכת הפוסטר','تحرير الملصق'),'poster',L.zone('pst-edit',editor),L.s('בחרו אזור בפוסטר לעריכה','اختاروا قسمًا من الملصق للتحرير'))+'</aside><div class="l-poster-canvas"><div id="posterPreview">'+posterMarkup(true)+'</div></div></div>'+footer(2);};
+
 })();

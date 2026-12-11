@@ -29,8 +29,8 @@ async function open(lang) {
   await page.goto(BASE); await page.click('[data-start-work]');
 }
 const seed = (lang) => page.evaluate((l) => {
-  const ar = l === 'ar'; state.logo.enabled = true; state.fields.name = ar ? 'بيتكير' : 'פטקר'; state.fields.slogan = ar ? 'كل حيوان بأمان' : 'כל חיה מטופלת'; state.fields.audience = ar ? 'أطفال' : 'ילדים'; state.fields.goal = ar ? 'تذكير بالتطعيمات' : 'תזכורת לחיסונים';
-  state.journey = [1, 2, 3].map((i) => ({ title: (ar ? 'شاشة ' : 'מסך ') + i, see: 'x', do: 'y', next: 'z', icon: 'home' })); save(); go(4);
+  const ar = l === 'ar'; state.fields.kind = 'אפליקציה'; state.logo.enabled = true; state.fields.name = ar ? 'بيتكير' : 'פטקר'; state.fields.slogan = ar ? 'كل حيوان بأمان' : 'כל חיה מטופלת'; state.fields.audience = ar ? 'أطفال' : 'ילדים'; state.fields.goal = ar ? 'تذكير بالتطعيمات' : 'תזכורת לחיסונים';
+  state.journey = [1, 2, 3].map((i) => ({ title: (ar ? 'شاشة ' : 'מסך ') + i, see: 'x', do: 'y', next: 'z', icon: 'home' })); save(); go(4); document.querySelector('[data-l="ws:tab"][data-k="journey"][data-i="2"]').click();
 }, lang);
 
 (async () => {
@@ -39,10 +39,10 @@ const seed = (lang) => page.evaluate((l) => {
   console.log('Browser: ' + (process.env.BROWSER || 'chromium') + ' — studio ' + (MOUNT ? 'mounted from origin/main' : 'NOT available (only the fallback is checked)'));
 
   await test('S1 without the studio the button is disabled, there is no broken link and the old composer stays open', async () => {
-    const saved = MOUNT; MOUNT = '__none__'; await open('he'); await seed('he'); await page.waitForTimeout(500);
+    const saved = MOUNT; MOUNT = '__none__'; try { await open('he'); await seed('he'); await page.waitForTimeout(500);
     eq(await page.locator('.l-stu button[data-l="stu:open"]').count(), 0); ok(await page.locator('.l-stu button[disabled]').count(), 'disabled button');
     eq(await page.locator('.l-stu a[href]').count(), 0); eq(await page.locator('details.l-old-tool').count(), 0, 'composer not folded');
-    ok(!/JSON|HTML|iframe|postMessage/.test(await page.locator('.l-stu').innerText()), 'no technical wording'); MOUNT = saved;
+    ok(!/JSON|HTML|iframe|postMessage/.test(await page.locator('.l-stu').innerText()), 'no technical wording'); } finally { MOUNT = saved; }
   });
   if (MOUNT) for (const lang of ['he', 'ar']) {
     await test(`S2 [${lang}] studio opens from step 4, receives the product and returns a compact result`, async () => {

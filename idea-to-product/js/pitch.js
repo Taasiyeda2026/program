@@ -21,21 +21,22 @@
   const GOOD = ['דיברנו ברור', 'שמרנו על קשר עין', 'המעברים היו חלקים', 'עמדנו בזמן', 'הקהל הבין את הבעיה', 'ההדגמה הייתה ברורה'];
   const BETTER = ['לדבר לאט יותר', 'להרים מבט מהדף', 'לקצר את הפתיחה', 'לתרגל את המעברים', 'להוסיף דוגמה אחת', 'להתאים את הזמן'];
 
-  L.register('pitch', { blank: () => ({ self: {}, card: 0 }), clean(r) { const o = { self: {}, card: 0 }; if (!r || typeof r !== 'object') return o;
+  L.register('pitch', { blank: () => ({ self: {}, card: 0, lastTime: 0 }), clean(r) { const o = { self: {}, card: 0 }; if (!r || typeof r !== 'object') return o;
     if (r.self && typeof r.self === 'object') for (let i = 0; i < 6; i++) { const v = r.self[i]; if (v === 'good' || v === 'improve') o.self[i] = v; }
-    o.card = L.int(r.card, 0, 7, 0); return o; } });
+    o.card = L.int(r.card, 0, 7, 0); o.lastTime=L.int(r.lastTime,0,86400,0); return o; } });
   const PT = () => L.learn().pitch;
   const S = () => L.learn().spec || { actions: [], benefits: [], unique: [] };
 
   /* ---------- the first script, assembled from everything collected so far ---------- */
+  allFields.push(['reh_note','הערה לתרגול']);
   const name = () => val('name') || 'המוצר שלנו';
   const BUILD = {
-    pitch_open: () => (val('r_problem') ? `האם קרה לכן פעם משהו כזה: ${val('r_problem')}? אנחנו נתקלנו בזה — ופיתחנו פתרון.` : ''),
-    pitch_problem: () => [val('p_problem') || val('r_problem'), val('r_difficulty')].filter(Boolean).join(' '),
-    pitch_audience: () => [val('audience') || val('r_audience'), val('goal') && 'המוצר נועד: ' + val('goal')].filter(Boolean).join('. '),
-    pitch_solution: () => [name() && has('name') ? `${name()}${has('slogan') ? ' — ' + val('slogan') : ''}` : '', val('p_solution') || val('idea'), S().actions.length ? 'הוא מאפשר: ' + S().actions.map((a) => a.text).join(', ') : ''].filter(Boolean).join('. '),
+    pitch_open: () => (val('r_problem') ? L.s('דמיינו את המצב הבא: ','تخيلوا الموقف التالي: ')+val('r_problem')+L.s('. חיפשנו דרך להתמודד עם הקושי.','. بحثنا عن طريقة للتعامل مع هذه الصعوبة.') : ''),
+    pitch_problem: () => val('p_problem') || val('r_problem'),
+    pitch_audience: () => val('p_audience') || val('r_audience') || val('audience'),
+    pitch_solution: () => val('p_solution') || [name(),val('idea')].filter(Boolean).join(' — '),
     pitch_demo: () => { const t = state.journey.filter((j) => (j.title || '').trim()).map((j) => j.title); return [val('appearance'), t.length ? 'המשתמש עובר: ' + t.join(' ← ') : ''].filter(Boolean).join('. '); },
-    pitch_innovation: () => [S().benefits.length ? 'הערך שלו: ' + S().benefits.map((a) => a.text).join(', ') : '', S().unique.length ? 'מה שמייחד אותו: ' + S().unique.map((a) => a.text).join(', ') : ''].filter(Boolean).join('. ') || val('unique') || val('p_new'),
+    pitch_innovation: () => val('p_new') || [S().benefits.length ? 'הערך שלו: ' + S().benefits.map((a) => a.text).join(', ') : '', S().unique.length ? 'מה שמייחד אותו: ' + S().unique.map((a) => a.text).join(', ') : ''].filter(Boolean).join('. ') || val('unique') || val('p_new'),
     pitch_end: () => (has('name') ? `${name()}${has('slogan') ? ' — ' + val('slogan') : ''}. תודה רבה!` : ''),
   };
   const syncPitch = () => { for (const [k] of pitchFields) L.sync(k, BUILD[k] ? BUILD[k]() : ''); };
@@ -48,21 +49,30 @@
   /* ---------- step 6 ---------- */
   function tasks() {
     const f = pitchFields.filter(([k]) => has(k)).length, sp = pitchFields.filter(([k]) => has('speaker_' + k)).length, w = pitchFields.reduce((n, [k]) => n + words(val(k)), 0), s = secs(w);
-    return L.tasks([['שבעה כרטיסי סיפור (' + f + '/7)', f === 7], ['חלוקת תפקידים (' + sp + '/7)', sp === 7], ['אורך 2–3 דקות', s >= 100 && s <= 210], ['הפוסטר וההדמיה מוכנים', !!state.image && has('p_solution')]]);
+    return L.tasks([['שבעה כרטיסי סיפור (' + f + '/7)', f === 7], ['חלוקת תפקידים (' + sp + '/7)', sp === 7], ['אורך 2–3 דקות', s >= 120 && s <= 180], ['הפוסטר וההדמיה מוכנים', !!state.image && has('p_solution')]]);
   }
+  let activePitch=0;
   function cards() {
-    return `<div class="l-pcards">${pitchFields.map(([k, l, h], i) => {
-      const [ico, cap] = SCENE[i], w = words(val(k));
-      return `<article class="l-pcard" style="--tone:${TONE[i]}"><div class="l-pc-art" aria-hidden="true"><span class="l-pc-n">${i + 1}</span>${ic(ico)}<small>${cap}</small></div>
-        <div class="l-pc-b"><h3>${l} <span data-badge="${k}">${L.badge(k)}</span></h3><p class="l-pc-g">${GUIDE[i]}</p>
-        <label class="sr-only" for="f-${k}">${l}</label><textarea id="f-${k}" data-field="${k}" rows="4" maxlength="4000" placeholder="${esc(h)}">${esc(val(k))}</textarea>
-        <div class="l-pc-f"><span class="l-pc-w" data-pw="${k}">${w} מילים · ${secs(w)} שנ׳</span><div class="speaker-field">${speakerOptions('speaker_' + k)}</div></div></div></article>`;
-    }).join('')}</div>`;
+    const [k,l,h]=pitchFields[activePitch], [ico,cap]=SCENE[activePitch];
+    const options=activePitch===0?'<div class="l-opening-choices">'+[
+      ['question',L.s('שאלה מסקרנת','سؤال مثير للاهتمام')],['scene',L.s('מצב מהחיים','موقف من الحياة')],['message',L.s('מסר מעורר עניין','رسالة جذابة')]
+    ].map(([id,t])=>'<button class="btn small" data-l="pt:opening" data-v="'+id+'">'+t+'</button>').join('')+'</div>':'';
+    return '<div class="l-story-board">'+pitchFields.map(([id,title],i)=>'<button type="button" class="l-workspace-tab '+(activePitch===i?'on':'')+'" data-l="pt:card" data-i="'+i+'" aria-pressed="'+(activePitch===i)+'">'+ic(SCENE[i][0])+'<span>'+String(i+1).padStart(2,'0')+' · '+esc(title)+'</span></button>').join('')+'</div><article class="l-pcard"><div class="l-pc-b"><h3>'+ic(ico)+' '+esc(l)+'</h3><p>'+esc(GUIDE[activePitch])+'</p>'+options+'<label class="sr-only" for="f-'+k+'">'+esc(l)+'</label><textarea id="f-'+k+'" data-field="'+k+'" rows="5" maxlength="4000" placeholder="'+esc(h)+'">'+esc(val(k))+'</textarea><button type="button" class="btn small" data-l="pt:resetText" data-k="'+k+'">'+ic('refresh')+' '+L.s('שחזור הניסוח המוצע','استعادة النص المقترح')+'</button></div></article>';
   }
+  L.on('pt:card',b=>{activePitch=L.int(Number(b.dataset.i),0,6,0);L.refresh('pt-cards');});
+  L.on('pt:resetText',b=>{const k=b.dataset.k;if(!BUILD[k]||!confirm(L.s('לחזור לניסוח האוטומטי?','العودة إلى النص التلقائي؟')))return;L.unlock(k);syncPitch();save();L.refresh('pt-cards','pt-tasks','pt-budget','pt-roles');});
+  L.on('pt:opening',b=>{
+    if(!has('r_problem'))return;
+    if(L.isEdited('pitch_open')&&!confirm(L.s('להחליף את הפתיחה הקיימת?','استبدال المقدمة الحالية؟')))return;
+    const v=b.dataset.v, t=v==='question'?L.s('איך אפשר להתמודד עם הקושי הבא: ','كيف يمكن التعامل مع الصعوبة التالية: ')+val('r_problem')+'?':v==='scene'?BUILD.pitch_open():L.s('לכל אתגר יש הזדמנות לפתרון. ','لكل تحدٍ فرصة لإيجاد حل. ')+val('r_problem');
+    set('pitch_open',t);L.refresh('pt-cards','pt-tasks','pt-budget','pt-roles');
+  });
+  function assignment(){return '<div class="l-speaker-board">'+pitchFields.map(([k,l])=>'<div class="l-speaker-row"><b>'+esc(l)+'</b>'+speakerOptions('speaker_'+k)+'</div>').join('')+'</div>'+L.zone('pt-roles',roles);}
+
   function budget() {
-    const w = pitchFields.reduce((n, [k]) => n + words(val(k)), 0), s = secs(w), pct = Math.min(100, Math.round(s / 210 * 100)), cls = s < 100 ? 'short' : s > 210 ? 'long' : 'ok';
-    return `<div class="l-budget ${cls}"><div class="l-bar" role="img" aria-label="אורך הפיץ׳ ${mmss(s)} דקות"><i style="width:${pct}%"></i><b style="inset-inline-start:${Math.round(100 / 210 * 100)}%"></b></div>
-      <p><b>${mmss(s)}</b> דקות בהערכה (${w} מילים). ${s < 100 ? 'קצר מהמומלץ — אפשר להרחיב.' : s > 210 ? 'ארוך מהמומלץ — כדאי לקצר.' : 'באורך המומלץ (2–3.5 דקות).'}</p></div>`;
+    const w = pitchFields.reduce((n, [k]) => n + words(val(k)), 0), s = secs(w), pct = Math.min(100, Math.round(s / 180 * 100)), cls = s < 120 ? 'short' : s > 180 ? 'long' : 'ok';
+    return `<div class="l-budget ${cls}"><div class="l-bar" role="img" aria-label="אורך הפיץ׳ ${mmss(s)} דקות"><i style="width:${pct}%"></i><b style="inset-inline-start:${Math.round(120 / 180 * 100)}%"></b></div>
+      <p><b>${mmss(s)}</b> דקות בהערכה (${w} מילים). ${s < 120 ? 'קצר מהמומלץ — אפשר להרחיב.' : s > 180 ? 'ארוך מהמומלץ — כדאי לקצר.' : 'באורך המומלץ (2–3 דקות).'}</p></div>`;
   }
   function roles() {
     const mem = members(), map = {};
@@ -77,11 +87,11 @@
 
   const presentBtn = (extra) => `<button type="button" class="btn small primary" data-l="pt:present">${ic('screen')} מצב הצגה נקי</button>${extra || ''}`;
   L.pages = L.pages || {};
-  L.pages.pitch = () => { syncPitch(); save(); return header(6) + L.zone('pt-tasks', tasks) +
-    call('פיץ׳ (Pitch)', 'דרך קצרה, ממוקדת ומשכנעת להציג רעיון. כל כרטיס כבר מתמלא ממה שאספתן — תקנו, קצרו והתאימו לדיבור. אין להקריא את הפוסטר: מספרים את הסיפור של המוצר.', 'mic') +
-    L.panel('שבעה כרטיסי סיפור', 'flag', `<div class="actions" style="margin-bottom:12px">${presentBtn(`<button type="button" class="btn small" data-action="copy-pitch">${ic('copy')} העתקת הפיץ׳</button><button type="button" class="btn small" data-l="pt:refill">${ic('refresh')} עדכון כרטיסים שלא נערכו</button>`)}</div>${L.zone('pt-cards', cards)}`, 'חלקו את ההצגה בין כל חברות הקבוצה. כולן צריכות להכיר את המיזם.') +
-    `<div class="split2"><div>${L.panel('חלוקת תפקידים', 'team', L.zone('pt-roles', roles), 'כמה כל אחת מדברת — כדאי שיהיה מאוזן.')}${L.panel('אורך הפיץ׳', 'clock', L.zone('pt-budget', budget), 'אורך מומלץ: 2–3 דקות.')}</div>
-      <div>${L.panel('התסריט שלכן', 'book', script(), 'מורכב מהכרטיסים לפי הסדר, ומתעדכן בזמן הכתיבה.')}</div></div>` + footer(6); };
+  L.pages.pitch=()=>{syncPitch();save();return header(6)+L.zone('pt-tasks',tasks)+L.workspace('pitch',[
+    [L.s('בניית הסיפור','بناء القصة'),'book',()=>L.panel(L.s('שבעה כרטיסי סיפור','سبع بطاقات قصة'),'flag',L.zone('pt-cards',cards))],
+    [L.s('חלוקת ההצגה','توزيع العرض'),'team',()=>L.panel('חלוקת תפקידים','team',assignment())],
+    [L.s('הפיץ׳ שלנו','عرضنا المقنع'),'mic',()=>L.panel('אורך הפיץ׳','clock',L.zone('pt-budget',budget))+L.panel(L.s('התסריט שלנו','نصنا'),'book',script()+'<div class="actions">'+presentBtn('<button class="btn small" data-action="copy-pitch">'+ic('copy')+' העתקת הפיץ׳</button>')+'</div>')]
+  ])+footer(6);};
 
   L.on('pt:refill', () => { syncPitch(); save(); L.refresh('pt-cards', 'pt-tasks', 'pt-budget', 'pt-roles'); const sc = document.getElementById('pitchScript'); if (sc) sc.innerHTML = pitchScript(); L.say('הכרטיסים שלא נערכו ידנית עודכנו. ניסוחים שכתבתן נשארו.'); });
   L.fieldHooks.push((k) => {
@@ -127,8 +137,8 @@
       const done = !!state.checks['model' + i], self = PT().self[i] || '', pr = PRACTICE.filter((x) => x[0] === a)[0] || PRACTICE[i];
       return `<article class="l-mcard${done ? ' done' : ''}"><header><span class="letter" data-notr>${LET(a)}</span><h3>${l}</h3></header><p>${d}</p>
         <div class="l-mtask">${ic('target')}<span>${pr[1]}</span></div>
-        <label class="l-mchk"><input type="checkbox" data-check="model${i}" ${done ? 'checked' : ''}> תרגלנו את המרכיב</label>
-        <div class="l-seg" role="group" aria-label="משוב עצמי: ${l}"><button type="button" class="${self === 'good' ? 'on' : ''}" data-l="pt:self" data-i="${i}" data-v="good" aria-pressed="${self === 'good'}">${ic('check')} חזק</button><button type="button" class="${self === 'improve' ? 'on warn' : ''}" data-l="pt:self" data-i="${i}" data-v="improve" aria-pressed="${self === 'improve'}">${ic('up')} לשיפור</button></div></article>`;
+        
+        <div class="l-seg" role="group" aria-label="משוב עצמי: ${l}"><button type="button" class="${self === 'good' ? 'on' : ''}" data-l="pt:self" data-i="${i}" data-v="good" aria-pressed="${self === 'good'}">${ic('check')} ${L.s('תרגלנו בהצלחה','تدربنا بنجاح')}</button><button type="button" class="${self === 'improve' ? 'on warn' : ''}" data-l="pt:self" data-i="${i}" data-v="improve" aria-pressed="${self === 'improve'}">${ic('up')} ${L.s('נדרש תרגול נוסף','نحتاج إلى تدريب إضافي')}</button></div></article>`;
     }).join('')}</div>`;
   }
   function deck() {
@@ -141,24 +151,28 @@
   }
   const rehTasks = () => {
     const done = model.filter((_, i) => state.checks['model' + i]).length;
-    return L.tasks([['ששת המרכיבים (' + done + '/6)', done === 6], ['תרגול הקבוצה', ['all_present', 'transitions', 'practice'].every((k) => state.checks[k])], ['משוב על ההדגמה', ['demo_compare', 'demo_difference', 'demo_model'].every(has)], ['משוב עצמי', has('rehearse_good') && has('rehearse_improve')]]);
+    return L.tasks([['ששת המרכיבים (' + done + '/6)', done === 6], ['תרגול הקבוצה', ['all_present', 'transitions', 'practice'].every((k) => state.checks[k])]]);
   };
   const timerZone = () => { const e = elapsed(), pct = Math.min(100, Math.round(e / 180 * 100)); return `<div class="timer"><div class="timer-number" id="timerNumber">${timerView()}</div><div class="l-bar t" aria-hidden="true"><i id="timerBar" style="width:${pct}%"></i><b style="inset-inline-start:${Math.round(120 / 180 * 100)}%"></b></div><p>יעד מומלץ: 2–3 דקות</p><div class="actions"><button type="button" class="btn primary small" data-action="timer-toggle" id="timerToggle">${timerHandle ? 'השהיה' : elapsed() ? 'המשך' : 'התחלה'}</button><button type="button" class="btn small" data-action="timer-reset">איפוס</button></div><p id="timerHint" style="margin:9px 0 0">${timerMessage()}</p></div>`; };
-  L.zones['rh-tasks'] = rehTasks; L.zones['rh-models'] = modelCards; L.zones['rh-deck'] = deck; L.zones['rh-fb'] = () => `<p class="hint">מה היה מוצלח?</p>${chips('rehearse_good', GOOD)}${field('rehearse_good', 'מה היה מוצלח בתרגול?', '', { short: true })}<p class="hint">מה אפשר לשפר?</p>${chips('rehearse_improve', BETTER)}${field('rehearse_improve', 'מה אפשר לשפר?', '', { short: true })}`;
+  L.zones['rh-tasks'] = rehTasks; L.zones['rh-models'] = modelCards; L.zones['rh-deck'] = deck; L.zones['rh-fb'] = () => `<p class="hint">מה היה מוצלח?</p>${chips('rehearse_good', GOOD)}<p class="hint">מה אפשר לשפר?</p>${chips('rehearse_improve', BETTER)}${field('reh_note', L.s('הערה אופציונלית','ملاحظة اختيارية'), '', { short: true })}`;
   const _ut = window.updateTimer;
   window.updateTimer = function () { _ut(); const b = document.getElementById('timerBar'); if (b) b.style.width = Math.min(100, Math.round(elapsed() / 180 * 100)) + '%'; };
 
-  L.on('pt:self', (b) => { const m = PT().self, i = b.dataset.i; m[i] = m[i] === b.dataset.v ? '' : b.dataset.v; if (!m[i]) delete m[i]; save(); L.refresh('rh-models'); });
+  L.on('pt:self', (b) => { const m = PT().self, i = b.dataset.i; m[i] = m[i] === b.dataset.v ? '' : b.dataset.v; if (!m[i]) delete m[i]; state.checks['model'+i]=!!m[i];save(); L.refresh('rh-models','rh-tasks'); });
   L.on('pt:deck', (b) => { const n = PRACTICE.length; PT().card = (PT().card + (+b.dataset.d) + n) % n; save(); L.refresh('rh-deck'); });
   L.on('pt:fb', (b) => { const f = b.dataset.f, t = L.tr(b.dataset.t), cur = val(f); const line = '• ' + t; set(f, cur.includes(t) ? cur.split('\n').filter((x) => !x.includes(t)).join('\n') : (cur ? cur + '\n' : '') + line); L.refresh('rh-fb', 'rh-tasks'); updateProgress(); });
   document.addEventListener('change', (e) => { const el = e.target; if (el.dataset && el.dataset.check !== undefined && /^(model\d|all_present|transitions|practice)/.test(el.dataset.check)) { setTimeout(() => { L.refresh('rh-models', 'rh-tasks'); }, 0); } });
   L.fieldHooks.push((k) => { if (/^(rehearse_|demo_)/.test(k)) L.refresh('rh-tasks'); });
 
-  L.pages.rehearse = () => header(7) + L.zone('rh-tasks', rehTasks) +
-    L.panel('מודל ק.ת.י.מ.ב.ה', 'mic', `<p class="hint">גם מוצר מצוין צריך הצגה טובה. לכל מרכיב יש משימת תרגול קצרה: בצעו, סמנו שתרגלתן, ושימו לב מה חזק ומה לשפר.</p>${L.zone('rh-models', modelCards)}`) +
-    L.panel('כרטיסי תרגול', 'bulb', L.zone('rh-deck', deck), 'שלפו כרטיס אחרי כרטיס ותרגלו בקבוצה.') +
-    L.panel('מתבוננות בהדגמת המדריכה', 'team', `<p>המדריכה תציג אותו משפט פעמיים: תחילה בקול חלש, ללא קשר עין וללא התלהבות; ואז בקול ברור, בעמידה יציבה, בקשר עין, עם תנועות ידיים והתלהבות.</p>${field('demo_compare', 'איזו הצגה הייתה מעניינת ומשכנעת יותר?', 'הסבירו מדוע.', { short: true })}${field('demo_difference', 'מה היה שונה בין שתי ההצגות?', '', { short: true })}${field('demo_model', 'אילו מרכיבים ממודל ק.ת.י.מ.ב.ה זיהיתן בהצגה השנייה?', '', { short: true })}`) +
-    `<div class="split2"><div>${L.panel('עבודת צוות · תרגול הפיץ׳', 'team', `<p>תרגלו כמה פעמים, בדקו את המעברים בין המציגות ושלבו את הפוסטר וההדמיה. תנו משוב זו לזו.</p><div class="check-list">${check('all_present', 'כל חברות הקבוצה מכירות את המיזם ומשתתפות בהצגה')}${check('transitions', 'תרגלנו את המעברים בין המציגות')}${check('practice', 'תרגלנו עם הפוסטר וההדמיה מספר פעמים')}</div>${L.zone('rh-fb', L.zones['rh-fb'])}<div class="actions"><button type="button" class="btn small" data-go="6">${ic('mic')} עדכון הפיץ׳</button></div>`, 'התוצר: פיץ׳ קבוצתי באורך מומלץ של 2–3 דקות.')}</div>
-      <div>${L.panel('מד זמן לתרגול', 'clock', timerZone() + `<div class="actions" style="margin-top:12px">${presentBtn()}</div>`)}${L.panel('חלוקת תפקידים', 'team', roles())}</div></div>` +
-    call('אתן מכירות את המוצר טוב יותר מכל אחד אחר', 'האמינו ברעיון, התכוננו, תרגלו והעבירו לקהל את ההתלהבות מהדרך ומהמוצר שיצרתן.', 'spark') + footer(7);
+  L.rehearsalComplete=()=>model.every((_,i)=>state.checks['model'+i])&&['all_present','transitions','practice'].every(k=>state.checks[k]);
+  const oldComplete=window.complete;
+  window.complete=i=>i===7?L.rehearsalComplete():oldComplete(i);
+  const oldAction=window.runAction;
+  window.runAction=function(a,el){const before=elapsed(),running=!!timerHandle;const out=oldAction(a,el);if(a==='timer-toggle'&&running&&before>0){PT().lastTime=before;save();}if(a==='timer-reset'&&before>0){PT().lastTime=before;save();}return out;};
+  L.pages.rehearse=()=>header(7)+L.zone('rh-tasks',rehTasks)+L.workspace('rehearse',[
+    ['ק.ת.י.מ.ב.ה','mic',()=>L.panel('מודל ק.ת.י.מ.ב.ה','mic',L.zone('rh-models',modelCards),L.s('תרגלו כל מרכיב בפועל. השוו בעל פה בין שתי הדגמות של המדריך.','تدربوا عمليًا على كل عنصر. قارنوا شفهيًا بين عرضين للمرشد.'))],
+    [L.s('חזרה גנרלית','بروفة كاملة'),'screen',()=>'<div class="split2"><div>'+L.panel(L.s('תוצרי המיזם','نواتج المشروع'),'poster',(state.image?'<img class="l-out-img" src="'+state.image+'" alt="'+L.s('הדמיית המוצר','تصور المنتج')+'">':'')+'<div class="actions"><button class="btn small" data-l="pst:full">'+ic('poster')+' '+L.s('פוסטר חקר','ملصق البحث')+'</button></div>')+L.panel(L.s('הפיץ׳ שלנו','عرضنا المقنع'),'book',script())+'</div><div>'+L.panel('מד זמן לתרגול','clock',timerZone()+presentBtn())+L.panel('חלוקת תפקידים','team',roles())+L.panel(L.s('מוכנות הצוות','جاهزية الفريق'),'check','<div class="check-list">'+check('all_present','כל חברי הצוות משתתפים בהצגה')+check('transitions','תרגלנו את המעברים בין המציגים')+check('practice','תרגלנו עם הפוסטר וההדמיה')+'</div>')+'</div></div>'],
+    [L.s('משוב ושיפור','الملاحظات والتحسين'),'target',()=>L.panel(L.s('סיכום התרגול','ملخص التدريب'),'team',L.zone('rh-fb',L.zones['rh-fb']))]
+  ])+footer(7);
+
 })();

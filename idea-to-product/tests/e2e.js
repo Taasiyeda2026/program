@@ -29,6 +29,7 @@ async function open(opts = {}) {
   await page.goto(BASE); if (opts.start !== false) await page.click('text=בואו נתחיל');
 }
 const goStep = async (i) => { await page.evaluate((n) => go(n), i); await page.waitForTimeout(150); };
+const activity = async (k,i) => { await page.locator(`[data-l="ws:tab"][data-k="${k}"][data-i="${i}"]`).first().click(); };
 async function test(name, fn) {
   if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return;
   try { await fn(); if (errors.length) throw new Error('console errors: ' + errors.slice(0, 3).join(' | ')); results.push([name, true]); console.log('  ok   ' + name); }
@@ -71,58 +72,57 @@ let browser;
   /* ---------- 2. research board + transfer to later steps ---------- */
   await test('L2 research board fills the page answers (domain → problem → persona → ideas → lead)', async () => {
     await open();
-    await page.fill('#f-team', 'צוות פטקר'); await page.fill('#f-opening', 'רעיון הוא מחשבה ומוצר הוא דבר שאפשר להשתמש בו'); await page.fill('#f-members', 'נועה, דנה, מאיה');
+    await page.fill('#f-team', 'צוות פטקר'); await page.fill('#f-members', 'נועה, דנה, מאיה');
     await page.click('[data-l="res:domain"][data-v="pets"]');
     await page.click('[data-l="res:addSug"] >> nth=0'); await page.fill('#pbNew', 'שוכחים להאכיל בזמן'); await page.click('[data-l="res:addProblem"]');
     eq(await state(() => L2P.learn().research.problems.length), 2);
     await page.click('[data-l="res:main"] >> nth=0');
-    for (const k of ['ages', 'places', 'needs', 'challenges']) await page.click(`[data-l="res:tag"][data-k="${k}"] >> nth=0`);
+    await activity('research',1); for (const k of ['ages', 'needs']) await page.click(`[data-l="res:tag"][data-k="${k}"] >> nth=0`);
     await page.fill('[data-li="res:plabel"]', 'בעלי כלבים צעירים');
-    await page.click('[data-l="res:addCmp"]'); await page.fill('[data-li="res:cmp"][data-k="name"]', 'אפליקציית וטרינר'); await page.fill('[data-li="res:cmp"][data-k="missing"]', 'אין תזכורות');
-    await page.fill('#ideaNew', 'יומן חיסונים חכם'); await page.click('[data-l="res:addIdea"]'); await page.fill('#ideaNew', 'מפת גינות כלבים'); await page.click('[data-l="res:addIdea"]');
-    for (const k of ['p', 'u', 'f', 'w']) await page.click(`[data-l="res:rate"][data-k="${k}"][data-n="3"] >> nth=0`);
-    await page.click('[data-l="res:lead"] >> nth=0'); await page.fill('#f-idea_reason', 'כי הוא פותר את הבעיה המרכזית');
+    await activity('research',2); await page.locator('[data-li="res:cmp"][data-k="name"]').first().fill('אפליקציית וטרינר'); await page.locator('[data-li="res:cmp"][data-k="missing"]').first().fill('אין תזכורות');
+    await activity('research',3); await page.fill('#ideaNew', 'יומן חיסונים חכם'); await page.click('[data-l="res:addIdea"]'); await page.fill('#ideaNew', 'מפת גינות כלבים'); await page.click('[data-l="res:addIdea"]');
+    eq(await page.locator('[data-l="res:rate"]').count(),0); await activity('research',4);
+    await page.click('[data-l="res:lead"] >> nth=0'); await page.fill('#f-idea_reason', 'כי הוא פותר את הבעיה המרכזית'); await page.click('[data-l="res:kind"][data-v="אפליקציה"]'); ok(await state(()=>complete(1)),'research complete');
     const f = await state(() => state.fields);
     ok(f.r_problem && f.r_audience && f.r_existing && f.idea, 'answers were written: ' + Object.keys(f).join(','));
     ok(/אפליקציית וטרינר/.test(f.r_existing)); eq(f.idea.includes('יומן חיסונים'), true);
     await shot('02-research');
   });
   await test('L3 manual edits are never overwritten by an auto-fill', async () => {
-    await state(() => document.querySelectorAll('.l-sum-i').forEach((d) => { d.open = true; }));
-    await page.fill('#f-r_problem', 'הניסוח שלנו, ידני');
+    await state(()=>{state.fields.r_problem='הניסוח שלנו, ידני';save();}); await activity('research',0);
     await page.click('[data-l="res:domain"][data-v="pets"]'); await page.click('[data-l="res:domain"][data-v="pets"]');
     eq(await state(() => state.fields.r_problem), 'הניסוח שלנו, ידני');
-    ok(await page.locator('.l-badge.edit').count(), 'edited badge shown');
+    await activity('research',4); ok((await page.locator('.l-project-summary').innerText()).includes('הניסוח שלנו, ידני'));
   });
   await test('L4 research answers reach identity, product card, poster and pitch automatically', async () => {
     await state(() => { state.fields.r_problem = 'קשה לזכור חיסונים'; save(); });
     await goStep(3);
     await page.fill('#f-name', 'פטקר'); await page.fill('#f-slogan', 'כל חיה מטופלת');
     ok(await page.locator('#identityPreview').textContent().then((t) => t.includes('קשה לזכור חיסונים') && t.includes('פטקר')), 'product card shows problem + name');
-    ok((await page.inputValue('#f-audience')).length > 0, 'audience carried over');
+    eq(await page.locator('#f-audience').count(),0); ok((await page.locator('.l-project-summary').innerText()).includes('בעלי כלבים'));
     await goStep(2); ok((await page.inputValue('#f-p_problem')).includes('קשה לזכור חיסונים'), 'poster problem');
-    await goStep(6); ok((await page.inputValue('#f-pitch_problem')).includes('קשה לזכור חיסונים'), 'pitch problem'); ok((await page.inputValue('#f-pitch_solution')).includes('פטקר'), 'pitch solution');
+    await goStep(6); ok(await state(()=>val('pitch_problem').includes('קשה לזכור חיסונים')&&val('pitch_solution').includes('פטקר')));
   });
 
   /* ---------- 3. identity + spec + journey ---------- */
   await test('L5 identity: style cards, palette preview on UI components, logo kept (171 symbols)', async () => {
     await goStep(3);
-    await page.click('.l-style-card[data-style="רגוע"]'); await page.click('.l-style-card[data-style="חדשני"]');
+    await activity('identity',1); await page.click('[data-l="spec:style"][data-v="רגוע"]'); await page.click('[data-l="spec:style"][data-v="חדשני"]');
     eq(await state(() => state.fields.style), 'רגוע · חדשני');
-    for (const k of ['feeling', 'visuals', 'color_reason']) await page.fill('#f-' + k, 'תשובה ל' + k);
+    for(const k of ['feeling','visuals','color_reason']) eq(await page.locator('#f-'+k).count(),0); await activity('identity',2); eq(await page.locator('.brand-preset:visible').count(),6);
     await page.click('.brand-preset >> nth=3'); await page.waitForTimeout(100);
     ok(await page.locator('.l-ui .l-ui-btn').count(), 'palette sample on interface components');
     eq(await state(() => state.palette.length) >= 5, true);
-    ok(await page.locator('#logoCanvas').count(), 'existing logo studio is present');
+    await activity('identity',3); ok(await page.locator('#logoCanvas').count(), 'logo studio present'); await state(()=>{state.logo.enabled=true;save();});
     ok(await state(() => document.querySelectorAll('.logo-symbol, [data-symbol], .symbol-btn').length >= 20 || logoCatalog.length >= 100), 'symbol library');
     await shot('03-identity');
   });
   await test('L6 spec cards and the journey builder (add / icon / reorder / template / delete)', async () => {
     await goStep(4);
-    await page.click('.l-kind[data-v="אפליקציה"]');
+    eq(await page.locator('[data-l="spc:kind"]').count(),0); eq(await state(()=>val('kind')),'אפליקציה');
     await page.click('.l-sug[data-k="actions"] >> nth=0'); await page.click('.l-sug[data-k="actions"] >> nth=0');
     await page.fill('#spc-add-benefits', 'חוסך זמן'); await page.press('#spc-add-benefits', 'Enter');
-    await page.click('.l-sug[data-k="unique"] >> nth=0'); await page.fill('#f-appearance', 'ממשק נקי עם כרטיסים');
+    await page.click('.l-sug[data-k="unique"] >> nth=0'); await activity('journey',1); await page.fill('#f-appearance', 'ממשק נקי עם כרטיסים'); await activity('journey',2);
     const f = await state(() => state.fields);
     ok(/•/.test(f.features) && /חוסך זמן/.test(f.unique), 'spec cards feed features / unique');
     await page.click('[data-l="jr:tpl"]'); eq(await state(() => state.journey.length), 5);
@@ -143,20 +143,17 @@ let browser;
   /* ---------- 4. prompt studio ---------- */
   await test('L7 prompt studio: four blocks, style/type, generated prompt, copy, upload, compare, improved prompt', async () => {
     await goStep(5);
-    for (const k of ['pq_what', 'pq_who', 'pq_why', 'pq_how']) ok((await page.inputValue('#f-' + k)).length > 0, 'block ' + k + ' filled from earlier steps');
-    await page.click('.l-opt.mock-3d'); await page.click('.l-opt.type >> nth=1'); await page.click('.l-chip >> nth=0');
-    await page.click('[data-l="prm:gen"]');
-    let pr = await state(() => state.fields.prompt);
-    ok(pr.includes('פטקר') && pr.includes('תלת') && pr.includes('כמה מסכים'), 'prompt includes name + style + type');
-    await page.click('.l-opt.mock-flat'); ok((await state(() => state.fields.prompt)).includes('איור שטוח'), 'prompt follows the choices until edited');
-    await page.fill('#f-prompt', 'ניסוח ידני'); await page.click('.l-opt.mock-3d'); eq(await state(() => state.fields.prompt), 'ניסוח ידני');
-    await page.click('[data-l="prm:gen"]'); ok((await state(() => state.fields.prompt)).includes('תלת'), 'regenerate on request');
-    await page.setInputFiles('#imageInput', { name: 'v.png', mimeType: 'image/png', buffer: PNG }); await page.waitForFunction(() => !!state.image);
-    await page.click('.l-plan input >> nth=0'); await page.click('.l-check:nth-child(1) .l-seg button >> nth=1');
-    ok((await state(() => state.fields.ai_improve)).length > 0, 'improvement list built from the comparison');
-    await page.click('[data-l="prm:revise"]'); ok((await state(() => state.fields.ai_revision)).includes('שפרי'), 'improved prompt');
-    for (const k of ['ai_match', 'ai_features', 'ai_design', 'ai_usage']) await state((x) => { set(x, 'כן'); }, k);
-    await state(() => { set('p_process', 'תהליך'); set('p_feedback', 'משוב'); save(); });
+    await activity('prompt',0);
+    eq(await page.locator('#f-prompt,#f-ai_revision,[data-l="prm:gen"],[data-l="prm:dl"]').count(),0);
+    ok(await page.locator('[data-l="prm:copy"]').isDisabled());
+    await page.click('.l-opt.mock-3d'); await page.click('.l-opt.type >> nth=1');
+    ok(await page.locator('[data-l="prm:copy"]').isEnabled());
+    ok(await state(()=>val('prompt').includes('פטקר')));
+    await page.evaluate(()=>{window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__copied=t;}}});});
+    await page.click('[data-l="prm:copy"]');await page.waitForFunction(()=>window.__copied.includes('פטקר'));
+    await activity('prompt',1);await page.setInputFiles('#imageInput',{name:'v.png',mimeType:'image/png',buffer:PNG});await page.waitForFunction(()=>!!state.image);
+    await activity('prompt',2);for(const k of ['ai_match','ai_features','ai_design','ai_usage'])await page.click('[data-l="prm:ans"][data-k="'+k+'"][data-v="כן"]');
+    await page.click('[data-l="prm:approve"]');eq(await state(()=>val('ai_improve')),'');
     ok(await state(() => complete(5)), 'step 5 complete'); await shot('05-prompt');
   });
 
@@ -165,7 +162,7 @@ let browser;
     await goStep(2);
     ok((await page.textContent('#posterPreview')).includes('פטקר'), 'poster has the name');
     ok(await page.locator('#posterPreview .poster-image img').count(), 'received image placed on the poster');
-    await page.fill('#f-p_problem', 'ניסוח ידני לבעיה');
+    await page.locator('#posterPreview [data-l="pst:select"][data-k="p_problem"]').click(); await page.fill('#f-p_problem', 'ניסוח ידני לבעיה');
     await state(() => { set('r_problem', 'שינוי במקור'); });
     ok((await page.textContent('#posterPreview')).includes('ניסוח ידני לבעיה'), 'manual edit preserved');
     await page.click('[data-l="pst:auto"][data-k="p_problem"]'); await page.waitForTimeout(100);
@@ -174,33 +171,36 @@ let browser;
     const html = fs.readFileSync(await dl.path(), 'utf8'); ok(html.includes('.lp-strip') && html.includes('פטקר'), 'exported poster');
     await state(() => { set('p_audience', 'קהל'); set('p_market', 'שוק'); set('p_solution', 'פתרון'); set('p_new', 'חדש'); save(); });
     await shot('06-poster');
+    // Editing the source must invalidate a previously approved visual; re-confirm after review.
+    ok(await state(()=>!complete(5)), 'source change invalidates image approval');
+    await goStep(5); await activity('prompt',2);
+    await page.click('[data-l="prm:approve"]');
+    ok(await state(()=>complete(5)), 'image approval restored after review');
   });
 
   /* ---------- 6. pitch + rehearsal ---------- */
   await test('L9 pitch: script assembled from collected data, speakers, presentation mode, rehearsal', async () => {
     await goStep(6);
-    for (const [k] of [['pitch_open'], ['pitch_problem'], ['pitch_audience'], ['pitch_solution'], ['pitch_demo'], ['pitch_innovation'], ['pitch_end']]) ok((await page.inputValue('#f-' + k)).trim().length > 0, k + ' auto-filled');
-    await page.fill('#f-pitch_open', 'פתיחה שלנו'); await page.click('[data-l="pt:refill"]'); eq(await page.inputValue('#f-pitch_open'), 'פתיחה שלנו');
+    await activity('pitch',0);for(const k of ['pitch_open','pitch_problem','pitch_audience','pitch_solution','pitch_demo','pitch_innovation','pitch_end'])ok(await state(k=>!!val(k).trim(),k));
+    await page.click('[data-l="pt:card"][data-i="0"]');await page.fill('#f-pitch_open','פתיחה שלנו');await activity('pitch',1);eq(await state(()=>val('pitch_open')),'פתיחה שלנו');
     const spk = ['נועה', 'דנה', 'מאיה', 'נועה', 'דנה', 'מאיה', 'נועה'], keys = ['pitch_open', 'pitch_problem', 'pitch_audience', 'pitch_solution', 'pitch_demo', 'pitch_innovation', 'pitch_end'];
     for (let i = 0; i < 7; i++) await page.selectOption('#f-speaker_' + keys[i], spk[i]);
-    ok((await page.textContent('#pitchScript')).includes('דנה'), 'script shows speakers'); ok(await page.locator('.l-roles li').count() === 3, 'role split');
+    ok(await page.locator('.l-roles li').count()===3);await activity('pitch',2);ok((await page.textContent('#pitchScript')).includes('דנה'));
     ok(await state(() => complete(6)), 'step 6 complete');
     await page.click('[data-l="pt:present"]'); ok(await page.locator('dialog.l-present[open]').count(), 'presentation mode opens');
     await page.keyboard.press('ArrowLeft'); ok((await page.textContent('.l-pr-body')).length > 5);
     await page.keyboard.press('Escape'); eq(await page.locator('dialog.l-present[open]').count(), 0);
     await goStep(7);
-    for (let i = 0; i < 6; i++) await page.click(`.l-mchk input[data-check="model${i}"]`);
-    await page.click('[data-l="pt:self"][data-i="0"][data-v="good"]'); await page.click('[data-l="pt:deck"][data-d="1"]');
+    await activity('rehearse',0);for(let i=0;i<6;i++)await page.click(`[data-l="pt:self"][data-i="${i}"][data-v="good"]`);await activity('rehearse',1);
     for (const k of ['all_present', 'transitions', 'practice']) await page.check(`[data-check="${k}"]`);
-    for (const k of ['demo_compare', 'demo_difference', 'demo_model']) await page.fill('#f-' + k, 'תשובה');
-    await page.click('.l-chip >> nth=0'); await page.click('[data-l="pt:fb"][data-f="rehearse_improve"] >> nth=0');
+
     await page.click('[data-action="timer-toggle"]'); await page.waitForTimeout(1100); await page.click('[data-action="timer-toggle"]');
-    ok(await state(() => complete(7)), 'step 7 complete'); await shot('07-pitch-rehearsal');
+    await activity('rehearse',2);await page.click('[data-l="pt:fb"][data-f="rehearse_good"] >> nth=0');ok(await state(()=>complete(7)),'complete without written feedback'); await shot('07-pitch-rehearsal');
   });
   await test('L10 all seven tasks complete, milestones and the outputs gallery on the summary', async () => {
     eq(await state(() => [1, 2, 3, 4, 5, 6, 7].filter((i) => !complete(i))), [], 'incomplete steps');
     await goStep(8); eq(await page.locator('.l-out').count(), 6); ok(await page.locator('.l-out.ok').count() >= 5, 'outputs marked as done');
-    eq(await page.locator('#meter .l-miles li.ok').count(), 4); await shot('08-summary');
+    eq(await page.locator('#f-prompt,#f-ai_revision').count(),0);const report=await state(()=>{const old=state.fields.prompt;state.fields.prompt='PRIVATE_PROMPT_SENTINEL';const r=reportContent();state.fields.prompt=old;return r;});ok(!report.includes('PRIVATE_PROMPT_SENTINEL')); await shot('08-summary');
   });
 
   /* ---------- 7. save / restore / compatibility ---------- */
@@ -244,7 +244,7 @@ let browser;
       for (let i = 1; i <= 8; i++) { await goStep(i); await page.waitForTimeout(100); const h = await hscroll(); if (h > 2) bad.push('step ' + i + ' +' + h + 'px'); }
       await goStep(1); await page.click('[data-l="res:domain"][data-v="pets"]'); await page.click('[data-l="res:addSug"] >> nth=0');
       await shot('mobile-' + vp.width + '-research'); eq(bad, [], 'horizontal overflow');
-      if (vp.width < 500) { await goStep(4); await page.click('[data-l="jr:tpl"]'); await shot('mobile-journey'); eq(await hscroll() <= 2, true, 'journey on mobile'); }
+      if (vp.width < 500) { await goStep(4); await activity('journey',2); await page.click('[data-l="jr:tpl"]'); await shot('mobile-journey'); eq(await hscroll() <= 2, true, 'journey on mobile'); }
     });
   }
   await test('L16 inspiration gallery opens, previews a case and adds its problem to the research board', async () => {

@@ -17,5 +17,11 @@
     b.innerHTML = ic('spark') + '<span class="home-label">השראה</span>'; b.title = 'גלריית השראה'; top.insertBefore(b, top.firstChild.nextSibling);
   }
   L.initLang();
+  // Keep derived AI fields current before persistence, including when a source changes outside the AI workspace.
+  const saveProject = window.save;
+  window.save = function () {
+    L.syncPrompt();
+    return saveProject.apply(this, arguments);
+  };
   render();
 })();

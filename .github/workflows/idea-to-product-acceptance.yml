@@ -1,0 +1,50 @@
+name: Idea to Product acceptance
+on:
+  pull_request:
+    paths:
+      - 'idea-to-prd.html'
+      - 'idea-to-product/**'
+      - '.github/workflows/idea-to-product-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: idea-to-product-acceptance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Playwright
+        id: playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/l2p-tests" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/l2p-tests/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/l2p-tests/node_modules" >> "$GITHUB_ENV"
+      - name: Hebrew end-to-end acceptance
+        env:
+          SHOTS: ${{ runner.temp }}/l2p-shots/he
+        run: node idea-to-product/tests/e2e.js
+      - name: Arabic end-to-end acceptance
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        env:
+          LEFT: '1'
+          SHOTS: ${{ runner.temp }}/l2p-shots/ar
+        run: node idea-to-product/tests/e2e-ar.js
+      - name: Studio bridge regression
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        env:
+          STUDIO_DIR: ${{ github.workspace }}
+        run: node idea-to-product/tests/e2e-studio.js
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: idea-to-product-screenshots
+          path: ${{ runner.temp }}/l2p-shots
+          if-no-files-found: ignore
+          retention-days: 7

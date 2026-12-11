@@ -193,7 +193,7 @@
   L.initLang = () => {
     /* Arabic is dormant for now: the switch appears only when the page is opened with ?lang=ar (or Arabic was chosen before) */
     const top = document.querySelector('.top-actions');
-    if (top && !document.getElementById('lLangBtn') && (q || L.lang === 'ar')) {
+    if (top && !document.getElementById('lLangBtn')) {
       const b = document.createElement('button'); b.type = 'button'; b.id = 'lLangBtn'; b.className = 'btn small l-top-lang'; b.dataset.l = 'lang:toggle';
       top.insertBefore(b, top.firstChild);
     }

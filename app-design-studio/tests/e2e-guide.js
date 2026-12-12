@@ -65,7 +65,7 @@ module.exports = function (T) {
     await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
     const atBottom=await panel.evaluate(el=>{
       const b=el.querySelector('.guide-body').getBoundingClientRect(),p=el.querySelector('.guide-copy p:last-child').getBoundingClientRect(),n=el.querySelector('.guide-nav').getBoundingClientRect();
-      return {lastParagraphInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.getBoundingClientRect().top};
+      return {lastParagraphInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.top};
     });
     ok(atBottom.lastParagraphInside,language+' step '+step+': final explanation paragraph is reachable');
     ok(Math.abs(atBottom.navTop-dimensions.navTop)<1,language+' step '+step+': navigation stays fixed while text scrolls');

@@ -23,6 +23,7 @@
   L.init = function (el) {
     body = el;
     loadPrefs();
+    manifest().then(()=>{if(S().project){ADS.layers.render();ADS.props.render();}}).catch(()=>{});
     new ResizeObserver(entries => {
       const width = entries[0].contentRect.width;
       if (width === previewWidth) return;
@@ -321,9 +322,12 @@
   const assetURL = a => new URL('assets/' + a.path, document.baseURI).href;
   const assetName = a => a.name[ADS.i18n.lang] || t('assets.item');
   const assetLabel = c => { const k = 'assets.' + c; const v = t(k); return v === k ? t('assets.choose') : v; };
+  const graphicLabels = new Map();
+  ADS.graphicLayerName = function(e) { const a=graphicLabels.get(e.name); return a ? assetName(a) : e.name; };
   function manifest() {
     if (!manifestPromise) manifestPromise = fetch(new URL('assets/assets-manifest.json', document.baseURI), {cache:'no-cache'})
       .then(r => { if (!r.ok) throw Error('manifest'); return r.json(); })
+      .then(m => { for(const a of m.assets) for(const n of Object.values(a.name)) graphicLabels.set(n,a); return m; })
       .then(m => m.assets.filter(a => assetTypes.includes(a.type) && /^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.webp$/.test(a.path)))
       .catch(e => { manifestPromise = null; throw e; });
     return manifestPromise;

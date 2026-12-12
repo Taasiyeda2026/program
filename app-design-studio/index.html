@@ -262,7 +262,7 @@
   stopTyping();if(!panel)return;
   const heading=panel.querySelector('h2'),copy=panel.querySelector('.guide-copy');
   const paragraphs=[...copy.querySelectorAll('p')];
-  const items=[{el:heading,text:step.title,delay:54},...paragraphs.map(p=>({el:p,text:p.textContent,delay:48}))];
+  const items=[{el:heading,text:step.title,delay:130},...paragraphs.map(p=>({el:p,text:p.textContent,delay:125}))];
   heading.setAttribute('aria-label',step.title);
   copy.setAttribute('role','group');copy.setAttribute('aria-label',String(copy.textContent).trim().replace(/\s+/g,' '));
   paragraphs.forEach(p=>p.setAttribute('aria-hidden','true'));
@@ -284,11 +284,11 @@
     item.el.textContent+=characters[position];
     const body=panel.querySelector('.guide-body'),rect=item.el.getBoundingClientRect(),bodyRect=body.getBoundingClientRect();
     if(body.contains(item.el)&&rect.bottom>bodyRect.bottom-18)body.scrollTop+=rect.bottom-bodyRect.bottom+18;
-    const ch=characters[position],pause=/[.!?؟]/.test(ch)?230:/[,،;:]/.test(ch)?125:ch===' '?18:0;
+    const ch=characters[position],pause=/[.!?؟]/.test(ch)?520:/[,،;:]/.test(ch)?300:ch===' '?60:0;
     typingTimer=setTimeout(()=>typeItem(index,position+1),item.delay+pause);
    }else{
     if(index!==items.length-1)item.el.classList.remove('guide-typing-active');
-    typingTimer=setTimeout(()=>typeItem(index+1,0),110);
+    typingTimer=setTimeout(()=>typeItem(index+1,0),450);
    }
   };
   typeItem(0,0);

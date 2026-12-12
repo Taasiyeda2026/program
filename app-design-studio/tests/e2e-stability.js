@@ -90,7 +90,7 @@ module.exports = function (T) {
       ok((await p.locator('.pj-list').textContent()).includes('עותק'), 'copy named');
       // export one project (download)
       const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('.pj-list li', { hasText: 'דרך בטוחה' }).locator('[data-a="export"]').click()]);
-      ok(/דרך בטוחה\.ads\.json$/.test(dl.suggestedFilename()), 'file name ' + dl.suggestedFilename());
+      ok(/דרך-בטוחה\.ads\.json$/.test(dl.suggestedFilename()), 'file name ' + dl.suggestedFilename());
       // move to trash, see it there, restore it
       await p.locator('.pj-list li', { hasText: 'החנות שלי' }).first().locator('[data-a="del"]').click(); await p.locator('.ui-modal-wrap').last().locator('footer .danger').click();
       await p.waitForFunction(() => document.querySelectorAll('.pj-list li').length === 2);

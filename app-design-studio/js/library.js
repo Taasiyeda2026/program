@@ -58,6 +58,7 @@
   L.render = function (scroll = body?.scrollTop || 0) {
     if (!body || !S().project) return;
     if (L.tab === 'components') renderComponents();
+    else if (L.tab === 'assets') renderAssets();
     else if (L.tab === 'templates') renderTemplates();
     else renderExamples();
     body.scrollTop = scroll;
@@ -313,6 +314,85 @@
     document.removeEventListener('pointercancel', cancelDrag);
     const d = dragState; dragState = null; return d;
   }
+
+
+  /* Local graphic assets: embed selected WebP in project for portable saves/exports. */
+  let manifestPromise, assetType = 'graphic-icons', assetCategory = '', assetQuery = '';
+  const assetTypes = ['graphic-icons','category-icons','backgrounds','banners','virtual-assistants'];
+  const assetURL = a => new URL('assets/' + a.path, document.baseURI).href;
+  const assetName = a => a.name[ADS.i18n.lang] || a.name.en || a.filename;
+  const assetLabel = c => { const k = 'assets.' + c; const v = t(k); return v === k ? c.replace(/-/g,' ') : v; };
+  function manifest() {
+    if (!manifestPromise) manifestPromise = fetch(new URL('assets/assets-manifest.json', document.baseURI), {cache:'no-cache'})
+      .then(r => { if (!r.ok) throw Error('manifest'); return r.json(); })
+      .then(m => m.assets.filter(a => assetTypes.includes(a.type) && /^[a-z0-9-]+(?:\/[a-z0-9-]+)*\.webp$/.test(a.path)))
+      .catch(e => { manifestPromise = null; throw e; });
+    return manifestPromise;
+  }
+  async function insertAsset(a, at) {
+    const st = S(), project = st.project, sid = at?.screenId || st.activeId;
+    try {
+      const res = await fetch(assetURL(a)); if (!res.ok) throw Error('asset');
+      const blob = await res.blob();
+      const info = await U.processImageFile(new File([blob], a.filename, {type:blob.type}));
+      if (st.project !== project) return;
+      const scr = st.screen(sid); if (!scr || scr.id !== sid) return;
+      if (scr.elements.length >= st.LIMITS.elements) { ADS.toast(t('toast.limit')); return; }
+      if (ADS.ui.mode !== 'edit') ADS.app.setMode('edit');
+      if (sid !== st.activeId) st.setActive(sid);
+      const bg = a.type === 'backgrounds';
+      const w = bg ? 390 : a.type === 'banners' ? 340 : 110;
+      const h = bg ? 844 : Math.max(16, Math.round(w * a.height / a.width));
+      const pos = bg ? {x:0,y:0} : at ? {x:Math.round(at.x-w/2),y:Math.round(at.y-h/2)} : ADS.actions.defaultPosition({id:'img-frame',w,h},scr);
+      let el;
+      st.change('add', () => {
+        const existing = Object.values(project.assets).find(x => x.data === info.data);
+        const imageId = existing ? existing.id : st.addAsset(info);
+        el = ADS.actions.makeElement('img-frame',{...pos,w,h,name:assetName(a),props:{imageId,fill:'transparent',radius:0,shadow:0,strokeW:0}});
+        if (bg) scr.elements.unshift(el); else scr.elements.push(el);
+      },{scope:'elements',screenId:sid});
+      st.select([el.id]);
+      if (U.isMobile()) ADS.app.closePanels();
+    } catch(e) { ADS.toast(t('assets.error')); }
+  }
+  function renderAssets() {
+    const esc = U.esc;
+    body.innerHTML = '<div class="asset-library"><div class="asset-tabs" role="group">'+assetTypes.map(c=>'<button type="button" data-asset-type="'+c+'" aria-pressed="'+(c===assetType)+'">'+esc(assetLabel(c))+'</button>').join('')+'</div><input class="asset-search" type="search" aria-label="'+esc(t('assets.search'))+'" placeholder="'+esc(t('assets.search'))+'" value="'+esc(assetQuery)+'"><select class="asset-category" aria-label="'+esc(t('assets.category-icons'))+'"></select><div class="asset-grid" aria-live="polite">'+esc(t('assets.loading'))+'</div></div>';
+    const root = body.querySelector('.asset-library'), grid = root.querySelector('.asset-grid'), select = root.querySelector('select'), search = root.querySelector('input');
+    manifest().then(items => {
+      if (!root.isConnected) return;
+      function draw(reset) {
+        const pool = items.filter(a=>a.type===assetType);
+        if (reset) {
+          const cats = [...new Set(pool.map(a=>a.category))].sort();
+          if (!cats.includes(assetCategory)) assetCategory='';
+          select.innerHTML = '<option value="">'+esc(t('assets.all'))+'</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(assetLabel(c))+'</option>').join('');
+          select.value=assetCategory; select.hidden=cats.length<2;
+        }
+        const q=assetQuery.trim().toLowerCase();
+        const filtered=pool.filter(a=>(!assetCategory||a.category===assetCategory)&&(!q||[...Object.values(a.name),a.path,assetLabel(a.category)].join(' ').toLowerCase().includes(q)));
+        grid.innerHTML=filtered.length?filtered.map(a=>'<button type="button" draggable="true" class="asset-tile" data-asset-id="'+esc(a.id)+'" title="'+esc(assetName(a))+'"><img loading="lazy" draggable="false" src="'+esc(assetURL(a))+'" alt=""><span>'+esc(assetName(a))+'</span></button>').join(''):'<p>'+esc(t('assets.empty'))+'</p>';
+      }
+      root.querySelectorAll('[data-asset-type]').forEach(b=>b.addEventListener('click',()=>{assetType=b.dataset.assetType;assetCategory='';root.querySelectorAll('[data-asset-type]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(true);}));
+      search.addEventListener('input',()=>{assetQuery=search.value;draw(false);});
+      select.addEventListener('change',()=>{assetCategory=select.value;draw(false);});
+      grid.addEventListener('click',e=>{const b=e.target.closest('[data-asset-id]');if(b){const a=items.find(x=>x.id===b.dataset.assetId);if(a)insertAsset(a);}});
+      grid.addEventListener('dragstart',e=>{const b=e.target.closest('[data-asset-id]');if(b){e.dataTransfer.setData('application/x-ads-asset',b.dataset.assetId);e.dataTransfer.effectAllowed='copy';}});
+      draw(true);
+    }).catch(()=>{if(root.isConnected){grid.textContent=t('assets.error');const retry=document.createElement('button');retry.type='button';retry.textContent=t('assets.loading');retry.addEventListener('click',renderAssets);grid.appendChild(retry);}});
+  }
+  document.addEventListener('dragover', e => {
+    if (e.dataTransfer?.types.includes('application/x-ads-asset') && e.target.closest('.screen-wrap')) {e.preventDefault();e.dataTransfer.dropEffect='copy';}
+  });
+  document.addEventListener('drop', e => {
+    const id=e.dataTransfer?.getData('application/x-ads-asset'), wrap=e.target.closest('.screen-wrap');
+    if(!id||!wrap)return;
+    e.preventDefault();
+    const sid=wrap.closest('.frame')?.dataset.sid, frame=C.frame(sid);
+    if(!sid||!frame)return;
+    const point=C.toScreen(e,frame);
+    manifest().then(items=>{const a=items.find(x=>x.id===id);if(a)insertAsset(a,{...point,screenId:sid});}).catch(()=>ADS.toast(t('assets.error')));
+  });
 
   /* ---------- templates ---------- */
   function renderTemplates() {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 266,
+  "count": 298,
   "assets": [
     {
       "id": "graphic-icons--accessories--gold-sun-hat-with-red-ribbon",
@@ -4017,6 +4017,550 @@
       "bytes": 186360,
       "alpha": true,
       "source": "original-library"
+    },
+    {
+      "id": "graphic-icons--basic-home--bed",
+      "filename": "bed.webp",
+      "path": "graphic-icons/basic-home/bed.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "מיטה",
+        "ar": "سرير",
+        "en": "bed"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 39302,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-home--building",
+      "filename": "building.webp",
+      "path": "graphic-icons/basic-home/building.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "בניין",
+        "ar": "مبنى",
+        "en": "building"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 43842,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-home--door",
+      "filename": "door.webp",
+      "path": "graphic-icons/basic-home/door.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "דלת",
+        "ar": "باب",
+        "en": "door"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 41736,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-home--key",
+      "filename": "key.webp",
+      "path": "graphic-icons/basic-home/key.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "מפתח",
+        "ar": "مفتاح",
+        "en": "key"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 45780,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-home--lamp",
+      "filename": "lamp.webp",
+      "path": "graphic-icons/basic-home/lamp.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "מנורה",
+        "ar": "مصباح",
+        "en": "lamp"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 30212,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-home--sofa",
+      "filename": "sofa.webp",
+      "path": "graphic-icons/basic-home/sofa.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "ספה",
+        "ar": "أريكة",
+        "en": "sofa"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42038,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-home--table",
+      "filename": "table.webp",
+      "path": "graphic-icons/basic-home/table.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "שולחן",
+        "ar": "طاولة",
+        "en": "table"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 19674,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-home--window",
+      "filename": "window.webp",
+      "path": "graphic-icons/basic-home/window.webp",
+      "category": "basic-home",
+      "type": "graphic-icons",
+      "name": {
+        "he": "חלון",
+        "ar": "نافذة",
+        "en": "window"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 55508,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--cloud",
+      "filename": "cloud.webp",
+      "path": "graphic-icons/basic-nature/cloud.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "ענן",
+        "ar": "سحابة",
+        "en": "cloud"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26264,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--flame",
+      "filename": "flame.webp",
+      "path": "graphic-icons/basic-nature/flame.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "להבה",
+        "ar": "لهب",
+        "en": "flame"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37122,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--flower",
+      "filename": "flower.webp",
+      "path": "graphic-icons/basic-nature/flower.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "פרח",
+        "ar": "زهرة",
+        "en": "flower"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 65950,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--heart",
+      "filename": "heart.webp",
+      "path": "graphic-icons/basic-nature/heart.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "לב",
+        "ar": "قلب",
+        "en": "heart"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 42896,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--leaf",
+      "filename": "leaf.webp",
+      "path": "graphic-icons/basic-nature/leaf.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "עלה",
+        "ar": "ورقة شجر",
+        "en": "leaf"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 55404,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--star",
+      "filename": "star.webp",
+      "path": "graphic-icons/basic-nature/star.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "כוכב",
+        "ar": "نجمة",
+        "en": "star"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 45718,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--sun",
+      "filename": "sun.webp",
+      "path": "graphic-icons/basic-nature/sun.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "שמש",
+        "ar": "شمس",
+        "en": "sun"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 61398,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--tree",
+      "filename": "tree.webp",
+      "path": "graphic-icons/basic-nature/tree.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "עץ",
+        "ar": "شجرة",
+        "en": "tree"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 77522,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-nature--water-drop",
+      "filename": "water-drop.webp",
+      "path": "graphic-icons/basic-nature/water-drop.webp",
+      "category": "basic-nature",
+      "type": "graphic-icons",
+      "name": {
+        "he": "טיפת מים",
+        "ar": "قطرة ماء",
+        "en": "water drop"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 29678,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--check-mark",
+      "filename": "check-mark.webp",
+      "path": "graphic-icons/basic-symbols/check-mark.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "סימון וי",
+        "ar": "علامة صح",
+        "en": "check mark"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 36106,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--circle-shape",
+      "filename": "circle-shape.webp",
+      "path": "graphic-icons/basic-symbols/circle-shape.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "עיגול",
+        "ar": "دائرة",
+        "en": "circle shape"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 45106,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--exclamation-mark",
+      "filename": "exclamation-mark.webp",
+      "path": "graphic-icons/basic-symbols/exclamation-mark.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "סימן קריאה",
+        "ar": "علامة تعجب",
+        "en": "exclamation mark"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 25910,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--minus-symbol",
+      "filename": "minus-symbol.webp",
+      "path": "graphic-icons/basic-symbols/minus-symbol.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "מינוס",
+        "ar": "ناقص",
+        "en": "minus symbol"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 20874,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--plus-symbol",
+      "filename": "plus-symbol.webp",
+      "path": "graphic-icons/basic-symbols/plus-symbol.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "פלוס",
+        "ar": "زائد",
+        "en": "plus symbol"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 28968,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--puzzle-piece",
+      "filename": "puzzle-piece.webp",
+      "path": "graphic-icons/basic-symbols/puzzle-piece.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "חלק פאזל",
+        "ar": "قطعة أحجية",
+        "en": "puzzle piece"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 37834,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--question-mark",
+      "filename": "question-mark.webp",
+      "path": "graphic-icons/basic-symbols/question-mark.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "סימן שאלה",
+        "ar": "علامة استفهام",
+        "en": "question mark"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 30840,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--square-shape",
+      "filename": "square-shape.webp",
+      "path": "graphic-icons/basic-symbols/square-shape.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "ריבוע",
+        "ar": "مربع",
+        "en": "square shape"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 24054,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--triangle-shape",
+      "filename": "triangle-shape.webp",
+      "path": "graphic-icons/basic-symbols/triangle-shape.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "משולש",
+        "ar": "مثلث",
+        "en": "triangle shape"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 46412,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-symbols--x-mark",
+      "filename": "x-mark.webp",
+      "path": "graphic-icons/basic-symbols/x-mark.webp",
+      "category": "basic-symbols",
+      "type": "graphic-icons",
+      "name": {
+        "he": "איקס",
+        "ar": "علامة إغلاق",
+        "en": "x mark"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 61398,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-ui--download",
+      "filename": "download.webp",
+      "path": "graphic-icons/basic-ui/download.webp",
+      "category": "basic-ui",
+      "type": "graphic-icons",
+      "name": {
+        "he": "הורדה",
+        "ar": "تنزيل",
+        "en": "download"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 26862,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-ui--edit",
+      "filename": "edit.webp",
+      "path": "graphic-icons/basic-ui/edit.webp",
+      "category": "basic-ui",
+      "type": "graphic-icons",
+      "name": {
+        "he": "עריכה",
+        "ar": "تحرير",
+        "en": "edit"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 38830,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-ui--save",
+      "filename": "save.webp",
+      "path": "graphic-icons/basic-ui/save.webp",
+      "category": "basic-ui",
+      "type": "graphic-icons",
+      "name": {
+        "he": "שמירה",
+        "ar": "حفظ",
+        "en": "save"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 22278,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-ui--upload",
+      "filename": "upload.webp",
+      "path": "graphic-icons/basic-ui/upload.webp",
+      "category": "basic-ui",
+      "type": "graphic-icons",
+      "name": {
+        "he": "העלאה",
+        "ar": "رفع",
+        "en": "upload"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 33874,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
+    },
+    {
+      "id": "graphic-icons--basic-ui--user-profile",
+      "filename": "user-profile.webp",
+      "path": "graphic-icons/basic-ui/user-profile.webp",
+      "category": "basic-ui",
+      "type": "graphic-icons",
+      "name": {
+        "he": "פרופיל משתמש",
+        "ar": "ملف المستخدم",
+        "en": "user profile"
+      },
+      "width": 512,
+      "height": 512,
+      "bytes": 55106,
+      "alpha": true,
+      "source": "taasiyeda-basic-icons-pack.zip"
     }
   ]
 }

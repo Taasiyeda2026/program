@@ -350,8 +350,8 @@
       lang = lang === 'ar' ? 'ar' : 'he';
       const d = defs.find((x) => x.id === id);
       if (!d) throw new Error('unknown example ' + id);
-      const p = ADS.store.newProject({ lang, name: L(d.title) });
       const L = (v) => pick(v, lang);
+      const p = ADS.store.newProject({ lang, name: L(d.title) });
       Object.assign(p.brand, { name: L(d.brand.name), slogan: L(d.brand.slogan), audience: L(d.brand.audience), purpose: L(d.product.goal) });
       Object.assign(p.brand.palette, d.palette);
       p.meta.template = d.id;

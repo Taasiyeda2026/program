@@ -625,5 +625,10 @@
   "assets.back": "חזרה",
   "assets.choose": "בחירת קטגוריה",
   "assets.retry": "ניסיון חוזר",
-  "assets.item": "פריט גרפי"
+  "assets.item": "פריט גרפי",
+  "gallery.start": "פתיחה והתחברות",
+  "gallery.main": "מסכים ראשיים",
+  "gallery.content": "תוכן וחיפוש",
+  "gallery.service": "שירות ומשימות",
+  "gallery.summary": "תוצאות והתקדמות"
 }

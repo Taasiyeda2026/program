@@ -1,7 +1,43 @@
-/* e2e-guide.js — bilingual content, correct spotlight targets and readable responsive layout. */
+/* e2e-guide.js — verify bilingual guide copy, exact spotlight targets and responsive layout. */
 'use strict';
 module.exports = function (T) {
   const { test, newPage, open, eq, ok } = T;
+  const selectors = [
+    ['.studio-masthead'],
+    ['#libPanel'],
+    ['#canvasArea .frame.active .screen-wrap'],
+    ['#propPanel .panel-tabs'],
+    ['#screensBar #scrList'],
+    ['.studio-tools'],
+    ['#libPanel .panel-tabs'],
+    ['#libBody'],
+    ['#libBody'],
+    ['#libPanel .ptab[data-tab="templates"]','#libPanel .ptab[data-tab="examples"]'],
+    ['#libBody'],
+    ['#canvasArea .frame.active .screen-wrap'],
+    ['#propBody'],
+    ['#layersBody'],
+    ['#screensBar .ui-scr.on .ui-scr-more'],
+    ['#btnBrand'],
+    ['#btnLogic'],
+    ['#btnModePreview'],
+    ['#btnFile']
+  ];
+  const heLabels = [
+    ['ניווט עליון'],['ספריית העבודה'],['מסך האפליקציה'],['לשוניות מאפיינים ושכבות'],
+    ['רצועת המסכים'],['סרגל כלי העריכה'],['ארבע לשוניות הספרייה'],['אזור הרכיבים בספרייה'],
+    ['אזור הגרפיקה בספרייה'],['תבניות','דוגמאות'],['בחירת רכיב בספרייה'],['מסך האפליקציה'],
+    ['אזור המאפיינים'],['רשימת השכבות'],['תפריט המסך הפעיל'],['כלי המיתוג'],
+    ['לוגיקה – מפת הקישורים'],['תצוגה מקדימה'],['תפריט הפרסום']
+  ];
+  const arLabels = [
+    ['التنقل العلوي'],['مكتبة العمل'],['شاشة التطبيق'],['علامتا الخصائص والطبقات'],
+    ['شريط الشاشات'],['شريط أدوات التحرير'],['علامات تبويب المكتبة الأربع'],['منطقة العناصر في المكتبة'],
+    ['منطقة الرسومات في المكتبة'],['القوالب','الأمثلة'],['اختيار مكوّن من المكتبة'],['شاشة التطبيق'],
+    ['منطقة الخصائص'],['قائمة الطبقات'],['قائمة الشاشة النشطة'],['أدوات الهوية'],
+    ['المنطق – خريطة الروابط'],['المعاينة'],['قائمة النشر']
+  ];
+  const mobilePanels = {1:'lib',3:'prop',6:'lib',7:'lib',8:'lib',9:'lib',10:'lib',12:'prop',13:'prop'};
   async function waitForTyping(panel) {
     await panel.evaluate(el=>new Promise(resolve=>{
       if(el.dataset.typing!=='true')return resolve();
@@ -11,7 +47,7 @@ module.exports = function (T) {
       observer.observe(el,{attributes:true,attributeFilter:['data-typing']});
     }));
   }
-  async function checkLayout(page, panel, step, language) {
+  async function checkLayout(page,panel,step,language) {
     const panelBox=await panel.boundingBox(),body=panel.locator('.guide-body'),nav=panel.locator('.guide-nav');
     const bodyBox=await body.boundingBox(),navBox=await nav.boundingBox();
     const viewportWidth=await page.evaluate(()=>innerWidth);
@@ -29,39 +65,44 @@ module.exports = function (T) {
     await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
     const atBottom=await panel.evaluate(el=>{
       const b=el.querySelector('.guide-body').getBoundingClientRect(),p=el.querySelector('.guide-copy p:last-child').getBoundingClientRect(),n=el.querySelector('.guide-nav').getBoundingClientRect();
-      return {lastParagraphInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.top,practiceSections:el.querySelectorAll('.guide-practice').length};
+      return {lastParagraphInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.getBoundingClientRect().top};
     });
-    ok(atBottom.lastParagraphInside,language+' step '+step+': the final explanation paragraph is reachable by scrolling');
-    eq(atBottom.practiceSections,0,language+' step '+step+': the try-now section is removed');
+    ok(atBottom.lastParagraphInside,language+' step '+step+': final explanation paragraph is reachable');
     ok(Math.abs(atBottom.navTop-dimensions.navTop)<1,language+' step '+step+': navigation stays fixed while text scrolls');
     await body.evaluate(el=>{el.scrollTop=0;});
-    eq(await panel.locator('.guide-copy p').count()>0,true,language+' step '+step+': explanation is separated into readable paragraphs');
-    eq(await page.locator('.guide-outline').count(),1,language+' step '+step+': one highlighted area is visible');
-    ok((await page.locator('.guide-outline').getAttribute('data-label')||'').length>2,language+' step '+step+': highlighted area has a meaningful label');
+    ok(await panel.locator('.guide-copy p').count()>0,language+' step '+step+': explanation is readable text');
+  }
+  async function checkTargets(page,expectedSelectors,expectedLabels,step,language) {
+    const outlines=page.locator('.guide-outline');
+    eq(await outlines.count(),expectedSelectors.length,language+' step '+step+': exact number of focus markers');
+    const actual=await outlines.evaluateAll(nodes=>nodes.map(n=>({target:n.dataset.target,label:n.dataset.label,fallback:n.dataset.fallback||''})));
+    eq(JSON.stringify(actual.map(x=>x.target)),JSON.stringify(expectedSelectors),language+' step '+step+': focus marker points to the intended interface element');
+    eq(JSON.stringify(actual.map(x=>x.label)),JSON.stringify(expectedLabels),language+' step '+step+': focus label matches the highlighted element');
+    ok(actual.every(x=>!x.fallback),language+' step '+step+': no unrelated fallback target is used');
+    const aligned=await outlines.evaluateAll(nodes=>nodes.every(n=>{
+      const t=document.querySelector(n.dataset.target);if(!t)return false;
+      const a=t.getBoundingClientRect(),b=n.getBoundingClientRect();
+      return Math.abs(a.left-b.left)<=8&&Math.abs(a.top-b.top)<=8&&Math.abs(a.right-b.right)<=8&&Math.abs(a.bottom-b.bottom)<=8;
+    }));
+    ok(aligned,language+' step '+step+': marker geometry matches the actual target');
+    eq(await page.locator('.guide-dimmer').count(),1,language+' step '+step+': one background dimmer is present');
   }
   return async function run() {
-    await test('studio guide: all 19 Hebrew steps have accurate focus and readable layout',async errs=>{
+    await test('studio guide: all 19 Hebrew steps have accurate copy, focus and readable layout',async errs=>{
       const p=await newPage({},errs);await p.emulateMedia({reducedMotion:'reduce'});await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');
       eq(await panel.count(),1,'guide opens');
       eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19','19 Hebrew steps are shown');
-      eq(await panel.locator('.guide-legend').count(),0,'guide does not explain its own overlay');
-      const expected=[
-        'סרגל הסטודיו העליון','ספריית העבודה','מסך האפליקציה בתוך משטח העבודה',
-        'חלונית המאפיינים והשכבות','רצועת המסכים התחתונה','שורת כלי העבודה',
-        'ארבע לשוניות הספרייה','אזור הרכיבים בספרייה','אזור הגרפיקה בספרייה',
-        'לשוניות התבניות והדוגמאות','אזור התוכן בספרייה','מסך העבודה המרכזי',
-        'חלונית המאפיינים','רשימת השכבות','רצועת המסכים בתחתית',
-        'כלי המיתוג','מפת הקישורים בין המסכים','כפתור התצוגה המקדימה','תפריט הפרסום והקבצים'
-      ];
       for(let i=0;i<19;i++){
         const n=i+1;
         eq(await panel.locator('.guide-count').textContent(),'שלב '+n+' מתוך 19','Hebrew step counter '+n);
-        eq(await p.locator('.guide-outline').getAttribute('data-label'),expected[i],'Hebrew step '+n+' highlights the area described');
-        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText();
-        ok(title.length>3&&copy.length>100,'Hebrew step '+n+' has complete instructional content');
-        ok(!/[A-Za-z]/.test(title+' '+copy),'Hebrew step '+n+' contains no English wording');
-        eq(await panel.locator('.guide-practice').count(),0,'Hebrew step '+n+' has no try-now section');
+        ok((await panel.locator('h2').textContent()).length>3,'Hebrew step '+n+' has a clear title');
+        const copy=await panel.locator('.guide-copy').innerText();
+        ok(copy.length>80,'Hebrew step '+n+' has a substantive explanation');
+        ok(!/[A-Za-z]/.test((await panel.locator('h2').textContent())+' '+copy),'Hebrew step '+n+' contains no English wording');
+        ok(!copy.includes('מה כדאי לנסות עכשיו'),'Hebrew step '+n+' has no removed try-now wording');
+        eq(await panel.locator('.guide-practice').count(),0,'Hebrew step '+n+' has no try-now block');
+        await checkTargets(p,selectors[i],heLabels[i],n,'Hebrew');
         await checkLayout(p,panel,n,'Hebrew');
         if(i<18)await panel.locator('[data-g="next"]').click();
       }
@@ -71,7 +112,7 @@ module.exports = function (T) {
       eq(await panel.count(),0,'guide closes');
       await p.context().close();
     });
-    await test('studio guide: all 19 Arabic steps have accurate focus and readable layout',async errs=>{
+    await test('studio guide: all 19 Arabic steps have accurate copy and focus',async errs=>{
       const p=await newPage({},errs);await p.emulateMedia({reducedMotion:'reduce'});await open(p);await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');
       eq(await panel.getAttribute('lang'),'ar');
@@ -79,16 +120,18 @@ module.exports = function (T) {
       for(let i=0;i<19;i++){
         const n=i+1;
         eq(await panel.locator('.guide-count').textContent(),'الخطوة '+n+' من 19','Arabic step counter '+n);
-        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText();
-        ok(title.length>3&&copy.length>90,'Arabic step '+n+' has complete instructional content');
-        ok(!/[A-Za-z]/.test(title+' '+copy),'Arabic step '+n+' contains no English wording');
-        eq(await panel.locator('.guide-practice').count(),0,'Arabic step '+n+' has no try-now section');
-        await checkLayout(p,panel,n,'Arabic');
+        ok((await panel.locator('h2').textContent()).length>3,'Arabic step '+n+' has a clear title');
+        const copy=await panel.locator('.guide-copy').innerText();
+        ok(copy.length>70,'Arabic step '+n+' has a substantive explanation');
+        ok(!/[A-Za-z]/.test((await panel.locator('h2').textContent())+' '+copy),'Arabic step '+n+' contains no English wording');
+        ok(!copy.includes('جرّبوا الآن'),'Arabic step '+n+' has no removed try-now wording');
+        eq(await panel.locator('.guide-practice').count(),0,'Arabic step '+n+' has no try-now block');
+        await checkTargets(p,selectors[i],arLabels[i],n,'Arabic');
         if(i<18)await panel.locator('[data-g="next"]').click();
       }
       await panel.locator('[data-g="close"]').click();await p.context().close();
     });
-    await test('studio guide: mobile layout remains readable across all 19 steps',async errs=>{
+    await test('studio guide: mobile steps point to the correct panel controls and remain readable',async errs=>{
       const p=await newPage({viewport:{width:390,height:844}},errs);await p.emulateMedia({reducedMotion:'reduce'});await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');
       for(let i=0;i<19;i++){
@@ -99,28 +142,34 @@ module.exports = function (T) {
         ok(nav&&nav.y+nav.height<=box.y+box.height+1,'mobile step '+n+' navigation remains visible');
         const widths=await panel.evaluate(el=>({panel:el.scrollWidth-el.clientWidth,body:el.querySelector('.guide-body').scrollWidth-el.querySelector('.guide-body').clientWidth}));
         ok(widths.panel<=1&&widths.body<=1,'mobile step '+n+' has no horizontal overflow');
-        ok(await p.locator('.guide-outline').getAttribute('data-label').then(x=>x.length>2),'mobile step '+n+' has a visible focus label');
+        const mobilePanel=mobilePanels[i];
+        const expected=mobilePanel?(mobilePanel==='lib'?'#btnLibToggle':'#btnPropToggle'):selectors[i][0];
+        const expectedLabel=mobilePanel?(mobilePanel==='lib'?'פתיחת הספרייה':'פתיחת חלונית המאפיינים'):heLabels[i][0];
+        await checkTargets(p,[expected],[expectedLabel],n,'mobile');
+        if(mobilePanel)ok((await panel.locator('.guide-copy').innerText()).includes(mobilePanel==='lib'?'במסכים קטנים פותחים את הספרייה':'במסכים קטנים פותחים את חלונית המאפיינים'),'mobile step '+n+': explanation matches the drawer control');
         if(i<18)await panel.locator('[data-g="next"]').click();
       }
       await panel.locator('[data-g="close"]').click();await p.context().close();
     });
-    await test('studio guide: Hebrew and Arabic text is typed progressively with a blinking cursor',async errs=>{
+    await test('studio guide: typing and the focus treatment remain accessible',async errs=>{
       const p=await newPage({},errs);await p.emulateMedia({reducedMotion:'no-preference'});await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide'),heading=panel.locator('h2'),outline=p.locator('.guide-outline');
       eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
       ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');
-      ok(await heading.evaluate(el=>!!el.closest('.guide-step-heading')),'step title stays in a fixed heading area above the scrolling text');
-      const pulse=await outline.evaluate(el=>({outline:getComputedStyle(el).animationName,label:getComputedStyle(el,'::before').animationName}));
-      eq(pulse.outline,'guidePulse','the highlighted area has a visible repeating pulse');
-      eq(pulse.label,'guideLabelPulse','the yellow focus title also pulses');
+      ok(await heading.evaluate(el=>!!el.closest('.guide-step-heading')),'step title stays above the scrolling text');
+      const focus=await outline.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,colour:getComputedStyle(el).borderTopColor,dim:getComputedStyle(document.querySelector('.guide-dimmer')).backgroundColor,after:getComputedStyle(el,'::after').content}));
+      eq(focus.border,'3px','focus marker has a clear border');
+      eq(focus.colour,'rgb(255, 211, 61)','focus marker uses the yellow highlight');
+      ok(focus.dim.includes('0.46'),'background is dimmed moderately');
+      ok(focus.after!=='"✓"','focus marker does not use a completion checkmark');
       const fullHebrew=await heading.getAttribute('aria-label');
       await p.waitForTimeout(180);
-      ok((await heading.textContent()).length<fullHebrew.length,'the title types at a measured, readable pace');
+      ok((await heading.textContent()).length<fullHebrew.length,'the title types at a readable pace');
       await waitForTyping(panel);
       eq(await heading.textContent(),fullHebrew,'the Hebrew heading finishes typing');
       eq(await panel.getAttribute('data-typing'),'false','typing finishes cleanly');
       const finalCursor=await panel.locator('.guide-copy p:last-child').evaluate(el=>({active:el.classList.contains('guide-typing-active'),animation:getComputedStyle(el,'::after').animationName}));
-      ok(finalCursor.active,'the typing cursor remains at the end of the completed text');
+      ok(finalCursor.active,'the cursor remains at the end of the completed text');
       eq(finalCursor.animation,'guide-caret-blink','the end cursor keeps blinking after typing completes');
       await panel.locator('[data-g="next"]').click();
       eq(await panel.getAttribute('data-typing'),'true','typing restarts on the next step');

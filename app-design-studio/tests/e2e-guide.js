@@ -9,7 +9,9 @@ module.exports = function (T) {
       const panel=p.locator('.studio-guide');
       eq(await panel.count(),1,'guide opens');
       eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19','19 steps are shown');
-      ok((await panel.locator('.guide-legend').textContent()).includes('המסגרת'),'legend explains the highlight');
+      eq(await panel.locator('.guide-legend').count(),0,'guide contains no explanation of its own overlay');
+      const openingText=await panel.locator('.guide-body').textContent();
+      ok(!openingText.includes('המסגרת הצהובה־תכלת')&&!openingText.includes('שאר המסך מוחשך'),'guide explains the studio, not the visual effect');
       const first=p.locator('.guide-outline');
       eq(await first.getAttribute('data-label'),'סרגל הסטודיו העליון','first step highlights top toolbar, not the whole canvas');
       const firstBox=await first.boundingBox();ok(firstBox.height<180,'first spotlight is limited to top toolbar');
@@ -28,7 +30,6 @@ module.exports = function (T) {
         eq(await panel.locator('.guide-count').textContent(),'שלב '+i+' מתוך 19','step count '+i);
         const focus=await p.locator('.guide-outline').getAttribute('data-label');
         ok(focus&&focus.length>2,'visible spotlight label for step '+i);
-        ok((await panel.locator('.guide-focus-name').textContent()).includes(focus),'guide and spotlight labels match at step '+i);
         ok((await panel.locator('h2').textContent()).length>3,'step '+i+' has a title');
         ok((await panel.locator('.guide-body p').textContent()).length>80,'step '+i+' has a complete explanation');
         if(i<19) await panel.locator('[data-g="next"]').click();
@@ -43,6 +44,7 @@ module.exports = function (T) {
       const p=await newPage({},errs);await open(p);await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');eq(await panel.getAttribute('lang'),'ar');eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19');
       for(let i=0;i<19;i++){
+        if(i===0){const intro=await panel.locator('.guide-body').textContent();ok(!intro.includes('الإطار الأصفر والسماوي')&&!intro.includes('بقية الشاشة معتمة'),'Arabic guide does not describe its own visual overlay');}
         ok((await panel.locator('h2').textContent()).length>3,'Arabic title '+(i+1));
         ok((await panel.locator('.guide-body p').textContent()).length>70,'Arabic explanation '+(i+1));
         ok((await p.locator('.guide-outline').getAttribute('data-label')).length>2,'Arabic spotlight label '+(i+1));

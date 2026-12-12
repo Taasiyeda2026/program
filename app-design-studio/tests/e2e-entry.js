@@ -71,7 +71,7 @@ module.exports = function (T) {
       await p.evaluate(() => ADS.welcome.show());
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('[data-act="backup"]').click()]);
       await fc.setFiles(file); await p.waitForFunction(() => !document.querySelector('.ui-welcome'));
-      pr = await proj(p); ok(pr.id !== petId, 'a loaded backup becomes a new project'); eq(pr.name, 'PetCare'); eq(pr.screens.length, 5);
+      pr = await proj(p); ok(pr.id !== petId, 'a loaded backup becomes a new project'); eq(pr.name, 'חיית המחמד שלי'); eq(pr.screens.length, 5);
       fs.unlinkSync(file);
 
       // preference: "show on every start" off → no entry screen; ?welcome=1 forces it

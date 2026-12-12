@@ -82,15 +82,15 @@ module.exports = function (T) {
       eq(await p.locator('.pj-list li').count(), 2, 'two projects listed');
       ok(await p.locator('.pj-cur').count() === 1, 'current project marked');
       // rename the other one
-      const other = p.locator('.pj-list li', { hasText: 'SmartShop' });
+      const other = p.locator('.pj-list li', { hasText: 'קניות חכמות' });
       await other.locator('[data-a="rename"]').click(); await p.locator('#pmt').fill('החנות שלי'); await p.locator('.ui-modal footer .primary').last().click();
       await p.waitForFunction(() => document.body.textContent.includes('החנות שלי'));
       // duplicate
       await p.locator('.pj-list li', { hasText: 'החנות שלי' }).locator('[data-a="dup"]').click(); await p.waitForFunction(() => document.querySelectorAll('.pj-list li').length === 3);
       ok((await p.locator('.pj-list').textContent()).includes('עותק'), 'copy named');
       // export one project (download)
-      const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('.pj-list li', { hasText: 'SafeWay' }).locator('[data-a="export"]').click()]);
-      ok(/SafeWay\.ads\.json$/.test(dl.suggestedFilename()), 'file name ' + dl.suggestedFilename());
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('.pj-list li', { hasText: 'דרך בטוחה' }).locator('[data-a="export"]').click()]);
+      ok(/דרך-בטוחה\.ads\.json$/.test(dl.suggestedFilename()), 'file name ' + dl.suggestedFilename());
       // move to trash, see it there, restore it
       await p.locator('.pj-list li', { hasText: 'החנות שלי' }).first().locator('[data-a="del"]').click(); await p.locator('.ui-modal-wrap').last().locator('footer .danger').click();
       await p.waitForFunction(() => document.querySelectorAll('.pj-list li').length === 2);

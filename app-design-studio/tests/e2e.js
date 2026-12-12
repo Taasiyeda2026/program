@@ -292,14 +292,14 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     r.ex.forEach((e) => { eq(e.screens, 5, e.id + ' screens'); e.elements.forEach((n) => ok(n >= 4, e.id + ' has an almost empty screen')); eq(e.broken, 0, e.id + ' broken links'); eq(e.unreachable, 0, e.id + ' unreachable screens'); ok(e.links >= 5, e.id + ' has too few links'); ok(e.need && e.journey === 5 && e.actions >= 4, e.id + ' product info'); });
     // through the UI: add + replace a template, open an example
     await p.locator('#libPanel .ptab[data-tab="templates"]').click();
-    await p.locator('[data-tpl-add="home"]').click();
+    await p.locator('[data-template-group="main"]').click(); await p.locator('[data-tpl-add="home"]').click();
     let pr = await proj(p); eq(pr.screens.length, 2); ok(pr.screens[1].elements.length > 5);
-    await p.locator('[data-tpl-replace="login"]').click();
+    await p.locator('.gallery-back').click(); await p.locator('[data-template-group="start"]').click(); await p.locator('[data-tpl-replace="login"]').click();
     if (await p.locator('.ui-modal-wrap').count()) await p.locator('.ui-modal footer .primary').click();
     await shot(p, '05-templates');
     await p.locator('#libPanel .ptab[data-tab="examples"]').click();
-    await p.locator('[data-ex="petcare"]').click(); await p.waitForTimeout(500);
-    pr = await proj(p); eq(pr.name, 'PetCare'); eq(pr.screens.length, 5);
+    if(await p.locator('.gallery-back').count()) await p.locator('.gallery-back').click(); await p.locator('[data-example-group="petcare"]').click(); await p.locator('[data-ex="petcare"]').click(); await p.waitForTimeout(500);
+    pr = await proj(p); eq(pr.name, 'חיית המחמד שלי'); eq(pr.screens.length, 5);
     await shot(p, '06-example');
     await p.context().close();
   });
@@ -391,7 +391,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   /* ---------- 9. JSON export / import ---------- */
   await test('JSON export → import into a clean browser profile restores the same project (new id, nothing overwritten)', async (errs) => {
     const p = await newPage({}, errs); await open(p);
-    await p.locator('#libPanel .ptab[data-tab="examples"]').click(); await p.locator('[data-ex="smartshop"]').click(); await p.waitForTimeout(500);
+    await p.locator('#libPanel .ptab[data-tab="examples"]').click(); if(await p.locator('.gallery-back').count()) await p.locator('.gallery-back').click(); await p.locator('[data-example-group="smartshop"]').click(); await p.locator('[data-ex="smartshop"]').click(); await p.waitForTimeout(500);
     const orig = await proj(p);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => ADS.exporter.run('json'))]);
     const file = path.join(TMP, 'export.json'); await dl.saveAs(file);
@@ -419,7 +419,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   /* ---------- 10. PNG export ---------- */
   await test('PNG export: single screen, all screens (ZIP), overview — valid, non-blank, matches editor size', async (errs) => {
     const p = await newPage({}, errs); await open(p);
-    await p.locator('#libPanel .ptab[data-tab="examples"]').click(); await p.locator('[data-ex="beautyme"]').click(); await p.waitForTimeout(500);
+    await p.locator('#libPanel .ptab[data-tab="examples"]').click(); if(await p.locator('.gallery-back').count()) await p.locator('.gallery-back').click(); await p.locator('[data-example-group="beautyme"]').click(); await p.locator('[data-ex="beautyme"]').click(); await p.waitForTimeout(500);
     const [d1] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => ADS.exporter.run('png'))]);
     const f1 = path.join(TMP, 'one.png'); await d1.saveAs(f1); const b1 = fs.readFileSync(f1);
     eq(b1.slice(1, 4).toString(), 'PNG'); eq([b1.readUInt32BE(16), b1.readUInt32BE(20)], [780, 1688], 'png size');
@@ -443,7 +443,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   /* ---------- 11. standalone HTML prototype ---------- */
   await test('exported interactive HTML runs standalone from file:// and navigates', async (errs) => {
     const p = await newPage({}, errs); await open(p);
-    await p.locator('#libPanel .ptab[data-tab="examples"]').click(); await p.locator('[data-ex="safeway"]').click(); await p.waitForTimeout(500);
+    await p.locator('#libPanel .ptab[data-tab="examples"]').click(); if(await p.locator('.gallery-back').count()) await p.locator('.gallery-back').click(); await p.locator('[data-example-group="safeway"]').click(); await p.locator('[data-ex="safeway"]').click(); await p.waitForTimeout(500);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => ADS.exporter.run('html'))]);
     const f = path.join(TMP, 'proto.html'); await dl.saveAs(f);
     const html = fs.readFileSync(f, 'utf8'); ok(html.includes('adsRuntime') && !/src="https?:/.test(html), 'html not self-contained');

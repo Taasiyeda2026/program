@@ -262,11 +262,8 @@ module.exports = function (T) {
       await category('menus');
       await p.locator('.lib-options summary').click();
       const menu = p.locator('.ui-item[data-type="menu-dropdown"] .ui-prev');
-      await p.locator('[data-size="large"]').click();
-      const pb = await menu.boundingBox();
-      await p.locator('[data-size="compact"]').click();
-      const pc = await menu.boundingBox();
-      ok(pc.height < pb.height && pc.width === pb.width, 'preview size changes without changing columns');
+      eq(await p.locator('[data-size]').count(),0,'size selection removed');
+      ok((await menu.boundingBox()).height <= 64,'compact menu preview');
       await back.click();
       // light / dark version: previews and inserted elements carry the tone
       await category('buttons');
@@ -297,10 +294,17 @@ module.exports = function (T) {
         await tab(id);
         eq(await scroll(), 0, id + ' starts at the top');
         eq(await readLayout(), layout, id + ' should use the same width as the library');
+        const group = panel.locator(id === 'templates' ? '[data-template-group]' : '[data-example-group]');
+        eq(await group.count(), 5, id + ' has five compact categories');
+        await group.first().click();
+        ok(await panel.locator('.gallery-back').isVisible(), id + ' has back navigation');
+        ok(await panel.locator(id === 'templates' ? '[data-tpl-add]' : '[data-ex]').count() > 0, id + ' shows category contents');
+        await panel.locator('.gallery-back').click();
+        eq(await group.count(), 5, id + ' returns to categories');
         positions.push([id, await scroll(130)]);
       }
+      ok(positions[0][1] > 0, 'component search has scrollable content');
       for (const [id, position] of positions) {
-        ok(position > 0, id + ' has scrollable content');
         await tab(id);
         eq(await scroll(), position, id + ' restores its independent scroll position');
       }

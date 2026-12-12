@@ -54,7 +54,7 @@ module.exports = function (T) {
       exp.forEach((x) => { ok(x.svgImgs >= 3, x.id + ' export lost the artwork (' + x.svgImgs + ')'); eq(x.ext, false, x.id + ' export references the network'); ok(x.size < 900000, x.id + ' export size ' + x.size); });
       // open each example through the UI and screenshot its first screen
       for (const id of ['beautyme', 'studyflow', 'smartshop', 'safeway', 'petcare']) {
-        await p.locator('#libPanel .ptab[data-tab="examples"]').click(); await p.locator('[data-ex="' + id + '"]').click(); await p.waitForTimeout(400);
+        await p.locator('#libPanel .ptab[data-tab="examples"]').click(); if(await p.locator('.gallery-back').count()) await p.locator('.gallery-back').click(); await p.locator('[data-example-group="' + id + '"]').click(); await p.locator('[data-ex="' + id + '"]').click(); await p.waitForTimeout(400);
         const l = await p.locator('.frame.active .ads-el').count(); ok(l >= 5, id + ' elements on canvas');
         const broken = await p.locator('.frame.active img').evaluateAll((a) => a.filter((i) => !i.complete || i.naturalWidth === 0).length); eq(broken, 0, id + ' broken images on canvas');
         if (id === 'petcare') await shot(p, '17-example-petcare');

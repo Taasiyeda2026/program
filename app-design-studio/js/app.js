@@ -187,7 +187,7 @@
       if (!els.length) return t('a11y.none');
       if (els.length > 1) return t('a11y.selected.many', { n: els.length });
       const e = els[0], def = ADS.registry.get(e.type);
-      return t('a11y.selected', { name: e.name || def.name[ADS.i18n.lang], x: Math.round(e.x), y: Math.round(e.y), w: Math.round(e.w), h: Math.round(e.h), r: Math.round(e.rot || 0) });
+      return t('a11y.selected', { name: (ADS.graphicLayerName?.(e) || e.name) || def.name[ADS.i18n.lang], x: Math.round(e.x), y: Math.round(e.y), w: Math.round(e.w), h: Math.round(e.h), r: Math.round(e.rot || 0) });
     },
     /* Tab / Shift+Tab on the canvas walks through the selectable units in reading order; returns false at the ends so focus can leave */
     cycleSelection(dir) {

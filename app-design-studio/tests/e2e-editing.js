@@ -262,11 +262,8 @@ module.exports = function (T) {
       await category('menus');
       await p.locator('.lib-options summary').click();
       const menu = p.locator('.ui-item[data-type="menu-dropdown"] .ui-prev');
-      await p.locator('[data-size="large"]').click();
-      const pb = await menu.boundingBox();
-      await p.locator('[data-size="compact"]').click();
-      const pc = await menu.boundingBox();
-      ok(pc.height < pb.height && pc.width === pb.width, 'preview size changes without changing columns');
+      eq(await p.locator('[data-size]').count(),0,'size selection removed');
+      ok((await menu.boundingBox()).height <= 64,'compact menu preview');
       await back.click();
       // light / dark version: previews and inserted elements carry the tone
       await category('buttons');

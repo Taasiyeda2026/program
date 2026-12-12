@@ -593,6 +593,7 @@ const EVIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   await require('./e2e-stability')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
   await require('./e2e-logo')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
   await require('./e2e-devices')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
+  await require('./e2e-guide')({ test, newPage, open, eq, ok, shot, proj, centre, base })();
 
   await test('no changes outside app-design-studio/ (idea-to-prd.html untouched)', async () => {
     let out = ''; try { out = execSync('git status --porcelain', { cwd: ROOT }).toString(); } catch (e) { out = ''; }

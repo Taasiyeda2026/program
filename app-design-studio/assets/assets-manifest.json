@@ -866,7 +866,9 @@
       "category": "accessories",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Sun Hat With Red Ribbon"
+        "en": "Gold Sun Hat With Red Ribbon",
+        "he": "כובע שמש מוזהב עם סרט אדום",
+        "ar": "قبعة شمس ذهبية بشريط أحمر"
       },
       "width": 512,
       "height": 512,
@@ -881,7 +883,9 @@
       "category": "accessories",
       "type": "graphic-icons",
       "name": {
-        "en": "Red And Gold Wristwatch"
+        "en": "Red And Gold Wristwatch",
+        "he": "שעון יד אדום וזהוב",
+        "ar": "ساعة يد حمراء وذهبية"
       },
       "width": 512,
       "height": 512,
@@ -896,7 +900,9 @@
       "category": "accessories",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Handbag"
+        "en": "Red Handbag",
+        "he": "תיק יד אדום",
+        "ar": "حقيبة يد حمراء"
       },
       "width": 512,
       "height": 512,
@@ -911,7 +917,9 @@
       "category": "accessories",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Sunglasses"
+        "en": "Red Sunglasses",
+        "he": "משקפי שמש אדומים",
+        "ar": "نظارات شمسية حمراء"
       },
       "width": 512,
       "height": 512,
@@ -926,7 +934,9 @@
       "category": "achievements",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Crown Coin"
+        "en": "Gold Crown Coin",
+        "he": "מטבע עם כתר מוזהב",
+        "ar": "عملة بتاج ذهبي"
       },
       "width": 512,
       "height": 512,
@@ -941,7 +951,9 @@
       "category": "achievements",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Crown"
+        "en": "Gold Crown",
+        "he": "כתר מוזהב",
+        "ar": "تاج ذهبي"
       },
       "width": 512,
       "height": 512,
@@ -956,7 +968,9 @@
       "category": "achievements",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Shield"
+        "en": "Gold Shield",
+        "he": "מגן מוזהב",
+        "ar": "درع ذهبي"
       },
       "width": 512,
       "height": 512,
@@ -971,7 +985,9 @@
       "category": "achievements",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Star"
+        "en": "Gold Star",
+        "he": "כוכב מוזהב",
+        "ar": "نجمة ذهبية"
       },
       "width": 512,
       "height": 512,
@@ -986,7 +1002,9 @@
       "category": "achievements",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Trophy"
+        "en": "Gold Trophy",
+        "he": "גביע מוזהב",
+        "ar": "كأس ذهبي"
       },
       "width": 512,
       "height": 512,
@@ -1001,7 +1019,9 @@
       "category": "achievements",
       "type": "graphic-icons",
       "name": {
-        "en": "Tilted Gold Coin"
+        "en": "Tilted Gold Coin",
+        "he": "מטבע זהב נטוי",
+        "ar": "عملة ذهبية مائلة"
       },
       "width": 512,
       "height": 512,
@@ -1016,7 +1036,9 @@
       "category": "achievements",
       "type": "graphic-icons",
       "name": {
-        "en": "Winged Gold Shield"
+        "en": "Winged Gold Shield",
+        "he": "מגן מוזהב עם כנפיים",
+        "ar": "درع ذهبي مجنح"
       },
       "width": 512,
       "height": 512,
@@ -1031,7 +1053,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Cancel"
+        "en": "Cancel",
+        "he": "ביטול",
+        "ar": "إلغاء"
       },
       "width": 512,
       "height": 512,
@@ -1046,7 +1070,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Check"
+        "en": "Check",
+        "he": "אישור",
+        "ar": "تأكيد"
       },
       "width": 512,
       "height": 512,
@@ -1061,7 +1087,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Delete"
+        "en": "Delete",
+        "he": "מחיקה",
+        "ar": "حذف"
       },
       "width": 512,
       "height": 512,
@@ -1076,7 +1104,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Download"
+        "en": "Download",
+        "he": "הורדה",
+        "ar": "تنزيل"
       },
       "width": 512,
       "height": 512,
@@ -1091,7 +1121,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Duplicate"
+        "en": "Duplicate",
+        "he": "שכפול",
+        "ar": "نسخ"
       },
       "width": 512,
       "height": 512,
@@ -1106,7 +1138,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Edit"
+        "en": "Edit",
+        "he": "עריכה",
+        "ar": "تحرير"
       },
       "width": 512,
       "height": 512,
@@ -1121,7 +1155,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Minus"
+        "en": "Minus",
+        "he": "מינוס",
+        "ar": "ناقص"
       },
       "width": 512,
       "height": 512,
@@ -1136,7 +1172,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Plus"
+        "en": "Plus",
+        "he": "פלוס",
+        "ar": "زائد"
       },
       "width": 512,
       "height": 512,
@@ -1151,7 +1189,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Save"
+        "en": "Save",
+        "he": "שמירה",
+        "ar": "حفظ"
       },
       "width": 512,
       "height": 512,
@@ -1166,7 +1206,9 @@
       "category": "actions",
       "type": "graphic-icons",
       "name": {
-        "en": "Upload"
+        "en": "Upload",
+        "he": "העלאה",
+        "ar": "رفع"
       },
       "width": 512,
       "height": 512,
@@ -1283,7 +1325,9 @@
       "category": "beauty",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Lipstick With Gold Cap"
+        "en": "Red Lipstick With Gold Cap",
+        "he": "שפתון אדום עם מכסה מוזהב",
+        "ar": "أحمر شفاه بغطاء ذهبي"
       },
       "width": 512,
       "height": 512,
@@ -1298,7 +1342,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Call Button"
+        "en": "Metallic Call Button",
+        "he": "כפתור שיחה מתכתי",
+        "ar": "زر اتصال معدني"
       },
       "width": 512,
       "height": 512,
@@ -1313,7 +1359,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Down Arrow Button"
+        "en": "Metallic Down Arrow Button",
+        "he": "כפתור חץ מטה מתכתי",
+        "ar": "زر سهم للأسفل معدني"
       },
       "width": 512,
       "height": 512,
@@ -1328,7 +1376,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Home Button"
+        "en": "Metallic Home Button",
+        "he": "כפתור בית מתכתי",
+        "ar": "زر رئيسي معدني"
       },
       "width": 512,
       "height": 512,
@@ -1343,7 +1393,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Left Arrow Button"
+        "en": "Metallic Left Arrow Button",
+        "he": "כפתור חץ שמאלה מתכתי",
+        "ar": "زر سهم لليسار معدني"
       },
       "width": 512,
       "height": 512,
@@ -1358,7 +1410,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Mobile Signal Button"
+        "en": "Metallic Mobile Signal Button",
+        "he": "כפתור קליטה סלולרית מתכתי",
+        "ar": "زر إشارة الهاتف معدني"
       },
       "width": 512,
       "height": 512,
@@ -1373,7 +1427,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Power Button"
+        "en": "Metallic Power Button",
+        "he": "כפתור הפעלה מתכתי",
+        "ar": "زر تشغيل معدني"
       },
       "width": 512,
       "height": 512,
@@ -1388,7 +1444,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Right Arrow Button"
+        "en": "Metallic Right Arrow Button",
+        "he": "כפתור חץ ימינה מתכתי",
+        "ar": "زر سهم لليمين معدني"
       },
       "width": 512,
       "height": 512,
@@ -1403,7 +1461,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Shopping Cart Button"
+        "en": "Metallic Shopping Cart Button",
+        "he": "כפתור עגלת קניות מתכתי",
+        "ar": "زر عربة تسوق معدني"
       },
       "width": 512,
       "height": 512,
@@ -1418,7 +1478,9 @@
       "category": "buttons",
       "type": "graphic-icons",
       "name": {
-        "en": "Metallic Up Arrow Button"
+        "en": "Metallic Up Arrow Button",
+        "he": "כפתור חץ מעלה מתכתי",
+        "ar": "زر سهم للأعلى معدني"
       },
       "width": 512,
       "height": 512,
@@ -1433,7 +1495,9 @@
       "category": "celebrations",
       "type": "graphic-icons",
       "name": {
-        "en": "Balloons"
+        "en": "Balloons",
+        "he": "בלונים",
+        "ar": "بالونات"
       },
       "width": 512,
       "height": 512,
@@ -1448,7 +1512,9 @@
       "category": "celebrations",
       "type": "graphic-icons",
       "name": {
-        "en": "Confetti"
+        "en": "Confetti",
+        "he": "פתיתי נייר חגיגיים",
+        "ar": "قصاصات احتفالية"
       },
       "width": 512,
       "height": 512,
@@ -1463,7 +1529,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Chat"
+        "en": "Chat",
+        "he": "צ׳אט",
+        "ar": "محادثة"
       },
       "width": 512,
       "height": 512,
@@ -1478,7 +1546,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Customer Support"
+        "en": "Customer Support",
+        "he": "שירות לקוחות",
+        "ar": "خدمة العملاء"
       },
       "width": 512,
       "height": 512,
@@ -1493,7 +1563,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Email"
+        "en": "Email",
+        "he": "דואר אלקטרוני",
+        "ar": "بريد إلكتروني"
       },
       "width": 512,
       "height": 512,
@@ -1508,7 +1580,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Feedback"
+        "en": "Feedback",
+        "he": "משוב",
+        "ar": "ملاحظات"
       },
       "width": 512,
       "height": 512,
@@ -1523,7 +1597,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Message"
+        "en": "Message",
+        "he": "הודעה",
+        "ar": "رسالة"
       },
       "width": 512,
       "height": 512,
@@ -1538,7 +1614,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Notification"
+        "en": "Notification",
+        "he": "התראה",
+        "ar": "إشعار"
       },
       "width": 512,
       "height": 512,
@@ -1553,7 +1631,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Phone Call"
+        "en": "Phone Call",
+        "he": "שיחת טלפון",
+        "ar": "مكالمة هاتفية"
       },
       "width": 512,
       "height": 512,
@@ -1568,7 +1648,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Send"
+        "en": "Send",
+        "he": "שליחה",
+        "ar": "إرسال"
       },
       "width": 512,
       "height": 512,
@@ -1583,7 +1665,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Share"
+        "en": "Share",
+        "he": "שיתוף",
+        "ar": "مشاركة"
       },
       "width": 512,
       "height": 512,
@@ -1598,7 +1682,9 @@
       "category": "communication",
       "type": "graphic-icons",
       "name": {
-        "en": "Video Call"
+        "en": "Video Call",
+        "he": "שיחת וידאו",
+        "ar": "مكالمة فيديو"
       },
       "width": 512,
       "height": 512,
@@ -1613,7 +1699,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Fast Forward"
+        "en": "Fast Forward",
+        "he": "הרצה קדימה",
+        "ar": "تقديم سريع"
       },
       "width": 512,
       "height": 512,
@@ -1628,7 +1716,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Pause"
+        "en": "Pause",
+        "he": "השהיה",
+        "ar": "إيقاف مؤقت"
       },
       "width": 512,
       "height": 512,
@@ -1643,7 +1733,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Play"
+        "en": "Play",
+        "he": "ניגון",
+        "ar": "تشغيل"
       },
       "width": 512,
       "height": 512,
@@ -1658,7 +1750,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Power Off"
+        "en": "Power Off",
+        "he": "כיבוי",
+        "ar": "إطفاء"
       },
       "width": 512,
       "height": 512,
@@ -1673,7 +1767,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Power On"
+        "en": "Power On",
+        "he": "הפעלה",
+        "ar": "تشغيل الجهاز"
       },
       "width": 512,
       "height": 512,
@@ -1688,7 +1784,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Restart"
+        "en": "Restart",
+        "he": "אתחול",
+        "ar": "إعادة تشغيل"
       },
       "width": 512,
       "height": 512,
@@ -1703,7 +1801,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Rewind"
+        "en": "Rewind",
+        "he": "הרצה אחורה",
+        "ar": "ترجيع"
       },
       "width": 512,
       "height": 512,
@@ -1718,7 +1818,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Skip Next"
+        "en": "Skip Next",
+        "he": "מעבר לבא",
+        "ar": "التالي"
       },
       "width": 512,
       "height": 512,
@@ -1733,7 +1835,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Skip Previous"
+        "en": "Skip Previous",
+        "he": "מעבר לקודם",
+        "ar": "السابق"
       },
       "width": 512,
       "height": 512,
@@ -1748,7 +1852,9 @@
       "category": "controls",
       "type": "graphic-icons",
       "name": {
-        "en": "Stop"
+        "en": "Stop",
+        "he": "עצירה",
+        "ar": "إيقاف"
       },
       "width": 512,
       "height": 512,
@@ -1814,7 +1920,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Heart"
+        "en": "Gold Heart",
+        "he": "לב מוזהב",
+        "ar": "قلب ذهبي"
       },
       "width": 512,
       "height": 512,
@@ -1829,7 +1937,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Hoop"
+        "en": "Gold Hoop",
+        "he": "טבעת מוזהבת",
+        "ar": "حلقة ذهبية"
       },
       "width": 512,
       "height": 512,
@@ -1844,7 +1954,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Puzzle Piece"
+        "en": "Gold Puzzle Piece",
+        "he": "חלק פאזל מוזהב",
+        "ar": "قطعة أحجية ذهبية"
       },
       "width": 512,
       "height": 512,
@@ -1876,7 +1988,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Large Gold Sphere"
+        "en": "Large Gold Sphere",
+        "he": "כדור זהב גדול",
+        "ar": "كرة ذهبية كبيرة"
       },
       "width": 512,
       "height": 512,
@@ -1908,7 +2022,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Small Gold Bead"
+        "en": "Small Gold Bead",
+        "he": "חרוז זהב קטן",
+        "ar": "خرزة ذهبية صغيرة"
       },
       "width": 512,
       "height": 512,
@@ -1923,7 +2039,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Small Gold Sparkle"
+        "en": "Small Gold Sparkle",
+        "he": "ניצוץ זהב קטן",
+        "ar": "بريق ذهبي صغير"
       },
       "width": 512,
       "height": 512,
@@ -1938,7 +2056,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Street Lamp"
+        "en": "Street Lamp",
+        "he": "פנס רחוב",
+        "ar": "مصباح شارع"
       },
       "width": 512,
       "height": 512,
@@ -1953,7 +2073,9 @@
       "category": "decorations",
       "type": "graphic-icons",
       "name": {
-        "en": "Tilted Gold Sparkle"
+        "en": "Tilted Gold Sparkle",
+        "he": "ניצוץ זהב נטוי",
+        "ar": "بريق ذهبي مائل"
       },
       "width": 512,
       "height": 512,
@@ -1985,7 +2107,9 @@
       "category": "delivery",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Delivery Scooter"
+        "en": "Pink Delivery Scooter",
+        "he": "קטנוע משלוחים ורוד",
+        "ar": "دراجة توصيل وردية"
       },
       "width": 512,
       "height": 512,
@@ -2000,7 +2124,9 @@
       "category": "delivery",
       "type": "graphic-icons",
       "name": {
-        "en": "Taped Cardboard Box"
+        "en": "Taped Cardboard Box",
+        "he": "קופסת קרטון מודבקת",
+        "ar": "صندوق كرتون مغلق بشريط"
       },
       "width": 512,
       "height": 512,
@@ -2015,7 +2141,9 @@
       "category": "delivery",
       "type": "graphic-icons",
       "name": {
-        "en": "Yellow Delivery Van"
+        "en": "Yellow Delivery Van",
+        "he": "רכב משלוחים צהוב",
+        "ar": "شاحنة توصيل صفراء"
       },
       "width": 512,
       "height": 512,
@@ -2030,7 +2158,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Desk Globe"
+        "en": "Desk Globe",
+        "he": "גלובוס שולחני",
+        "ar": "كرة أرضية مكتبية"
       },
       "width": 512,
       "height": 512,
@@ -2045,7 +2175,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Drawing Compass With Pencil"
+        "en": "Drawing Compass With Pencil",
+        "he": "מחוגה עם עיפרון",
+        "ar": "فرجار مع قلم"
       },
       "width": 512,
       "height": 512,
@@ -2060,7 +2192,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Graduation Cap And Diploma"
+        "en": "Graduation Cap And Diploma",
+        "he": "כובע בוגרים ותעודה",
+        "ar": "قبعة تخرج وشهادة"
       },
       "width": 512,
       "height": 512,
@@ -2075,7 +2209,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Laboratory Microscope"
+        "en": "Laboratory Microscope",
+        "he": "מיקרוסקופ מעבדה",
+        "ar": "مجهر مختبر"
       },
       "width": 512,
       "height": 512,
@@ -2090,7 +2226,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Paint Palette And Brush"
+        "en": "Paint Palette And Brush",
+        "he": "לוח צבעים ומכחול",
+        "ar": "لوحة ألوان وفرشاة"
       },
       "width": 512,
       "height": 512,
@@ -2105,7 +2243,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Alarm Clock"
+        "en": "Pink Alarm Clock",
+        "he": "שעון מעורר ורוד",
+        "ar": "منبه وردي"
       },
       "width": 512,
       "height": 512,
@@ -2120,7 +2260,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Stacked School Books"
+        "en": "Stacked School Books",
+        "he": "ערמת ספרי לימוד",
+        "ar": "كومة كتب مدرسية"
       },
       "width": 512,
       "height": 512,
@@ -2135,7 +2277,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Yellow School Backpack"
+        "en": "Yellow School Backpack",
+        "he": "תיק בית ספר צהוב",
+        "ar": "حقيبة مدرسية صفراء"
       },
       "width": 512,
       "height": 512,
@@ -2150,7 +2294,9 @@
       "category": "education",
       "type": "graphic-icons",
       "name": {
-        "en": "Yellow School Bus"
+        "en": "Yellow School Bus",
+        "he": "אוטובוס בית ספר צהוב",
+        "ar": "حافلة مدرسية صفراء"
       },
       "width": 512,
       "height": 512,
@@ -2165,7 +2311,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Electric Car"
+        "en": "Electric Car",
+        "he": "מכונית חשמלית",
+        "ar": "سيارة كهربائية"
       },
       "width": 512,
       "height": 512,
@@ -2180,7 +2328,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Ev Charging Station"
+        "en": "Ev Charging Station",
+        "he": "עמדת טעינה לרכב חשמלי",
+        "ar": "محطة شحن كهربائية"
       },
       "width": 512,
       "height": 512,
@@ -2195,7 +2345,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Greenhouse"
+        "en": "Greenhouse",
+        "he": "חממה",
+        "ar": "دفيئة"
       },
       "width": 512,
       "height": 512,
@@ -2210,7 +2362,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Recycling Bin"
+        "en": "Recycling Bin",
+        "he": "פח מיחזור",
+        "ar": "حاوية إعادة تدوير"
       },
       "width": 512,
       "height": 512,
@@ -2225,7 +2379,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Seedling Pot"
+        "en": "Seedling Pot",
+        "he": "עציץ עם שתיל",
+        "ar": "أصيص شتلة"
       },
       "width": 512,
       "height": 512,
@@ -2240,7 +2396,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Solar Panel"
+        "en": "Solar Panel",
+        "he": "לוח סולארי",
+        "ar": "لوح شمسي"
       },
       "width": 512,
       "height": 512,
@@ -2255,7 +2413,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Water Turbine"
+        "en": "Water Turbine",
+        "he": "טורבינת מים",
+        "ar": "توربين مائي"
       },
       "width": 512,
       "height": 512,
@@ -2270,7 +2430,9 @@
       "category": "energy-environment",
       "type": "graphic-icons",
       "name": {
-        "en": "Wind Turbine"
+        "en": "Wind Turbine",
+        "he": "טורבינת רוח",
+        "ar": "توربين رياح"
       },
       "width": 512,
       "height": 512,
@@ -2285,7 +2447,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "3D Printer"
+        "en": "3D Printer",
+        "he": "מדפסת תלת־ממד",
+        "ar": "طابعة ثلاثية الأبعاد"
       },
       "width": 512,
       "height": 512,
@@ -2300,7 +2464,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Caliper"
+        "en": "Caliper",
+        "he": "קליבר מדידה",
+        "ar": "قدمة قياس"
       },
       "width": 512,
       "height": 512,
@@ -2315,7 +2481,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Drill"
+        "en": "Drill",
+        "he": "מקדחה",
+        "ar": "مثقاب"
       },
       "width": 512,
       "height": 512,
@@ -2330,7 +2498,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Hammer"
+        "en": "Hammer",
+        "he": "פטיש",
+        "ar": "مطرقة"
       },
       "width": 512,
       "height": 512,
@@ -2345,7 +2515,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Pliers"
+        "en": "Pliers",
+        "he": "צבת",
+        "ar": "كماشة"
       },
       "width": 512,
       "height": 512,
@@ -2360,7 +2532,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Robotic Arm"
+        "en": "Robotic Arm",
+        "he": "זרוע רובוטית",
+        "ar": "ذراع روبوتية"
       },
       "width": 512,
       "height": 512,
@@ -2375,7 +2549,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Screwdriver"
+        "en": "Screwdriver",
+        "he": "מברג",
+        "ar": "مفك"
       },
       "width": 512,
       "height": 512,
@@ -2390,7 +2566,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Soldering Iron"
+        "en": "Soldering Iron",
+        "he": "מלחם",
+        "ar": "مكواة لحام"
       },
       "width": 512,
       "height": 512,
@@ -2405,7 +2583,9 @@
       "category": "engineering",
       "type": "graphic-icons",
       "name": {
-        "en": "Wrench"
+        "en": "Wrench",
+        "he": "מפתח ברגים",
+        "ar": "مفتاح ربط"
       },
       "width": 512,
       "height": 512,
@@ -2420,7 +2600,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Boots"
+        "en": "Boots",
+        "he": "מגפיים",
+        "ar": "أحذية طويلة"
       },
       "width": 512,
       "height": 512,
@@ -2435,7 +2617,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Button Shirt"
+        "en": "Button Shirt",
+        "he": "חולצה מכופתרת",
+        "ar": "قميص بأزرار"
       },
       "width": 512,
       "height": 512,
@@ -2450,7 +2634,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Coat"
+        "en": "Coat",
+        "he": "מעיל",
+        "ar": "معطف"
       },
       "width": 512,
       "height": 512,
@@ -2465,7 +2651,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Dress Form"
+        "en": "Dress Form",
+        "he": "בובת תפירה",
+        "ar": "مانيكان خياطة"
       },
       "width": 512,
       "height": 512,
@@ -2480,7 +2668,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Evening Suit"
+        "en": "Evening Suit",
+        "he": "חליפת ערב",
+        "ar": "بدلة سهرة"
       },
       "width": 512,
       "height": 512,
@@ -2495,7 +2685,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Hanger"
+        "en": "Hanger",
+        "he": "קולב",
+        "ar": "علاقة ملابس"
       },
       "width": 512,
       "height": 512,
@@ -2510,7 +2702,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Jacket"
+        "en": "Jacket",
+        "he": "ז׳קט",
+        "ar": "سترة"
       },
       "width": 512,
       "height": 512,
@@ -2525,7 +2719,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Jeans"
+        "en": "Jeans",
+        "he": "מכנסי ג׳ינס",
+        "ar": "بنطال جينز"
       },
       "width": 512,
       "height": 512,
@@ -2540,7 +2736,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Measuring Tape"
+        "en": "Measuring Tape",
+        "he": "סרט מדידה",
+        "ar": "شريط قياس"
       },
       "width": 512,
       "height": 512,
@@ -2555,7 +2753,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Bow Bra"
+        "en": "Red Bow Bra",
+        "he": "חזייה אדומה עם סרט",
+        "ar": "حمالة صدر حمراء بفيونكة"
       },
       "width": 512,
       "height": 512,
@@ -2570,7 +2770,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Dress With Gold Belt"
+        "en": "Red Dress With Gold Belt",
+        "he": "שמלה אדומה עם חגורת זהב",
+        "ar": "فستان أحمر بحزام ذهبي"
       },
       "width": 512,
       "height": 512,
@@ -2585,7 +2787,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Red High Heel"
+        "en": "Red High Heel",
+        "he": "נעל עקב אדומה",
+        "ar": "حذاء أحمر بكعب عال"
       },
       "width": 512,
       "height": 512,
@@ -2600,7 +2804,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Sandals"
+        "en": "Sandals",
+        "he": "סנדלים",
+        "ar": "صنادل"
       },
       "width": 512,
       "height": 512,
@@ -2615,7 +2821,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Sewing Machine"
+        "en": "Sewing Machine",
+        "he": "מכונת תפירה",
+        "ar": "آلة خياطة"
       },
       "width": 512,
       "height": 512,
@@ -2630,7 +2838,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Skirt"
+        "en": "Skirt",
+        "he": "חצאית",
+        "ar": "تنورة"
       },
       "width": 512,
       "height": 512,
@@ -2645,7 +2855,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Sweater"
+        "en": "Sweater",
+        "he": "סוודר",
+        "ar": "كنزة"
       },
       "width": 512,
       "height": 512,
@@ -2660,7 +2872,9 @@
       "category": "fashion",
       "type": "graphic-icons",
       "name": {
-        "en": "Wardrobe"
+        "en": "Wardrobe",
+        "he": "ארון בגדים",
+        "ar": "خزانة ملابس"
       },
       "width": 512,
       "height": 512,
@@ -2692,7 +2906,9 @@
       "category": "hair-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Hair Brush"
+        "en": "Hair Brush",
+        "he": "מברשת שיער",
+        "ar": "فرشاة شعر"
       },
       "width": 512,
       "height": 512,
@@ -2707,7 +2923,9 @@
       "category": "hair-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Hair Clip"
+        "en": "Hair Clip",
+        "he": "סיכת שיער",
+        "ar": "مشبك شعر"
       },
       "width": 512,
       "height": 512,
@@ -2722,7 +2940,9 @@
       "category": "hair-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Hair Curler"
+        "en": "Hair Curler",
+        "he": "מסלסל שיער",
+        "ar": "مجعد شعر"
       },
       "width": 512,
       "height": 512,
@@ -2737,7 +2957,9 @@
       "category": "hair-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Hair Dryer"
+        "en": "Hair Dryer",
+        "he": "מייבש שיער",
+        "ar": "مجفف شعر"
       },
       "width": 512,
       "height": 512,
@@ -2752,7 +2974,9 @@
       "category": "hair-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Hair Straightener"
+        "en": "Hair Straightener",
+        "he": "מחליק שיער",
+        "ar": "مملس شعر"
       },
       "width": 512,
       "height": 512,
@@ -2767,7 +2991,9 @@
       "category": "hair-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Shampoo"
+        "en": "Shampoo",
+        "he": "שמפו",
+        "ar": "شامبو"
       },
       "width": 512,
       "height": 512,
@@ -2782,7 +3008,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Ambulance"
+        "en": "Ambulance",
+        "he": "אמבולנס",
+        "ar": "سيارة إسعاف"
       },
       "width": 512,
       "height": 512,
@@ -2797,7 +3025,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Blood Pressure Monitor"
+        "en": "Blood Pressure Monitor",
+        "he": "מד לחץ דם",
+        "ar": "جهاز قياس ضغط الدم"
       },
       "width": 512,
       "height": 512,
@@ -2812,7 +3042,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Blue Bathroom Scale"
+        "en": "Blue Bathroom Scale",
+        "he": "משקל ביתי כחול",
+        "ar": "ميزان منزلي أزرق"
       },
       "width": 512,
       "height": 512,
@@ -2827,7 +3059,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "First Aid Kit"
+        "en": "First Aid Kit",
+        "he": "ערכת עזרה ראשונה",
+        "ar": "حقيبة إسعافات أولية"
       },
       "width": 512,
       "height": 512,
@@ -2842,7 +3076,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Hearing Aid"
+        "en": "Hearing Aid",
+        "he": "מכשיר שמיעה",
+        "ar": "سماعة أذن طبية"
       },
       "width": 512,
       "height": 512,
@@ -2857,7 +3093,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Heart With Pulse"
+        "en": "Pink Heart With Pulse",
+        "he": "לב ורוד עם דופק",
+        "ar": "قلب وردي مع نبض"
       },
       "width": 512,
       "height": 512,
@@ -2872,7 +3110,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Apple"
+        "en": "Red Apple",
+        "he": "תפוח אדום",
+        "ar": "تفاحة حمراء"
       },
       "width": 512,
       "height": 512,
@@ -2887,7 +3127,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Supplement Bottle And Capsules"
+        "en": "Supplement Bottle And Capsules",
+        "he": "בקבוק תוספים וכמוסות",
+        "ar": "عبوة مكملات وكبسولات"
       },
       "width": 512,
       "height": 512,
@@ -2902,7 +3144,9 @@
       "category": "health",
       "type": "graphic-icons",
       "name": {
-        "en": "Wheelchair"
+        "en": "Wheelchair",
+        "he": "כיסא גלגלים",
+        "ar": "كرسي متحرك"
       },
       "width": 512,
       "height": 512,
@@ -2917,7 +3161,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Black And Gold Cufflinks"
+        "en": "Black And Gold Cufflinks",
+        "he": "חפתים שחורים וזהובים",
+        "ar": "أزرار أكمام سوداء وذهبية"
       },
       "width": 512,
       "height": 512,
@@ -2932,7 +3178,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Diamond Gold Ring"
+        "en": "Diamond Gold Ring",
+        "he": "טבעת זהב עם יהלום",
+        "ar": "خاتم ذهب بألماس"
       },
       "width": 512,
       "height": 512,
@@ -2947,7 +3195,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Double Strand Pearl Necklace"
+        "en": "Double Strand Pearl Necklace",
+        "he": "שרשרת פנינים כפולה",
+        "ar": "عقد لؤلؤ مزدوج"
       },
       "width": 512,
       "height": 512,
@@ -2962,7 +3212,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Emerald And Diamond Necklace"
+        "en": "Emerald And Diamond Necklace",
+        "he": "שרשרת אמרלד ויהלומים",
+        "ar": "عقد زمرد وألماس"
       },
       "width": 512,
       "height": 512,
@@ -2977,7 +3229,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Emerald Gold Ring"
+        "en": "Emerald Gold Ring",
+        "he": "טבעת זהב עם אמרלד",
+        "ar": "خاتم ذهب بزمرد"
       },
       "width": 512,
       "height": 512,
@@ -2992,7 +3246,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Gold Tassel Earrings"
+        "en": "Gold Tassel Earrings",
+        "he": "עגילי גדילים מוזהבים",
+        "ar": "أقراط ذهبية متدلية"
       },
       "width": 512,
       "height": 512,
@@ -3007,7 +3263,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Layered Gold Chains"
+        "en": "Layered Gold Chains",
+        "he": "שרשראות זהב בשכבות",
+        "ar": "سلاسل ذهبية متعددة"
       },
       "width": 512,
       "height": 512,
@@ -3022,7 +3280,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Oval Emerald Earrings"
+        "en": "Oval Emerald Earrings",
+        "he": "עגילי אמרלד סגלגלים",
+        "ar": "أقراط زمرد بيضاوية"
       },
       "width": 512,
       "height": 512,
@@ -3037,7 +3297,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Pearl Bracelet"
+        "en": "Pearl Bracelet",
+        "he": "צמיד פנינים",
+        "ar": "سوار لؤلؤ"
       },
       "width": 512,
       "height": 512,
@@ -3052,7 +3314,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Pearl Drop Earrings"
+        "en": "Pearl Drop Earrings",
+        "he": "עגילי פנינים תלויים",
+        "ar": "أقراط لؤلؤ متدلية"
       },
       "width": 512,
       "height": 512,
@@ -3067,7 +3331,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Pearl Drop Pendant"
+        "en": "Pearl Drop Pendant",
+        "he": "תליון פנינה",
+        "ar": "قلادة لؤلؤ"
       },
       "width": 512,
       "height": 512,
@@ -3082,7 +3348,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Pearl Gold Ring"
+        "en": "Pearl Gold Ring",
+        "he": "טבעת זהב עם פנינה",
+        "ar": "خاتم ذهب بلؤلؤ"
       },
       "width": 512,
       "height": 512,
@@ -3097,7 +3365,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Plain Gold Band"
+        "en": "Plain Gold Band",
+        "he": "טבעת זהב חלקה",
+        "ar": "خاتم ذهب بسيط"
       },
       "width": 512,
       "height": 512,
@@ -3112,7 +3382,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Ruby Gold Ring"
+        "en": "Ruby Gold Ring",
+        "he": "טבעת זהב עם אודם",
+        "ar": "خاتم ذهب بياقوت"
       },
       "width": 512,
       "height": 512,
@@ -3127,7 +3399,9 @@
       "category": "jewelry",
       "type": "graphic-icons",
       "name": {
-        "en": "Wide Gold Collar Necklace"
+        "en": "Wide Gold Collar Necklace",
+        "he": "שרשרת זהב רחבה",
+        "ar": "عقد ذهب عريض"
       },
       "width": 512,
       "height": 512,
@@ -3142,7 +3416,9 @@
       "category": "lifestyle",
       "type": "graphic-icons",
       "name": {
-        "en": "Flower Bouquet"
+        "en": "Flower Bouquet",
+        "he": "זר פרחים",
+        "ar": "باقة زهور"
       },
       "width": 512,
       "height": 512,
@@ -3157,7 +3433,9 @@
       "category": "lifestyle",
       "type": "graphic-icons",
       "name": {
-        "en": "Gift Box"
+        "en": "Gift Box",
+        "he": "קופסת מתנה",
+        "ar": "علبة هدية"
       },
       "width": 512,
       "height": 512,
@@ -3172,7 +3450,9 @@
       "category": "lifestyle",
       "type": "graphic-icons",
       "name": {
-        "en": "Lighted Makeup Mirror"
+        "en": "Lighted Makeup Mirror",
+        "he": "מראת איפור מוארת",
+        "ar": "مرآة مكياج مضيئة"
       },
       "width": 512,
       "height": 512,
@@ -3187,7 +3467,9 @@
       "category": "lifestyle",
       "type": "graphic-icons",
       "name": {
-        "en": "Scented Candle"
+        "en": "Scented Candle",
+        "he": "נר ריחני",
+        "ar": "شمعة معطرة"
       },
       "width": 512,
       "height": 512,
@@ -3202,7 +3484,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Blush"
+        "en": "Blush",
+        "he": "סומק",
+        "ar": "أحمر خدود"
       },
       "width": 512,
       "height": 512,
@@ -3217,7 +3501,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Bronzer"
+        "en": "Bronzer",
+        "he": "ברונזר",
+        "ar": "مسحوق تسمير"
       },
       "width": 512,
       "height": 512,
@@ -3232,7 +3518,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Concealer"
+        "en": "Concealer",
+        "he": "קונסילר",
+        "ar": "خافي عيوب"
       },
       "width": 512,
       "height": 512,
@@ -3247,7 +3535,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Eyeliner"
+        "en": "Eyeliner",
+        "he": "אייליינר",
+        "ar": "محدد عيون"
       },
       "width": 512,
       "height": 512,
@@ -3262,7 +3552,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "False Eyelashes"
+        "en": "False Eyelashes",
+        "he": "ריסים מלאכותיים",
+        "ar": "رموش اصطناعية"
       },
       "width": 512,
       "height": 512,
@@ -3277,7 +3569,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Foundation"
+        "en": "Foundation",
+        "he": "מייקאפ",
+        "ar": "كريم أساس"
       },
       "width": 512,
       "height": 512,
@@ -3292,7 +3586,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Makeup Bag"
+        "en": "Makeup Bag",
+        "he": "תיק איפור",
+        "ar": "حقيبة مكياج"
       },
       "width": 512,
       "height": 512,
@@ -3307,7 +3603,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Makeup Brush"
+        "en": "Makeup Brush",
+        "he": "מברשת איפור",
+        "ar": "فرشاة مكياج"
       },
       "width": 512,
       "height": 512,
@@ -3322,7 +3620,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Makeup Sponge"
+        "en": "Makeup Sponge",
+        "he": "ספוג איפור",
+        "ar": "إسفنجة مكياج"
       },
       "width": 512,
       "height": 512,
@@ -3337,7 +3637,9 @@
       "category": "makeup",
       "type": "graphic-icons",
       "name": {
-        "en": "Mascara"
+        "en": "Mascara",
+        "he": "מסקרה",
+        "ar": "ماسكارا"
       },
       "width": 512,
       "height": 512,
@@ -3352,7 +3654,9 @@
       "category": "nail-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Decorated Nails"
+        "en": "Decorated Nails",
+        "he": "ציפורניים מקושטות",
+        "ar": "أظافر مزينة"
       },
       "width": 512,
       "height": 512,
@@ -3367,7 +3671,9 @@
       "category": "nail-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Nail Clipper"
+        "en": "Nail Clipper",
+        "he": "קוצץ ציפורניים",
+        "ar": "قصاصة أظافر"
       },
       "width": 512,
       "height": 512,
@@ -3382,7 +3688,9 @@
       "category": "nail-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Nail File"
+        "en": "Nail File",
+        "he": "פצירה",
+        "ar": "مبرد أظافر"
       },
       "width": 512,
       "height": 512,
@@ -3397,7 +3705,9 @@
       "category": "nail-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Nail Polish"
+        "en": "Nail Polish",
+        "he": "לק",
+        "ar": "طلاء أظافر"
       },
       "width": 512,
       "height": 512,
@@ -3412,7 +3722,9 @@
       "category": "nail-care",
       "type": "graphic-icons",
       "name": {
-        "en": "Uv Nail Lamp"
+        "en": "Uv Nail Lamp",
+        "he": "מנורת ייבוש לק",
+        "ar": "مصباح تجفيف طلاء الأظافر"
       },
       "width": 512,
       "height": 512,
@@ -3427,7 +3739,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Arrow Back"
+        "en": "Arrow Back",
+        "he": "חץ חזרה",
+        "ar": "سهم رجوع"
       },
       "width": 512,
       "height": 512,
@@ -3442,7 +3756,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Arrow Down"
+        "en": "Arrow Down",
+        "he": "חץ מטה",
+        "ar": "سهم للأسفل"
       },
       "width": 512,
       "height": 512,
@@ -3457,7 +3773,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Arrow Forward"
+        "en": "Arrow Forward",
+        "he": "חץ קדימה",
+        "ar": "سهم للأمام"
       },
       "width": 512,
       "height": 512,
@@ -3472,7 +3790,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Arrow Left"
+        "en": "Arrow Left",
+        "he": "חץ שמאלה",
+        "ar": "سهم لليسار"
       },
       "width": 512,
       "height": 512,
@@ -3487,7 +3807,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Arrow Right"
+        "en": "Arrow Right",
+        "he": "חץ ימינה",
+        "ar": "سهم لليمين"
       },
       "width": 512,
       "height": 512,
@@ -3502,7 +3824,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Arrow Up"
+        "en": "Arrow Up",
+        "he": "חץ מעלה",
+        "ar": "سهم للأعلى"
       },
       "width": 512,
       "height": 512,
@@ -3517,7 +3841,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Collapse"
+        "en": "Collapse",
+        "he": "צמצום",
+        "ar": "طي"
       },
       "width": 512,
       "height": 512,
@@ -3532,7 +3858,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Double Arrow Left"
+        "en": "Double Arrow Left",
+        "he": "חץ כפול שמאלה",
+        "ar": "سهم مزدوج لليسار"
       },
       "width": 512,
       "height": 512,
@@ -3547,7 +3875,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Double Arrow Right"
+        "en": "Double Arrow Right",
+        "he": "חץ כפול ימינה",
+        "ar": "سهم مزدوج لليمين"
       },
       "width": 512,
       "height": 512,
@@ -3562,7 +3892,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Expand"
+        "en": "Expand",
+        "he": "הרחבה",
+        "ar": "توسيع"
       },
       "width": 512,
       "height": 512,
@@ -3577,7 +3909,9 @@
       "category": "navigation",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Location Pin"
+        "en": "Red Location Pin",
+        "he": "סמן מיקום אדום",
+        "ar": "دبوس موقع أحمر"
       },
       "width": 512,
       "height": 512,
@@ -3592,7 +3926,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Alarm Clock"
+        "en": "Alarm Clock",
+        "he": "שעון מעורר",
+        "ar": "منبه"
       },
       "width": 512,
       "height": 512,
@@ -3607,7 +3943,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Appointment"
+        "en": "Appointment",
+        "he": "פגישה",
+        "ar": "موعد"
       },
       "width": 512,
       "height": 512,
@@ -3622,7 +3960,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Calendar"
+        "en": "Calendar",
+        "he": "לוח שנה",
+        "ar": "تقويم"
       },
       "width": 512,
       "height": 512,
@@ -3637,7 +3977,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Clock"
+        "en": "Clock",
+        "he": "שעון",
+        "ar": "ساعة"
       },
       "width": 512,
       "height": 512,
@@ -3652,7 +3994,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Date Picker"
+        "en": "Date Picker",
+        "he": "בחירת תאריך",
+        "ar": "اختيار تاريخ"
       },
       "width": 512,
       "height": 512,
@@ -3667,7 +4011,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Queue"
+        "en": "Queue",
+        "he": "תור",
+        "ar": "طابور"
       },
       "width": 512,
       "height": 512,
@@ -3682,7 +4028,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Reminder"
+        "en": "Reminder",
+        "he": "תזכורת",
+        "ar": "تذكير"
       },
       "width": 512,
       "height": 512,
@@ -3697,7 +4045,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Scheduled Task"
+        "en": "Scheduled Task",
+        "he": "משימה מתוזמנת",
+        "ar": "مهمة مجدولة"
       },
       "width": 512,
       "height": 512,
@@ -3712,7 +4062,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Scheduling"
+        "en": "Scheduling",
+        "he": "תזמון",
+        "ar": "جدولة"
       },
       "width": 512,
       "height": 512,
@@ -3727,7 +4079,9 @@
       "category": "scheduling",
       "type": "graphic-icons",
       "name": {
-        "en": "Stopwatch"
+        "en": "Stopwatch",
+        "he": "שעון עצר",
+        "ar": "ساعة إيقاف"
       },
       "width": 512,
       "height": 512,
@@ -3742,7 +4096,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Atom"
+        "en": "Atom",
+        "he": "אטום",
+        "ar": "ذرة"
       },
       "width": 512,
       "height": 512,
@@ -3757,7 +4113,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Dna"
+        "en": "Dna",
+        "he": "דנ״א",
+        "ar": "حمض نووي"
       },
       "width": 512,
       "height": 512,
@@ -3772,7 +4130,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Lab Bottle"
+        "en": "Lab Bottle",
+        "he": "בקבוק מעבדה",
+        "ar": "زجاجة مختبر"
       },
       "width": 512,
       "height": 512,
@@ -3787,7 +4147,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Magnet"
+        "en": "Magnet",
+        "he": "מגנט",
+        "ar": "مغناطيس"
       },
       "width": 512,
       "height": 512,
@@ -3802,7 +4164,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Molecule"
+        "en": "Molecule",
+        "he": "מולקולה",
+        "ar": "جزيء"
       },
       "width": 512,
       "height": 512,
@@ -3817,7 +4181,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Petri Dish"
+        "en": "Petri Dish",
+        "he": "צלחת פטרי",
+        "ar": "طبق بتري"
       },
       "width": 512,
       "height": 512,
@@ -3832,7 +4198,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Pipette"
+        "en": "Pipette",
+        "he": "פיפטה",
+        "ar": "ماصة"
       },
       "width": 512,
       "height": 512,
@@ -3847,7 +4215,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Safety Goggles"
+        "en": "Safety Goggles",
+        "he": "משקפי מגן",
+        "ar": "نظارات واقية"
       },
       "width": 512,
       "height": 512,
@@ -3862,7 +4232,9 @@
       "category": "science",
       "type": "graphic-icons",
       "name": {
-        "en": "Test Tube"
+        "en": "Test Tube",
+        "he": "מבחנה",
+        "ar": "أنبوب اختبار"
       },
       "width": 512,
       "height": 512,
@@ -3877,7 +4249,9 @@
       "category": "shopping",
       "type": "graphic-icons",
       "name": {
-        "en": "Kraft Shopping Bag"
+        "en": "Kraft Shopping Bag",
+        "he": "שקית קניות חומה",
+        "ar": "حقيبة تسوق ورقية بنية"
       },
       "width": 512,
       "height": 512,
@@ -3892,7 +4266,9 @@
       "category": "shopping",
       "type": "graphic-icons",
       "name": {
-        "en": "Mobile Storefront"
+        "en": "Mobile Storefront",
+        "he": "חנות בנייד",
+        "ar": "متجر على الهاتف"
       },
       "width": 512,
       "height": 512,
@@ -3907,7 +4283,9 @@
       "category": "shopping",
       "type": "graphic-icons",
       "name": {
-        "en": "Paper Grocery Bag"
+        "en": "Paper Grocery Bag",
+        "he": "שקית מצרכים מנייר",
+        "ar": "كيس بقالة ورقي"
       },
       "width": 512,
       "height": 512,
@@ -3922,7 +4300,9 @@
       "category": "shopping",
       "type": "graphic-icons",
       "name": {
-        "en": "Shopping Cart With Boxes"
+        "en": "Shopping Cart With Boxes",
+        "he": "עגלת קניות עם קופסאות",
+        "ar": "عربة تسوق بصناديق"
       },
       "width": 512,
       "height": 512,
@@ -3937,7 +4317,9 @@
       "category": "shopping",
       "type": "graphic-icons",
       "name": {
-        "en": "Yellow Shopping Basket"
+        "en": "Yellow Shopping Basket",
+        "he": "סל קניות צהוב",
+        "ar": "سلة تسوق صفراء"
       },
       "width": 512,
       "height": 512,
@@ -3952,7 +4334,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Cleansing Gel"
+        "en": "Cleansing Gel",
+        "he": "ג׳ל ניקוי",
+        "ar": "جل تنظيف"
       },
       "width": 512,
       "height": 512,
@@ -3967,7 +4351,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Exfoliator"
+        "en": "Exfoliator",
+        "he": "פילינג",
+        "ar": "مقشر"
       },
       "width": 512,
       "height": 512,
@@ -3982,7 +4368,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Face Mask"
+        "en": "Face Mask",
+        "he": "מסכת פנים",
+        "ar": "قناع وجه"
       },
       "width": 512,
       "height": 512,
@@ -3997,7 +4385,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Face Roller"
+        "en": "Face Roller",
+        "he": "גלגלת פנים",
+        "ar": "بكرة تدليك الوجه"
       },
       "width": 512,
       "height": 512,
@@ -4012,7 +4402,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Face Serum"
+        "en": "Face Serum",
+        "he": "סרום פנים",
+        "ar": "مصل للوجه"
       },
       "width": 512,
       "height": 512,
@@ -4027,7 +4419,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Moisturizer"
+        "en": "Moisturizer",
+        "he": "קרם לחות",
+        "ar": "كريم مرطب"
       },
       "width": 512,
       "height": 512,
@@ -4042,7 +4436,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Sunscreen"
+        "en": "Sunscreen",
+        "he": "קרם הגנה",
+        "ar": "واقي شمس"
       },
       "width": 512,
       "height": 512,
@@ -4057,7 +4453,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Toner"
+        "en": "Toner",
+        "he": "מי פנים",
+        "ar": "تونر"
       },
       "width": 512,
       "height": 512,
@@ -4072,7 +4470,9 @@
       "category": "skincare",
       "type": "graphic-icons",
       "name": {
-        "en": "Under Eye Patches"
+        "en": "Under Eye Patches",
+        "he": "מדבקות מתחת לעיניים",
+        "ar": "لصقات تحت العينين"
       },
       "width": 512,
       "height": 512,
@@ -4087,7 +4487,9 @@
       "category": "smart-home",
       "type": "graphic-icons",
       "name": {
-        "en": "Motion Sensor"
+        "en": "Motion Sensor",
+        "he": "חיישן תנועה",
+        "ar": "مستشعر حركة"
       },
       "width": 512,
       "height": 512,
@@ -4102,7 +4504,9 @@
       "category": "smart-home",
       "type": "graphic-icons",
       "name": {
-        "en": "Robot Vacuum"
+        "en": "Robot Vacuum",
+        "he": "שואב אבק רובוטי",
+        "ar": "مكنسة روبوتية"
       },
       "width": 512,
       "height": 512,
@@ -4117,7 +4521,9 @@
       "category": "smart-home",
       "type": "graphic-icons",
       "name": {
-        "en": "Security Camera"
+        "en": "Security Camera",
+        "he": "מצלמת אבטחה",
+        "ar": "كاميرا مراقبة"
       },
       "width": 512,
       "height": 512,
@@ -4132,7 +4538,9 @@
       "category": "smart-home",
       "type": "graphic-icons",
       "name": {
-        "en": "Smart Bulb"
+        "en": "Smart Bulb",
+        "he": "נורה חכמה",
+        "ar": "مصباح ذكي"
       },
       "width": 512,
       "height": 512,
@@ -4147,7 +4555,9 @@
       "category": "smart-home",
       "type": "graphic-icons",
       "name": {
-        "en": "Smart Speaker"
+        "en": "Smart Speaker",
+        "he": "רמקול חכם",
+        "ar": "مكبر صوت ذكي"
       },
       "width": 512,
       "height": 512,
@@ -4162,7 +4572,9 @@
       "category": "smart-home",
       "type": "graphic-icons",
       "name": {
-        "en": "Smoke Detector"
+        "en": "Smoke Detector",
+        "he": "גלאי עשן",
+        "ar": "كاشف دخان"
       },
       "width": 512,
       "height": 512,
@@ -4177,7 +4589,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Astronaut"
+        "en": "Astronaut",
+        "he": "אסטרונאוט",
+        "ar": "رائد فضاء"
       },
       "width": 512,
       "height": 512,
@@ -4192,7 +4606,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Meteor"
+        "en": "Meteor",
+        "he": "מטאור",
+        "ar": "شهاب"
       },
       "width": 512,
       "height": 512,
@@ -4207,7 +4623,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Moon"
+        "en": "Moon",
+        "he": "ירח",
+        "ar": "قمر"
       },
       "width": 512,
       "height": 512,
@@ -4222,7 +4640,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Satellite"
+        "en": "Satellite",
+        "he": "לוויין",
+        "ar": "قمر صناعي"
       },
       "width": 512,
       "height": 512,
@@ -4237,7 +4657,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Saturn"
+        "en": "Saturn",
+        "he": "שבתאי",
+        "ar": "زحل"
       },
       "width": 512,
       "height": 512,
@@ -4252,7 +4674,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Space Antenna"
+        "en": "Space Antenna",
+        "he": "אנטנת חלל",
+        "ar": "هوائي فضائي"
       },
       "width": 512,
       "height": 512,
@@ -4267,7 +4691,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Space Rover"
+        "en": "Space Rover",
+        "he": "רכב חלל",
+        "ar": "مركبة جوالة فضائية"
       },
       "width": 512,
       "height": 512,
@@ -4282,7 +4708,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Space Station"
+        "en": "Space Station",
+        "he": "תחנת חלל",
+        "ar": "محطة فضائية"
       },
       "width": 512,
       "height": 512,
@@ -4297,7 +4725,9 @@
       "category": "space",
       "type": "graphic-icons",
       "name": {
-        "en": "Telescope"
+        "en": "Telescope",
+        "he": "טלסקופ",
+        "ar": "تلسكوب"
       },
       "width": 512,
       "height": 512,
@@ -4312,7 +4742,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Basketball"
+        "en": "Basketball",
+        "he": "כדורסל",
+        "ar": "كرة سلة"
       },
       "width": 512,
       "height": 512,
@@ -4327,7 +4759,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Blue Fitness Water Bottle"
+        "en": "Blue Fitness Water Bottle",
+        "he": "בקבוק ספורט כחול",
+        "ar": "زجاجة رياضية زرقاء"
       },
       "width": 512,
       "height": 512,
@@ -4342,7 +4776,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Green Exercise Ball"
+        "en": "Green Exercise Ball",
+        "he": "כדור אימון ירוק",
+        "ar": "كرة تمارين خضراء"
       },
       "width": 512,
       "height": 512,
@@ -4357,7 +4793,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Handled Jump Rope"
+        "en": "Pink Handled Jump Rope",
+        "he": "חבל קפיצה ורוד",
+        "ar": "حبل قفز وردي"
       },
       "width": 512,
       "height": 512,
@@ -4372,7 +4810,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Red Stopwatch"
+        "en": "Red Stopwatch",
+        "he": "שעון עצר אדום",
+        "ar": "ساعة إيقاف حمراء"
       },
       "width": 512,
       "height": 512,
@@ -4387,7 +4827,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Running Shoes"
+        "en": "Running Shoes",
+        "he": "נעלי ריצה",
+        "ar": "أحذية جري"
       },
       "width": 512,
       "height": 512,
@@ -4402,7 +4844,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Silver Dumbbell"
+        "en": "Silver Dumbbell",
+        "he": "משקולת כסופה",
+        "ar": "دمبل فضي"
       },
       "width": 512,
       "height": 512,
@@ -4417,7 +4861,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Soccer Ball"
+        "en": "Soccer Ball",
+        "he": "כדורגל",
+        "ar": "كرة قدم"
       },
       "width": 512,
       "height": 512,
@@ -4432,7 +4878,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Tennis Racket"
+        "en": "Tennis Racket",
+        "he": "מחבט טניס",
+        "ar": "مضرب تنس"
       },
       "width": 512,
       "height": 512,
@@ -4447,7 +4895,9 @@
       "category": "sports",
       "type": "graphic-icons",
       "name": {
-        "en": "Yoga Mat"
+        "en": "Yoga Mat",
+        "he": "מזרן יוגה",
+        "ar": "بساط يوغا"
       },
       "width": 512,
       "height": 512,
@@ -4462,7 +4912,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Error"
+        "en": "Error",
+        "he": "שגיאה",
+        "ar": "خطأ"
       },
       "width": 512,
       "height": 512,
@@ -4477,7 +4929,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Filter"
+        "en": "Filter",
+        "he": "סינון",
+        "ar": "تصفية"
       },
       "width": 512,
       "height": 512,
@@ -4492,7 +4946,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Lock"
+        "en": "Lock",
+        "he": "נעילה",
+        "ar": "قفل"
       },
       "width": 512,
       "height": 512,
@@ -4507,7 +4963,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Search"
+        "en": "Search",
+        "he": "חיפוש",
+        "ar": "بحث"
       },
       "width": 512,
       "height": 512,
@@ -4522,7 +4980,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Settings"
+        "en": "Settings",
+        "he": "הגדרות",
+        "ar": "إعدادات"
       },
       "width": 512,
       "height": 512,
@@ -4537,7 +4997,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Success"
+        "en": "Success",
+        "he": "הצלחה",
+        "ar": "نجاح"
       },
       "width": 512,
       "height": 512,
@@ -4552,7 +5014,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Unlock"
+        "en": "Unlock",
+        "he": "פתיחת נעילה",
+        "ar": "فتح القفل"
       },
       "width": 512,
       "height": 512,
@@ -4567,7 +5031,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Visibility Off"
+        "en": "Visibility Off",
+        "he": "הסתרה",
+        "ar": "إخفاء"
       },
       "width": 512,
       "height": 512,
@@ -4582,7 +5048,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Visibility"
+        "en": "Visibility",
+        "he": "הצגה",
+        "ar": "إظهار"
       },
       "width": 512,
       "height": 512,
@@ -4597,7 +5065,9 @@
       "category": "system",
       "type": "graphic-icons",
       "name": {
-        "en": "Warning"
+        "en": "Warning",
+        "he": "אזהרה",
+        "ar": "تحذير"
       },
       "width": 512,
       "height": 512,
@@ -4612,7 +5082,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Black Ai Chip"
+        "en": "Black Ai Chip",
+        "he": "שבב בינה מלאכותית שחור",
+        "ar": "شريحة ذكاء اصطناعي سوداء"
       },
       "width": 512,
       "height": 512,
@@ -4627,7 +5099,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Blue Computer Monitor"
+        "en": "Blue Computer Monitor",
+        "he": "מסך מחשב כחול",
+        "ar": "شاشة حاسوب زرقاء"
       },
       "width": 512,
       "height": 512,
@@ -4642,7 +5116,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Blue Padlock With Check"
+        "en": "Blue Padlock With Check",
+        "he": "מנעול כחול עם סימון אישור",
+        "ar": "قفل أزرق بعلامة صح"
       },
       "width": 512,
       "height": 512,
@@ -4657,7 +5133,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Blue Tech Briefcase"
+        "en": "Blue Tech Briefcase",
+        "he": "תיק טכנולוגי כחול",
+        "ar": "حقيبة تقنية زرقاء"
       },
       "width": 512,
       "height": 512,
@@ -4672,7 +5150,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Ai Robot"
+        "en": "Pink Ai Robot",
+        "he": "רובוט בינה מלאכותית ורוד",
+        "ar": "روبوت ذكاء اصطناعي وردي"
       },
       "width": 512,
       "height": 512,
@@ -4687,7 +5167,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Chat Bubble"
+        "en": "Pink Chat Bubble",
+        "he": "בועת שיחה ורודה",
+        "ar": "فقاعة محادثة وردية"
       },
       "width": 512,
       "height": 512,
@@ -4702,7 +5184,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Graduate Robot"
+        "en": "Pink Graduate Robot",
+        "he": "רובוט בוגר ורוד",
+        "ar": "روبوت تخرج وردي"
       },
       "width": 512,
       "height": 512,
@@ -4717,7 +5201,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Headset Robot"
+        "en": "Pink Headset Robot",
+        "he": "רובוט ורוד עם אוזניות",
+        "ar": "روبوت وردي بسماعة رأس"
       },
       "width": 512,
       "height": 512,
@@ -4732,7 +5218,9 @@
       "category": "technology-ai",
       "type": "graphic-icons",
       "name": {
-        "en": "Pink Interlocking Gears"
+        "en": "Pink Interlocking Gears",
+        "he": "גלגלי שיניים ורודים משולבים",
+        "ar": "تروس وردية متشابكة"
       },
       "width": 512,
       "height": 512,
@@ -4747,7 +5235,9 @@
       "category": "travel",
       "type": "graphic-icons",
       "name": {
-        "en": "Hotel"
+        "en": "Hotel",
+        "he": "מלון",
+        "ar": "فندق"
       },
       "width": 512,
       "height": 512,
@@ -4762,7 +5252,9 @@
       "category": "travel",
       "type": "graphic-icons",
       "name": {
-        "en": "Passport"
+        "en": "Passport",
+        "he": "דרכון",
+        "ar": "جواز سفر"
       },
       "width": 512,
       "height": 512,
@@ -4777,7 +5269,9 @@
       "category": "travel",
       "type": "graphic-icons",
       "name": {
-        "en": "Suitcase"
+        "en": "Suitcase",
+        "he": "מזוודה",
+        "ar": "حقيبة سفر"
       },
       "width": 512,
       "height": 512,
@@ -4792,7 +5286,9 @@
       "category": "travel",
       "type": "graphic-icons",
       "name": {
-        "en": "Tent"
+        "en": "Tent",
+        "he": "אוהל",
+        "ar": "خيمة"
       },
       "width": 512,
       "height": 512,
@@ -4807,7 +5303,9 @@
       "category": "wellbeing",
       "type": "graphic-icons",
       "name": {
-        "en": "Anger"
+        "en": "Anger",
+        "he": "כעס",
+        "ar": "غضب"
       },
       "width": 512,
       "height": 512,
@@ -4822,7 +5320,9 @@
       "category": "wellbeing",
       "type": "graphic-icons",
       "name": {
-        "en": "Joy"
+        "en": "Joy",
+        "he": "שמחה",
+        "ar": "فرح"
       },
       "width": 512,
       "height": 512,
@@ -4837,7 +5337,9 @@
       "category": "wellbeing",
       "type": "graphic-icons",
       "name": {
-        "en": "Love"
+        "en": "Love",
+        "he": "אהבה",
+        "ar": "حب"
       },
       "width": 512,
       "height": 512,
@@ -4852,7 +5354,9 @@
       "category": "wellbeing",
       "type": "graphic-icons",
       "name": {
-        "en": "Sadness"
+        "en": "Sadness",
+        "he": "עצב",
+        "ar": "حزن"
       },
       "width": 512,
       "height": 512,
@@ -4867,7 +5371,9 @@
       "category": "wellbeing",
       "type": "graphic-icons",
       "name": {
-        "en": "Thinking"
+        "en": "Thinking",
+        "he": "חשיבה",
+        "ar": "تفكير"
       },
       "width": 512,
       "height": 512,

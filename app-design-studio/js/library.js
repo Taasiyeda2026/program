@@ -13,7 +13,6 @@
   function loadPrefs() {
     try {
       const o = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
-      if (o.size === 'compact' || o.size === 'large') L.size = o.size;
       if (o.tone === 'light' || o.tone === 'dark') L.tone = o.tone;
     } catch (e) { /* ignore */ }
   }
@@ -108,7 +107,7 @@
       '" aria-label="' + esc(t('lib.search')) + '" aria-controls="libList"></div>' +
       '<details class="lib-options"' + (L.optionsOpen ? ' open' : '') + '><summary>' + ADS.icon('sliders', 14) +
       '<span>' + esc(t('lib.previewOptions')) + '</span></summary><div class="lib-option-groups">' +
-      options('size', ['compact', 'large']) + options('tone', ['', 'light', 'dark']) + '</div></details></div>' +
+      options('tone', ['', 'light', 'dark']) + '</div></details></div>' +
       '<div id="libList"></div>';
     bindControls();
     renderResults();
@@ -179,7 +178,7 @@
     const width = (available - (columns - 1) * 4) / columns - 6;
     return '<div class="lib-items lib-items-' + kind + '" role="list">' + items.map(definition => {
       const compact = kind === 'compact';
-      const roomy = L.size === 'large';
+      const roomy = false;
       const maxHeight = compact ? (roomy ? 49 : 40) : (roomy ? 78 : 64);
       const proportionalHeight = Math.ceil(width * definition.h / definition.w) + 2;
       const height = U.clamp(proportionalHeight, compact ? 22 : 27, maxHeight);
@@ -227,7 +226,7 @@
       (list.querySelector('[data-cat="' + previous + '"]') || search).focus({ preventScroll: true });
     });
     body.querySelector('.lib-options').addEventListener('toggle', event => { L.optionsOpen = event.currentTarget.open; });
-    for (const setting of ['size', 'tone']) {
+    for (const setting of ['tone']) {
       const buttons = [...body.querySelectorAll('[data-' + setting + ']')];
       for (const button of buttons) button.addEventListener('click', () => {
         L[setting] = button.dataset[setting];
@@ -317,11 +316,11 @@
 
 
   /* Local graphic assets: embed selected WebP in project for portable saves/exports. */
-  let manifestPromise, assetType = 'graphic-icons', assetCategory = '', assetQuery = '';
+  let manifestPromise, assetType = '', assetCategory = '', assetQuery = '';
   const assetTypes = ['graphic-icons','category-icons','backgrounds','banners','virtual-assistants'];
   const assetURL = a => new URL('assets/' + a.path, document.baseURI).href;
-  const assetName = a => a.name[ADS.i18n.lang] || a.name.en || a.filename;
-  const assetLabel = c => { const k = 'assets.' + c; const v = t(k); return v === k ? c.replace(/-/g,' ') : v; };
+  const assetName = a => a.name[ADS.i18n.lang] || t('assets.item');
+  const assetLabel = c => { const k = 'assets.' + c; const v = t(k); return v === k ? t('assets.choose') : v; };
   function manifest() {
     if (!manifestPromise) manifestPromise = fetch(new URL('assets/assets-manifest.json', document.baseURI), {cache:'no-cache'})
       .then(r => { if (!r.ok) throw Error('manifest'); return r.json(); })
@@ -355,31 +354,47 @@
       if (U.isMobile()) ADS.app.closePanels();
     } catch(e) { ADS.toast(t('assets.error')); }
   }
+  const graphicGroups = ['graphic-icons','decor','category-icons','backgrounds','banners','virtual-assistants'];
+  const decorCats = ['basic-symbols','decorations','celebrations','achievements'];
+  function graphicGroup(a) { return a.type === 'graphic-icons' && decorCats.includes(a.category) ? 'decor' : a.type; }
   function renderAssets() {
     const esc = U.esc;
-    body.innerHTML = '<div class="asset-library"><div class="asset-tabs" role="group">'+assetTypes.map(c=>'<button type="button" data-asset-type="'+c+'" aria-pressed="'+(c===assetType)+'">'+esc(assetLabel(c))+'</button>').join('')+'</div><input class="asset-search" type="search" aria-label="'+esc(t('assets.search'))+'" placeholder="'+esc(t('assets.search'))+'" value="'+esc(assetQuery)+'"><select class="asset-category" aria-label="'+esc(t('assets.category-icons'))+'"></select><div class="asset-grid" aria-live="polite">'+esc(t('assets.loading'))+'</div></div>';
-    const root = body.querySelector('.asset-library'), grid = root.querySelector('.asset-grid'), select = root.querySelector('select'), search = root.querySelector('input');
-    manifest().then(items => {
-      if (!root.isConnected) return;
-      function draw(reset) {
-        const pool = items.filter(a=>a.type===assetType);
-        if (reset) {
-          const cats = [...new Set(pool.map(a=>a.category))].sort();
-          if (!cats.includes(assetCategory)) assetCategory='';
-          select.innerHTML = '<option value="">'+esc(t('assets.all'))+'</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(assetLabel(c))+'</option>').join('');
-          select.value=assetCategory; select.hidden=cats.length<2;
-        }
+    body.innerHTML = '<div class="asset-library"><div class="asset-header"><div class="asset-path"><button type="button" class="asset-back">'+ADS.icon('arrow-right',16)+' '+esc(t('assets.back'))+'</button><h3></h3></div><input class="asset-search" type="search" aria-label="'+esc(t('assets.search'))+'" placeholder="'+esc(t('assets.search'))+'" value="'+esc(assetQuery)+'"></div><div class="asset-grid" aria-live="polite">'+esc(t('assets.loading'))+'</div></div>';
+    const root=body.querySelector('.asset-library'), grid=root.querySelector('.asset-grid'), search=root.querySelector('input'), back=root.querySelector('.asset-back'), heading=root.querySelector('h3');
+    manifest().then(items=>{
+      if(!root.isConnected)return;
+      function groupCard(key, list, attr) {
+        const a=list[0]; if(!a)return '';
+        return '<button type="button" class="asset-tile asset-group" '+attr+'="'+esc(key)+'"><img loading="lazy" src="'+esc(assetURL(a))+'" alt=""><span>'+esc(assetLabel(key))+'</span><small>'+list.length+'</small></button>';
+      }
+      function draw(){
         const q=assetQuery.trim().toLowerCase();
-        const filtered=pool.filter(a=>(!assetCategory||a.category===assetCategory)&&(!q||[...Object.values(a.name),a.path,assetLabel(a.category)].join(' ').toLowerCase().includes(q)));
+        back.hidden=!assetType&&!q;
+        heading.textContent=[t('assets.assets'),assetType?assetLabel(assetType):'',assetCategory?assetLabel(assetCategory):''].filter(Boolean).join(' / ');
+        const pool=items.filter(a=>!assetType||graphicGroup(a)===assetType);
+        const selected=pool.filter(a=>!assetCategory||a.category===assetCategory);
+        grid.classList.toggle('asset-groups',!q&&(!assetType||(!assetCategory&&['graphic-icons','decor'].includes(assetType))));
+        if(!q&&!assetType){grid.innerHTML=graphicGroups.map(k=>groupCard(k,items.filter(a=>graphicGroup(a)===k),'data-asset-group')).join('');return;}
+        if(!q&&!assetCategory&&['graphic-icons','decor'].includes(assetType)){
+          const cats=[...new Set(pool.map(a=>a.category))].sort((a,b)=>assetLabel(a).localeCompare(assetLabel(b),ADS.i18n.lang));
+          grid.innerHTML=cats.map(c=>groupCard(c,pool.filter(a=>a.category===c),'data-asset-cat')).join('');return;
+        }
+        const filtered=selected.filter(a=>!q||[a.name.he,a.name.ar,assetLabel(a.category)].join(' ').toLowerCase().includes(q)).sort((a,b)=>assetName(a).localeCompare(assetName(b),ADS.i18n.lang));
         grid.innerHTML=filtered.length?filtered.map(a=>'<button type="button" draggable="true" class="asset-tile" data-asset-id="'+esc(a.id)+'" title="'+esc(assetName(a))+'"><img loading="lazy" draggable="false" src="'+esc(assetURL(a))+'" alt=""><span>'+esc(assetName(a))+'</span></button>').join(''):'<p>'+esc(t('assets.empty'))+'</p>';
       }
-      root.querySelectorAll('[data-asset-type]').forEach(b=>b.addEventListener('click',()=>{assetType=b.dataset.assetType;assetCategory='';root.querySelectorAll('[data-asset-type]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(true);}));
-      search.addEventListener('input',()=>{assetQuery=search.value;draw(false);});
-      select.addEventListener('change',()=>{assetCategory=select.value;draw(false);});
-      grid.addEventListener('click',e=>{const b=e.target.closest('[data-asset-id]');if(b){const a=items.find(x=>x.id===b.dataset.assetId);if(a)insertAsset(a);}});
-      grid.addEventListener('dragstart',e=>{const b=e.target.closest('[data-asset-id]');if(b){e.dataTransfer.setData('application/x-ads-asset',b.dataset.assetId);e.dataTransfer.effectAllowed='copy';}});
-      draw(true);
-    }).catch(()=>{if(root.isConnected){grid.textContent=t('assets.error');const retry=document.createElement('button');retry.type='button';retry.textContent=t('assets.loading');retry.addEventListener('click',renderAssets);grid.appendChild(retry);}});
+      function clearSearch(){assetQuery=search.value='';}
+      back.addEventListener('click',()=>{if(assetQuery)clearSearch();else if(assetCategory)assetCategory='';else assetType='';draw();body.scrollTop=0;});
+      search.addEventListener('input',e=>{if(!e.isComposing){assetQuery=search.value;draw();}});
+      search.addEventListener('compositionend',()=>{assetQuery=search.value;draw();});
+      grid.addEventListener('click',e=>{
+        const group=e.target.closest('[data-asset-group]'), cat=e.target.closest('[data-asset-cat]'), tile=e.target.closest('[data-asset-id]');
+        if(group){assetType=group.dataset.assetGroup;assetCategory='';clearSearch();draw();body.scrollTop=0;}
+        else if(cat){assetCategory=cat.dataset.assetCat;clearSearch();draw();body.scrollTop=0;}
+        else if(tile){const a=items.find(x=>x.id===tile.dataset.assetId);if(a)insertAsset(a);}
+      });
+      grid.addEventListener('dragstart',e=>{const tile=e.target.closest('[data-asset-id]');if(tile){e.dataTransfer.setData('application/x-ads-asset',tile.dataset.assetId);e.dataTransfer.effectAllowed='copy';}});
+      draw();
+    }).catch(()=>{if(root.isConnected){grid.textContent=t('assets.error');const retry=document.createElement('button');retry.type='button';retry.textContent=t('assets.retry');retry.addEventListener('click',renderAssets);grid.appendChild(retry);}});
   }
   document.addEventListener('dragover', e => {
     if (e.dataTransfer?.types.includes('application/x-ads-asset') && e.target.closest('.screen-wrap')) {e.preventDefault();e.dataTransfer.dropEffect='copy';}

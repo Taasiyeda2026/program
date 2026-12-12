@@ -169,9 +169,11 @@ module.exports = function (T) {
       eq(focus.animation,'guidePulse','focus marker visibly pulses');
       eq(focus.labelAnimation,'guideLabelPulse','focus label pulses with the target');
       const fullHebrew=await heading.getAttribute('aria-label');
+      const typedBefore=await panel.evaluate(el=>el.querySelector('h2').textContent.length+[...el.querySelectorAll('.guide-copy p')].reduce((sum,p)=>sum+p.textContent.length,0));
       await p.waitForTimeout(180);
-      const earlyTitle=(await heading.textContent()).length;
-      ok(earlyTitle>0&&earlyTitle<=5,'the title types slowly enough to read, not at a rapid burst ('+earlyTitle+' characters in 180ms)');
+      const typedAfter=await panel.evaluate(el=>el.querySelector('h2').textContent.length+[...el.querySelectorAll('.guide-copy p')].reduce((sum,p)=>sum+p.textContent.length,0));
+      const typedInWindow=typedAfter-typedBefore;
+      ok(typedInWindow>0&&typedInWindow<=8,'typing advances at a readable pace ('+typedInWindow+' characters in 180ms)');
       await waitForTyping(panel);
       eq(await heading.textContent(),fullHebrew,'the Hebrew heading finishes typing');
       eq(await panel.getAttribute('data-typing'),'false','typing finishes cleanly');

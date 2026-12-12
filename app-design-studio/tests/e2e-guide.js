@@ -74,6 +74,8 @@ module.exports = function (T) {
   }
   async function checkTargets(page,expectedSelectors,expectedLabels,step,language) {
     const outlines=page.locator('.guide-outline');
+    await outlines.first().waitFor({state:'visible',timeout:4000});
+    await page.waitForTimeout(320);
     eq(await outlines.count(),expectedSelectors.length,language+' step '+step+': exact number of focus markers');
     const actual=await outlines.evaluateAll(nodes=>nodes.map(n=>({target:n.dataset.target,label:n.dataset.label,fallback:n.dataset.fallback||''})));
     eq(JSON.stringify(actual.map(x=>x.target)),JSON.stringify(expectedSelectors),language+' step '+step+': focus marker points to the intended interface element');
@@ -155,6 +157,7 @@ module.exports = function (T) {
     await test('studio guide: typing and the focus treatment remain accessible',async errs=>{
       const p=await newPage({},errs);await p.emulateMedia({reducedMotion:'no-preference'});await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide'),heading=panel.locator('h2'),outline=p.locator('.guide-outline');
+      await outline.waitFor({state:'visible',timeout:4000});await p.waitForTimeout(320);
       eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
       ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');
       ok(await heading.evaluate(el=>!!el.closest('.guide-step-heading')),'step title stays above the scrolling text');

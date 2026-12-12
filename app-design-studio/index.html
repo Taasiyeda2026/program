@@ -223,7 +223,7 @@
   const visible=(node)=>{if(!node)return false;const r=node.getBoundingClientRect(),cs=getComputedStyle(node);return cs.display!=='none'&&cs.visibility!=='hidden'&&r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight};
   if(!visible(el)){el=document.querySelector(a[5]);label=a[6]||label;}
   if(!visible(el)){panel.dataset.noFocus='true';return;}
-  panel.dataset.noFocus='false';const r=el.getBoundingClientRect();
+  panel.dataset.noFocus='false';const focusName=panel.querySelector('.guide-focus-name');if(focusName)focusName.textContent=(lang()==='ar'?'نركّز الآن على: ':'עכשיו מתמקדים ב: ')+label;const r=el.getBoundingClientRect();
   const side=r.left+r.width/2<innerWidth/2?'right':'left';
   panel.style.left=side==='left'?'12px':'auto';panel.style.right=side==='right'?'12px':'auto';
   outline=document.createElement('div');outline.className='guide-outline';outline.setAttribute('aria-hidden','true');outline.dataset.label=label;outline.dataset.step=(i+1)+'';

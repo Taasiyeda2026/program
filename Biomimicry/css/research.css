@@ -1,4 +1,24 @@
-.research-login { max-width: 32rem; margin-inline: auto; padding: 1.5rem; }
+.research-login {
+  width: 100%;
+  max-width: 350px;
+  margin-inline: auto;
+  padding: 1.5rem;
+  text-align: center;
+}
+.research-login form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.research-login .research-field {
+  width: 100%;
+  justify-items: center;
+  text-align: center;
+}
+.research-login .research-field input[name="code"] {
+  width: min(100%, 180px);
+  text-align: center;
+}
 .research-workspace { padding: clamp(.75rem, 2.5vw, 2rem); }
 .research-heading, .research-status, .research-mobile-tabs, .research-actions {
   display: flex;

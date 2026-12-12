@@ -62,7 +62,7 @@ function login(error = '', reconnect = false) {
   view = {};
   requiresReentry = reconnect;
   const label = L('קוד הקבוצה', 'رمز المجموعة');
-  root.innerHTML = `<section class="panel research-login"><h1>${L('מפגש 7 · חוקרים את הטבע', 'اللقاء ٧ · نبحث في الطبيعة')}</h1>
+  root.innerHTML = `<section class="panel research-login"><h1>${L('חוקרים את הטבע', 'نبحث في الطبيعة')}</h1>
     <form><label class="research-field">${label}
       <input name="code" type="password" autocomplete="off" inputmode="numeric" maxlength="6" dir="ltr" required>
     </label><label class="research-field" data-linked hidden>${L('הקישור הקבוצתי לקוד המקוצר', 'رابط المجموعة للرمز المختصر')}
@@ -284,7 +284,7 @@ if (['he', 'ar'].includes(requestedLanguage)) setLang(requestedLanguage);
 
 boot(async source => {
   data = source;
-  setTitle(L('מפגש 7 · חוקרים את הטבע', 'اللقاء ٧ · نبحث في الطبيعة'));
+  setTitle(L('חוקרים את הטבע', 'نبحث في الطبيعة'));
   renderHeader(data, { current: 'research' });
   renderScene(null);
   if (!researchWorkspace.enabled) {

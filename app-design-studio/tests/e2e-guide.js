@@ -167,7 +167,7 @@ module.exports = function (T) {
       ok(focus.dim.includes('0.46'),'background is dimmed moderately');
       ok(focus.after!=='"✓"','focus marker does not use a completion checkmark');
       eq(focus.animation,'guidePulse','focus marker visibly pulses');
-      eq(focus.labelAnimation,'guideLabelPulse','focus label pulses with the target');
+      ok(focus.labelContent==='none'||focus.labelContent==='normal','yellow focus label is not rendered');
       const fullHebrew=await heading.getAttribute('aria-label');
       const typedBefore=await panel.evaluate(el=>el.querySelector('h2').textContent.length+[...el.querySelectorAll('.guide-copy p')].reduce((sum,p)=>sum+p.textContent.length,0));
       await p.waitForTimeout(250);

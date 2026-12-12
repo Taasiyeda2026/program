@@ -208,6 +208,7 @@
   return step.targets;
  }
  function mark(step){
+  step=step&&step.targets?step:steps[lang()][i];
   clear();if(!panel)return;
   const specs=targetSpecs(step),visible=node=>{
    if(!node)return false;
@@ -297,7 +298,7 @@
   prepareStep(step);mark(step);startTyping(step);
  }
  b.addEventListener('click',()=>{if(panel){close();return}i=0;panel=document.createElement('section');panel.className='studio-guide';panel.setAttribute('role','region');panel.setAttribute('aria-label',lang()==='ar'?'دليل الاستوديو':'מדריך לסטודיו');panel.addEventListener('click',e=>{const k=e.target.closest('[data-g]')?.dataset.g;if(k==='close'||k==='next'&&i===steps[lang()].length-1)return close();if(k==='prev')i=Math.max(0,i-1);else if(k==='next')i=Math.min(steps[lang()].length-1,i+1);else return;render();panel.querySelector('[data-g="next"]').focus()});document.body.append(panel);render();panel.querySelector('[data-g="close"]').focus()});
- addEventListener('resize',mark);document.addEventListener('click',()=>{if(panel)requestAnimationFrame(mark)});document.addEventListener('transitionend',()=>{if(panel)mark()});document.addEventListener('keydown',e=>{if(panel&&e.key==='Escape'&&!document.querySelector('.ui-modal-wrap')&&document.getElementById('previewLayer').hidden){e.preventDefault();e.stopImmediatePropagation();close()}},true);new MutationObserver(()=>{b.title=lang()==='ar'?'دليل الاستوديو':'מדריך לסטודיו';b.setAttribute('aria-label',b.title);if(panel)render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ addEventListener('resize',()=>{if(panel)render()});document.addEventListener('click',()=>{if(panel)requestAnimationFrame(()=>mark())});document.addEventListener('transitionend',()=>{if(panel)mark()});document.addEventListener('keydown',e=>{if(panel&&e.key==='Escape'&&!document.querySelector('.ui-modal-wrap')&&document.getElementById('previewLayer').hidden){e.preventDefault();e.stopImmediatePropagation();close()}},true);new MutationObserver(()=>{b.title=lang()==='ar'?'دليل الاستوديو':'מדריך לסטודיו';b.setAttribute('aria-label',b.title);if(panel)render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
 

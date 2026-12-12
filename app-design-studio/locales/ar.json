@@ -625,5 +625,10 @@
   "assets.back": "رجوع",
   "assets.choose": "اختيار فئة",
   "assets.retry": "إعادة المحاولة",
-  "assets.item": "عنصر رسومي"
+  "assets.item": "عنصر رسومي",
+  "gallery.start": "البداية وتسجيل الدخول",
+  "gallery.main": "شاشات رئيسية",
+  "gallery.content": "محتوى وبحث",
+  "gallery.service": "خدمات ومهام",
+  "gallery.summary": "نتائج وتقدم"
 }

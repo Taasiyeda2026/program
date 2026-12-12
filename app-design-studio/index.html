@@ -281,7 +281,7 @@
   const paragraphs=[...copy.querySelectorAll('p')];
   const items=[{el:heading,text:a[0],delay:18},...paragraphs.map(p=>({el:p,text:p.textContent,delay:9})),{el:practice,text:a[3],delay:14}];
   heading.setAttribute('aria-label',a[0]);
-  copy.setAttribute('role','group');copy.setAttribute('aria-label',String(a[1]).trim().replace(/\\s+/g,' '));
+  copy.setAttribute('role','group');copy.setAttribute('aria-label',String(a[1]).trim().replace(/\s+/g,' '));
   paragraphs.forEach(p=>p.setAttribute('aria-hidden','true'));
   practice.setAttribute('aria-label',a[3]);
   items.forEach(item=>{item.el.textContent='';});

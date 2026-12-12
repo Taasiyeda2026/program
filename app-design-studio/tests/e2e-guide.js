@@ -57,7 +57,7 @@ module.exports = function (T) {
     ok(bodyBox&&navBox.y>=bodyBox.y+bodyBox.height-1,language+' step '+step+': navigation is outside the scrolling text area');
     const dimensions=await panel.evaluate(el=>{
       const b=el.querySelector('.guide-body'),n=el.querySelector('.guide-nav');
-      return {panelScrollWidth:el.scrollWidth,panelClientWidth:el.clientWidth,bodyScrollWidth:b.scrollWidth,bodyClientWidth:b.clientWidth,bodyOverflow:getComputedStyle(b).overflowY,navTop:n.getBoundingClientRect().top};
+      return {panelScrollWidth:el.scrollWidth,panelClientWidth:el.clientWidth,bodyScrollWidth:b.scrollWidth,bodyClientWidth:b.clientWidth,bodyOverflow:getComputedStyle(b).overflowY,navTop:n.top};
     });
     ok(dimensions.panelScrollWidth<=dimensions.panelClientWidth+1,language+' step '+step+': no horizontal panel overflow');
     ok(dimensions.bodyScrollWidth<=dimensions.bodyClientWidth+1,language+' step '+step+': no horizontal text overflow');

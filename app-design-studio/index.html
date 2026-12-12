@@ -225,7 +225,7 @@
   panel.style.top='auto';panel.style.bottom='12px';
   if(anchor.top>innerHeight*.62){panel.style.top='88px';panel.style.bottom='auto';}
   targets.forEach((item,index)=>{
-   const r=rects[index],pad=5,left=Math.max(3,r.left-pad),top=Math.max(3,r.top-pad),right=Math.min(innerWidth-3,r.right+pad),bottom=Math.min(innerHeight-3,r.bottom+pad);
+   const r=rects[index],pad=5,left=r.left-pad,top=r.top-pad,right=r.right+pad,bottom=r.bottom+pad;
    const outline=document.createElement('div');outline.className='guide-outline';outline.setAttribute('aria-hidden','true');
    outline.dataset.label=item.spec.label;outline.dataset.target=item.spec.selector;outline.dataset.step=(i+1)+'';
    outline.dataset.labelPlacement=r.top<72?'below':'above';outline.dataset.labelSide=r.right>innerWidth-230?'left':'right';

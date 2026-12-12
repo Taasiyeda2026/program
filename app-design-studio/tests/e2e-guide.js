@@ -28,10 +28,11 @@ module.exports = function (T) {
     eq(dimensions.bodyOverflow,'auto',language+' step '+step+': text area is scrollable');
     await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
     const atBottom=await panel.evaluate(el=>{
-      const b=el.querySelector('.guide-body').getBoundingClientRect(),p=el.querySelector('.guide-practice').getBoundingClientRect(),n=el.querySelector('.guide-nav').getBoundingClientRect();
-      return {practiceInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.top};
+      const b=el.querySelector('.guide-body').getBoundingClientRect(),p=el.querySelector('.guide-copy p:last-child').getBoundingClientRect(),n=el.querySelector('.guide-nav').getBoundingClientRect();
+      return {lastParagraphInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.top,practiceSections:el.querySelectorAll('.guide-practice').length};
     });
-    ok(atBottom.practiceInside,language+' step '+step+': practice instruction is reachable by scrolling');
+    ok(atBottom.lastParagraphInside,language+' step '+step+': the final explanation paragraph is reachable by scrolling');
+    eq(atBottom.practiceSections,0,language+' step '+step+': the try-now section is removed');
     ok(Math.abs(atBottom.navTop-dimensions.navTop)<1,language+' step '+step+': navigation stays fixed while text scrolls');
     await body.evaluate(el=>{el.scrollTop=0;});
     eq(await panel.locator('.guide-copy p').count()>0,true,language+' step '+step+': explanation is separated into readable paragraphs');
@@ -57,9 +58,10 @@ module.exports = function (T) {
         const n=i+1;
         eq(await panel.locator('.guide-count').textContent(),'שלב '+n+' מתוך 19','Hebrew step counter '+n);
         eq(await p.locator('.guide-outline').getAttribute('data-label'),expected[i],'Hebrew step '+n+' highlights the area described');
-        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText(),practice=await panel.locator('.guide-practice span').textContent();
-        ok(title.length>3&&copy.length>100&&practice.length>15,'Hebrew step '+n+' has complete instructional content');
-        ok(!/[A-Za-z]/.test(title+' '+copy+' '+practice),'Hebrew step '+n+' contains no English wording');
+        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText();
+        ok(title.length>3&&copy.length>100,'Hebrew step '+n+' has complete instructional content');
+        ok(!/[A-Za-z]/.test(title+' '+copy),'Hebrew step '+n+' contains no English wording');
+        eq(await panel.locator('.guide-practice').count(),0,'Hebrew step '+n+' has no try-now section');
         await checkLayout(p,panel,n,'Hebrew');
         if(i<18)await panel.locator('[data-g="next"]').click();
       }
@@ -77,9 +79,10 @@ module.exports = function (T) {
       for(let i=0;i<19;i++){
         const n=i+1;
         eq(await panel.locator('.guide-count').textContent(),'الخطوة '+n+' من 19','Arabic step counter '+n);
-        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText(),practice=await panel.locator('.guide-practice span').textContent();
-        ok(title.length>3&&copy.length>90&&practice.length>15,'Arabic step '+n+' has complete instructional content');
-        ok(!/[A-Za-z]/.test(title+' '+copy+' '+practice),'Arabic step '+n+' contains no English wording');
+        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText();
+        ok(title.length>3&&copy.length>90,'Arabic step '+n+' has complete instructional content');
+        ok(!/[A-Za-z]/.test(title+' '+copy),'Arabic step '+n+' contains no English wording');
+        eq(await panel.locator('.guide-practice').count(),0,'Arabic step '+n+' has no try-now section');
         await checkLayout(p,panel,n,'Arabic');
         if(i<18)await panel.locator('[data-g="next"]').click();
       }
@@ -116,7 +119,7 @@ module.exports = function (T) {
       await waitForTyping(panel);
       eq(await heading.textContent(),fullHebrew,'the Hebrew heading finishes typing');
       eq(await panel.getAttribute('data-typing'),'false','typing finishes cleanly');
-      const finalCursor=await panel.locator('.guide-practice span').evaluate(el=>({active:el.classList.contains('guide-typing-active'),animation:getComputedStyle(el,'::after').animationName}));
+      const finalCursor=await panel.locator('.guide-copy p:last-child').evaluate(el=>({active:el.classList.contains('guide-typing-active'),animation:getComputedStyle(el,'::after').animationName}));
       ok(finalCursor.active,'the typing cursor remains at the end of the completed text');
       eq(finalCursor.animation,'guide-caret-blink','the end cursor keeps blinking after typing completes');
       await panel.locator('[data-g="next"]').click();

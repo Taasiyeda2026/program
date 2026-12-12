@@ -182,6 +182,12 @@ module.exports = function (T) {
       eq(await panel.getAttribute('data-typing'),'true','typing restarts on the next step');
       await waitForTyping(panel);
       eq(await heading.textContent(),await heading.getAttribute('aria-label'),'the next Hebrew heading finishes typing');
+      await panel.locator('[data-g="next"]').click();
+      await panel.locator('[data-g="next"]').click();
+      await p.waitForTimeout(360);
+      const tabFocus=await p.locator('.guide-outline').evaluateAll(nodes=>nodes.map(n=>({target:n.dataset.target,animation:getComputedStyle(n).animationName,labelAnimation:getComputedStyle(n,'::before').animationName})));
+      eq(JSON.stringify(tabFocus.map(x=>x.target)),JSON.stringify(['#propPanel .ptab[data-tab="props"]','#propPanel .ptab[data-tab="layers"]']),'step 4 highlights each tab, not the enclosing tab bar');
+      ok(tabFocus.every(x=>x.animation==='guidePulse'&&x.labelAnimation==='guideLabelPulse'),'both step 4 tab markers and labels visibly pulse');
       await panel.locator('[data-g="close"]').click();
       await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
       const arabicPanel=p.locator('.studio-guide'),arabicHeading=arabicPanel.locator('h2');

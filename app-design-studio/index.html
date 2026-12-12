@@ -263,7 +263,7 @@
  }
  function escapeGuide(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
  function guideCopy(value){
-  const sentences=String(value).trim().split(/(?<=[.!؟])\\s+/u).filter(Boolean),parts=[];
+  const sentences=String(value).trim().split(/(?<=[.!؟])\s+/u).filter(Boolean),parts=[];
   for(let n=0;n<sentences.length;n+=2)parts.push('<p>'+escapeGuide(sentences.slice(n,n+2).join(' '))+'</p>');
   return parts.join('');
  }

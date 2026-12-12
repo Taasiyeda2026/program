@@ -61,13 +61,19 @@ async function modules() {
 function login(error = '', reconnect = false) {
   view = {};
   requiresReentry = reconnect;
+  const createUrl = new URL('../?mode=cloud&view=create&from=hub', posterHub);
+  createUrl.searchParams.set('lang', getLang());
   const label = L('קוד הקבוצה', 'رمز المجموعة');
   root.innerHTML = `<section class="panel research-login"><h1>${L('חוקרים את הטבע', 'نبحث في الطبيعة')}</h1>
     <form><label class="research-field">${label}
       <input name="code" type="password" autocomplete="off" inputmode="numeric" maxlength="6" dir="ltr" required>
     </label><label class="research-field" data-linked hidden>${L('הקישור הקבוצתי לקוד המקוצר', 'رابط المجموعة للرمز المختصر')}
       <input name="link" type="text" autocomplete="off" dir="ltr" spellcheck="false">
-    </label><button class="btn" type="submit">${L('כניסה', 'دخول')}</button>
+    </label>
+    <div>
+      ${reconnect ? '' : `<a class="btn" href="${createUrl.href}">${L('קבוצה חדשה', 'مجموعة جديدة')}</a>`}
+      <button class="btn" type="submit">${L('המשך', 'متابعة')}</button>
+    </div>
     <p role="status"></p></form></section>`;
   const form = root.querySelector('form');
   const status = form.querySelector('[role=status]');

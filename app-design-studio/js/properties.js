@@ -84,7 +84,7 @@
     const ctlSet = els.map((e) => new Set(R.get(e.type).ctl));
     const has = (c) => ctlSet.every((s) => s.has(c));
     let h = '<div class="ui-sel-head">';
-    h += '<span class="ui-sel-ico">' + ADS.icon(single ? (R.cats.find((c) => c.id === def.cat) || {}).icon || 'star' : 'layers', 18) + '</span><div><b>' + esc(single ? (first.name || def.name[ADS.i18n.lang]) : t('prop.multi', { n: els.length })) + '</b><small>' + (single ? esc(t('cat.' + def.cat)) : '') + '</small></div></div>';
+    h += '<span class="ui-sel-ico">' + ADS.icon(single ? (R.cats.find((c) => c.id === def.cat) || {}).icon || 'star' : 'layers', 18) + '</span><div><b>' + esc(single ? ((ADS.graphicLayerName?.(first) || first.name) || def.name[ADS.i18n.lang]) : t('prop.multi', { n: els.length })) + '</b><small>' + (single ? esc(t('cat.' + def.cat)) : '') + '</small></div></div>';
     // quick actions row
     h += '<div class="ui-qa" role="group" aria-label="' + esc(t('prop.actions')) + '">' +
       qa('to-front', 'act.front') + qa('up1', 'act.forward') + qa('down1', 'act.backward') + qa('to-back', 'act.back') + qa(first.locked ? 'lock' : 'unlock', 'act.lock', els.every((e) => e.locked)) + qa(els.every((e) => e.hidden) ? 'eye-off' : 'eye', 'act.hide') + qa('copy', 'tb.duplicate', false, 'duplicate') + qa('trash', 'tb.delete', false, 'delete') + '</div>';
@@ -169,7 +169,7 @@
         ['x', 'y', 'w', 'h'].map((k) => '<label><span>' + t('geom.' + k) + '</span><input type="number" class="ui-input" data-geom="' + k + '" value="' + Math.round(first[k] * 10) / 10 + '" step="1"></label>').join('') + '</div></div>';
       // navigation
       if (has('link') || has('itemlinks')) h += '<div class="ui-section"><h4>' + t('prop.nav') + '</h4>' + linkControls(first, def, has('link'), has('itemlinks')) + '</div>';
-      h += '<div class="ui-section"><h4>' + t('prop.layername') + '</h4><input class="ui-input" data-name="1" value="' + esc(first.name) + '" placeholder="' + esc(def.name[ADS.i18n.lang]) + '" aria-label="' + esc(t('prop.layername')) + '"></div>';
+      h += '<div class="ui-section"><h4>' + t('prop.layername') + '</h4><input class="ui-input" data-name="1" value="' + esc(ADS.graphicLayerName?.(first) || first.name) + '" placeholder="' + esc(def.name[ADS.i18n.lang]) + '" aria-label="' + esc(t('prop.layername')) + '"></div>';
     }
     body.innerHTML = h;
     ADS.decorate(body);
@@ -349,7 +349,7 @@
       body: '<input class="ui-input" id="icoSearch" type="search" placeholder="' + esc(t('lib.search')) + '" aria-label="' + esc(t('lib.search')) + '"><div class="ui-icon-grid" id="icoGrid"></div>',
       onMount(root) {
         const grid = root.querySelector('#icoGrid'), s = root.querySelector('#icoSearch');
-        const draw = () => { const q = s.value.trim().toLowerCase(); grid.innerHTML = names.filter((n) => !q || iconName(n).toLowerCase().includes(q) || n.includes(q)).map((n) => '<button type="button" class="ui-icon-b' + (n === cur ? ' on' : '') + '" data-n="' + n + '" title="' + esc(iconName(n)) + '" aria-label="' + esc(iconName(n)) + '">' + ADS.icon(n, 22) + '</button>').join(''); };
+        const draw = () => { const q = s.value.trim().toLowerCase(); grid.innerHTML = names.filter((n) => !q || iconName(n).toLowerCase().includes(q) ).map((n) => '<button type="button" class="ui-icon-b' + (n === cur ? ' on' : '') + '" data-n="' + n + '" title="' + esc(iconName(n)) + '" aria-label="' + esc(iconName(n)) + '">' + ADS.icon(n, 22) + '</button>').join(''); };
         draw(); s.addEventListener('input', draw); s.focus();
         grid.addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (!b) return; A.setProp([el.id], 'icon', b.dataset.n, { key: undefined }); m.close(); P.render(); });
       },

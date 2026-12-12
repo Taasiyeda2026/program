@@ -2,6 +2,15 @@
 'use strict';
 module.exports = function (T) {
   const { test, newPage, open, eq, ok } = T;
+  async function waitForTyping(panel) {
+    await panel.evaluate(el=>new Promise(resolve=>{
+      if(el.dataset.typing!=='true')return resolve();
+      const observer=new MutationObserver(()=>{
+        if(el.dataset.typing!=='true'){observer.disconnect();resolve();}
+      });
+      observer.observe(el,{attributes:true,attributeFilter:['data-typing']});
+    }));
+  }
   async function checkLayout(page, panel, step, language) {
     const panelBox=await panel.boundingBox(),body=panel.locator('.guide-body'),nav=panel.locator('.guide-nav');
     const bodyBox=await body.boundingBox(),navBox=await nav.boundingBox();
@@ -31,7 +40,7 @@ module.exports = function (T) {
   }
   return async function run() {
     await test('studio guide: all 19 Hebrew steps have accurate focus and readable layout',async errs=>{
-      const p=await newPage({},errs);await open(p);await p.locator('#btnGuide').click();
+      const p=await newPage({},errs);await p.emulateMedia({reducedMotion:'reduce'});await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');
       eq(await panel.count(),1,'guide opens');
       eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19','19 Hebrew steps are shown');
@@ -61,7 +70,7 @@ module.exports = function (T) {
       await p.context().close();
     });
     await test('studio guide: all 19 Arabic steps have accurate focus and readable layout',async errs=>{
-      const p=await newPage({},errs);await open(p);await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
+      const p=await newPage({},errs);await p.emulateMedia({reducedMotion:'reduce'});await open(p);await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');
       eq(await panel.getAttribute('lang'),'ar');
       eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19');
@@ -77,7 +86,7 @@ module.exports = function (T) {
       await panel.locator('[data-g="close"]').click();await p.context().close();
     });
     await test('studio guide: mobile layout remains readable across all 19 steps',async errs=>{
-      const p=await newPage({viewport:{width:390,height:844}},errs);await open(p);await p.locator('#btnGuide').click();
+      const p=await newPage({viewport:{width:390,height:844}},errs);await p.emulateMedia({reducedMotion:'reduce'});await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');
       for(let i=0;i<19;i++){
         const n=i+1;
@@ -91,6 +100,30 @@ module.exports = function (T) {
         if(i<18)await panel.locator('[data-g="next"]').click();
       }
       await panel.locator('[data-g="close"]').click();await p.context().close();
+    });
+    await test('studio guide: Hebrew and Arabic text is typed progressively with a blinking cursor',async errs=>{
+      const p=await newPage({},errs);await open(p);await p.locator('#btnGuide').click();
+      const panel=p.locator('.studio-guide'),heading=panel.locator('h2');
+      eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
+      ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');
+      const fullHebrew=await heading.getAttribute('aria-label');
+      ok((await heading.textContent()).length<fullHebrew.length,'the heading is initially only partly typed');
+      await waitForTyping(panel);
+      eq(await heading.textContent(),fullHebrew,'the Hebrew heading finishes typing');
+      eq(await panel.getAttribute('data-typing'),'false','typing finishes cleanly');
+      await panel.locator('[data-g="next"]').click();
+      eq(await panel.getAttribute('data-typing'),'true','typing restarts on the next step');
+      await waitForTyping(panel);
+      eq(await heading.textContent(),await heading.getAttribute('aria-label'),'the next Hebrew heading finishes typing');
+      await panel.locator('[data-g="close"]').click();
+      await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
+      const arabicPanel=p.locator('.studio-guide'),arabicHeading=arabicPanel.locator('h2');
+      eq(await arabicPanel.getAttribute('lang'),'ar','Arabic guide is selected');
+      eq(await arabicPanel.getAttribute('data-typing'),'true','Arabic typing starts');
+      await waitForTyping(arabicPanel);
+      eq(await arabicHeading.textContent(),await arabicHeading.getAttribute('aria-label'),'the Arabic heading finishes typing');
+      eq(await arabicPanel.getAttribute('data-typing'),'false','Arabic typing finishes cleanly');
+      await arabicPanel.locator('[data-g="close"]').click();await p.context().close();
     });
   };
 };

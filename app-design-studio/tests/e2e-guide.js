@@ -161,7 +161,7 @@ module.exports = function (T) {
       eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
       ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');
       ok(await heading.evaluate(el=>!!el.closest('.guide-step-heading')),'step title stays above the scrolling text');
-      const focus=await outline.evaluate(el=>({position:getComputedStyle(el).position,box:el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0,dim:getComputedStyle(document.querySelector('.guide-dimmer')).backgroundColor,after:getComputedStyle(el,'::after').content,animation:getComputedStyle(el).animationName,labelAnimation:getComputedStyle(el,'::before').animationName}));
+      const focus=await outline.evaluate(el=>({position:getComputedStyle(el).position,box:el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0,dim:getComputedStyle(document.querySelector('.guide-dimmer')).backgroundColor,after:getComputedStyle(el,'::after').content,animation:getComputedStyle(el).animationName,labelContent:getComputedStyle(el,'::before').content}));
       eq(focus.position,'fixed','focus marker stays aligned to the viewport');
       eq(focus.box,true,'focus marker has a visible outline area');
       ok(focus.dim.includes('0.46'),'background is dimmed moderately');
@@ -192,9 +192,9 @@ module.exports = function (T) {
       await panel.locator('[data-g="next"]').click();
       await panel.locator('[data-g="next"]').click();
       await p.waitForTimeout(360);
-      const tabFocus=await p.locator('.guide-outline').evaluateAll(nodes=>nodes.map(n=>({target:n.dataset.target,animation:getComputedStyle(n).animationName,labelAnimation:getComputedStyle(n,'::before').animationName})));
+      const tabFocus=await p.locator('.guide-outline').evaluateAll(nodes=>nodes.map(n=>({target:n.dataset.target,animation:getComputedStyle(n).animationName,labelContent:getComputedStyle(n,'::before').content})));
       eq(JSON.stringify(tabFocus.map(x=>x.target)),JSON.stringify(['#propPanel .ptab[data-tab="props"]','#propPanel .ptab[data-tab="layers"]']),'step 4 highlights each tab, not the enclosing tab bar');
-      ok(tabFocus.every(x=>x.animation==='guidePulse'&&x.labelAnimation==='guideLabelPulse'),'both step 4 tab markers and labels visibly pulse');
+      ok(tabFocus.every(x=>x.animation==='guidePulse'&&(x.labelContent==='none'||x.labelContent==='normal')),'both step 4 tab markers pulse without yellow labels');
       await panel.locator('[data-g="close"]').click();
       await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
       const arabicPanel=p.locator('.studio-guide'),arabicHeading=arabicPanel.locator('h2');

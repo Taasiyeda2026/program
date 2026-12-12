@@ -170,10 +170,10 @@ module.exports = function (T) {
       eq(focus.labelAnimation,'guideLabelPulse','focus label pulses with the target');
       const fullHebrew=await heading.getAttribute('aria-label');
       const typedBefore=await panel.evaluate(el=>el.querySelector('h2').textContent.length+[...el.querySelectorAll('.guide-copy p')].reduce((sum,p)=>sum+p.textContent.length,0));
-      await p.waitForTimeout(180);
+      await p.waitForTimeout(250);
       const typedAfter=await panel.evaluate(el=>el.querySelector('h2').textContent.length+[...el.querySelectorAll('.guide-copy p')].reduce((sum,p)=>sum+p.textContent.length,0));
       const typedInWindow=typedAfter-typedBefore;
-      ok(typedInWindow>0&&typedInWindow<=8,'typing advances at a readable pace ('+typedInWindow+' characters in 180ms)');
+      ok(typedInWindow>0&&typedInWindow<=3,'typing advances slowly enough to follow ('+typedInWindow+' characters in 250ms)');
       await waitForTyping(panel);
       eq(await heading.textContent(),fullHebrew,'the Hebrew heading finishes typing');
       eq(await panel.getAttribute('data-typing'),'false','typing finishes cleanly');
@@ -182,6 +182,11 @@ module.exports = function (T) {
       eq(finalCursor.animation,'guide-caret-blink','the end cursor keeps blinking after typing completes');
       await panel.locator('[data-g="next"]').click();
       eq(await panel.getAttribute('data-typing'),'true','typing restarts on the next step');
+      await p.waitForFunction(()=>{const h=document.querySelector('.studio-guide .guide-step-heading h2');return h&&h.textContent===h.getAttribute('aria-label')&&document.querySelector('.studio-guide .guide-copy p')?.textContent.length>0;});
+      const bodyCharsBefore=await panel.locator('.guide-copy p').first().evaluate(el=>el.textContent.length);
+      await p.waitForTimeout(500);
+      const bodyCharsAfter=await panel.locator('.guide-copy p').first().evaluate(el=>el.textContent.length);
+      ok(bodyCharsAfter-bodyCharsBefore>0&&bodyCharsAfter-bodyCharsBefore<=5,'body text uses the slower typewriter pace ('+(bodyCharsAfter-bodyCharsBefore)+' characters in 500ms)');
       await waitForTyping(panel);
       eq(await heading.textContent(),await heading.getAttribute('aria-label'),'the next Hebrew heading finishes typing');
       await panel.locator('[data-g="next"]').click();

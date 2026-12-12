@@ -103,14 +103,22 @@ module.exports = function (T) {
     });
     await test('studio guide: Hebrew and Arabic text is typed progressively with a blinking cursor',async errs=>{
       const p=await newPage({},errs);await open(p);await p.locator('#btnGuide').click();
-      const panel=p.locator('.studio-guide'),heading=panel.locator('h2');
+      const panel=p.locator('.studio-guide'),heading=panel.locator('h2'),outline=p.locator('.guide-outline');
       eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
       ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');
+      ok(await heading.evaluate(el=>!!el.closest('.guide-step-heading')),'step title stays in a fixed heading area above the scrolling text');
+      const pulse=await outline.evaluate(el=>({outline:getComputedStyle(el).animationName,label:getComputedStyle(el,'::before').animationName}));
+      eq(pulse.outline,'guidePulse','the highlighted area has a visible repeating pulse');
+      eq(pulse.label,'guideLabelPulse','the yellow focus title also pulses');
       const fullHebrew=await heading.getAttribute('aria-label');
-      ok((await heading.textContent()).length<fullHebrew.length,'the heading is initially only partly typed');
+      await p.waitForTimeout(180);
+      ok((await heading.textContent()).length<fullHebrew.length,'the title types at a measured, readable pace');
       await waitForTyping(panel);
       eq(await heading.textContent(),fullHebrew,'the Hebrew heading finishes typing');
       eq(await panel.getAttribute('data-typing'),'false','typing finishes cleanly');
+      const finalCursor=await panel.locator('.guide-practice span').evaluate(el=>({active:el.classList.contains('guide-typing-active'),animation:getComputedStyle(el,'::after').animationName}));
+      ok(finalCursor.active,'the typing cursor remains at the end of the completed text');
+      eq(finalCursor.animation,'guide-caret-blink','the end cursor keeps blinking after typing completes');
       await panel.locator('[data-g="next"]').click();
       eq(await panel.getAttribute('data-typing'),'true','typing restarts on the next step');
       await waitForTyping(panel);

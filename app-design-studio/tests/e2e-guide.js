@@ -22,6 +22,7 @@ module.exports = function (T) {
       eq(await p.locator('.guide-outline').getAttribute('data-label'),'חלונית המאפיינים והשכבות','fourth step highlights properties');
       await panel.locator('[data-g="next"]').click();
       eq(await p.locator('.guide-outline').getAttribute('data-label'),'רצועת המסכים התחתונה','fifth step highlights screen strip');
+      await panel.locator('[data-g="next"]').click();
       for(let i=6;i<=19;i++){
 
         eq(await panel.locator('.guide-count').textContent(),'שלב '+i+' מתוך 19','step count '+i);

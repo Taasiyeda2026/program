@@ -36,6 +36,15 @@ check('Arabic strings really are Arabic (no Hebrew letters) and Hebrew strings h
   const bad = Object.keys(ar).filter((k) => /[֐-׿]/.test(ar[k]) && !/^(brand|ex)\./.test(k)); const bad2 = Object.keys(he).filter((k) => /[؀-ۿ]/.test(he[k]));
   if (bad.length || bad2.length) throw new Error('ar has hebrew: ' + bad + ' | he has arabic: ' + bad2);
 });
+
+check('graphic manifests use localized names and existing paths', () => {
+ const manifest=JSON.parse(read(path.join(ROOT,'assets/assets-manifest.json')));
+ const icons=JSON.parse(read(path.join(ROOT,'assets/icons-manifest.json')));
+ if(manifest.count!==manifest.assets.length || icons.count!==icons.assets.length) throw Error('manifest count mismatch');
+ const seen=new Set();
+ for(const a of manifest.assets){if(seen.has(a.path)||!fs.existsSync(path.join(ROOT,'assets',a.path)))throw Error('invalid asset path '+a.path);seen.add(a.path);if(!a.name.he||!a.name.ar||/[a-z]/i.test(a.name.he+a.name.ar))throw Error('unlocalized graphic '+a.id);for(const lang of [he,ar])if(!lang['assets.'+a.category])throw Error('unlocalized category '+a.category);}
+});
+
 check('no external network references (CDN scripts, fonts, trackers) in the shipped code', () => {
   const bad = [];
   files.filter((f) => /\.(js|html|css)$/.test(f) && !rel(f).startsWith('tests/')).forEach((f) => {

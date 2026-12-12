@@ -131,7 +131,7 @@
         return '<article class="wl-inspiration-card" style="--example-color:' + esc(ex.color) + '">' +
           '<div class="wl-inspiration-phones">' + previews + '</div>' +
           '<div class="wl-inspiration-info"><header><span class="wl-logo">' +
-          (logo ? '<img alt="" src="' + esc(U.svgToDataURL(logo.svg)) + '">' : '') + '</span><div><h3><bdi>' + esc(ex.title) +
+          (logo ? '<img alt="" src="' + esc(U.svgToDataURL(logo.svg)) + '">' : '') + '</span><div><h3><bdi>' + esc(ADS.i18n.pick(ex.localizedTitle)) +
           '</bdi></h3><small>' + esc(pick(ex.tag)) + '</small></div></header><p>' + esc(project.meta.product.need) +
           '</p><button class="ui-btn primary" type="button" data-exid="' + ex.id + '">' + ADS.icon('phone2', 16) + esc(t('ex.edit')) +
           '</button></div></article>';

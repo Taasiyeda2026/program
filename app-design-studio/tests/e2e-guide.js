@@ -6,7 +6,7 @@ module.exports = function (T) {
     ['#topbar'],
     ['#libPanel'],
     ['#canvasArea .frame.active .screen-wrap'],
-    ['#propPanel .panel-tabs'],
+    ['#propPanel .ptab[data-tab="props"]','#propPanel .ptab[data-tab="layers"]'],
     ['#screensBar #scrList'],
     ['.studio-tools'],
     ['#libPanel .panel-tabs'],
@@ -24,14 +24,14 @@ module.exports = function (T) {
     ['#btnFile']
   ];
   const heLabels = [
-    ['שורות הניווט והכלים'],['ספריית העבודה'],['מסך האפליקציה'],['לשוניות מאפיינים ושכבות'],
+    ['שורות הניווט והכלים'],['ספריית העבודה'],['מסך האפליקציה'],['מאפיינים','שכבות'],
     ['רצועת המסכים'],['סרגל כלי העריכה'],['ארבע לשוניות הספרייה'],['אזור הרכיבים בספרייה'],
     ['אזור הגרפיקה בספרייה'],['תבניות','דוגמאות'],['בחירת רכיב בספרייה'],['מסך האפליקציה'],
     ['אזור המאפיינים'],['רשימת השכבות'],['תפריט המסך הפעיל'],['כלי המיתוג'],
     ['לוגיקה – מפת הקישורים'],['תצוגה מקדימה'],['תפריט הפרסום']
   ];
   const arLabels = [
-    ['صفّا التنقل والأدوات'],['مكتبة العمل'],['شاشة التطبيق'],['علامتا الخصائص والطبقات'],
+    ['صفّا التنقل والأدوات'],['مكتبة العمل'],['شاشة التطبيق'],['الخصائص','الطبقات'],
     ['شريط الشاشات'],['شريط أدوات التحرير'],['علامات تبويب المكتبة الأربع'],['منطقة العناصر في المكتبة'],
     ['منطقة الرسومات في المكتبة'],['القوالب','الأمثلة'],['اختيار مكوّن من المكتبة'],['شاشة التطبيق'],
     ['منطقة الخصائص'],['قائمة الطبقات'],['قائمة الشاشة النشطة'],['أدوات الهوية'],
@@ -161,14 +161,19 @@ module.exports = function (T) {
       eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
       ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');
       ok(await heading.evaluate(el=>!!el.closest('.guide-step-heading')),'step title stays above the scrolling text');
-      const focus=await outline.evaluate(el=>({position:getComputedStyle(el).position,box:el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0,dim:getComputedStyle(document.querySelector('.guide-dimmer')).backgroundColor,after:getComputedStyle(el,'::after').content}));
+      const focus=await outline.evaluate(el=>({position:getComputedStyle(el).position,box:el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0,dim:getComputedStyle(document.querySelector('.guide-dimmer')).backgroundColor,after:getComputedStyle(el,'::after').content,animation:getComputedStyle(el).animationName,labelAnimation:getComputedStyle(el,'::before').animationName}));
       eq(focus.position,'fixed','focus marker stays aligned to the viewport');
       eq(focus.box,true,'focus marker has a visible outline area');
       ok(focus.dim.includes('0.46'),'background is dimmed moderately');
       ok(focus.after!=='"✓"','focus marker does not use a completion checkmark');
+      eq(focus.animation,'guidePulse','focus marker visibly pulses');
+      eq(focus.labelAnimation,'guideLabelPulse','focus label pulses with the target');
       const fullHebrew=await heading.getAttribute('aria-label');
+      const typedBefore=await panel.evaluate(el=>el.querySelector('h2').textContent.length+[...el.querySelectorAll('.guide-copy p')].reduce((sum,p)=>sum+p.textContent.length,0));
       await p.waitForTimeout(180);
-      ok((await heading.textContent()).length<fullHebrew.length,'the title types at a readable pace');
+      const typedAfter=await panel.evaluate(el=>el.querySelector('h2').textContent.length+[...el.querySelectorAll('.guide-copy p')].reduce((sum,p)=>sum+p.textContent.length,0));
+      const typedInWindow=typedAfter-typedBefore;
+      ok(typedInWindow>0&&typedInWindow<=8,'typing advances at a readable pace ('+typedInWindow+' characters in 180ms)');
       await waitForTyping(panel);
       eq(await heading.textContent(),fullHebrew,'the Hebrew heading finishes typing');
       eq(await panel.getAttribute('data-typing'),'false','typing finishes cleanly');
@@ -179,6 +184,12 @@ module.exports = function (T) {
       eq(await panel.getAttribute('data-typing'),'true','typing restarts on the next step');
       await waitForTyping(panel);
       eq(await heading.textContent(),await heading.getAttribute('aria-label'),'the next Hebrew heading finishes typing');
+      await panel.locator('[data-g="next"]').click();
+      await panel.locator('[data-g="next"]').click();
+      await p.waitForTimeout(360);
+      const tabFocus=await p.locator('.guide-outline').evaluateAll(nodes=>nodes.map(n=>({target:n.dataset.target,animation:getComputedStyle(n).animationName,labelAnimation:getComputedStyle(n,'::before').animationName})));
+      eq(JSON.stringify(tabFocus.map(x=>x.target)),JSON.stringify(['#propPanel .ptab[data-tab="props"]','#propPanel .ptab[data-tab="layers"]']),'step 4 highlights each tab, not the enclosing tab bar');
+      ok(tabFocus.every(x=>x.animation==='guidePulse'&&x.labelAnimation==='guideLabelPulse'),'both step 4 tab markers and labels visibly pulse');
       await panel.locator('[data-g="close"]').click();
       await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
       const arabicPanel=p.locator('.studio-guide'),arabicHeading=arabicPanel.locator('h2');

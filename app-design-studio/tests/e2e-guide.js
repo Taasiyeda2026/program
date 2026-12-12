@@ -1,61 +1,95 @@
-/* e2e-guide.js — clear spotlight and full bilingual guide coverage. */
+/* e2e-guide.js — bilingual content, correct spotlight targets and readable responsive layout. */
 'use strict';
 module.exports = function (T) {
   const { test, newPage, open, eq, ok } = T;
+  async function checkLayout(page, panel, step, language) {
+    const panelBox=await panel.boundingBox(),body=panel.locator('.guide-body'),nav=panel.locator('.guide-nav');
+    const bodyBox=await body.boundingBox(),navBox=await nav.boundingBox();
+    const viewportWidth=await page.evaluate(()=>innerWidth);
+    ok(panelBox&&panelBox.width>250&&panelBox.height>180,language+' step '+step+': guide panel has usable size');
+    ok(panelBox.x>=-1&&panelBox.x+panelBox.width<=viewportWidth+1,language+' step '+step+': panel fits viewport width');
+    ok(navBox&&navBox.y>=panelBox.y&&navBox.y+navBox.height<=panelBox.y+panelBox.height+1,language+' step '+step+': navigation stays inside panel');
+    ok(bodyBox&&navBox.y>=bodyBox.y+bodyBox.height-1,language+' step '+step+': navigation is outside the scrolling text area');
+    const dimensions=await panel.evaluate(el=>{
+      const b=el.querySelector('.guide-body'),n=el.querySelector('.guide-nav');
+      return {panelScrollWidth:el.scrollWidth,panelClientWidth:el.clientWidth,bodyScrollWidth:b.scrollWidth,bodyClientWidth:b.clientWidth,bodyOverflow:getComputedStyle(b).overflowY,navTop:n.getBoundingClientRect().top};
+    });
+    ok(dimensions.panelScrollWidth<=dimensions.panelClientWidth+1,language+' step '+step+': no horizontal panel overflow');
+    ok(dimensions.bodyScrollWidth<=dimensions.bodyClientWidth+1,language+' step '+step+': no horizontal text overflow');
+    eq(dimensions.bodyOverflow,'auto',language+' step '+step+': text area is scrollable');
+    await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+    const atBottom=await panel.evaluate(el=>{
+      const b=el.querySelector('.guide-body').getBoundingClientRect(),p=el.querySelector('.guide-practice').getBoundingClientRect(),n=el.querySelector('.guide-nav').getBoundingClientRect();
+      return {practiceInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.top};
+    });
+    ok(atBottom.practiceInside,language+' step '+step+': practice instruction is reachable by scrolling');
+    ok(Math.abs(atBottom.navTop-dimensions.navTop)<1,language+' step '+step+': navigation stays fixed while text scrolls');
+    await body.evaluate(el=>{el.scrollTop=0;});
+    eq(await panel.locator('.guide-copy p').count()>0,true,language+' step '+step+': explanation is separated into readable paragraphs');
+    eq(await page.locator('.guide-outline').count(),1,language+' step '+step+': one highlighted area is visible');
+    ok((await page.locator('.guide-outline').getAttribute('data-label')||'').length>2,language+' step '+step+': highlighted area has a meaningful label');
+  }
   return async function run() {
-    await test('studio guide: 19 complete Hebrew steps, explicit spotlight label, next/previous and close', async (errs) => {
-      const p = await newPage({}, errs); await open(p);
-      await p.locator('#btnGuide').click();
+    await test('studio guide: all 19 Hebrew steps have accurate focus and readable layout',async errs=>{
+      const p=await newPage({},errs);await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide');
       eq(await panel.count(),1,'guide opens');
-      eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19','19 steps are shown');
-      eq(await panel.locator('.guide-legend').count(),0,'guide contains no explanation of its own overlay');
-      const openingText=await panel.locator('.guide-body').textContent();
-      ok(!openingText.includes('המסגרת הצהובה־תכלת')&&!openingText.includes('שאר המסך מוחשך'),'guide explains the studio, not the visual effect');
-      const first=p.locator('.guide-outline');
-      eq(await first.getAttribute('data-label'),'סרגל הסטודיו העליון','first step highlights top toolbar, not the whole canvas');
-      const firstBox=await first.boundingBox();ok(firstBox.height<180,'first spotlight is limited to top toolbar');
-      await panel.locator('[data-g="next"]').click();
-      eq(await p.locator('.guide-outline').getAttribute('data-label'),'ספריית העבודה','second step highlights library');
-      await panel.locator('[data-g="next"]').click();
-      eq(await p.locator('.guide-outline').getAttribute('data-label'),'מסך האפליקציה בתוך משטח העבודה','third step highlights phone screen');
-      const phoneBox=await p.locator('.guide-outline').boundingBox();ok(phoneBox.width<500&&phoneBox.height<900,'phone spotlight is bounded to device');
-      await panel.locator('[data-g="next"]').click();
-      eq(await p.locator('.guide-outline').getAttribute('data-label'),'חלונית המאפיינים והשכבות','fourth step highlights properties');
-      await panel.locator('[data-g="next"]').click();
-      eq(await p.locator('.guide-outline').getAttribute('data-label'),'רצועת המסכים התחתונה','fifth step highlights screen strip');
-      await panel.locator('[data-g="next"]').click();
-      for(let i=6;i<=19;i++){
-
-        eq(await panel.locator('.guide-count').textContent(),'שלב '+i+' מתוך 19','step count '+i);
-        const focus=await p.locator('.guide-outline').getAttribute('data-label');
-        ok(focus&&focus.length>2,'visible spotlight label for step '+i);
-        ok((await panel.locator('h2').textContent()).length>3,'step '+i+' has a title');
-        ok((await panel.locator('.guide-body p').textContent()).length>80,'step '+i+' has a complete explanation');
-        if(i<19) await panel.locator('[data-g="next"]').click();
+      eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19','19 Hebrew steps are shown');
+      eq(await panel.locator('.guide-legend').count(),0,'guide does not explain its own overlay');
+      const expected=[
+        'סרגל הסטודיו העליון','ספריית העבודה','מסך האפליקציה בתוך משטח העבודה',
+        'חלונית המאפיינים והשכבות','רצועת המסכים התחתונה','שורת כלי העבודה',
+        'ארבע לשוניות הספרייה','אזור הרכיבים בספרייה','אזור הגרפיקה בספרייה',
+        'לשוניות התבניות והדוגמאות','אזור התוכן בספרייה','מסך העבודה המרכזי',
+        'חלונית המאפיינים','רשימת השכבות','רצועת המסכים בתחתית',
+        'כלי המיתוג','מפת הקישורים בין המסכים','כפתור התצוגה המקדימה','תפריט הפרסום והקבצים'
+      ];
+      for(let i=0;i<19;i++){
+        const n=i+1;
+        eq(await panel.locator('.guide-count').textContent(),'שלב '+n+' מתוך 19','Hebrew step counter '+n);
+        eq(await p.locator('.guide-outline').getAttribute('data-label'),expected[i],'Hebrew step '+n+' highlights the area described');
+        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText(),practice=await panel.locator('.guide-practice span').textContent();
+        ok(title.length>3&&copy.length>100&&practice.length>15,'Hebrew step '+n+' has complete instructional content');
+        ok(!/[A-Za-z]/.test(title+' '+copy+' '+practice),'Hebrew step '+n+' contains no English wording');
+        await checkLayout(p,panel,n,'Hebrew');
+        if(i<18)await panel.locator('[data-g="next"]').click();
       }
       await panel.locator('[data-g="prev"]').click();
       eq(await panel.locator('.guide-count').textContent(),'שלב 18 מתוך 19','previous step works');
       await panel.locator('[data-g="close"]').click();
-      eq(await p.locator('.studio-guide').count(),0,'guide closes');
+      eq(await panel.count(),0,'guide closes');
       await p.context().close();
     });
-    await test('studio guide: all 19 steps are localized in Arabic', async (errs) => {
+    await test('studio guide: all 19 Arabic steps have accurate focus and readable layout',async errs=>{
       const p=await newPage({},errs);await open(p);await p.locator('#btnLang').click();await p.locator('#btnGuide').click();
-      const panel=p.locator('.studio-guide');eq(await panel.getAttribute('lang'),'ar');eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19');
+      const panel=p.locator('.studio-guide');
+      eq(await panel.getAttribute('lang'),'ar');
+      eq(await panel.locator('.guide-progress').getAttribute('aria-valuemax'),'19');
       for(let i=0;i<19;i++){
-        if(i===0){const intro=await panel.locator('.guide-body').textContent();ok(!intro.includes('الإطار الأصفر والسماوي')&&!intro.includes('بقية الشاشة معتمة'),'Arabic guide does not describe its own visual overlay');}
-        ok((await panel.locator('h2').textContent()).length>3,'Arabic title '+(i+1));
-        ok((await panel.locator('.guide-body p').textContent()).length>70,'Arabic explanation '+(i+1));
-        ok((await p.locator('.guide-outline').getAttribute('data-label')).length>2,'Arabic spotlight label '+(i+1));
+        const n=i+1;
+        eq(await panel.locator('.guide-count').textContent(),'الخطوة '+n+' من 19','Arabic step counter '+n);
+        const title=await panel.locator('h2').textContent(),copy=await panel.locator('.guide-copy').innerText(),practice=await panel.locator('.guide-practice span').textContent();
+        ok(title.length>3&&copy.length>90&&practice.length>15,'Arabic step '+n+' has complete instructional content');
+        ok(!/[A-Za-z]/.test(title+' '+copy+' '+practice),'Arabic step '+n+' contains no English wording');
+        await checkLayout(p,panel,n,'Arabic');
         if(i<18)await panel.locator('[data-g="next"]').click();
       }
       await panel.locator('[data-g="close"]').click();await p.context().close();
     });
-    await test('studio guide: mobile drawer fallback is explicitly identified', async (errs) => {
+    await test('studio guide: mobile layout remains readable across all 19 steps',async errs=>{
       const p=await newPage({viewport:{width:390,height:844}},errs);await open(p);await p.locator('#btnGuide').click();
-      const panel=p.locator('.studio-guide');await panel.locator('[data-g="next"]').click();
-      eq(await p.locator('.guide-outline').getAttribute('data-label'),'פתיחת ספריית העבודה','mobile library fallback is labelled');
+      const panel=p.locator('.studio-guide');
+      for(let i=0;i<19;i++){
+        const n=i+1;
+        eq(await panel.locator('.guide-count').textContent(),'שלב '+n+' מתוך 19','mobile step counter '+n);
+        const box=await panel.boundingBox(),nav=await panel.locator('.guide-nav').boundingBox();
+        ok(box&&box.width<=374&&box.x>=0&&box.x+box.width<=390,'mobile step '+n+' guide fits the screen');
+        ok(nav&&nav.y+nav.height<=box.y+box.height+1,'mobile step '+n+' navigation remains visible');
+        const widths=await panel.evaluate(el=>({panel:el.scrollWidth-el.clientWidth,body:el.querySelector('.guide-body').scrollWidth-el.querySelector('.guide-body').clientWidth}));
+        ok(widths.panel<=1&&widths.body<=1,'mobile step '+n+' has no horizontal overflow');
+        ok(await p.locator('.guide-outline').getAttribute('data-label').then(x=>x.length>2),'mobile step '+n+' has a visible focus label');
+        if(i<18)await panel.locator('[data-g="next"]').click();
+      }
       await panel.locator('[data-g="close"]').click();await p.context().close();
     });
   };

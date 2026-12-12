@@ -410,10 +410,17 @@
   });
 
   /* ---------- templates ---------- */
+  let templateGroup = '', exampleGroup = '';
+  const templateGroups = {start:['splash','login'],main:['home','profile','settings'],content:['search','categories','product','recommend','favorites'],service:['cart','tasks'],summary:['results','progress']};
+  function galleryHeader(title, back) { return '<div class="asset-header"><div class="asset-path">'+(back?'<button type="button" class="gallery-back asset-back">'+U.esc(t('assets.back'))+'</button>':'')+'<h3>'+U.esc(title)+'</h3></div></div>'; }
   function renderTemplates() {
     const p = S().project, T = ADS.templates;
-    let h = '<p class="ui-hint">' + t('tpl.hint') + '</p><div class="ui-tpl-grid">';
-    for (const tp of T.screens) {
+    if (!templateGroup) {
+      body.innerHTML=galleryHeader(t('lib.templates'),false)+'<div class="asset-grid asset-groups">'+Object.entries(templateGroups).map(([key,ids])=>'<button type="button" class="asset-tile asset-group" data-template-group="'+key+'">'+ADS.icon(T.screens.find(x=>x.id===ids[0]).icon,28)+'<span>'+U.esc(t('gallery.'+key))+'</span><small>'+ids.length+'</small></button>').join('')+'</div>';
+      body.querySelectorAll('[data-template-group]').forEach(b=>b.addEventListener('click',()=>{templateGroup=b.dataset.templateGroup;renderTemplates();body.scrollTop=0;}));return;
+    }
+    let h=galleryHeader(t('lib.templates')+' / '+t('gallery.'+templateGroup),true)+'<div class="ui-tpl-grid">';
+    for (const tp of T.screens.filter(x=>templateGroups[templateGroup].includes(x.id))) {
       const scr = T.build(tp.id, p);
       const title = tp.name[ADS.i18n.lang] || tp.name.he;
       const titleHTML = '<span class="ui-gallery-label">' + ADS.icon(tp.icon, 16) + '<b>' + U.esc(title) + '</b></span>';
@@ -422,6 +429,7 @@
     }
     h += '</div>';
     body.innerHTML = h;
+    body.querySelector('.gallery-back').addEventListener('click',()=>{templateGroup='';renderTemplates();body.scrollTop=0;});
     body.querySelectorAll('[data-tpl],[data-tpl-add]').forEach((b) => b.addEventListener('click', () => ADS.screens.addTemplate(b.dataset.tpl || b.dataset.tplAdd)));
     body.querySelectorAll('[data-tpl-replace]').forEach((b) => b.addEventListener('click', () => ADS.screens.replaceWithTemplate(b.dataset.tplReplace)));
   }
@@ -429,20 +437,26 @@
   /* ---------- examples ---------- */
   function renderExamples() {
     const lang = ADS.i18n.lang;
-    let h = '<p class="ui-hint">' + t('ex.hint') + '</p><div class="ui-ex-list">';
-    for (const ex of ADS.examples.list) {
+    if (!exampleGroup) {
+      body.innerHTML=galleryHeader(t('lib.examples'),false)+'<div class="asset-grid asset-groups">'+ADS.examples.list.map(ex=>'<button type="button" class="asset-tile asset-group" data-example-group="'+ex.id+'">'+ADS.icon('phone2',28)+'<span>'+U.esc(ex.tag[lang]||ex.tag.he)+'</span></button>').join('')+'</div>';
+      body.querySelectorAll('[data-example-group]').forEach(b=>b.addEventListener('click',()=>{exampleGroup=b.dataset.exampleGroup;renderExamples();body.scrollTop=0;}));return;
+    }
+    const chosen=ADS.examples.list.find(x=>x.id===exampleGroup);
+    let h=galleryHeader(t('lib.examples')+' / '+U.esc(chosen.tag[lang]||chosen.tag.he),true)+'<div class="ui-ex-list">';
+    for (const ex of ADS.examples.list.filter(x=>x.id===exampleGroup)) {
       const ep = ADS.examples.build(ex.id, lang);
       const logo = ep.brand.logo;
       const previews = ep.screens.slice(0, 3).map(screen => ADS.templates.previewHTML(screen, ep, .101)).join('');
       h += '<article class="ui-ex" style="--example-color:' + ex.color + '"><header class="ui-ex-top">' +
         (logo ? '<img alt="" src="' + U.esc(U.svgToDataURL(logo.svg)) + '">' : '') +
-        '<div><h3><bdi>' + U.esc(ex.title) + '</bdi></h3><p class="ui-ex-sub">' + U.esc(ex.tag[lang] || ex.tag.he) + '</p></div></header>' +
+        '<div><h3><bdi>' + U.esc(ADS.i18n.pick(ex.localizedTitle)) + '</bdi></h3><p class="ui-ex-sub">' + U.esc(ex.tag[lang] || ex.tag.he) + '</p></div></header>' +
         '<div class="lib-example-body"><div class="ui-ex-screens">' + previews + '</div><dl class="ui-ex-dl"><dt>' + t('ex.need') + '</dt><dd>' + U.esc(ep.meta.product.need) +
         '</dd><dt>' + t('ex.audience') + '</dt><dd>' + U.esc(ep.meta.product.audience) + '</dd></dl></div>' +
         '<div class="ui-ex-act"><button type="button" class="ui-btn primary" data-ex="' + ex.id + '">' + ADS.icon('phone2', 14) + t('ex.edit') + '</button></div></article>';
     }
     h += '</div>';
     body.innerHTML = h;
+    body.querySelector('.gallery-back').addEventListener('click',()=>{exampleGroup='';renderExamples();body.scrollTop=0;});
     body.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => ADS.app.openExample(b.dataset.ex)));
   }
 })();

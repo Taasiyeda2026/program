@@ -105,7 +105,7 @@ module.exports = function (T) {
       await panel.locator('[data-g="close"]').click();await p.context().close();
     });
     await test('studio guide: Hebrew and Arabic text is typed progressively with a blinking cursor',async errs=>{
-      const p=await newPage({},errs);await open(p);await p.locator('#btnGuide').click();
+      const p=await newPage({},errs);await p.emulateMedia({reducedMotion:'no-preference'});await open(p);await p.locator('#btnGuide').click();
       const panel=p.locator('.studio-guide'),heading=panel.locator('h2'),outline=p.locator('.guide-outline');
       eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
       ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');

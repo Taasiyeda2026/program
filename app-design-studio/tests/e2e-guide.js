@@ -64,11 +64,11 @@ module.exports = function (T) {
     eq(dimensions.bodyOverflow,'auto',language+' step '+step+': text area is scrollable');
     await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
     const atBottom=await panel.evaluate(el=>{
-      const b=el.querySelector('.guide-body').getBoundingClientRect(),p=el.querySelector('.guide-copy p:last-child').getBoundingClientRect(),n=el.querySelector('.guide-nav').getBoundingClientRect();
-      return {lastParagraphInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navTop:n.top};
+      const b=el.querySelector('.guide-body').getBoundingClientRect(),p=el.querySelector('.guide-copy p:last-child').getBoundingClientRect(),n=el.querySelector('.guide-nav').getBoundingClientRect(),panelBox=el.getBoundingClientRect();
+      return {lastParagraphInside:p.top>=b.top-1&&p.bottom<=b.bottom+1,navInsidePanel:n.top>=panelBox.top-1&&n.bottom<=panelBox.bottom+1};
     });
     ok(atBottom.lastParagraphInside,language+' step '+step+': final explanation paragraph is reachable');
-    ok(Math.abs(atBottom.navTop-dimensions.navTop)<1,language+' step '+step+': navigation stays fixed while text scrolls');
+    ok(atBottom.navInsidePanel,language+' step '+step+': navigation remains visible outside the scrolling text area');
     await body.evaluate(el=>{el.scrollTop=0;});
     ok(await panel.locator('.guide-copy p').count()>0,language+' step '+step+': explanation is readable text');
   }

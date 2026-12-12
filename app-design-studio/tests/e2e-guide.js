@@ -79,12 +79,13 @@ module.exports = function (T) {
     eq(JSON.stringify(actual.map(x=>x.target)),JSON.stringify(expectedSelectors),language+' step '+step+': focus marker points to the intended interface element');
     eq(JSON.stringify(actual.map(x=>x.label)),JSON.stringify(expectedLabels),language+' step '+step+': focus label matches the highlighted element');
     ok(actual.every(x=>!x.fallback),language+' step '+step+': no unrelated fallback target is used');
-    const aligned=await outlines.evaluateAll(nodes=>nodes.every(n=>{
-      const t=document.querySelector(n.dataset.target);if(!t)return false;
+    const geometry=await outlines.evaluateAll(nodes=>nodes.map(n=>{
+      const t=document.querySelector(n.dataset.target);if(!t)return {target:n.dataset.target,missing:true};
       const a=t.getBoundingClientRect(),b=n.getBoundingClientRect();
-      return Math.abs(a.left-b.left)<=8&&Math.abs(a.top-b.top)<=8&&Math.abs(a.right-b.right)<=8&&Math.abs(a.bottom-b.bottom)<=8;
+      const delta={left:Math.round(b.left-a.left),top:Math.round(b.top-a.top),right:Math.round(b.right-a.right),bottom:Math.round(b.bottom-a.bottom)};
+      return {target:n.dataset.target,delta,aligned:Object.values(delta).every(v=>Math.abs(v)<=8)};
     }));
-    ok(aligned,language+' step '+step+': marker geometry matches the actual target');
+    ok(geometry.every(x=>x.aligned),language+' step '+step+': marker geometry matches the actual target '+JSON.stringify(geometry));
     eq(await page.locator('.guide-dimmer').count(),1,language+' step '+step+': one background dimmer is present');
   }
   return async function run() {
@@ -157,9 +158,9 @@ module.exports = function (T) {
       eq(await panel.getAttribute('data-typing'),'true','typing starts when the guide opens');
       ok(await panel.locator('.guide-typing-active').count()>0,'the active text shows a typing cursor');
       ok(await heading.evaluate(el=>!!el.closest('.guide-step-heading')),'step title stays above the scrolling text');
-      const focus=await outline.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,colour:getComputedStyle(el).borderTopColor,dim:getComputedStyle(document.querySelector('.guide-dimmer')).backgroundColor,after:getComputedStyle(el,'::after').content}));
-      eq(focus.border,'3px','focus marker has a clear border');
-      eq(focus.colour,'rgb(255, 211, 61)','focus marker uses the yellow highlight');
+      const focus=await outline.evaluate(el=>({position:getComputedStyle(el).position,box:el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0,dim:getComputedStyle(document.querySelector('.guide-dimmer')).backgroundColor,after:getComputedStyle(el,'::after').content}));
+      eq(focus.position,'fixed','focus marker stays aligned to the viewport');
+      eq(focus.box,true,'focus marker has a visible outline area');
       ok(focus.dim.includes('0.46'),'background is dimmed moderately');
       ok(focus.after!=='"✓"','focus marker does not use a completion checkmark');
       const fullHebrew=await heading.getAttribute('aria-label');

@@ -199,7 +199,7 @@ describe('dedicated A4 catalog',()=>{
   });
 
   test('course editorial hero uses 60 percent left image column, right aligned copy and academic hours',async()=>{
-    const heroes=await page.$eval('#printRoot .sp-course-hero:not(.sp-detail-text-only)',es=>es.map(e=>{
+    const heroes=await page.$$eval('#printRoot .sp-course-hero:not(.sp-detail-text-only)',es=>es.map(e=>{
       const copy=e.querySelector('.sp-detail-hero-copy'),media=e.querySelector('.sp-detail-hero-media');
       const c=copy.getBoundingClientRect(),m=media.getBoundingClientRect();
       return {ratio:m.width/(m.width+c.width),left:m.right<=c.left+1,align:getComputedStyle(copy).textAlign,
@@ -309,7 +309,7 @@ describe('dedicated A4 catalog',()=>{
   test('multiple courses print in requested order with individual syllabus and no page numbers',async()=>{
     const ids=['course-57651','course-6089'];
     await prepare({scope:'multiple',itemIds:ids,customSyllabuses:{'course-57651':{rows:[{span:1,title:'מפגש מותאם',description:'תוכן בדיקה'}]}}});
-    const pages=await page.$eval('#printRoot .sp-page',es=>es.map(e=>({id:e.dataset.entryId,text:e.textContent})));
+    const pages=await page.$$eval('#printRoot .sp-page',es=>es.map(e=>({id:e.dataset.entryId,text:e.textContent})));
     assert.deepEqual([...new Set(pages.map(p=>p.id))],ids);
     assert.ok(pages.some(p=>p.id===ids[0]&&p.text.includes('מפגש מותאם')));
     assert.ok(!pages.some(p=>p.id===ids[1]&&p.text.includes('מפגש מותאם')));

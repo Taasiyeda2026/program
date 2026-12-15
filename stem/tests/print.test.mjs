@@ -186,6 +186,18 @@ describe('dedicated A4 catalog',()=>{
     }
   });
 
+  test('course photos use a single four-edge alpha mask at their intrinsic aspect ratio',async()=>{
+    const photos=await page.$$eval('#printRoot .sp-course-hero .sci-detail-media img',es=>es.map(e=>{
+      const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+      return {mask:s.maskImage,ratio:r.width/r.height,natural:e.naturalWidth/e.naturalHeight};
+    }));
+    assert.equal(photos.length,9);
+    for(const p of photos){
+      assert.ok(p.mask.startsWith('url(')&&p.mask.includes('image/svg+xml'),'single alpha mask');
+      assert.ok(Math.abs(p.ratio/p.natural-1)<.02,'mask follows photo rectangle');
+    }
+  });
+
   test('real PDF pages match the numbered frames, with no footer-only extra page',async()=>{
     const expected=await page.locator('#printRoot .sp-page').count();
     const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});

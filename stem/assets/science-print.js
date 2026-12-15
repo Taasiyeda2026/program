@@ -1085,6 +1085,14 @@
       if (!image.naturalWidth || !image.naturalHeight) {
         throw new Error('התמונה ' + (image.alt ? '״' + image.alt + '״' : 'בקטלוג') + ' לא נטענה כראוי.');
       }
+      // Match the mask to the actual photo rectangle, not object-fit letterboxing.
+      const frame=image.closest('.sp-course-hero .sci-detail-media');
+      if(frame&&frame.clientWidth&&frame.clientHeight){
+        const scale=Math.min(frame.clientWidth/image.naturalWidth,frame.clientHeight/image.naturalHeight);
+        image.style.width=(image.naturalWidth*scale)+'px';
+        image.style.height=(image.naturalHeight*scale)+'px';
+        image.style.flex='none';
+      }
     }));
   }
 
@@ -1371,7 +1379,7 @@
     dialog.querySelectorAll('.sp-syllabus-editor input,.sp-syllabus-editor textarea').forEach(input=>{input.disabled=busy;});
     if(!busy&&draft)refreshSyllabusEditor();
     const submit = dialog.querySelector('.sp-choice-submit');
-    if (submit) submit.textContent = busy ? 'מכינים את הקטלוג…' : 'הפקת PDF';
+    if (submit) submit.textContent = busy ? 'מכינים את הקטלוג…' : 'הדפסה / שמירה כ-PDF';
   }
 
   function ensureDialog() {
@@ -1386,7 +1394,7 @@
     const heading = make('h2', '', 'מה להפיק ל-PDF?');
     heading.id = 'sp-choice-heading';
     head.append(heading);
-    head.append(make('p', '', 'בחרו את היקף הקטלוג. התוכן, התמונות והסילבוסים ייאספו ממקור הקטלוג המלא.'));
+    head.append(make('p', '', 'בחרו את היקף הקטלוג. בחלון ההדפסה של הדפדפן בחרו ביעד ״שמירה כ-PDF״ לקבלת קובץ PDF עם טקסט חי.'));
     form.append(head);
 
     const options = make('fieldset', 'sp-choice-options');
@@ -1438,7 +1446,7 @@
     const cancel = make('button', '', 'ביטול');
     cancel.type = 'button';
     cancel.addEventListener('click', () => closeDialog());
-    const submit = make('button', 'sp-choice-submit', 'הפקת PDF');
+    const submit = make('button', 'sp-choice-submit', 'הדפסה / שמירה כ-PDF');
     submit.type = 'submit';
     actions.append(cancel, submit);
     form.append(actions);

@@ -20,15 +20,57 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Determine regression scope
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          scope = 'full'
+          base = os.environ.get('BASE_SHA', '')
+          allowed = {'stem/assets/science-print.css', 'stem/assets/science-print.js', 'stem/tests/print.test.mjs'}
+          try:
+              if os.environ['EVENT_NAME'] in ('pull_request', 'push') and re.fullmatch(r'[0-9a-f]{40}', base) and int(base, 16):
+                  names = subprocess.check_output(['git', 'diff', '--no-renames', '--name-only', '-z', base, 'HEAD']).decode().strip('\0').split('\0')
+                  if names and all(n in allowed or n == 'stem/index.html' for n in names) and any(n in allowed for n in names):
+                      safe = True
+                      if 'stem/index.html' in names:
+                          def normalized(ref):
+                              source = subprocess.check_output(['git', 'show', ref + ':stem/index.html'])
+                              return re.sub(rb'(science-print\.(?:css|js)\?v=)[0-9]+', rb'\g<1>VERSION', source)
+                          safe = normalized(base) == normalized('HEAD')
+                      if safe:
+                          scope = 'print'
+          except (subprocess.SubprocessError, ValueError, UnicodeError):
+              pass
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('mode=' + scope, file=output)
+          print('Regression scope:', scope)
+          PY
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           package-manager-cache: false
-      - run: node --check stem/assets/science.js && node --check stem/assets/science-api.js
+      - name: Check shared JavaScript syntax
+        if: steps.scope.outputs.mode == 'full'
+        run: node --check stem/assets/science.js && node --check stem/assets/science-api.js
+      - name: Check print JavaScript syntax
+        run: node --check stem/assets/science-print.js
       - name: Verify WhatsApp / Open Graph share metadata
+        if: steps.scope.outputs.mode == 'full'
         run: node scripts/apply-share-meta.mjs --check
       - run: npm install --no-save --no-package-lock playwright-core
+      - name: Run targeted A4 print tests
+        if: steps.scope.outputs.mode == 'print'
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node --test stem/tests/print.test.mjs
       - name: Run STEM <-> workshops integration tests
+        if: steps.scope.outputs.mode == 'full'
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: node --test stem/tests/*.test.mjs

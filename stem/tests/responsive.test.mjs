@@ -139,8 +139,13 @@ describe('catalog responsive coverage',()=>{
         });
         assert.ok(target.h>=44,'effective age-tab target is at least44px');
         await page.touchscreen.tap(target.x,target.y);
-        await page.waitForFunction(()=>location.hash.includes('age-courses-middle'));
+        await page.waitForFunction(()=>location.hash.includes('age-courses-middle')&&document.querySelector('.sci-tab.is-active')?.getAttribute('href')?.includes('age-courses-middle'));
         await page.evaluate(()=>SCIENCE_UI.navigate({track:'workshops',age:'a-c'}));
+        // Workshop data and the shadow DOM mount asynchronously. Wait for either
+        // the real ready state or an explicit load error before measuring controls.
+        await page.waitForFunction(()=>document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('.detail-btn')||document.querySelector('#sciMainWrap .sci-error'));
+        const loadError=await page.locator('#sciMainWrap .sci-error').allTextContents();
+        assert.deepEqual(loadError,[],'workshop catalog must load successfully');
         assert.ok(await page.locator('.sci-ws-host .detail-btn').first().evaluate(e=>e.getBoundingClientRect().height>=44),'workshop touch target');
         await page.locator('.sci-ws-host .detail-btn').first().click();
         await page.waitForFunction(()=>document.querySelector('.sci-ws-host')?.shadowRoot?.querySelector('dialog.workshop-detail[open]'));

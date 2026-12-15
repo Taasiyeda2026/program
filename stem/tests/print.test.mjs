@@ -215,6 +215,18 @@ describe('dedicated A4 catalog',()=>{
     }
   });
 
+  test('printed course titles stay on one line within their column with compact subtitle spacing',async()=>{
+    const titles=await page.$eval('#printRoot .sp-course-hero .sp-entry-title',es=>es.map(e=>{
+      const range=document.createRange();range.selectNodeContents(e);
+      const text=range.getBoundingClientRect(),box=e.getBoundingClientRect();
+      const sub=e.parentElement.querySelector('.lead');
+      return {name:e.textContent,nowrap:getComputedStyle(e).whiteSpace,inside:text.left>=box.left-1&&text.right<=box.right+1,
+        gap:sub?sub.getBoundingClientRect().top-box.bottom:0};
+    }));
+    assert.equal(titles.length,9);
+    for(const t of titles){assert.equal(t.nowrap,'nowrap',t.name);assert.ok(t.inside,t.name+' fits');assert.ok(t.gap<=2,t.name+' compact subtitle');}
+  });
+
   test('real PDF pages match the numbered frames, with no footer-only extra page',async()=>{
     const expected=await page.locator('#printRoot .sp-page').count();
     const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});

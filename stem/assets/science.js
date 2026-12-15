@@ -1784,9 +1784,11 @@ async function printCatalogModel(options={}){
   const scope=options.scope|| (context.itemId?'item':context.trackId?'track':'full');
   const trackId=options.trackId||context.trackId;
   const itemId=options.itemId||context.itemId;
-  if(!['full','track','item'].includes(scope))throw new Error('אפשרות ההדפסה אינה תקינה.');
+  if(!['full','track','item','multiple'].includes(scope))throw new Error('אפשרות ההדפסה אינה תקינה.');
   if(scope==='track'&&!state.tracks.some(t=>t.id===trackId))throw new Error('יש לבחור מסלול להדפסה.');
   if(scope==='item'&&!itemId)throw new Error('יש לבחור תוכנית להדפסה.');
+  const multiIds=scope==='multiple'?[...new Set(options.itemIds||[])]:[];
+  if(scope==='multiple'&&(!multiIds.length||multiIds.some(id=>!context.items.some(i=>i.id===id&&i.syllabus?.length))))throw new Error('יש לבחור קורסים זמינים להדפסה.');
   const tracks=state.tracks.slice().sort(sortByOrder).map(t=>{
     const d=trackDisplay(t);
     return {id:t.id,title:d.short,subtitle:d.blurb,image:d.image};
@@ -1840,7 +1842,7 @@ async function printCatalogModel(options={}){
     let node,kind;
     if(['course','club'].includes(item.item_type)){
       kind='program';
-      const custom=scope==='item'&&item.item_type==='course'&&options.customSyllabus;
+      const custom=item.item_type==='course'&&(scope==='item'?options.customSyllabus:scope==='multiple'?options.customSyllabuses?.[item.id]:null);
       if(custom){
         if(!Array.isArray(custom.rows)||!custom.rows.length||custom.rows.length>100)throw new Error('יש להזין בין 1 ל-100 שורות מפגש.');
         let count=0;
@@ -1887,7 +1889,8 @@ async function printCatalogModel(options={}){
     model.entries.push({id:item.id,kind,programType:item.item_type,trackId:item.track_id,trackTitle:track?.title||item.track_id,
       title:item.display_title,subtitle:item.display_subtitle,age:item.age_label,node});
   }
-  if(scope==='item'&&selected)await appendItem(selected);
+  if(scope==='multiple'){for(const id of multiIds)await appendItem(itemById(id));}
+  else if(scope==='item'&&selected)await appendItem(selected);
   else if(scope==='item'){
     const w=(!state.shareIds||state.shareIds.has(itemId))&&originals.get(itemId);
     if(!w)throw new Error('הפעילות המבוקשת אינה זמינה להדפסה.');

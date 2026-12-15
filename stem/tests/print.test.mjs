@@ -87,7 +87,7 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(pages.filter(p=>p.workshopStarts).every(p=>!p.starts.length),'workshops never share a program page');
   });
 
-  test('every page has a logo, live text, clean footer and reliable numbering',async()=>{
+  test('every page has a logo, live text, clean footer without page numbers',async()=>{
     const pages=await page.$$eval('#printRoot .sp-page',es=>es.map(e=>({
       logo:e.querySelector('.sp-running-header img')?.complete,
       body:e.querySelector('.sp-page-body')?.textContent.trim(),
@@ -97,7 +97,7 @@ describe('dedicated A4 catalog',()=>{
     pages.forEach((p,i)=>{
       assert.ok(p.logo&&p.body,'nonempty page with logo');
       assert.ok(!p.footer.includes('תעשייה למען חינוך מתקדם')&&!p.footer.includes('taasiyeda.work'));
-      assert.ok(p.footer.includes(String(i+1))&&p.footer.includes(String(pages.length)),'explicit page numbering');
+      assert.ok(!/עמוד\s+\d+\s+מתוך/.test(p.footer),'no printed page numbering');
     });
   });
 
@@ -198,6 +198,23 @@ describe('dedicated A4 catalog',()=>{
     }
   });
 
+  test('course editorial hero uses 60 percent left image column, right aligned copy and academic hours',async()=>{
+    const heroes=await page.$$eval('#printRoot .sp-course-hero:not(.sp-detail-text-only)',es=>es.map(e=>{
+      const copy=e.querySelector('.sp-detail-hero-copy'),media=e.querySelector('.sp-detail-hero-media');
+      const c=copy.getBoundingClientRect(),m=media.getBoundingClientRect();
+      return {ratio:m.width/(m.width+c.width),left:m.right<=c.left+1,align:getComputedStyle(copy).textAlign,
+        hours:[...copy.querySelectorAll('[data-fact="hours"]')].map(n=>n.textContent),
+        header:e.closest('.sp-page').querySelector('.sp-running-header').textContent.trim()};
+    }));
+    assert.equal(heroes.length,9);
+    for(const h of heroes){
+      assert.ok(Math.abs(h.ratio-.6)<.02&&h.left,'image occupies 60 percent on left');
+      assert.equal(h.align,'right');
+      assert.equal(h.header,'','logo only');
+      assert.ok(h.hours.length&&h.hours.every(t=>t.endsWith('שעות אקדמאיות')),'academic hours');
+    }
+  });
+
   test('real PDF pages match the numbered frames, with no footer-only extra page',async()=>{
     const expected=await page.locator('#printRoot .sp-page').count();
     const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
@@ -289,6 +306,18 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(!(await page.locator('#printRoot').textContent()).includes('מפגש מותאם לבדיקה'));
   });
 
+  test('multiple courses print in requested order with individual syllabus and no page numbers',async()=>{
+    const ids=['course-57651','course-6089'];
+    await prepare({scope:'multiple',itemIds:ids,customSyllabuses:{'course-57651':{rows:[{span:1,title:'מפגש מותאם',description:'תוכן בדיקה'}]}}});
+    const pages=await page.$$eval('#printRoot .sp-page',es=>es.map(e=>({id:e.dataset.entryId,text:e.textContent})));
+    assert.deepEqual([...new Set(pages.map(p=>p.id))],ids);
+    assert.ok(pages.some(p=>p.id===ids[0]&&p.text.includes('מפגש מותאם')));
+    assert.ok(!pages.some(p=>p.id===ids[1]&&p.text.includes('מפגש מותאם')));
+    assert.equal(await page.locator('#printRoot .sp-page-number').count(),0);
+    const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
+    assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,pages.length);
+  });
+
   test('public catalog has no print button; internal print chooser retains all scopes',async()=>{
     await page.emulateMedia({media:'screen'});
     for(const route of [{},{track:'courses'},{track:'courses',item:'club-makers'}]){
@@ -298,7 +327,7 @@ describe('dedicated A4 catalog',()=>{
     await page.evaluate(()=>SCIENCE_PRINT.choose());
     const dialog=page.getByRole('dialog').last();
     await dialog.waitFor({state:'visible'});
-    assert.deepEqual(await dialog.locator('input[type="radio"]').evaluateAll(es=>es.map(e=>e.value).sort()),['full','item','track']);
+    assert.deepEqual(await dialog.locator('input[type="radio"]').evaluateAll(es=>es.map(e=>e.value).sort()),['full','item','multiple','track']);
     assert.ok(await dialog.locator('select option[value="club-makers"]').count()>0);
     await page.keyboard.press('Escape');
     assert.deepEqual(page.errors,[]);

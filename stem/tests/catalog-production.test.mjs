@@ -217,7 +217,7 @@ test('unified dashboard production, public selection, print and profile manageme
         await chooser.getByRole('button',{name:'הדפסה / שמירה כ-PDF'}).click();
         await popup.waitForFunction(() => window.printed, null, { timeout: 15000 });
       } catch (error) {
-        throw new Error('Science PDF: ' + (await popup.locator('.sci-error, .sp-print-error-page').allTextContents()).join(' '), { cause: error });
+        throw new Error('Science PDF: '+error.message+' | '+popup.url()+' | ' + (await popup.locator('.sci-error, .sp-print-error-page').allTextContents()).join(' '), { cause: error });
       }
       const document = popup.locator('#printRoot');
       assert.match(await document.textContent(), /מדע יצירתי/);

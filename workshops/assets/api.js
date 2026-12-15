@@ -25,5 +25,5 @@ const scienceAdmin=async()=>rpc('science_tech_admin_data',{},await adminToken())
 const scienceSave=async(entity,record)=>rpc('science_tech_save',{entity,record},await adminToken());
 const scienceSetStatus=async(id,status)=>rpc('science_tech_set_status',{p_id:id,p_status:status},await adminToken());
 const scienceDeleteLink=async(link)=>rpc('science_tech_delete_link',{p_item_id:link.item_id,p_linked_kind:link.linked_kind||'workshop',p_linked_id:link.linked_id,p_link_role:link.link_role},await adminToken());
-window.STEM_API={dashboardMode,saveMarketingProfile,createShortShare,resolveShortShare,marketingAdmin,marketingContact,submitInquiry,listInquiries,publicData,adminData,save,publish,sciencePublic,scienceAdmin,scienceSave,scienceSetStatus,scienceDeleteLink,login,logout,session,imageUrl,uploadImage,clearImageCache:()=>signed.clear()};
+window.STEM_API={dashboardMode,printAdminToken:adminToken,saveMarketingProfile,createShortShare,resolveShortShare,marketingAdmin,marketingContact,submitInquiry,listInquiries,publicData,adminData,save,publish,sciencePublic,scienceAdmin,scienceSave,scienceSetStatus,scienceDeleteLink,login,logout,session,imageUrl,uploadImage,clearImageCache:()=>signed.clear()};
 })();

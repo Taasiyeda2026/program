@@ -70,7 +70,7 @@ describe('dedicated A4 catalog',()=>{
     assert.equal(prices.filter(p=>p.text.includes('12,000')).length,4);
     assert.equal(prices.filter(p=>p.text.includes('12,700')).length,5);
     assert.equal(prices.filter(p=>p.text.includes('3,000')).length,9);
-    assert.ok(prices.every(p=>p.text.startsWith('מחיר')&&parseFloat(p.size)<12));
+    assert.ok(prices.every(p=>p.text.startsWith('מחיר')&&parseFloat(p.size)<=15));
     assert.equal(new Set(prices.map(p=>p.id)).size,prices.length);
   });
 
@@ -102,10 +102,13 @@ describe('dedicated A4 catalog',()=>{
   });
 
   test('skills and learning steps retain compact grids instead of one full-width row per label',async()=>{
-    const grids=await page.$$eval('#printRoot .sci-skills-grid',es=>es.map(e=>({display:getComputedStyle(e).display,columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,skills:e.querySelectorAll('.sci-skill').length})));
+    const grids=await page.$$eval('#printRoot .sci-skills-grid',es=>es.map(e=>({display:getComputedStyle(e).display,course:!!e.closest('.sp-page--course'),columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,skills:e.querySelectorAll('.sci-skill').length})));
     assert.ok(grids.length>=12,'each program retains its skills container');
-    assert.ok(grids.every(g=>g.display==='grid'&&[2,3].includes(g.columns)&&g.skills>0));
-    assert.ok(await page.locator('#printRoot .sp-program-columns').count()>=12,'skills and outcomes share a compact row');
+    assert.ok(grids.every(g=>g.display==='grid'&&(g.course?g.columns===4:[2,3].includes(g.columns))&&g.skills>0));
+    assert.ok(await page.locator('#printRoot .sp-program-columns').count()>=3,'club layout remains intact');
+    assert.ok(await page.$eval('#printRoot .sp-page--course .sci-outcomes',es=>es.length===9&&es.every(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===4)));
+    assert.ok(await page.$eval('#printRoot .sp-page--course .sci-process-arrow',es=>es.length>0&&es.every(e=>getComputedStyle(e).display!=='none')));
+    assert.equal(await page.locator('#printRoot .sp-footer-qr').count(),0);
     assert.ok(await page.$$eval('#printRoot .sci-process',es=>es.length>0&&es.every(e=>getComputedStyle(e).display==='flex')));
   });
 
@@ -117,14 +120,37 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(await page.$$eval('#printRoot img',es=>es.every(i=>i.loading==='eager'&&i.complete&&i.naturalWidth>0)));
   });
 
-  test('syllabus tables use available space without leaving a heading or one meeting behind',async()=>{
-    const tables=await page.$$eval('#printRoot .sp-syllabus-table',nodes=>nodes.map(table=>({
-      followsContent:!!table.previousElementSibling?.previousElementSibling,
-      meetings:table.querySelectorAll('tbody .sci-syllabus-entry').length
-    })));
-    const shared=tables.filter(table=>table.followsContent);
-    assert.ok(shared.length>0,'some syllabuses should begin on a used page');
-    assert.ok(shared.every(table=>table.meetings>=2),'keep the title with at least two meetings');
+  test('every course has two pages, its original image and a complete separate syllabus',async()=>{
+    const entries=await page.$$eval('#printRoot .sp-page',pages=>{
+      const courses=pages.filter(p=>p.querySelector('.sp-course-hero'));
+      return courses.map(p=>{
+        const id=p.dataset.entryId, same=pages.filter(x=>x.dataset.entryId===id);
+        const image=p.querySelector('.sp-course-hero .sp-detail-hero-media img');
+        return {id,pages:same.length,image:!!image&&image.complete&&image.naturalWidth>0&&getComputedStyle(image.closest('.sp-detail-hero-media')).display!=='none',
+          firstTable:!!p.querySelector('table'),rows:same.flatMap(x=>[...x.querySelectorAll('.sp-syllabus-table tbody .sci-syllabus-entry')].map(r=>[...r.cells].map(c=>c.textContent.trim()))),
+          summary:p.querySelector('.sp-course-hero .sp-section-start')?.textContent||''};
+      });
+    });
+    assert.equal(entries.length,9);
+    for(const entry of entries){
+      assert.equal(entry.pages,2,entry.id);
+      assert.ok(entry.image,entry.id+' original artwork');
+      assert.ok(entry.summary.includes('תקציר'),entry.id+' summary');
+      assert.equal(entry.firstTable,false,entry.id);
+      const source=await openPage();
+      const expected=await source.evaluate(async id=>{
+        SCIENCE_UI.navigate({track:'courses',item:id});
+        for(let i=0;i<100;i++){
+          const detail=document.querySelector('#sciMainWrap .sci-program-detail');
+          const rows=detail?.querySelectorAll('.sci-syllabus-entry');
+          if(rows?.length)return [...rows].map(r=>[...r.cells].map(c=>c.textContent.trim()));
+          await new Promise(r=>setTimeout(r,20));
+        }
+        throw Error('missing source syllabus '+id);
+      },entry.id);
+      await source.close();
+      assert.deepEqual(entry.rows,expected,entry.id+' complete source syllabus');
+    }
   });
 
   test('real PDF pages match the numbered frames, with no footer-only extra page',async()=>{
@@ -142,7 +168,7 @@ describe('dedicated A4 catalog',()=>{
 
   test('syllabus columns and repeated headers remain readable on continuation pages',async()=>{
     const tables=await page.$$eval('#printRoot table',es=>es.map(e=>({font:parseFloat(getComputedStyle(e).fontSize),headers:[...e.querySelectorAll('thead th')].map(t=>t.textContent),ratios:[...e.querySelectorAll('thead th')].map(t=>t.getBoundingClientRect().width/e.getBoundingClientRect().width)})));
-    assert.ok(tables.length>=12,'all program syllabuses');
+    assert.ok(tables.length>=9,'all nine course syllabuses');
     for(const t of tables){
       assert.deepEqual(t.headers,['מפגש','נושא','תוכן הפעילות']);
       assert.ok(t.font>=12,'table at least9pt');

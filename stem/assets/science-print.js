@@ -64,17 +64,18 @@
   function normalizeScope(options, context) {
     const source = options && typeof options === 'object' ? options : {};
     const fallback = defaultScope(context);
-    const scope = ['full', 'track', 'item'].includes(source.scope) ? source.scope : fallback.scope;
+    const scope = ['full', 'track', 'item', 'multiple'].includes(source.scope) ? source.scope : fallback.scope;
     return {
       scope,
       trackId: scope === 'full' ? '' : String(source.trackId || fallback.trackId || ''),
       itemId: scope === 'item' ? String(source.itemId || fallback.itemId || '') : '',
+      ...(scope === 'multiple' ? {itemIds:[...new Set((source.itemIds||[]).map(String))],customSyllabuses:JSON.parse(JSON.stringify(source.customSyllabuses||{}))}:{}),
       ...(scope === 'item' && source.customSyllabus ? {customSyllabus:JSON.parse(JSON.stringify(source.customSyllabus))} : {})
     };
   }
 
   function scopeKey(scope) {
-    return JSON.stringify([scope.scope, scope.trackId || '', scope.itemId || '', scope.customSyllabus || null]);
+    return JSON.stringify([scope.scope, scope.trackId || '', scope.itemId || '', scope.customSyllabus || null,scope.itemIds||[],scope.customSyllabuses||{}]);
   }
 
   function resolveSourceImage(image) {
@@ -199,13 +200,11 @@
         footerContact.append(qrNode);
       }
     }
-    const pageNumber = make('span', 'sp-page-number', 'עמוד 0 מתוך 0');
-    footerContact.append(pageNumber);
     append(footer, footerContact);
 
     append(page, header, body, footer);
     documentNode.append(page);
-    return { page, body, pageNumber };
+    return { page, body };
   }
 
   function newDocument(model, scope) {
@@ -1030,14 +1029,7 @@
     return page;
   }
 
-  function assignPageNumbers(documentNode) {
-    const pages = [...documentNode.querySelectorAll('.sp-page')];
-    pages.forEach((page, index) => {
-      const node = page.querySelector('.sp-page-number');
-      if (node) node.textContent = 'עמוד ' + (index + 1) + ' מתוך ' + pages.length;
-    });
-    return pages.length;
-  }
+  function countPages(documentNode) { return documentNode.querySelectorAll('.sp-page').length; }
 
   async function waitForImages(container) {
     const images = [];
@@ -1159,7 +1151,8 @@
       }
     }
     const order = new Map(tracks.map((track, index) => [String(track.id), index]));
-    entries = entries.map((entry, index) => ({ entry, index }))
+    if(scope.scope==='multiple') entries=scope.itemIds.map(id=>allEntries.find(e=>String(e.id)===id)).filter(Boolean);
+    if(scope.scope!=='multiple') entries = entries.map((entry, index) => ({ entry, index }))
       .sort((a, b) =>
         (order.get(String(a.entry.trackId)) ?? 999) - (order.get(String(b.entry.trackId)) ?? 999) ||
         a.index - b.index
@@ -1240,7 +1233,7 @@
           throw new Error('אחד מעמודי הקטלוג חורג משטח ההדפסה. לא הוסתר תוכן; יש להתאים את החלוקה ולנסות שוב.');
         }
       }
-      const total = assignPageNumbers(documentNode);
+      const total = countPages(documentNode);
       if (!total) throw new Error('מסמך ההדפסה נוצר ללא עמודים.');
 
       config.root.classList.add('sp-print-ready');
@@ -1307,6 +1300,10 @@
     const scope = selected ? selected.value : 'full';
     const trackId = dialog.querySelector('[name="sp-track"]').value;
     const itemId = dialog.querySelector('[name="sp-item"]').value;
+    if(scope==='multiple'){
+      const selected=[...dialog.querySelectorAll('.sp-multi-row')].filter(row=>row.querySelector('input').checked);
+      return {scope,itemIds:selected.map(row=>row.dataset.id),customSyllabuses:Object.fromEntries(selected.filter(row=>row.customSyllabus).map(row=>[row.dataset.id,row.customSyllabus]))};
+    }
     return { scope, trackId: scope === 'track' ? trackId : '', itemId: scope === 'item' ? itemId : '', ...(scope==='item'&&draft?.id===itemId?{customSyllabus:{rows:draft.rows,price:draft.price}}:{}) };
   }
 
@@ -1317,7 +1314,40 @@
     const item = dialog.querySelector('[name="sp-item"]');
     if (track) track.disabled = value !== 'track';
     if (item) item.disabled = value !== 'item';
+    const multi=dialog.querySelector('.sp-multi-courses');
+    if(multi)multi.hidden=value!=='multiple';
     refreshSyllabusEditor();
+  }
+
+  function populateMultiple(items){
+    const panel=dialog.querySelector('.sp-multi-courses');
+    panel.replaceChildren(make('strong','','בחרו קורסים וסדר הדפסה'));
+    const list=make('div','sp-multi-list');
+    const all=make('button','','בחר הכול');all.type='button';
+    all.addEventListener('click',()=>list.querySelectorAll('input').forEach(i=>i.checked=true));
+    const clear=make('button','','נקה בחירה');clear.type='button';
+    clear.addEventListener('click',()=>list.querySelectorAll('input').forEach(i=>i.checked=false));
+    panel.append(all,clear,list);
+    items.filter(i=>i.syllabus?.length).forEach(item=>{
+      const row=make('div','sp-multi-row');row.dataset.id=item.id;
+      const check=make('input','');check.type='checkbox';
+      const label=make('label','');label.append(check,document.createTextNode(item.title));
+      const up=make('button','','↑');up.type='button';up.setAttribute('aria-label','העלה '+item.title);
+      up.addEventListener('click',()=>{if(row.previousElementSibling)list.insertBefore(row,row.previousElementSibling);});
+      const down=make('button','','↓');down.type='button';down.setAttribute('aria-label','הורד '+item.title);
+      down.addEventListener('click',()=>{if(row.nextElementSibling)list.insertBefore(row.nextElementSibling,row);});
+      row.append(label,up,down);
+      if(window.SCIENCE_API?.hasAdminSession?.()){
+        const select=make('select','');select.setAttribute('aria-label','גרסת סילבוס '+item.title);
+        select.append(new Option('סילבוס מקורי',''));select.disabled=true;row.append(select);
+        window.SCIENCE_API.syllabusVersions(item.id).then(versions=>{
+          if(!row.isConnected)return;
+          versions.forEach(v=>select.append(new Option(v.name,v.id)));select.disabled=false;
+          select.addEventListener('change',()=>{const v=versions.find(v=>v.id===select.value);row.customSyllabus=v?{rows:v.rows,price:v.price??item.price}:null;});
+        }).catch(()=>{if(row.isConnected)row.append(make('small','','טעינת גרסאות נכשלה'));});
+      }
+      list.append(row);
+    });
   }
 
   function refreshSyllabusEditor() {
@@ -1423,7 +1453,8 @@
     [
       ['full', 'הקטלוג המלא', 'כל המסלולים, התוכניות ושכבות הגיל.'],
       ['track', 'מסלול מסוים', 'כל התוכניות והגילים במסלול שתבחרו.'],
-      ['item', 'תוכנית או קייטנה', 'פריט אחד, כולל הסילבוס המלא אם קיים.']
+      ['item', 'תוכנית או קייטנה', 'פריט אחד, כולל הסילבוס המלא אם קיים.'],
+      ['multiple','בחירת מספר קורסים','הפקת הקורסים שנבחרו בקובץ PDF אחד.']
     ].forEach(([value, title, description], index) => {
       const label = make('label', 'sp-choice-option');
       const radio = make('input', '');
@@ -1456,6 +1487,7 @@
     itemSelect.id = 'sp-choice-item';
     itemWrap.append(itemLabel, itemSelect);
     form.append(itemWrap);
+    const multi=make('section','sp-multi-courses');multi.hidden=true;form.append(multi);
     const editor=make('section','sp-syllabus-editor');editor.hidden=true;form.append(editor);
 
     const statusLine = make('p', 'sp-choice-status');
@@ -1490,6 +1522,7 @@
         itemSelect.focus();
         return;
       }
+      if(selection.scope==='multiple'&&!selection.itemIds.length){showChoiceError('בחרו לפחות קורס אחד.');return;}
       setBusy(true);
       const closeAfterPrepare = () => closeDialog();
       try {
@@ -1533,6 +1566,7 @@
       itemSelect.append(option);
     });
 
+    populateMultiple(items);
     const preferred = defaultScope(context);
     let target = dialog.querySelector('input[name="sp-scope"][value="' + preferred.scope + '"]');
     if (!target) target = dialog.querySelector('input[name="sp-scope"][value="full"]');

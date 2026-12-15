@@ -2,6 +2,7 @@
 import {test,before,after,describe} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {inflateSync} from 'node:zlib';
 import path from 'node:path';
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
@@ -231,13 +232,39 @@ describe('dedicated A4 catalog',()=>{
     const expected=await page.locator('#printRoot .sp-page').count();
     const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,expected);
-    assert.ok(pdf.toString('latin1').includes('/ToUnicode'),'searchable, selectable text');
+    const source=pdf.toString('latin1');
+    assert.ok(source.includes('/ToUnicode'),'searchable, selectable text');
+    const objects=new Map([...source.matchAll(/(?:^|\n)(\d+) 0 obj\s*([\s\S]*?)\nendobj/g)].map(m=>[m[1],m[2]]));
+    const physicalPages=[...objects.values()].filter(obj=>/\/Type\s*\/Page\b/.test(obj));
+    assert.equal(physicalPages.length,expected);
+    for(const [index,obj] of physicalPages.entries()){
+      const ref=obj.match(/\/Contents\s+(\d+) 0 R/);
+      assert.ok(ref,'page '+(index+1)+' has a content stream');
+      const content=objects.get(ref[1]);
+      const stream=content?.match(/stream\r?\n([\s\S]*?)\r?\nendstream/);
+      assert.ok(stream,'page '+(index+1)+' contains PDF drawing commands');
+      const commands=/\/FlateDecode/.test(content)?inflateSync(Buffer.from(stream[1],'latin1')).toString('latin1'):stream[1];
+      assert.ok(/\bBT\b[\s\S]*?\bT[Jj]\b[\s\S]*?\bET\b/.test(commands),'page '+(index+1)+' contains live PDF text, not a flattened screenshot');
+    }
     assert.ok(await page.$$eval('#printRoot .sp-page',es=>es.every(page=>{
       const p=page.getBoundingClientRect();
       return[...page.querySelectorAll('.sp-running-header *,.sp-page-footer *')].every(e=>{
         const r=e.getBoundingClientRect();return r.bottom<=p.bottom+.5&&r.top>=p.top-.5;
       });
     })),'headers and footers fit inside each physical page');
+  });
+
+  test('marketing contact is horizontally centered on every printed page',async()=>{
+    const values=await page.locator('#printRoot .sp-page').evaluateAll(pages=>pages.map(p=>{
+      const footer=p.querySelector('.sp-page-footer'),contact=footer.querySelector('.sp-footer-contact');
+      const sample=contact.querySelector('.sp-marketing-details')||document.createElement('span');
+      if(!sample.isConnected){sample.textContent='לפרטים נוספים: משווקת';sample.className='sp-marketing-details';contact.append(sample);}
+      const pageBox=p.getBoundingClientRect(),box=sample.getBoundingClientRect();
+      const centered=Math.abs((pageBox.left+pageBox.right-box.left-box.right)/2)<1;
+      if(sample.tagName==='SPAN'&&sample.textContent==='לפרטים נוספים: משווקת')sample.remove();
+      return centered;
+    }));
+    assert.ok(values.length&&values.every(Boolean),'centered relative to full page');
   });
 
   test('syllabus columns and repeated headers remain readable on continuation pages',async()=>{

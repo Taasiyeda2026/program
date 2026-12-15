@@ -1724,7 +1724,8 @@ async function printCatalogModel(options={}){
     let node,kind;
     if(['course','club'].includes(item.item_type)){
       kind='program';node=renderProgramDetail(item,{print:true});
-      node.querySelectorAll('.sci-detail-media,img,picture').forEach(n=>n.remove());
+      // Preserve the original course image for the dedicated print hero.
+      if(item.item_type!=='course')node.querySelectorAll('.sci-detail-media,img,picture').forEach(n=>n.remove());
     }else if(item.item_type==='camp'){
       kind='camp';
       const printStation=(station,view,opts)=>stationCard(station,view,opts);

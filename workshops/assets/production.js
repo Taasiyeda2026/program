@@ -291,6 +291,11 @@
           const link = new URL(output.value || await shareLink(type, ids, age, p));
           if (!isCurrent()) { tab.close(); return; }
           if(link.origin!==location.origin)throw Error('כתובת הדפסה לא תקינה');
+          // Bypass public short-link redirect and stale branded entrypoint assets for internal PDF.
+          const direct=new URL('/stem/',location.origin);
+          if(link.searchParams.has('s'))direct.searchParams.set('s',link.searchParams.get('s'));
+          else if(p?.token)direct.searchParams.set('marketing',p.token);
+          link.href=direct.href;
           link.searchParams.delete('print');
           link.searchParams.delete('printScope');
           link.searchParams.set('printEdit','1');

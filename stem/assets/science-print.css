@@ -1,6 +1,6 @@
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 12mm 14mm;
 }
 
 .sp-print-stage {
@@ -8,9 +8,9 @@
   inset: 0 auto auto 0 !important;
   display: block !important;
   visibility: hidden !important;
-  width: 186mm !important;
-  min-width: 186mm !important;
-  max-width: 186mm !important;
+  width: 180mm !important;
+  min-width: 180mm !important;
+  max-width: 180mm !important;
   height: 1px !important;
   max-height: 1px !important;
   overflow: hidden !important;
@@ -44,7 +44,7 @@
 }
 
 .sp-print-document {
-  width: 186mm;
+  width: 180mm;
   margin: 0;
   color: var(--sci-print-ink);
   direction: rtl;
@@ -60,7 +60,7 @@
   display: grid;
   grid-template-rows: 13mm minmax(0, 1fr) 9mm;
   gap: 0;
-  width: 186mm;
+  width: 180mm;
   height: 272mm;
   min-height: 272mm;
   max-height: 272mm;
@@ -1144,7 +1144,7 @@
 
 .sp-print-error-page {
   box-sizing: border-box;
-  width: 186mm;
+  width: 180mm;
   min-height: 273mm;
   padding: 25mm 18mm;
   color: var(--sci-print-ink);
@@ -1400,9 +1400,9 @@
   #printRoot.sp-print-ready {
     position: static !important;
     display: block !important;
-    width: 186mm !important;
-    min-width: 186mm !important;
-    max-width: 186mm !important;
+    width: 180mm !important;
+    min-width: 180mm !important;
+    max-width: 180mm !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -1420,14 +1420,14 @@
 
   #printRoot.sp-print-ready .sp-print-document {
     display: block !important;
-    width: 186mm !important;
+    width: 180mm !important;
     margin: 0 !important;
     overflow: visible !important;
   }
 
   #printRoot.sp-print-ready .sp-page {
     display: grid !important;
-    width: 186mm !important;
+    width: 180mm !important;
     height: 272mm !important;
     min-height: 272mm !important;
     max-height: 272mm !important;
@@ -1756,4 +1756,13 @@
 @media print {
   #scienceRoot, #printRoot.sp-print-ready, #printRoot .sp-print-document, #printRoot .sp-page, #printRoot .sp-page-body, #printRoot .sp-page-footer {filter:none!important;backdrop-filter:none!important;transform:none!important;opacity:1!important;mix-blend-mode:normal!important;isolation:auto!important;}
   #printRoot .sp-page :is(h1,h2,h3,h4,p,li,th,td,span,strong,a) {filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;}
+}
+
+/* Reserve a symmetric physical safety inset and avoid edge-aligned glyph clipping. */
+.sp-print-document .sp-page {box-sizing:border-box;padding-inline:1mm;}
+@media print {
+  #scienceRoot {width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+  #printRoot.sp-print-ready {margin-inline:auto!important;box-sizing:border-box!important;}
+  #printRoot.sp-print-ready .sp-print-document {margin-inline:auto!important;box-sizing:border-box!important;}
+  #printRoot.sp-print-ready .sp-page {padding-inline:1mm!important;box-sizing:border-box!important;}
 }

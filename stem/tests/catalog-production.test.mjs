@@ -73,6 +73,10 @@ test('unified dashboard production, public selection, print and profile manageme
       await route.fulfill({ contentType: mime[extname(file)], body: await readFile(file) });
     } catch { await route.fulfill({ status: 404 }); }
   });
+  await context.route('**/rest/v1/stem_pdf_syllabus_versions?*', async route=>{
+    assert.equal(route.request().headers().authorization,'Bearer fixture-admin');
+    await route.fulfill({json:[]});
+  });
   await context.route('**/rest/v1/rpc/*', async route => {
     const request = route.request();
     const body = request.postDataJSON();
@@ -85,6 +89,7 @@ test('unified dashboard production, public selection, print and profile manageme
       case 'stem_catalog_admin_data': json = workshopData; break;
       case 'stem_catalog_public': json = workshopData; break;
       case 'science_tech_public': json = science; break;
+      case 'science_tech_is_admin': assert.equal(request.headers().authorization,'Bearer fixture-admin'); json=true; break;
       case 'stem_catalog_marketing_admin':
         json = { can_manage: allowMarketing, profiles: allowMarketing ? profiles : [] };
         break;
@@ -204,6 +209,12 @@ test('unified dashboard production, public selection, print and profile manageme
       await pdf.click();
       const popup = await popupPromise;
       try {
+        const chooser=popup.getByRole('dialog').last();
+        await chooser.waitFor({state:'visible',timeout:20000});
+        assert.equal(await popup.evaluate(()=>SCIENCE_API.hasAdminSession()),true);
+        assert.equal(new URL(popup.url()).searchParams.has('printBridge'),false);
+        await chooser.locator('input[value="full"]').check();
+        await chooser.getByRole('button',{name:'הדפסה / שמירה כ-PDF'}).click();
         await popup.waitForFunction(() => window.printed, null, { timeout: 15000 });
       } catch (error) {
         throw new Error('Science PDF: ' + (await popup.locator('.sci-error, .sp-print-error-page').allTextContents()).join(' '), { cause: error });

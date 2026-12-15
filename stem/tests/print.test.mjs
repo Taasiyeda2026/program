@@ -106,10 +106,43 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(grids.length>=12,'each program retains its skills container');
     assert.ok(grids.every(g=>g.display==='grid'&&(g.course?g.columns===4:[2,3].includes(g.columns))&&g.skills>0));
     assert.ok(await page.locator('#printRoot .sp-program-columns').count()>=3,'club layout remains intact');
-    assert.ok(await page.$$eval('#printRoot .sp-page--course .sci-outcomes',es=>es.length===9&&es.every(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===4)));
+    assert.ok(await page.$$eval('#printRoot .sp-page--course .sci-outcomes',es=>es.length===9&&es.every(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===(e.children.length===3?3:4))));
     assert.ok(await page.$$eval('#printRoot .sp-page--course .sci-process-arrow',es=>es.length>0&&es.every(e=>getComputedStyle(e).display!=='none')));
     assert.equal(await page.locator('#printRoot .sp-footer-qr').count(),0);
     assert.ok(await page.$$eval('#printRoot .sci-process',es=>es.length>0&&es.every(e=>getComputedStyle(e).display==='flex')));
+  });
+
+  test('course print spacing and card boundaries follow approved measurements',async()=>{
+    const mm=96/25.4;
+    const values=await page.$$eval('#printRoot .sp-page--course .sp-page-body',bodies=>bodies.map(body=>{
+      const bounds=body.getBoundingClientRect();
+      return {
+        margins:[...body.querySelectorAll(':scope > .sp-section-start,:scope > .sci-catalog-price')].map(e=>parseFloat(getComputedStyle(e).marginTop)),
+        lines:[...body.querySelectorAll('.sp-section-start p,.sp-section-unit p')].map(e=>parseFloat(getComputedStyle(e).lineHeight)/parseFloat(getComputedStyle(e).fontSize)),
+        grids:[...body.querySelectorAll('.sci-skills-grid,.sci-outcomes')].map(e=>{
+          const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+          return {gap:parseFloat(s.columnGap),center:Math.abs((r.left+r.right-bounds.left-bounds.right)/2),inside:[...e.children].every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-.5&&b.right<=r.right+.5&&getComputedStyle(c).boxSizing==='border-box'})};
+        })
+      };
+    }));
+    assert.ok(values.length>=9);
+    for(const v of values){
+      assert.ok(v.margins.every(x=>Math.abs(x-6*mm)<.1),'six mm section spacing');
+      assert.ok(v.lines.every(x=>Math.abs(x-1.35)<.02),'paragraph line spacing');
+      assert.ok(v.grids.every(g=>Math.abs(g.gap-3*mm)<.1&&g.center<1&&g.inside),'centered intact grids');
+    }
+  });
+
+  test('course syllabus rows use a compact common height where the full table fits',async()=>{
+    const tables=await page.$$eval('#printRoot .sp-page--course-syllabus .sp-syllabus-table',es=>es.map(e=>({
+      heights:[...e.querySelectorAll('tbody .sci-syllabus-entry')].map(r=>r.getBoundingClientRect().height),
+      target:e.style.getPropertyValue('--sp-meeting-height')
+    })));
+    assert.equal(tables.length,9);
+    for(const t of tables){
+      assert.ok(t.heights.length>0);
+      if(t.target)assert.ok(Math.max(...t.heights)-Math.min(...t.heights)<1,'uniform measured rows');
+    }
   });
 
   test('all pages fit the A4 content box, without hidden or overflowing body text',async()=>{

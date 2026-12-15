@@ -527,6 +527,7 @@
         cleanTop.querySelectorAll('h2').forEach(heading => {
           heading.classList.add('sp-entry-title');
         });
+        cleanTop.querySelectorAll('[data-fact="hours"]').forEach(fact=>{fact.textContent=fact.textContent.replace(/ שעות$/, ' שעות אקדמאיות');});
         copy.append(cleanTop);
       }
     }
@@ -1359,7 +1360,7 @@
       return;
     }
     const count=()=>draft.rows.reduce((n,r)=>n+r.span,0);
-    const totals=make('p','sp-edit-totals',count()+' מפגשים · '+Math.round(count()*item.hoursPerMeeting*100)/100+' שעות');
+    const totals=make('p','sp-edit-totals',count()+' מפגשים · '+Math.round(count()*item.hoursPerMeeting*100)/100+' שעות אקדמאיות');
     panel.append(make('h3','','התאמת סילבוס ל-PDF בלבד'),make('p','','השינויים לא יישמרו בקטלוג המקורי. שורה הכוללת טווח מפגשים תישמר כיחידה אחת.'),totals);
     let number=1;
     const insert=index=>{

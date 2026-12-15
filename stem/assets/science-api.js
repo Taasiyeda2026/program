@@ -96,6 +96,11 @@ async function deleteSyllabusVersion(id){
 }
 window.SCIENCE_API={
   hasAdminSession:()=>!!session()?.access_token,
+  signInForPrint:async(email,password)=>{
+    const data=await request('/auth/v1/token?grant_type=password',{body:{email,password}});
+    store({...data,expires_at:data.expires_at||Math.floor(Date.now()/1000)+data.expires_in});
+    try{if(await rpc('science_tech_is_admin',{},data.access_token)!==true)throw Error('המשתמש אינו מנהל קטלוג מורשה');}catch(e){sessionStorage.removeItem(SESSION);throw e;}
+  },
   syllabusVersions,saveSyllabusVersion,deleteSyllabusVersion,
   publicData,
   resolveShortShare,

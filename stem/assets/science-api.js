@@ -79,7 +79,24 @@ async function imageUrl(path,admin=false){
   return url;
 }
 
+const versionPath='/rest/v1/stem_pdf_syllabus_versions';
+async function syllabusVersions(courseId){
+  return request(versionPath+'?course_id=eq.'+encodeURIComponent(courseId)+'&select=*&order=name',{method:'GET',token:await adminToken()});
+}
+async function saveSyllabusVersion(record){
+  const token=await adminToken();
+  const {id,...body}=record;
+  const result=await request(versionPath+(id?'?id=eq.'+encodeURIComponent(id):''),{method:id?'PATCH':'POST',body:{...body,updated_at:new Date().toISOString()},token,headers:{Prefer:'return=representation'}});
+  if(!result?.length)throw Error('הגרסה לא נשמרה');
+  return result[0];
+}
+async function deleteSyllabusVersion(id){
+  const result=await request(versionPath+'?id=eq.'+encodeURIComponent(id),{method:'DELETE',token:await adminToken(),headers:{Prefer:'return=representation'}});
+  if(!result?.length)throw Error('הגרסה לא נמחקה');
+}
 window.SCIENCE_API={
+  hasAdminSession:()=>!!session()?.access_token,
+  syllabusVersions,saveSyllabusVersion,deleteSyllabusVersion,
   publicData,
   resolveShortShare,
   marketingContact,

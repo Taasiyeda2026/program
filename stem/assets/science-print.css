@@ -1741,3 +1741,9 @@
 .sp-print-document .sp-course-hero .sci-detail-top {grid-template-columns:minmax(0,1fr);gap:0;justify-items:stretch;min-width:0;}
 .sp-print-document .sp-course-hero .sp-entry-title {white-space:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.06;margin:0;min-width:0;}
 .sp-print-document .sp-course-hero .sp-detail-hero-copy .lead {margin:0;line-height:1.18;}
+
+.sp-print-document .sp-page--course .sp-detail-hero-copy .sp-entry-title {display:block;width:100%;max-width:100%;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.06;margin:0;}
+.sp-print-document .sp-page--course .sp-detail-hero-copy .lead {margin:0;line-height:1.18;}
+.sp-version-login[hidden]{display:none!important;}
+.sp-version-login{display:grid;gap:8px;padding:12px;border:1px solid #ddd;border-radius:10px;}
+.sp-version-login input{min-width:0;width:100%;box-sizing:border-box;padding:8px;}

@@ -1700,3 +1700,17 @@
 .sp-print-document .sp-page--course-syllabus .sp-syllabus-table tbody tr.sci-syllabus-entry {
   height:var(--sp-meeting-height,auto);
 }
+
+/* PDF-only temporary syllabus editor. */
+.sp-syllabus-editor[hidden] {display:none!important;}
+.sp-syllabus-editor {display:grid;gap:10px;padding:12px;border:1px solid var(--sci-print-line);border-radius:12px;}
+.sp-syllabus-editor h3,.sp-syllabus-editor p {margin:0;}
+.sp-syllabus-editor p {font-size:13px;}
+.sp-edit-totals {font-weight:800;color:var(--sci-print-accent);}
+.sp-edit-row {display:grid;gap:6px;padding:10px;border:1px solid var(--sci-print-line);border-radius:8px;}
+.sp-edit-actions {display:flex;gap:8px;flex-wrap:wrap;}
+.sp-syllabus-editor input,.sp-syllabus-editor textarea {box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--sci-line-strong);border-radius:6px;font:inherit;background:white;color:#222;}
+.sp-syllabus-editor button {min-height:36px;border:1px solid var(--sci-print-line);border-radius:7px;background:white;color:var(--sci-print-heading);font:inherit;cursor:pointer;padding:5px 10px;}
+.sp-syllabus-editor button:disabled {opacity:.5;cursor:default;}
+.sp-syllabus-editor .sp-edit-syllabus {font-weight:700;color:var(--sci-print-accent);}
+@media print {.sp-syllabus-editor {display:none!important;}}

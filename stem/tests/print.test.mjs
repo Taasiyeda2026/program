@@ -245,6 +245,38 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(await page.evaluate(()=>window.__printed>=1));
   });
 
+  test('temporary PDF syllabus supports insertion, removal, totals, reset and preserves original',async()=>{
+    await page.emulateMedia({media:'screen'});
+    await page.evaluate(()=>SCIENCE_UI.navigate({track:'courses',item:'course-6089'}));
+    const original=await page.locator('#sciMainWrap .sci-syllabus-entry').allTextContents();
+    const originalFacts=await page.locator('#sciMainWrap .sci-meta').textContent();
+    await page.evaluate(()=>SCIENCE_PRINT.choose());
+    const editor=page.locator('.sp-syllabus-editor');
+    await editor.getByRole('button',{name:'התאמת סילבוס להדפסה'}).click();
+    const count=await editor.locator('.sp-edit-row').count();
+    assert.ok(count>1);
+    await editor.getByRole('button',{name:'+ הוספה בתחילת הסילבוס',exact:true}).click();
+    assert.equal(await editor.locator('.sp-edit-row').count(),count+1);
+    await editor.locator('.sp-edit-row input').first().fill('מפגש מותאם לבדיקה');
+    await editor.locator('.sp-edit-row textarea').first().fill('פעילות מותאמת לבדיקה בלבד');
+    page.once('dialog',d=>d.accept());
+    await editor.getByRole('button',{name:'הסרה',exact:true}).last().click();
+    assert.equal(await editor.locator('.sp-edit-row').count(),count);
+    await page.locator('.sp-choice-submit').click();
+    await page.waitForFunction(()=>!document.querySelector('.sp-choice-dialog').open&&SCIENCE_PRINT.getStatus().ready);
+    assert.ok((await page.locator('#printRoot').textContent()).includes('מפגש מותאם לבדיקה'));
+    assert.deepEqual(await page.locator('#sciMainWrap .sci-syllabus-entry').allTextContents(),original);
+    assert.equal(await page.locator('#sciMainWrap .sci-meta').textContent(),originalFacts);
+    await page.evaluate(()=>SCIENCE_PRINT.choose());
+    await editor.getByRole('button',{name:'התאמת סילבוס להדפסה'}).click();
+    await editor.getByRole('button',{name:'+ הוספה בתחילת הסילבוס',exact:true}).click();
+    await editor.getByRole('button',{name:'שחזור סילבוס מקורי'}).click();
+    assert.equal(await editor.locator('.sp-edit-row').count(),0);
+    await page.keyboard.press('Escape');
+    await prepare({scope:'item',itemId:'course-6089'});
+    assert.ok(!(await page.locator('#printRoot').textContent()).includes('מפגש מותאם לבדיקה'));
+  });
+
   test('public catalog has no print button; internal print chooser retains all scopes',async()=>{
     await page.emulateMedia({media:'screen'});
     for(const route of [{},{track:'courses'},{track:'courses',item:'club-makers'}]){

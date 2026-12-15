@@ -1332,6 +1332,25 @@
     function btn(label,action,cls='') {
       const b=make('button',cls,label);b.type='button';b.addEventListener('click',action);return b;
     }
+    if(window.SCIENCE_API?.hasAdminSession?.()){
+      const select=make('select','');select.setAttribute('aria-label','בחירת גרסת סילבוס');
+      select.append(new Option('סילבוס מקורי',''));
+      const label=make('label','','גרסת סילבוס להדפסה');label.append(select);panel.append(label);
+      const notice=make('small','','טוען גרסאות…');panel.append(notice);
+      select.disabled=true;
+      window.SCIENCE_API.syllabusVersions(id).then(versions=>{
+        if(!select.isConnected)return;
+        versions.forEach(v=>select.append(new Option(v.name,v.id)));
+        select.value=draft?.versionId||'';
+        select.disabled=false;
+        notice.textContent=versions.length?'הגרסאות נשמרות בנפרד מתוכנית המקור.':'אין גרסאות שמורות לקורס זה.';
+        select.addEventListener('change',()=>{
+          const v=versions.find(v=>v.id===select.value);
+          draft=v?{id,versionId:v.id,rows:v.rows.map(r=>({...r})),price:v.price??item.price}:null;
+          refreshSyllabusEditor();
+        });
+      }).catch(()=>{if(notice.isConnected)notice.textContent='לא ניתן לטעון גרסאות. יש להתחבר כמנהל ולנסות שוב.';});
+    }
     if(!draft){
       panel.append(btn('התאמת סילבוס להדפסה',()=>{
         draft={id,rows:item.syllabus.map(r=>({...r})),price:item.price};

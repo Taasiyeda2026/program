@@ -106,8 +106,8 @@ describe('dedicated A4 catalog',()=>{
     assert.ok(grids.length>=12,'each program retains its skills container');
     assert.ok(grids.every(g=>g.display==='grid'&&(g.course?g.columns===4:[2,3].includes(g.columns))&&g.skills>0));
     assert.ok(await page.locator('#printRoot .sp-program-columns').count()>=3,'club layout remains intact');
-    assert.ok(await page.$eval('#printRoot .sp-page--course .sci-outcomes',es=>es.length===9&&es.every(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===4)));
-    assert.ok(await page.$eval('#printRoot .sp-page--course .sci-process-arrow',es=>es.length>0&&es.every(e=>getComputedStyle(e).display!=='none')));
+    assert.ok(await page.$$eval('#printRoot .sp-page--course .sci-outcomes',es=>es.length===9&&es.every(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===4)));
+    assert.ok(await page.$$eval('#printRoot .sp-page--course .sci-process-arrow',es=>es.length>0&&es.every(e=>getComputedStyle(e).display!=='none')));
     assert.equal(await page.locator('#printRoot .sp-footer-qr').count(),0);
     assert.ok(await page.$$eval('#printRoot .sci-process',es=>es.length>0&&es.every(e=>getComputedStyle(e).display==='flex')));
   });

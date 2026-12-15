@@ -259,6 +259,7 @@ function shareBaseUrl(){
   params.delete('preview');
   params.delete('print');
   params.delete('printScope');
+  params.delete('printEdit');
   const qs=params.toString();
   return location.origin+location.pathname+(qs?'?'+qs:'');
 }
@@ -1609,7 +1610,7 @@ function renderProgramDetail(item,options={}){
   const facts=el('div',{class:'sci-meta'},
     ...programFacts(item).map(fact=>el('span',{class:'sci-chip',dataset:{fact:fact.endsWith(' מפגשים')?'meetings':fact.endsWith(' שעות')?'hours':'grades'}},fact))
   );
-  const syllabus=buildPublicSyllabus(item);
+  const syllabus=options.print&&options.syllabus?options.syllabus:buildPublicSyllabus(item);
   const short=meta.marketing_short||program.short_description||item.description;
   const fullText=meta.description_full
     ||([program.opening_line,program.program_flow].filter(Boolean).join('\n\n')||null);
@@ -1637,7 +1638,7 @@ function renderProgramDetail(item,options={}){
       approvedCopy?el('p',{},el('strong',{},meta.closing_line)):null,
       meta.partner_note?block('הערה',textOrList(meta.partner_note)):null,
       meta.escape_room_note&&!syllabus.some(s=>/חדר בריחה/.test(s.title+' '+s.description))?block('חדר בריחה',textOrList(meta.escape_room_note)):null,
-      catalogPriceLabel(item),
+      options.print&&options.price!==undefined?el('p',{class:'sci-catalog-price'},'מחיר לכיתה / קבוצה: '+Number(options.price).toLocaleString('he-IL')+' ש"ח'):catalogPriceLabel(item),
       block('סילבוס התוכנית',renderSyllabusNode(syllabus,item,options),'sci-program-syllabus')
     )
   );
@@ -1769,7 +1770,11 @@ function printContext(){
     trackId:state.route.track||null,itemId:state.route.item||null,
     tracks:state.tracks.map(t=>({id:t.id,title:trackDisplay(t).short})),
     items:state.items.filter(i=>!isExcluded(i)&&(['course','club','camp'].includes(i.item_type)||isPeakDay(i)))
-      .sort(sortByOrder).map(i=>({id:i.id,title:i.display_title+(i.age_label?' · '+i.age_label:''),trackId:i.track_id}))
+      .filter(i=>!state.shareIds||state.shareIds.has(i.id))
+      .sort(sortByOrder).map(i=>({id:i.id,title:i.display_title+(i.age_label?' · '+i.age_label:''),trackId:i.track_id,
+        ...(i.item_type==='course'?{syllabus:buildPublicSyllabus(i).map(row=>({...row,span:syllabusMeetingSpan(row.meeting_label)})),
+          hoursPerMeeting:Number(i.hours)/Number(i.meetings)||Number(i.meeting_minutes)/45||0,
+          price:i.parent_id==='age-courses-primary'?12000:i.parent_id==='age-courses-middle'?12700:null}:{})}))
   };
 }
 
@@ -1834,7 +1839,25 @@ async function printCatalogModel(options={}){
     const track=tracks.find(t=>t.id===item.track_id);
     let node,kind;
     if(['course','club'].includes(item.item_type)){
-      kind='program';node=renderProgramDetail(item,{print:true});
+      kind='program';
+      const custom=scope==='item'&&item.item_type==='course'&&options.customSyllabus;
+      if(custom){
+        if(!Array.isArray(custom.rows)||!custom.rows.length||custom.rows.length>100)throw new Error('יש להזין בין 1 ל-100 שורות מפגש.');
+        let count=0;
+        const syllabus=custom.rows.map((row,index)=>{
+          const span=Number(row.span);
+          const title=String(row.title||'').trim(),description=String(row.description||'').trim();
+          if(!title||!description||!Number.isInteger(span)||span<1||span>100)throw new Error('יש להשלים נושא ותוכן לכל מפגש.');
+          const first=count+1;count+=span;
+          return {meeting_order:index+1,meeting_label:span===1?String(first):first+'–'+count,title,description};
+        });
+        if(count>100)throw new Error('ניתן להפיק עד 100 מפגשים.');
+        const rate=Number(item.hours)/Number(item.meetings)||Number(item.meeting_minutes)/45;
+        if(!Number.isFinite(rate)||rate<=0)throw new Error('משך המפגש המקורי אינו מוגדר.');
+        const price=custom.price==null?undefined:Number(custom.price);
+        if(price!==undefined&&(!Number.isFinite(price)||price<0))throw new Error('מחיר לא תקין.');
+        node=renderProgramDetail({...item,meetings:count,hours:Math.round(count*rate*100)/100},{print:true,syllabus,price});
+      }else node=renderProgramDetail(item,{print:true});
       // Preserve the original course image for the dedicated print hero.
       if(item.item_type!=='course')node.querySelectorAll('.sci-detail-media,img,picture').forEach(n=>n.remove());
     }else if(item.item_type==='camp'){
@@ -1914,7 +1937,9 @@ async function boot(){
       ));
     }
   }
-  if(wantPrint&&!state.error){
+  if(params.get('printEdit')==='1'&&!state.error){
+    await SCIENCE_PRINT.choose();
+  }else if(wantPrint&&!state.error){
     try{await printA4({scope:params.get('printScope')||undefined})}
     catch(e){openInfoDialog(el('p',{class:'sci-error'},'לא ניתן להכין את הקטלוג להדפסה. '+e.message))}
   }

@@ -608,7 +608,7 @@
       documentNode,
       model,
       trackTitle || entry.trackTitle || model.title,
-      'sp-page--syllabus',
+      'sp-page--syllabus' + (entry.programType === 'course' ? ' sp-page--course-syllabus' : ''),
       entry.id
     );
     const body = page.body;
@@ -694,6 +694,25 @@
     const rows = [...sourceTable.querySelectorAll('tbody > tr')];
     if (!rows.length) return;
     let page = createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable, previousPage);
+    if (entry.programType === 'course' && !previousPage) {
+      // Measure the actual text at its final column widths, then equalize rows.
+      // Try the modest 13 mm target first; fall back to the smallest common
+      // height that preserves all text if a long syllabus needs more space.
+      page.tbody.append(...rows.map(cleanClone).filter(Boolean));
+      const meetings = [...page.tbody.querySelectorAll('tr.sci-syllabus-entry')];
+      if (meetings.length) {
+        const natural = Math.ceil(Math.max(...meetings.map(row => row.getBoundingClientRect().height)) * 10) / 10;
+        const target = Math.max(natural, 13 * 96 / 25.4);
+        for (const height of [...new Set([target, natural])]) {
+          page.table.style.setProperty('--sp-meeting-height', height + 'px');
+          if (bodyFits(page.body)) return page;
+        }
+        page.table.style.removeProperty('--sp-meeting-height');
+        // Do not clip text or force oversized rows; retain normal pagination.
+        if (bodyFits(page.body)) return page;
+      }
+      page.tbody.replaceChildren();
+    }
     if (previousPage) {
       // Keep the heading and at least two meetings together when starting a table
       // on a page that also contains program text.

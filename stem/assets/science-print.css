@@ -1728,3 +1728,11 @@
 .sp-print-document .sp-course-hero .sci-meta {justify-content:flex-start;gap:0;}
 .sp-print-document .sp-course-hero .sci-meta .sci-chip {font-size:8pt;padding:.5mm .7mm;white-space:nowrap;}
 .sp-print-document .sp-course-hero .sci-detail-media {max-width:none;max-height:none;aspect-ratio:auto;}
+
+.sp-multi-courses[hidden]{display:none!important}
+.sp-multi-courses{display:grid;gap:8px;padding:12px;border:1px solid var(--sci-print-line);border-radius:12px}
+.sp-multi-list{display:grid;gap:6px}
+.sp-multi-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:7px;border-bottom:1px solid var(--sci-print-line)}
+.sp-multi-row label{display:flex;align-items:center;gap:8px}
+.sp-multi-row select,.sp-multi-row small{grid-column:1/-1}
+.sp-multi-courses button{font:inherit;cursor:pointer;padding:5px 9px;border:1px solid var(--sci-print-line);border-radius:6px;background:white;color:#222}

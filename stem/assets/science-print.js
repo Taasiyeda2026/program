@@ -173,7 +173,7 @@
     const label = make('div', 'sp-running-label');
     const brand = make('strong', '', 'תעשיידע');
     append(label, brand, document.createTextNode(' · ' + (runningTitle || model.title || 'קטלוג מדע וטכנולוגיה')));
-    header.append(label);
+    if (!page.classList.contains('sp-page--course') && !page.classList.contains('sp-page--course-syllabus')) header.append(label);
 
     const body = make('div', 'sp-page-body');
     body.dir = 'rtl';

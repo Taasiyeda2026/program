@@ -216,7 +216,7 @@ describe('dedicated A4 catalog',()=>{
   });
 
   test('printed course titles stay on one line within their column with compact subtitle spacing',async()=>{
-    const titles=await page.$eval('#printRoot .sp-course-hero .sp-entry-title',es=>es.map(e=>{
+    const titles=await page.$$eval('#printRoot .sp-course-hero .sp-entry-title',es=>es.map(e=>{
       const range=document.createRange();range.selectNodeContents(e);
       const text=range.getBoundingClientRect(),box=e.getBoundingClientRect();
       const sub=e.parentElement.querySelector('.lead');

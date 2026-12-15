@@ -288,11 +288,30 @@
         if (type === 'science') {
           tab = window.open('about:blank', '_blank');
           if (!tab) { flash('אפשרו פתיחת חלון להפקת PDF', true); return; }
-          tab.opener = null;
           const link = new URL(output.value || await shareLink(type, ids, age, p));
           if (!isCurrent()) { tab.close(); return; }
-          link.searchParams.set('print', '1');
-          link.searchParams.set('printScope', 'full');
+          if(link.origin!==location.origin)throw Error('כתובת הדפסה לא תקינה');
+          // Bypass public short-link redirect and stale branded entrypoint assets for internal PDF.
+          const direct=new URL('/stem/',location.origin);
+          if(link.searchParams.has('s'))direct.searchParams.set('s',link.searchParams.get('s'));
+          else if(p?.token)direct.searchParams.set('marketing',p.token);
+          link.href=direct.href;
+          link.searchParams.delete('print');
+          link.searchParams.delete('printScope');
+          link.searchParams.set('printEdit','1');
+          const nonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+          link.searchParams.set('printBridge',nonce);
+          const target=tab;
+          const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',receive);};
+          async function receive(event){
+            if(event.origin!==location.origin||event.source!==target||event.data?.type!=='stem:print-session-request'||event.data?.nonce!==nonce)return;
+            cleanup();
+            let token=null;
+            try{token=await api.printAdminToken();}catch{}
+            target.postMessage({type:'stem:print-session',nonce,access_token:token},location.origin);
+          }
+          const timer=setTimeout(cleanup,60000);
+          window.addEventListener('message',receive);
           tab.location.replace(link.href);
         } else {
           await printCatalog(items.map(i => i.workshop), age, type, p?.token, isCurrent);

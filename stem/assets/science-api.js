@@ -7,6 +7,23 @@ const SESSION='stem-catalog-admin-v1';
 const BUCKET='stem-catalog-images';
 const signed=new Map();
 let refreshPromise=null;
+let printToken=null;
+async function connectPrintSession(){
+  const nonce=new URLSearchParams(location.search).get('printBridge');
+  const opener=window.opener;
+  if(!opener||!nonce||!/^[0-9a-f]{48}$/.test(nonce))return false;
+  const token=await new Promise(resolve=>{
+    const finish=value=>{clearTimeout(timer);window.removeEventListener('message',receive);resolve(value);};
+    function receive(e){if(e.origin===location.origin&&e.source===opener&&e.data?.type==='stem:print-session'&&e.data?.nonce===nonce)finish(e.data.access_token||null);}
+    const timer=setTimeout(()=>finish(null),15000);
+    window.addEventListener('message',receive);
+    opener.postMessage({type:'stem:print-session-request',nonce},location.origin);
+  });
+  const url=new URL(location.href);url.searchParams.delete('printBridge');history.replaceState(null,'',url.href);
+  window.opener=null;
+  if(!token)return false;
+  try{if(await rpc('science_tech_is_admin',{},token)!==true)return false;printToken=token;return true;}catch{return false;}
+}
 
 function session(){try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch{return null}}
 function store(s){sessionStorage.setItem(SESSION,JSON.stringify(s));signed.clear();return s}
@@ -30,6 +47,7 @@ async function request(path,opts={}){
 }
 
 async function adminToken(){
+  if(printToken)return printToken;
   const s=session();
   if(!s?.access_token)throw Error('יש להתחבר כמנהל מורשה');
   if(s.expires_at>Date.now()/1000+60)return s.access_token;
@@ -95,7 +113,8 @@ async function deleteSyllabusVersion(id){
   if(!result?.length)throw Error('הגרסה לא נמחקה');
 }
 window.SCIENCE_API={
-  hasAdminSession:()=>!!session()?.access_token,
+  connectPrintSession,
+  hasAdminSession:()=>!!printToken||!!session()?.access_token,
   signInForPrint:async(email,password)=>{
     const data=await request('/auth/v1/token?grant_type=password',{body:{email,password}});
     store({...data,expires_at:data.expires_at||Math.floor(Date.now()/1000)+data.expires_in});

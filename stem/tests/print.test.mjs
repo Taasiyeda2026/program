@@ -198,6 +198,23 @@ describe('dedicated A4 catalog',()=>{
     }
   });
 
+  test('course editorial hero uses 60 percent left image column, right aligned copy and academic hours',async()=>{
+    const heroes=await page.$eval('#printRoot .sp-course-hero:not(.sp-detail-text-only)',es=>es.map(e=>{
+      const copy=e.querySelector('.sp-detail-hero-copy'),media=e.querySelector('.sp-detail-hero-media');
+      const c=copy.getBoundingClientRect(),m=media.getBoundingClientRect();
+      return {ratio:m.width/(m.width+c.width),left:m.right<=c.left+1,align:getComputedStyle(copy).textAlign,
+        hours:[...copy.querySelectorAll('[data-fact="hours"]')].map(n=>n.textContent),
+        header:e.closest('.sp-page').querySelector('.sp-running-header').textContent.trim()};
+    }));
+    assert.equal(heroes.length,9);
+    for(const h of heroes){
+      assert.ok(Math.abs(h.ratio-.6)<.02&&h.left,'image occupies 60 percent on left');
+      assert.equal(h.align,'right');
+      assert.equal(h.header,'','logo only');
+      assert.ok(h.hours.length&&h.hours.every(t=>t.endsWith('שעות אקדמאיות')),'academic hours');
+    }
+  });
+
   test('real PDF pages match the numbered frames, with no footer-only extra page',async()=>{
     const expected=await page.locator('#printRoot .sp-page').count();
     const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});

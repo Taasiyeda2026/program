@@ -486,7 +486,7 @@
           return;
         }
         if (!course && skills && outcomes && child === outcomes) return;
-        if (course && child === blocks.querySelector('.sci-program-intro')) return;
+        if (course && child === courseSummary(node)) return;
         if (child.matches('.sci-block')) {
           output.push(...sectionGroups(child));
           return;
@@ -505,6 +505,11 @@
     clone.querySelectorAll('.sci-detail-media,.sci-detail-top').forEach(element => element.remove());
     flattenTextNodes(clone).forEach(unit => output.push(unit));
     return output;
+  }
+
+  function courseSummary(node) {
+    return [...(node?.querySelectorAll('.sci-blocks > .sci-program-intro') || [])]
+      .find(section => section.querySelector('h3')?.textContent.trim() === 'תקציר') || null;
   }
 
   function buildDetailHero(node, entry) {
@@ -536,7 +541,7 @@
       copy.append(age);
     }
     if (course) {
-      const summary = node.querySelector('.sci-blocks .sci-program-intro');
+      const summary = courseSummary(node);
       if (summary) sectionGroups(summary).forEach(group => copy.append(group));
     }
     const media = make('div', 'sp-detail-hero-media');

@@ -301,12 +301,14 @@
     const title=group.querySelector('.sp-course-hero .sp-entry-title') || (group.matches('.sp-course-hero') ? group.querySelector('.sp-entry-title') : null);
     if(!title)return;
     title.style.fontSize='';
+    title.style.whiteSpace='nowrap';
     const width=title.clientWidth;
     if(!width)return;
     const range=document.createRange();range.selectNodeContents(title);
     const natural=range.getBoundingClientRect().width;
     const size=parseFloat(getComputedStyle(title).fontSize);
-    if(natural>width-1)title.style.fontSize=(size*(width-1)/natural*.99)+'px';
+    if(natural>width-2)title.style.fontSize=(size*(width-2)/natural*.97)+'px';
+    for(let i=0;i<8&&range.getBoundingClientRect().width>title.clientWidth-1;i++)title.style.fontSize=(parseFloat(getComputedStyle(title).fontSize)*.95)+'px';
   }
 
   function makePaginator(documentNode, model, runningTitle, pageClass, continuationTitle, entryId, previousPage = null, sharedTitle = null) {
@@ -1237,6 +1239,7 @@
       await waitForFontsAndLayout();
       await waitForImages(documentNode);
       await waitForFontsAndLayout();
+      documentNode.querySelectorAll('.sp-course-hero').forEach(fitCourseTitle);
 
       if (sequence !== buildSequence) throw new Error('הכנת המסמך הופסקה בעקבות בקשת הדפסה חדשה.');
       if (scope.scope !== 'full' && contextKey(safeContext()) !== contextKey(startContext)) {
@@ -1330,6 +1333,8 @@
     if (item) item.disabled = value !== 'item';
     const multi=dialog.querySelector('.sp-multi-courses');
     if(multi)multi.hidden=value!=='multiple';
+    const login=dialog.querySelector('.sp-version-login');
+    if(login)login.hidden=!['item','multiple'].includes(value)||!!window.SCIENCE_API?.hasAdminSession?.();
     refreshSyllabusEditor();
   }
 
@@ -1501,6 +1506,27 @@
     itemSelect.id = 'sp-choice-item';
     itemWrap.append(itemLabel, itemSelect);
     form.append(itemWrap);
+    const login=make('section','sp-version-login');login.hidden=true;
+    login.append(make('strong','','גרסאות סילבוס שמורות (למשל 14 מפגשים)'),make('p','','התחברו עם חשבון מנהל הקטלוג כדי לבחור גרסה שמורה.'));
+    const email=make('input','');email.type='email';email.placeholder='דוא״ל מנהל';email.setAttribute('aria-label','דוא״ל מנהל');email.autocomplete='username';
+    const password=make('input','');password.type='password';password.placeholder='סיסמה';password.setAttribute('aria-label','סיסמת מנהל');password.autocomplete='current-password';
+    const signIn=make('button','','התחברות לטעינת גרסאות');signIn.type='button';
+    const message=make('small','');message.setAttribute('role','status');
+    signIn.addEventListener('click',async()=>{
+      if(!email.value||!password.value){message.textContent='יש להזין דוא״ל וסיסמה';return;}
+      signIn.disabled=true;message.textContent='מתחברים…';
+      try{
+        await window.SCIENCE_API.signInForPrint(email.value,password.value);
+        password.value='';message.textContent='';
+        const rows=[...dialog.querySelectorAll('.sp-multi-row')].map(r=>({id:r.dataset.id,checked:r.querySelector('input').checked}));
+        populateMultiple(getContextLists(safeContext()).items);
+        const list=dialog.querySelector('.sp-multi-list');
+        for(const saved of rows){const row=[...list.children].find(r=>r.dataset.id===saved.id);if(row){list.append(row);row.querySelector('input').checked=saved.checked;}}
+        updateDialogControls();
+      }catch(e){message.textContent=e.message||'ההתחברות נכשלה';password.value='';}
+      finally{signIn.disabled=false;}
+    });
+    login.append(email,password,signIn,message);form.append(login);
     const multi=make('section','sp-multi-courses');multi.hidden=true;form.append(multi);
     const editor=make('section','sp-syllabus-editor');editor.hidden=true;form.append(editor);
 
@@ -1557,6 +1583,7 @@
   function closeDialog() {
     if (!dialog) return;
     draft=null;
+    const password=dialog.querySelector('.sp-version-login input[type=password]');if(password)password.value='';
     if (typeof dialog.close === 'function' && dialog.open) dialog.close();
     else dialog.removeAttribute('open');
     setBusy(false);

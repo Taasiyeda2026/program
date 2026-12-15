@@ -260,6 +260,7 @@ function shareBaseUrl(){
   params.delete('print');
   params.delete('printScope');
   params.delete('printEdit');
+  params.delete('printBridge');
   const qs=params.toString();
   return location.origin+location.pathname+(qs?'?'+qs:'');
 }
@@ -1941,6 +1942,7 @@ async function boot(){
     }
   }
   if(params.get('printEdit')==='1'&&!state.error){
+    await SCIENCE_API.connectPrintSession();
     await SCIENCE_PRINT.choose();
   }else if(wantPrint&&!state.error){
     try{await printA4({scope:params.get('printScope')||undefined})}

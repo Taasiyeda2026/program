@@ -338,7 +338,25 @@ describe('club program pages', () => {
     }
     assert.match(text, /30 מפגשים/);
     assert.match(text, /30 שעות/);
-    assert.ok(await page.locator('#printRoot table').count() >= 12, 'complete program syllabuses, not an overview');
+    assert.ok(await page.locator('#printRoot .sp-syllabus-table').count() >= 9, 'all nine course syllabuses');
+    for (const c of CLUBS) {
+      const expected = await page.evaluate(async id=>{
+        SCIENCE_UI.navigate({track:'courses',item:id});
+        for(let i=0;i<100;i++){
+          const topics=[...document.querySelectorAll('#sciMainWrap .sci-syllabus-topic > strong')];
+          if(topics.length===6)return topics.map(n=>n.textContent.trim());
+          await new Promise(r=>setTimeout(r,20));
+        }
+        throw Error('missing club topics '+id);
+      },c.id);
+      const club = await openPage('#/');
+      try {
+        await club.waitForSelector('.sci-track-card');
+        await club.evaluate(id=>SCIENCE_PRINT.prepare({scope:'item',itemId:id}),c.id);
+        assert.deepEqual(await club.locator('#printRoot .sp-club-topic').allTextContents(),expected,c.id+' preserves all six main topics');
+        assert.equal(await club.locator('#printRoot .sp-syllabus-table').count(),0);
+      } finally { await club.close(); }
+    }
     await page.close();
   });
 });

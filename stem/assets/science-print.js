@@ -186,7 +186,7 @@
       const links = make('span', '', [contact.phone,contact.email].filter(Boolean).join(' | '));
       links.dir='ltr'; details.append(links); footerContact.append(details);
     }
-    const qrValue = contact.qr || contact.qrImage || model.qrImage || '';
+    const qrValue = ''; // Printed catalogs do not include QR codes.
     const qrSource = resolveSourceImage(qrValue);
     if (qrSource) {
       footerContact.append(copyImage(qrSource, 'קוד QR לקטלוג', 'sp-footer-qr'));
@@ -468,14 +468,14 @@
     return groups;
   }
 
-  function genericGroups(node) {
+  function genericGroups(node, course = false) {
     const output = [];
     const blocks = node && node.querySelector('.sci-blocks');
     if (blocks) {
       const skills = blocks.querySelector('.sci-skills-grid')?.closest('.sci-block');
       const outcomes = blocks.querySelector('.sci-outcomes')?.closest('.sci-block');
       [...blocks.children].forEach(child => {
-        if (skills && outcomes && child === skills) {
+        if (!course && skills && outcomes && child === skills) {
           const columns = make('div', 'sp-program-columns');
           for (const section of [skills, outcomes]) {
             const column = make('div', 'sp-program-column');
@@ -485,7 +485,8 @@
           output.push(columns);
           return;
         }
-        if (skills && outcomes && child === outcomes) return;
+        if (!course && skills && outcomes && child === outcomes) return;
+        if (course && child === courseSummary(node)) return;
         if (child.matches('.sci-block')) {
           output.push(...sectionGroups(child));
           return;
@@ -506,11 +507,17 @@
     return output;
   }
 
+  function courseSummary(node) {
+    return [...(node?.querySelectorAll('.sci-blocks > .sci-program-intro') || [])]
+      .find(section => section.querySelector('h3')?.textContent.trim() === 'תקציר') || null;
+  }
+
   function buildDetailHero(node, entry) {
-    const mediaSource = null;
+    const course = entry.programType === 'course';
+    const mediaSource = course && node ? node.querySelector('.sci-detail-media') : null;
     const topSource = node && node.querySelector('.sci-detail-top');
     if (!mediaSource && !topSource) return null;
-    const hero = make('div', 'sp-detail-hero');
+    const hero = make('div', 'sp-detail-hero' + (course ? ' sp-course-hero' : ''));
     const copy = make('div', 'sp-detail-hero-copy');
     if (topSource) {
       const cleanTop = cleanClone(topSource);
@@ -532,6 +539,10 @@
       const age = make('div', 'sp-detail-facts');
       age.append(make('span', '', entry.age));
       copy.append(age);
+    }
+    if (course) {
+      const summary = courseSummary(node);
+      if (summary) sectionGroups(summary).forEach(group => copy.append(group));
     }
     const media = make('div', 'sp-detail-hero-media');
     const cleanMedia = cleanClone(mediaSource);
@@ -561,7 +572,7 @@
       documentNode,
       model,
       pageLabel,
-      'sp-page--' + (kindClass || entry.kind || 'entry'),
+      'sp-page--' + (kindClass || entry.kind || 'entry') + (entry.programType === 'course' ? ' sp-page--course' : ''),
       entry.title || '',
       entry.id,
       previousPage,
@@ -573,7 +584,7 @@
       const title = make('h1', 'sp-workshop-section-title', entry.title || '');
       await paginator.appendGroup(title);
     }
-    const groups = genericGroups(entry.node);
+    const groups = genericGroups(entry.node, entry.programType === 'course');
     for (const group of groups) await paginator.appendGroup(group);
     const table = getSyllabus(entry.node);
     if (table && (entry.programType === 'club' || entry.node.dataset.programType === 'club')) {
@@ -589,7 +600,7 @@
       }
       return paginator.current;
     }
-    return table ? (addSyllabusPages(documentNode, model, entry, trackTitle, table, paginator.current) || paginator.current) : paginator.current;
+    return table ? (addSyllabusPages(documentNode, model, entry, trackTitle, table, entry.programType === 'course' ? null : paginator.current) || paginator.current) : paginator.current;
   }
 
   function createSyllabusPage(documentNode, model, entry, trackTitle, sourceTable, previousPage) {
@@ -602,7 +613,7 @@
     );
     const body = page.body;
     const title = make('h2', 'sp-syllabus-heading', 'סילבוס התוכנית');
-    const subtitle = make('small', '', entry.title || '');
+    const subtitle = make('small', '', [entry.title, entry.age].filter(Boolean).join(' · '));
     title.append(subtitle);
     body.append(title);
 

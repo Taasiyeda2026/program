@@ -4,6 +4,7 @@
   const API = {};
   let config = { root: null, provider: null, getContext: null };
   let dialog = null;
+  let draft = null;
   let buildSequence = 0;
   let activeBuild = null;
   let activePrint = null;
@@ -67,12 +68,13 @@
     return {
       scope,
       trackId: scope === 'full' ? '' : String(source.trackId || fallback.trackId || ''),
-      itemId: scope === 'item' ? String(source.itemId || fallback.itemId || '') : ''
+      itemId: scope === 'item' ? String(source.itemId || fallback.itemId || '') : '',
+      ...(scope === 'item' && source.customSyllabus ? {customSyllabus:JSON.parse(JSON.stringify(source.customSyllabus))} : {})
     };
   }
 
   function scopeKey(scope) {
-    return [scope.scope, scope.trackId || '', scope.itemId || ''].join('|');
+    return JSON.stringify([scope.scope, scope.trackId || '', scope.itemId || '', scope.customSyllabus || null]);
   }
 
   function resolveSourceImage(image) {
@@ -1296,7 +1298,7 @@
     const scope = selected ? selected.value : 'full';
     const trackId = dialog.querySelector('[name="sp-track"]').value;
     const itemId = dialog.querySelector('[name="sp-item"]').value;
-    return { scope, trackId: scope === 'track' ? trackId : '', itemId: scope === 'item' ? itemId : '' };
+    return { scope, trackId: scope === 'track' ? trackId : '', itemId: scope === 'item' ? itemId : '', ...(scope==='item'&&draft?.id===itemId?{customSyllabus:{rows:draft.rows,price:draft.price}}:{}) };
   }
 
   function updateDialogControls() {
@@ -1306,11 +1308,68 @@
     const item = dialog.querySelector('[name="sp-item"]');
     if (track) track.disabled = value !== 'track';
     if (item) item.disabled = value !== 'item';
+    refreshSyllabusEditor();
+  }
+
+  function refreshSyllabusEditor() {
+    const panel=dialog?.querySelector('.sp-syllabus-editor');
+    if(!panel)return;
+    const id=dialog.querySelector('[name="sp-item"]').value;
+    const item=getContextLists(safeContext()).items.find(i=>i.id===id);
+    const eligible=dialog.querySelector('input[name="sp-scope"]:checked')?.value==='item'&&item?.syllabus?.length;
+    if(!eligible||draft?.id!==id)draft=null;
+    panel.replaceChildren();
+    panel.hidden=!eligible;
+    if(!eligible)return;
+    function btn(label,action,cls='') {
+      const b=make('button',cls,label);b.type='button';b.addEventListener('click',action);return b;
+    }
+    if(!draft){
+      panel.append(btn('התאמת סילבוס להדפסה',()=>{
+        draft={id,rows:item.syllabus.map(r=>({...r})),price:item.price};
+        refreshSyllabusEditor();
+      },'sp-edit-syllabus'));
+      return;
+    }
+    const count=()=>draft.rows.reduce((n,r)=>n+r.span,0);
+    const totals=make('p','sp-edit-totals',count()+' מפגשים · '+Math.round(count()*item.hoursPerMeeting*100)/100+' שעות');
+    panel.append(make('h3','','התאמת סילבוס ל-PDF בלבד'),make('p','','השינויים לא יישמרו בקטלוג המקורי. שורה הכוללת טווח מפגשים תישמר כיחידה אחת.'),totals);
+    let number=1;
+    const insert=index=>{
+      if(count()>=100)return;
+      draft.rows.splice(index,0,{title:'',description:'',span:1});
+      refreshSyllabusEditor();
+      panel.querySelectorAll('.sp-edit-row')[index]?.querySelector('input')?.focus();
+    };
+    panel.append(btn('+ הוספה בתחילת הסילבוס',()=>insert(0)));
+    draft.rows.forEach((row,index)=>{
+      const wrap=make('div','sp-edit-row');
+      const label=row.span===1?String(number):number+'–'+(number+row.span-1);
+      number+=row.span;
+      wrap.append(make('strong','','מפגש '+label));
+      const title=make('input','');title.value=row.title;title.placeholder='נושא המפגש';title.setAttribute('aria-label','נושא מפגש '+label);
+      const desc=make('textarea','');desc.value=row.description;desc.rows=2;desc.placeholder='תוכן הפעילות';desc.setAttribute('aria-label','תוכן מפגש '+label);
+      title.addEventListener('input',()=>{row.title=title.value;});
+      desc.addEventListener('input',()=>{row.description=desc.value;});
+      const actions=make('div','sp-edit-actions');
+      actions.append(btn('+ הוספה אחרי',()=>insert(index+1)),btn('הסרה',()=>{
+        if(draft.rows.length>1&&window.confirm('להסיר את מפגש '+label+' מה-PDF?')){draft.rows.splice(index,1);refreshSyllabusEditor();}
+      }));
+      actions.lastElementChild.disabled=draft.rows.length===1;
+      wrap.append(title,desc,actions);panel.append(wrap);
+    });
+    const priceLabel=make('label','','מחיר ל-PDF (₪)');
+    const price=make('input','');price.type='number';price.min='0';price.step='.01';price.value=draft.price??'';
+    price.addEventListener('input',()=>{draft.price=price.value===''?null:Number(price.value);});
+    priceLabel.append(price);
+    panel.append(priceLabel,btn('שחזור סילבוס מקורי',()=>{draft=null;refreshSyllabusEditor();}));
   }
 
   function setBusy(busy) {
     if (!dialog) return;
     dialog.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+    dialog.querySelectorAll('.sp-syllabus-editor input,.sp-syllabus-editor textarea').forEach(input=>{input.disabled=busy;});
+    if(!busy&&draft)refreshSyllabusEditor();
     const submit = dialog.querySelector('.sp-choice-submit');
     if (submit) submit.textContent = busy ? 'מכינים את הקטלוג…' : 'הפקת PDF';
   }
@@ -1369,6 +1428,7 @@
     itemSelect.id = 'sp-choice-item';
     itemWrap.append(itemLabel, itemSelect);
     form.append(itemWrap);
+    const editor=make('section','sp-syllabus-editor');editor.hidden=true;form.append(editor);
 
     const statusLine = make('p', 'sp-choice-status');
     statusLine.setAttribute('role', 'status');
@@ -1386,7 +1446,7 @@
     document.body.append(dialog);
 
     dialog.addEventListener('change', event => {
-      if (event.target.matches('input[name="sp-scope"]')) updateDialogControls();
+      if (event.target.matches('input[name="sp-scope"],select[name="sp-item"]')) updateDialogControls();
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -1421,6 +1481,7 @@
 
   function closeDialog() {
     if (!dialog) return;
+    draft=null;
     if (typeof dialog.close === 'function' && dialog.open) dialog.close();
     else dialog.removeAttribute('open');
     setBusy(false);
@@ -1464,6 +1525,7 @@
       return Promise.reject(error);
     }
     const current = ensureDialog();
+    draft=null;
     setDialogOptions(safeContext());
     showChoiceError('');
     setBusy(false);

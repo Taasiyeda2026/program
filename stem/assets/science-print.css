@@ -1641,3 +1641,62 @@
 .sp-print-document .sp-page--course .sci-process-arrow {display:block !important;flex:none;color:var(--sci-print-accent);}
 .sp-print-document .sp-page--course .sci-catalog-price {font-size:11pt;line-height:1.3;font-weight:700;color:var(--sci-print-heading);}
 .sp-print-document .sp-footer-qr {display:none !important;}
+
+/* Approved editorial refinements, scoped to printed course pages and the measuring stage. */
+.sp-print-document .sp-page--course .sp-page-body > .sp-detail-hero {
+  margin:0; padding-bottom:0; border-bottom:0;
+}
+.sp-print-document .sp-page--course .sp-page-body > .sp-section-start,
+.sp-print-document .sp-page--course .sp-page-body > .sci-catalog-price {
+  margin:6mm 0 0;
+}
+.sp-print-document .sp-page--course .sp-page-body > .sp-section-unit {
+  margin:0;
+}
+.sp-print-document .sp-page--course :is(p,li).sp-flow-unit,
+.sp-print-document .sp-page--course .sp-section-start :is(p,li),
+.sp-print-document .sp-page--course .sp-section-unit :is(p,li) {
+  line-height:1.35; margin:0;
+}
+.sp-print-document .sp-page--course .sp-flow-list {margin:0;}
+.sp-print-document .sp-page--course .sp-detail-hero-copy .sp-entry-title {font-size:22pt;line-height:1.18;}
+.sp-print-document .sp-page--course .sp-detail-hero-copy .lead {margin-top:1mm;}
+.sp-print-document .sp-page--course .sp-detail-hero-copy .sci-meta {gap:0;margin-top:1mm;}
+.sp-print-document .sp-page--course .sp-detail-hero-copy .sci-meta > * + * {
+  border-inline-start:.2mm solid var(--sci-print-line);border-radius:0;
+  padding-inline-start:2mm;margin-inline-start:1mm;
+}
+.sp-print-document .sp-page--course .sci-skills-grid,
+.sp-print-document .sp-page--course .sci-outcomes {
+  box-sizing:border-box;width:90%;max-width:90%;margin:0 auto;
+  gap:3mm;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+}
+.sp-print-document .sp-page--course .sci-outcomes:has(> .sci-outcome:nth-child(3):last-child) {
+  width:calc(67.5% - .75mm);grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.sp-print-document .sp-page--course :is(.sci-skill,.sci-outcome) {
+  box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+  border:.25mm solid var(--sci-print-line);border-radius:1.5mm;
+  min-height:7mm;line-height:1.35;overflow-wrap:anywhere;
+}
+.sp-print-document .sp-page--course .sci-outcome {border-color:#dfbed0;}
+.sp-print-document .sp-course-hero .sci-detail-media {
+  display:flex;align-items:center;justify-content:center;overflow:visible;
+}
+.sp-print-document .sp-course-hero .sci-detail-media img {
+  width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;
+  border:0;box-shadow:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,black 6%,black 75%,transparent),linear-gradient(to bottom,transparent,black 6%,black 80%,transparent);
+  mask-image:linear-gradient(to right,transparent,black 6%,black 75%,transparent),linear-gradient(to bottom,transparent,black 6%,black 80%,transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+.sp-print-document .sp-page--course-syllabus .sp-syllabus-table {
+  line-height:1.35;
+}
+.sp-print-document .sp-page--course-syllabus .sp-syllabus-table :is(th,td) {
+  padding:1.5mm;vertical-align:middle;
+}
+.sp-print-document .sp-page--course-syllabus .sp-syllabus-table thead tr {height:8mm;}
+.sp-print-document .sp-page--course-syllabus .sp-syllabus-table tbody tr.sci-syllabus-entry {
+  height:var(--sp-meeting-height,auto);
+}

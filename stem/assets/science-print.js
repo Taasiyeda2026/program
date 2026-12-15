@@ -297,6 +297,18 @@
     return parts.length > 1 ? parts : null;
   }
 
+  function fitCourseTitle(group) {
+    const title=group.querySelector('.sp-course-hero .sp-entry-title') || (group.matches('.sp-course-hero') ? group.querySelector('.sp-entry-title') : null);
+    if(!title)return;
+    title.style.fontSize='';
+    const width=title.clientWidth;
+    if(!width)return;
+    const range=document.createRange();range.selectNodeContents(title);
+    const natural=range.getBoundingClientRect().width;
+    const size=parseFloat(getComputedStyle(title).fontSize);
+    if(natural>width-1)title.style.fontSize=(size*(width-1)/natural*.99)+'px';
+  }
+
   function makePaginator(documentNode, model, runningTitle, pageClass, continuationTitle, entryId, previousPage = null, sharedTitle = null) {
     let current = previousPage;
 
@@ -309,6 +321,7 @@
       if (!current) createPage();
       current.body.append(group);
       await waitForImages(group);
+      fitCourseTitle(group);
       if (bodyFits(current.body)) {
         if (current === previousPage && sharedTitle) {
           const label = current.page.querySelector('.sp-running-label');
@@ -322,6 +335,7 @@
         createPage();
         current.body.append(group);
         await waitForImages(group);
+        fitCourseTitle(group);
         if (bodyFits(current.body)) {
           const hasHeading = group.matches('.sp-detail-hero,.sp-section-start,.sp-camp-section,.sp-workshop-intro-group') ||
             !!group.querySelector(':scope > h1,:scope > h2,:scope > h3,.sp-camp-section-heading,.sp-workshop-section-title');

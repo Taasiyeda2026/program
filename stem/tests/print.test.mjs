@@ -149,7 +149,7 @@ describe('dedicated A4 catalog',()=>{
   test('all pages fit the A4 content box, without hidden or overflowing body text',async()=>{
     assert.ok(await page.$$eval('#printRoot .sp-page-body',es=>es.every(e=>e.scrollHeight<=e.clientHeight+1)));
     const frames=await page.$$eval('#printRoot .sp-page',es=>es.map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,overflow:getComputedStyle(e).overflow})));
-    assert.ok(frames.every(r=>Math.abs(r.w-186*96/25.4)<1&&r.h<=273*96/25.4+1));
+    assert.ok(frames.every(r=>Math.abs(r.w-180*96/25.4)<1&&r.h<=273*96/25.4+1));
     assert.ok(frames.every(r=>r.overflow!=='hidden'),'no clipped fixed-height page frames');
     assert.ok(await page.$$eval('#printRoot img',es=>es.every(i=>i.loading==='eager'&&i.complete&&i.naturalWidth>0)));
   });
@@ -226,6 +226,23 @@ describe('dedicated A4 catalog',()=>{
     }));
     assert.equal(titles.length,9);
     for(const t of titles){assert.equal(t.nowrap,'nowrap',t.name);assert.ok(t.inside,t.name+' fits');assert.ok(t.gap<=2,t.name+' compact subtitle');}
+  });
+
+  test('all printed text stays inside the horizontal safety margins',async()=>{
+    const violations=await page.locator('#printRoot .sp-page').evaluateAll(pages=>pages.flatMap(p=>{
+      const bounds=p.getBoundingClientRect(),walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+      const failures=[];
+      while(walker.nextNode()){
+        const node=walker.currentNode;if(!node.textContent.trim())continue;
+        if(!node.parentElement.getClientRects().length)continue;
+        const range=document.createRange();range.selectNodeContents(node);
+        for(const r of range.getClientRects()){
+          if(r.width>0&&(r.right>bounds.right-1||r.left<bounds.left+1))failures.push(node.textContent.trim().slice(0,80));
+        }
+      }
+      return failures;
+    }));
+    assert.deepEqual(violations,[],'all text respects both page edges');
   });
 
   test('real PDF pages match the numbered frames, with no footer-only extra page',async()=>{

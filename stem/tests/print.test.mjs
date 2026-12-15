@@ -330,6 +330,30 @@ describe('dedicated A4 catalog',()=>{
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,pages.length);
   });
 
+  test('print dialog exposes authorized version selection in both modes',async()=>{
+    await page.emulateMedia({media:'screen'});
+    await page.evaluate(()=>{
+      window.SCIENCE_API.hasAdminSession=()=>false;
+      window.SCIENCE_API.signInForPrint=async()=>{window.SCIENCE_API.hasAdminSession=()=>true;};
+      window.SCIENCE_API.syllabusVersions=async id=>['course-57651','course-6089'].includes(id)?[{id:'test-version',name:'14 מפגשים – גרסה 1',rows:Array.from({length:14},(_,i)=>({span:1,title:'מפגש '+(i+1),description:'תוכן בדיקה'}))}]:[];
+    });
+    await page.evaluate(()=>SCIENCE_PRINT.choose());
+    const dlg=page.getByRole('dialog').last();
+    await dlg.locator('input[value="multiple"]').check();
+    await dlg.locator('.sp-version-login input[type=email]').fill('test@example.com');
+    await dlg.locator('.sp-version-login input[type=password]').fill('test-password');
+    await dlg.getByRole('button',{name:'התחברות לטעינת גרסאות'}).click();
+    const row=dlg.locator('.sp-multi-row[data-id="course-57651"]');
+    await row.locator('select option[value="test-version"]').waitFor({state:'attached'});
+    await row.locator('select').selectOption('test-version');
+    await dlg.locator('input[value="item"]').check();
+    await dlg.locator('[name="sp-item"]').selectOption('course-6089');
+    await dlg.locator('.sp-syllabus-editor select option[value="test-version"]').waitFor({state:'attached'});
+    await dlg.locator('.sp-syllabus-editor select').first().selectOption('test-version');
+    await dlg.getByText('14 מפגשים ·',{exact:false}).waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+  });
+
   test('public catalog has no print button; internal print chooser retains all scopes',async()=>{
     await page.emulateMedia({media:'screen'});
     for(const route of [{},{track:'courses'},{track:'courses',item:'club-makers'}]){

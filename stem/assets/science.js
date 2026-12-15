@@ -1490,6 +1490,116 @@ function catalogPriceLabel(item){
   return text?el('p',{class:'sci-catalog-price'},text):null;
 }
 
+// Approved catalog labels, shared by screen and A4 renderers; source syllabus unchanged.
+const APPROVED_COURSE_LABELS = {
+  "course-6089": {
+    "skills": [
+      "אוריינות מדעית",
+      "אוריינות מידע",
+      "חשיבה ביקורתית",
+      "חשיבה יצירתית",
+      "חשיבה הנדסית",
+      "חשיבה יזמית",
+      "פתרון בעיות",
+      "עבודת צוות"
+    ],
+    "outcomes": [
+      "הדמיית מוצר",
+      "פוסטר חקר",
+      "פיץ׳ יזמי"
+    ]
+  },
+  "course-53828": {
+    "skills": [
+      "אוריינות מדעית",
+      "אוריינות סביבתית",
+      "חשיבה ביקורתית",
+      "חשיבה יצירתית",
+      "חשיבה אנלוגית",
+      "חשיבה הנדסית",
+      "שימוש בכלי AI",
+      "עבודת צוות"
+    ],
+    "outcomes": [
+      "אב-טיפוס",
+      "הדמיית מוצר",
+      "פוסטר חקר",
+      "פיץ׳ יזמי"
+    ]
+  },
+  "course-53819": {
+    "skills": [
+      "אוריינות AI",
+      "אוריינות דיגיטלית",
+      "אוריינות מידע",
+      "חשיבה ביקורתית",
+      "חשיבה יצירתית",
+      "חשיבה יזמית",
+      "פיתוח דיגיטלי",
+      "עבודת צוות"
+    ],
+    "outcomes": [
+      "עיצוב אפליקציה",
+      "מחברת חקר",
+      "פוסטר מיזם",
+      "פיץ׳ יזמי"
+    ]
+  },
+  "course-57651": {
+    "skills": [
+      "אוריינות מדעית",
+      "חשיבה הנדסית",
+      "חשיבה מערכתית",
+      "חשיבה יצירתית",
+      "חשיבה יזמית",
+      "פתרון בעיות",
+      "תכנון טכנולוגי",
+      "עבודת צוות"
+    ],
+    "outcomes": [
+      "דגמים טכנולוגיים",
+      "פוסטר חקר",
+      "הדמיית AI",
+      "פיץ׳ יזמי"
+    ]
+  },
+  "course-27342": {
+    "skills": [
+      "חשיבה לוגית",
+      "חשיבה אסטרטגית",
+      "חשיבה יצירתית",
+      "תכנון ועיצוב",
+      "קבלת החלטות",
+      "פתרון בעיות",
+      "עבודת צוות",
+      "למידת עמיתים"
+    ],
+    "outcomes": [
+      "משחק מקורי",
+      "לוח משחק",
+      "קלפי משחק",
+      "הוראות וחוקים"
+    ]
+  },
+  "course-46091": {
+    "skills": [
+      "אוריינות מדעית",
+      "חקר צורך",
+      "הבנת עולם התרופות",
+      "חשיבה ביקורתית",
+      "פתרון בעיות",
+      "יזמות",
+      "פיתוח מוצר",
+      "הדמיית רעיון"
+    ],
+    "outcomes": [
+      "הדמיית מוצר",
+      "פוסטר מדעי",
+      "פיץ׳ יזמי"
+    ]
+  }
+};
+
 function renderProgramDetail(item,options={}){
   const approvedCopy=Object.hasOwn(CLUB_PUBLIC_COPY,item.id)&&CLUB_PUBLIC_COPY[item.id];
   const program=item.program||{};
@@ -1505,8 +1615,9 @@ function renderProgramDetail(item,options={}){
     ||([program.opening_line,program.program_flow].filter(Boolean).join('\n\n')||null);
   const goals=meta.goal||program.core_idea;
   const process=Array.isArray(meta.learning_process)?meta.learning_process:null;
-  const skills=Array.isArray(meta.skills)&&meta.skills.length?meta.skills:null;
-  const outcomes=meta.outcomes||program.final_outcome||program.participants_receive;
+  const labels=Object.hasOwn(APPROVED_COURSE_LABELS,item.id)?APPROVED_COURSE_LABELS[item.id]:null;
+  const skills=labels?.skills||(Array.isArray(meta.skills)&&meta.skills.length?meta.skills:null);
+  const outcomes=labels?.outcomes||meta.outcomes||program.final_outcome||program.participants_receive;
   const tools=Array.isArray(meta.tools)?meta.tools:null;
 
   return el('article',{class:'sci-detail sci-program-detail',dataset:{theme:programTheme(item),programType:item.item_type}},

@@ -285,14 +285,28 @@ export function renderQuestions(form, info, data, state, edit) {
   form.prepend(navigation);
 }
 
-export function completeResearch(state) {
+export function missingResearchAnswers(state) {
+  const missing = [];
+  const require = (answer, he, ar) => { if (!answer) missing.push(L(he, ar)); };
   const hasText = value => Boolean(value?.trim());
   const selectedOrSaved = (key, legacy) => state[key]?.length > 0 ||
     (!Object.hasOwn(state, key) && hasText(state[legacy]));
-  return !state.needsReview && Boolean(state.organism?.id && state.system) &&
-    (state.system !== 'other' || hasText(state.systemOther)) &&
-    selectedOrSaved('challenges', 'challenge') && selectedOrSaved('abilities', 'helps') &&
-    selectedOrSaved('principles', 'principle') &&
-    ['reason', 'mechanism', 'advantage', 'principle'].every(key => hasText(state[key])) &&
-    Boolean(state.parts?.some(part => hasText(part.name) && hasText(part.role)));
+  require(!state.needsReview, 'בדיקת התשובות לאחר החלפת האורגניזם', 'مراجعة الإجابات بعد تغيير الكائن الحي');
+  require(state.organism?.id, 'בחירת אורגניזם', 'اختيار الكائن الحي');
+  require(state.system, 'בחירת מערכת לחקר', 'اختيار الجهاز للبحث');
+  require(state.system !== 'other' || hasText(state.systemOther), 'שם המערכת האחרת', 'اسم الجهاز الآخر');
+  require(selectedOrSaved('challenges', 'challenge'), 'בחירת אתגר הישרדות', 'اختيار تحدّي البقاء');
+  require(selectedOrSaved('abilities', 'helps'), 'בחירת יכולת של המערכת', 'اختيار قدرة الجهاز');
+  require(selectedOrSaved('principles', 'principle'), 'בחירת עיקרון מדעי', 'اختيار مبدأ علمي');
+  require(hasText(state.reason), 'הסבר לבחירת האורגניזם', 'سبب اختيار الكائن الحي');
+  require(hasText(state.mechanism), 'תיאור אופן פעולת המנגנון', 'وصف كيفية عمل الآلية');
+  require(hasText(state.advantage), 'היתרון שהמנגנון מעניק לאורגניזם', 'الميزة التي تمنحها الآلية للكائن الحي');
+  require(hasText(state.principle), 'הסבר העיקרון שנמצא במנגנון', 'شرح المبدأ الذي اكتشفتموه في الآلية');
+  require(state.parts?.some(part => hasText(part.name) && hasText(part.role)),
+    'שם ותפקיד של לפחות חלק אחד במערכת', 'اسم ووظيفة جزء واحد على الأقل من الجهاز');
+  return missing;
+}
+
+export function completeResearch(state) {
+  return missingResearchAnswers(state).length === 0;
 }

@@ -2,7 +2,7 @@ import { boot, setTitle } from '../core/boot.js';
 import { renderHeader, renderScene } from '../core/ui.js';
 import { researchWorkspace } from '../core/research-config.js';
 import { getLang, setLang } from '../core/i18n.js';
-import { L, completeResearch, organismReference, renderQuestions } from '../components/research-questions.js';
+import { L, completeResearch, missingResearchAnswers, organismReference, renderQuestions } from '../components/research-questions.js';
 
 const root = document.getElementById('app');
 const posterHub = new URL('biomimicry-elementary/hub/', researchWorkspace.posterApp);
@@ -105,14 +105,20 @@ async function connect(code, shortLink, reconnect = false) {
     throw new Error('denied');
   }
   const api = lib.createBiomimicryModuleApi(binding, 'research');
-  const latest = await api.read();
+  const [latest, proposal] = await Promise.all([api.read(), lib.readBiomimicryProposal?.(binding) ?? {}]);
+  const originalOrganism = typeof proposal.organism === 'string' ? proposal.organism.trim() : '';
+  const normalized = value => value?.normalize('NFC').trim().toLocaleLowerCase();
+  const matches = originalOrganism ? data.organisms.filter(organism =>
+    Object.values(organism.names).some(name => typeof name === 'string' && normalized(name) === normalized(originalOrganism))) : [];
+  const proposedOrganism = matches.length === 1 ? organismReference(data, matches[0].id) : null;
   const retained = reconnect ? session.state : null;
   const expected = reconnect ? { revision: autosave.revision } : latest;
   autosave?.dispose();
   session = {
-    binding, api,
+    binding, api, originalOrganism, proposedOrganism,
     state: retained ?? { ...latest.state,
-      organism: latest.state.organism ?? organismReference(data, preferredOrganism),
+      organism: latest.state.organism ?? (Object.hasOwn(latest.state, 'organism') ? null
+        : (originalOrganism ? proposedOrganism : organismReference(data, preferredOrganism))),
     },
     status: reconnect ? session.status : latest.status,
   };
@@ -202,7 +208,7 @@ function workspace() {
     </div>
     <div class="research-layout">
       <section id="research-questions" aria-labelledby="questions-tab">
-        <div data-questions></div>
+        <p data-proposed-organism hidden></p><div data-questions></div>
         <p data-complete-status role="status"></p>
         <div class="research-actions">
           <button class="btn" type="button" data-complete>${L('סיימנו את חקר הטבע', 'أنهينا بحث الطبيعة')}</button>
@@ -234,6 +240,13 @@ function workspace() {
     if (session.status !== 'completed') at('[data-complete-status]').textContent = '';
     autosave.edit(session.state, session.status);
   }
+  const proposed = at('[data-proposed-organism]');
+  if (session.originalOrganism && !session.proposedOrganism) {
+    proposed.hidden = false;
+    proposed.textContent = L(
+      `מקור ההשראה בהצעה, ״${session.originalOrganism}״, אינו מזוהה במאגר. בחרו בעצמכם את האורגניזם שתחקור הקבוצה.`,
+      `مصدر الإلهام في الفكرة «${session.originalOrganism}» غير محدّد في قاعدة البيانات. اختاروا بأنفسكم الكائن الحي الذي ستبحثه المجموعة.`);
+  }
   renderQuestions(at('[data-questions]'), at('#research-info'), data, session.state, edit);
   view.retry.addEventListener('click', () => {
     if (saveError === 'denied') login(saveLabel(), true);
@@ -243,8 +256,9 @@ function workspace() {
   const completeStatus = at('[data-complete-status]');
   if (session.status === 'completed') completeStatus.textContent = L('מפגש החקר הושלם', 'اكتمل لقاء البحث');
   at('[data-complete]').addEventListener('click', async () => {
-    if (!completeResearch(session.state)) {
-      completeStatus.textContent = L('השלימו את בחירת האורגניזם, האתגרים, היכולות, העקרונות ותיאור המנגנון.', 'أكملوا اختيار الكائن الحي والتحديات والقدرات والمبادئ ووصف الآلية.');
+    const missing = missingResearchAnswers(session.state);
+    if (missing.length) {
+      completeStatus.textContent = L('חסר להשלמה: ', 'المطلوب للإكمال: ') + missing.join(' · ');
       return;
     }
     session.status = 'completed';

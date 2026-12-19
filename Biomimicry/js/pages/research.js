@@ -38,8 +38,12 @@ function saveLabel() {
 }
 
 function updateSave(status, error = '') {
+  const saveStatusBefore = saveStatus;
   saveStatus = status;
   saveError = error;
+  if (status === 'saved' && saveStatusBefore === 'saving') {
+    window.opener?.postMessage({ type: 'group-activity-saved' }, posterHub.origin);
+  }
   if (!view.status) return;
   view.status.textContent = saveLabel();
   view.retry.hidden = status !== 'error';
@@ -198,7 +202,7 @@ function setMobileTab(tab) {
 function workspace() {
   root.innerHTML = `<article class="panel research-workspace">
     <header class="research-heading"><div><h1>${L('מפגש 7 · חוקרים את הטבע', 'اللقاء ٧ · نبحث في الطبيعة')}</h1>
-      <p data-group dir="auto"></p></div><button class="btn" type="button" data-logout>${L('יציאה מהקבוצה', 'الخروج من المجموعة')}</button></header>
+      <p data-group dir="auto"></p><a data-hub rel="noreferrer">${L('מרחב הקבוצה', 'مساحة المجموعة')}</a></div><button class="btn" type="button" data-logout>${L('יציאה מהקבוצה', 'الخروج من المجموعة')}</button></header>
     <nav class="research-process-nav" aria-label="${L('שלבי העבודה', 'مراحل العمل')}" data-process></nav>
     <div class="research-mobile-tabs" role="tablist" aria-label="${L('אזורי חקר', 'أقسام البحث')}">
       <button class="btn" role="tab" id="questions-tab" aria-controls="research-questions" type="button" data-tab="questions">${L('שאלות חקר', 'أسئلة البحث')}</button>
@@ -281,6 +285,8 @@ function workspace() {
     if (client.navigateProject) return client.navigateProject(href, () => autosave.flush());
     if (await autosave.flush()) location.assign(href);
   }
+  at('[data-hub]').href = client.posterWorkspaceUrl(posterHub, getLang(), 'hub');
+  at('[data-hub]').addEventListener('click', leave);
   const process = at('[data-process]');
   const processLabels = [
     ['research','שאלות חקר','أسئلة البحث'], ['prompt','פרומפט','الموجّه'],
@@ -323,7 +329,14 @@ boot(async source => {
     return;
   }
   try {
-    if (!await connect()) login();
+    if (!await connect()) {
+      // Start on the poster origin so the research tab inherits the same
+      // authenticated workspace when it returns to product definition.
+      const hub = new URL(posterHub);
+      hub.search = new URLSearchParams({ mode: 'cloud', lang: getLang() });
+      if (data.byId.has(preferredOrganism)) hub.searchParams.set('organism', preferredOrganism);
+      location.replace(hub.href);
+    }
   } catch (error) {
     const lib = await modules().catch(() => null);
     if (error.message === 'denied') await lib?.closeBiomimicryProject();

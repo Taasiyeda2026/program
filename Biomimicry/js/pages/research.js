@@ -105,7 +105,10 @@ async function connect(code, shortLink, reconnect = false) {
     throw new Error('denied');
   }
   const api = lib.createBiomimicryModuleApi(binding, 'research');
-  const [latest, proposal] = await Promise.all([api.read(), lib.readBiomimicryProposal?.(binding) ?? {}]);
+  const [latest, group] = await Promise.all([api.read(), lib.readBiomimicryGroup
+    ? lib.readBiomimicryGroup(binding)
+    : Promise.resolve(lib.readBiomimicryProposal?.(binding)).then(proposal => ({ proposal }))]);
+  const { proposal = {}, members = [] } = group;
   const originalOrganism = typeof proposal.organism === 'string' ? proposal.organism.trim() : '';
   const normalized = value => value?.normalize('NFC').trim().toLocaleLowerCase();
   const matches = originalOrganism ? data.organisms.filter(organism =>
@@ -115,7 +118,7 @@ async function connect(code, shortLink, reconnect = false) {
   const expected = reconnect ? { revision: autosave.revision } : latest;
   autosave?.dispose();
   session = {
-    binding, api, originalOrganism, proposedOrganism,
+    binding, api, originalOrganism, proposedOrganism, members,
     state: retained ?? { ...latest.state,
       organism: latest.state.organism ?? (Object.hasOwn(latest.state, 'organism') ? null
         : (originalOrganism ? proposedOrganism : organismReference(data, preferredOrganism))),
@@ -221,7 +224,7 @@ function workspace() {
   const at = selector => root.querySelector(selector);
   view = { status: at('.research-status [role=status]'), retry: at('[data-retry]'),
     compare: at('[data-compare]'), versions: at('[data-versions]') };
-  at('[data-group]').textContent = session.binding.poster.title || '';
+  at('[data-group]').textContent = session.members.join(', ') || session.binding.poster.title || '';
   updateSave(saveStatus, saveError);
   for (const tab of root.querySelectorAll('[role=tab]')) {
     tab.addEventListener('click', () => setMobileTab(tab.dataset.tab));
@@ -280,9 +283,9 @@ function workspace() {
   }
   const process = at('[data-process]');
   const processLabels = [
-    ['research','חקר הטבע','بحث الطبيعة'], ['product','אפיון מוצר','توصيف المنتج'],
-    ['prompt','יצירת הדמיה','إنشاء تصوّر'], ['poster','פוסטר חקר','ملصق البحث'],
-    ['pitch','פיץ׳ ופרזנטציה','العرض التقديمي'],
+    ['research','שאלות חקר','أسئلة البحث'], ['prompt','פרומפט','الموجّه'],
+    ['poster','פוסטר חקר','ملصق البحث'], ['pitch','פיץ׳','العرض الموجز'],
+    ['presentation','פרזנטציה','عرض الشرائح'],
   ];
   for (const [id,he,ar] of processLabels) {
     const link = document.createElement('a');
